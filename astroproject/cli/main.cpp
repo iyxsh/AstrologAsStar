@@ -55,6 +55,7 @@ int main(int argc, char* argv[])
 	bool haveProf = false;      /* --profto M D Y T：小限推进到目标日期（P3-B） */
 	bool firdaria = false;       /* --firdaria：法达 @0603 机器文本（P3-D，自动昼夜） */
 	bool firdariaBon = false;    /* --firdaria-bonatti：法达 Bonatti 夜生变体（P3-D） */
+	bool biorhythm = false;      /* --biorhythm M D Y T：生物节律 @0604 机器文本（P0） */
 	const char* pM = nullptr, * pD = nullptr, * pY = nullptr, * pT = nullptr;
 	const char* fM = nullptr, * fD = nullptr, * fY = nullptr, * fT = nullptr;
 	std::string outFile;
@@ -115,6 +116,14 @@ int main(int argc, char* argv[])
 			firdaria = true;   /* opt-in：法达 @0603 机器文本（P3-D，自动昼夜） */
 		} else if (a == "--firdaria-bonatti") {
 			firdariaBon = true; /* opt-in：法达 Bonatti 夜生变体（P3-D） */
+		} else if (a == "--biorhythm") {
+			if (k + 4 >= argc) {
+				fprintf(stderr, "error: --biorhythm requires 4 args: M D Y T\n");
+				return 2;
+			}
+			pM = argv[k + 1]; pD = argv[k + 2]; pY = argv[k + 3]; pT = argv[k + 4];
+			k += 4;
+			biorhythm = true;  /* opt-in：生物节律 @0604 机器文本（P0） */
 		} else if (a == "--text") {
 			json = false;
 		} else if (a == "-n") {
@@ -144,6 +153,7 @@ int main(int argc, char* argv[])
 				printf("  A7/A8/AX3 opt-in: --grands | --aspects | --progto M D Y T (次限)\n");
 			printf("  P3 opt-in: --phours (行星时段 @0601) | --profto M D Y T (小限 @0602)\n");
 			printf("  P3-D opt-in: --firdaria (法达 @0603，自动昼夜) | --firdaria-bonatti (夜生 Bonatti 变体)\n");
+		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
 				return 0;
 			}
@@ -298,6 +308,22 @@ int main(int argc, char* argv[])
 			if (f) { fputs(fu.c_str(), f); fclose(f); }
 		} else {
 			fputs(fu.c_str(), stdout);
+		}
+	}
+	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/
+	 * lon/lat），仅以 --biorhythm 的 M D Y T 改写日期时间（与 --profto/--progto
+	 * 同款口径）。复用 outFile 追加落盘（若存在）。 */
+	if (biorhythm) {
+		ChartInput tc = ci;
+		tc.mon = atoi(pM); tc.day = atoi(pD); tc.yea = atoi(pY);
+		tc.tim = RParseSz(pT, pmTim);
+		std::wstring bw = GetBiorhythmMachineText(ci, tc);
+		std::string bu = w2u(bw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(bu.c_str(), f); fclose(f); }
+		} else {
+			fputs(bu.c_str(), stdout);
 		}
 	}
 	return 0;

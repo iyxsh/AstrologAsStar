@@ -27,44 +27,47 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "test", "golden")
 
-# id, 说明, -qb 8参, profto/progto 目标日期 [M D Y T]（None=跳过，历元边界防越界）
+# id, 说明, -qb 8参, profto/progto 目标日期 [M D Y T]（None=跳过，历元边界防越界）,
+#     biorhythm 目标日期 [M D Y T]（目标盘复用本命地点）
 SCENARIOS = [
     ("bj-1958-1204", "中国北京 1958-07-04 12:01 CST(+8)",
      ["-qb", "7", "4", "1958", "12:01", "0", "-8", "-116:23", "39:54"],
-     ["7", "4", "1988", "12:01"]),
+     ["7", "4", "1988", "12:01"], ["7", "4", "1988", "12:01"]),
     ("ny-2000-dst", "美国纽约 2000-06-15 12:00 EDT(-4) 夏令时",
      ["-qb", "6", "15", "2000", "12:00", "1", "+5", "74:00", "40:45"],
-     ["6", "15", "2030", "12:00"]),
+     ["6", "15", "2030", "12:00"], ["6", "15", "2030", "12:00"]),
     ("lon-1900", "英国格林尼治 1900-01-01 00:00 GMT(0)",
      ["-qb", "1", "1", "1900", "0:00", "0", "0", "0:00", "51:28"],
-     None),
+     None, ["1", "1", "1950", "0:00"]),
     ("lon-2100", "英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界)",
      ["-qb", "7", "4", "2100", "12:01", "0", "0", "0:00", "51:28"],
-     None),
+     None, ["7", "4", "2150", "12:01"]),
     ("syd-1999-dst", "澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时",
      ["-qb", "3", "1", "1999", "10:00", "1", "-10", "-151:13", "-33:52"],
-     ["3", "1", "2029", "10:00"]),
+     ["3", "1", "2029", "10:00"], ["3", "1", "2029", "10:00"]),
     ("arctic-2020", "北极圈内 2020-12-21 12:00 CET(+1) 高纬",
      ["-qb", "12", "21", "2020", "12:00", "0", "-1", "-15:00", "78:00"],
-     ["12", "21", "2050", "12:00"]),
+     ["12", "21", "2050", "12:00"], ["12", "21", "2050", "12:00"]),
     ("shanghai-1988", "中国上海 1988-08-08 08:08 CST(+8)",
      ["-qb", "8", "8", "1988", "8:08", "0", "-8", "-121:28", "31:14"],
-     ["8", "8", "2018", "8:08"]),
+     ["8", "8", "2018", "8:08"], ["8", "8", "2018", "8:08"]),
     ("la-1969-negzone", "美国洛杉矶 1969-07-20 20:17 PDT(-7) 夏令时 (阿波罗11号)",
      ["-qb", "7", "20", "1969", "20:17", "1", "+8", "118:15", "34:03"],
-     ["7", "20", "1999", "20:17"]),
+     ["7", "20", "1999", "20:17"], ["7", "20", "1999", "20:17"]),
 ]
 
 ASP_RE = re.compile(r"^\s*\d+:\s")
 MODES = ["aspects", "phours", "profto", "progto"]
 
 # 夜生场景（专供 firdaria 的 Al-Biruni / Bonatti 夜生变体覆盖；昼生场景已在 SCENARIOS）。
-# id, 说明, -qb 8 参
+# id, 说明, -qb 8 参, biorhythm 目标日期 [M D Y T]
 NIGHT_SCENARIOS = [
     ("bj-night-1958", "中国北京 1958-07-04 23:30 CST(+8) 夜生",
-     ["-qb", "7", "4", "1958", "23:30", "0", "-8", "-116:23", "39:54"]),
+     ["-qb", "7", "4", "1958", "23:30", "0", "-8", "-116:23", "39:54"],
+     ["7", "4", "1988", "23:30"]),
     ("la-night-1969", "美国洛杉矶 1969-07-20 20:17 PDT(-7) 夜生 (阿波罗11号)",
-     ["-qb", "7", "20", "1969", "20:17", "1", "+8", "118:15", "34:03"]),
+     ["-qb", "7", "20", "1969", "20:17", "1", "+8", "118:15", "34:03"],
+     ["7", "20", "1999", "20:17"]),
 ]
 
 
@@ -126,7 +129,7 @@ def main():
     exe = find_exe(sys.argv[1] if len(sys.argv) > 1 else None)
     print("CLI: %s" % exe)
     n = 0
-    for sid, desc, qb, target in SCENARIOS:
+    for sid, desc, qb, target, bio in SCENARIOS:
         # aspects
         body = norm(slice_aspects(run(exe, qb + ["--aspects"])))
         write(sid, "aspects", desc, qb + ["--aspects"], body); n += 1
@@ -144,12 +147,17 @@ def main():
         # firdaria（自动昼夜，昼夜 sect 由出生时刻决定）
         body = norm(slice_from(run(exe, qb + ["--firdaria"]), "@0603"))
         write(sid, "firdaria", desc, qb + ["--firdaria"], body); n += 1
-    # 夜生场景：firdaria（Al-Biruni 夜生）+ firdaria-bonatti 两种变体
-    for sid, desc, qb in NIGHT_SCENARIOS:
+        # biorhythm（@0604，目标盘复用本命地点）
+        body = norm(slice_from(run(exe, qb + ["--biorhythm"] + bio), "@0604"))
+        write(sid, "biorhythm", desc, qb + ["--biorhythm"] + bio, body); n += 1
+    # 夜生场景：firdaria（Al-Biruni 夜生）+ firdaria-bonatti 两种变体 + biorhythm
+    for sid, desc, qb, bio in NIGHT_SCENARIOS:
         body = norm(slice_from(run(exe, qb + ["--firdaria"]), "@0603"))
         write(sid, "firdaria", desc, qb + ["--firdaria"], body); n += 1
         body = norm(slice_from(run(exe, qb + ["--firdaria-bonatti"]), "@0603"))
         write(sid, "firdaria-bonatti", desc, qb + ["--firdaria-bonatti"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--biorhythm"] + bio), "@0604"))
+        write(sid, "biorhythm", desc, qb + ["--biorhythm"] + bio, body); n += 1
     print("done: %d fixtures written to %s" % (n, OUT))
 
 

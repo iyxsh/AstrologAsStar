@@ -173,6 +173,16 @@ ASTROLOG32_API std::string  GetProfectionJSON(const ChartInput& natal,
  * -os 不落盘，且无文本金样可对拍；CLI -YY34 双位数开关不可达只能走 oracle）。 */
 ASTROLOG32_API std::wstring GetFirdariaMachineText(const ChartInput& natal, int variant = 0);
 ASTROLOG32_API std::string  GetFirdariaJSON(const ChartInput& natal, int variant = 0);
+/* P0/Biorhythm — 生物节律（对齐 golden astrolog.cpp:3494 RBiorhythm + :748
+ * brPhy/brEmo/brInt + :43420 DisplayBiorhythm）。机器文本 @0604 + JSON。
+ * 计算：value(cycle) = sin(2π·d/cycle)·100（d=整数存活天数，center=round(目标−出生)，
+ * 默认窗口 ±7 天）；三周期 生理=23 情绪=28 智力=33。
+ * 验证走 unit_biorhythm 的「标准正弦公式」oracle（原版生物节律为图形渲染、-os 不落盘，
+ * 且无文本金样可对拍；CLI -Yb/gBiorhythm=14 开关不可达只能走 oracle）。 */
+ASTROLOG32_API std::wstring GetBiorhythmMachineText(const ChartInput& natal,
+	const ChartInput& target, int window = 7);
+ASTROLOG32_API std::string  GetBiorhythmJSON(const ChartInput& natal,
+	const ChartInput& target, int window = 7);
 /* P2/轴3 — 原版 -a 相位表机器行（ChartAspect 同装配，字符串版）。
  * 前置：调用方需已 cast 盘并 FCreateGrid(false) 填充全局 grid（同 --grands 路径）。
  * 每行 `<rank>: <obj1>(sign1) <ASP> (sign2)<obj2> | <orb>°<mm>' <app> | <power> |`

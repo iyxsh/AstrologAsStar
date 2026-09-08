@@ -327,6 +327,14 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_firdaria COMMAND astrolog32_unit_firdaria)
 
+# P0 生物节律 Biorhythm 单测（oracle：标准正弦公式 + 奇偶对称 + 窗口语义）
+add_executable(astrolog32_unit_biorhythm test/unit/unit_biorhythm.cpp)
+target_link_libraries(astrolog32_unit_biorhythm astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_biorhythm PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_biorhythm COMMAND astrolog32_unit_biorhythm)
+
 # 金样对拍：运行 astrolog32-cli → 与 test/golden/*.golden.txt 逐字段 diff
 # （需要 Python3 解释器；未找到时跳过注册，可手动跑 test/verify_cli.py）
 find_package(Python3 COMPONENTS Interpreter)

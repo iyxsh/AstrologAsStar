@@ -68,6 +68,9 @@ FIR_P_RE = re.compile(
     r"^P\s+(\d+)\s+planet=(\w+)\s+years=(\d+)\s+"
     r"start=(\d+)\.(\d+)\.(\d+)\s+end=(\d+)\.(\d+)\.(\d+)")
 FIR_S_RE = re.compile(r"^S\s+(\d+)\s+planet=(\w+)\s+start=(\d+)\.(\d+)\.(\d+)")
+# biorhythm: "-7  +73.4  -12.3  +45.6"  (offset, physical, emotional, intellectual)
+BIO_RE = re.compile(
+    r"^([+-]?\d+)\s+([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)\s*$")
 
 
 def find_exe(explicit):
@@ -193,9 +196,27 @@ def parse_firdaria(text):
     return entries
 
 
+def parse_biorhythm(text):
+    """Return list of (offset, physical, emotional, intellectual) per @0604 row."""
+    rows = []
+    for ln in text.splitlines():
+        ln = ln.rstrip()
+        if ln.startswith(_META_MARKERS):
+            continue  # fixture 元数据标记不属于模式段
+        if ln.startswith("#"):
+            continue  # @0604 块内注释跳过
+        m = BIO_RE.match(ln)
+        if m:
+            rows.append((int(m.group(1)), float(m.group(2)),
+                         float(m.group(3)), float(m.group(4))))
+    return rows
+
+
 def detect_mode(text, declared):
     if declared:
         return declared
+    if "@0604" in text:
+        return "biorhythm"
     if "@0603" in text:
         return "firdaria"
     if "@0602" in text:
@@ -334,10 +355,29 @@ def cmp_firdaria(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+def cmp_biorhythm(gtext, ctext):
+    gr, cr = parse_biorhythm(gtext), parse_biorhythm(ctext)
+    problems = []
+    if len(gr) != len(cr):
+        problems.append("biorhythm row count: golden=%d cli=%d" % (len(gr), len(cr)))
+        return False, problems, 0.0, 0
+    for (go, gp, ge, gi), (co, cp, ce, ci) in zip(gr, cr):
+        if go != co:
+            problems.append("biorhythm offset mismatch: golden=%d cli=%d" % (go, co))
+        if abs(gp - cp) > 0.05:
+            problems.append("biorhythm physical@%d: golden=%.1f cli=%.1f" % (go, gp, cp))
+        if abs(ge - ce) > 0.05:
+            problems.append("biorhythm emotional@%d: golden=%.1f cli=%.1f" % (go, ge, ce))
+        if abs(gi - ci) > 0.05:
+            problems.append("biorhythm intellectual@%d: golden=%.1f cli=%.1f" % (go, gi, ci))
+    return not problems, problems, 0.0, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto,
-       "firdaria": cmp_firdaria, "firdaria-bonatti": cmp_firdaria}
+       "firdaria": cmp_firdaria, "firdaria-bonatti": cmp_firdaria,
+       "biorhythm": cmp_biorhythm}
 
 # fixture 元数据标记（位于模式段之前），解析时跳过
 _META_MARKERS = ("# golden:", "# mode:", "# cmd:")

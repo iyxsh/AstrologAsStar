@@ -743,7 +743,7 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 | P3-B | 小限 Profection        | 需移植      | 低   | ✅ **[x] 完成**（2026-09-08） | 年主星 = natal ASC 进位 sign 之主星 + 每年 30° 落座断言 |
 | P3-C | 十年主星 Decennial       | 需移植      | 低-中 | 3             | chaldean 序 10 年轮转           |
 | P3-D | 法达 Firdaria          | 需移植      | 中   | 4（头条特性）       | 日/夜盘 7 周期 + 子周期对拍           | ✅ **[x] 完成**（2026-09-08） |
-| P3-E | 生物节律 Biorhythm       | 需移植（纯正弦） | 低   | 5             | 物/情/智三曲线解析式                 |
+| P3-E | 生物节律 Biorhythm       | 需移植（纯正弦） | 低   | 5             | 物/情/智三曲线解析式                 | ✅ **[x] 完成**（2026-09-08） |
 | P3-F | 日历/月历/星历表 listing    | 需移植      | 中   | 6             | 区间逐日/逐月位置表                  |
 | P3-G | 黄道释放 ZodRel          | 需移植（多层级） | 高   | 末切            | Valens 释放层级（最难）             |
 
@@ -799,6 +799,18 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - 构建：ctest 相关 5/5 全通过（`unit_firdaria` + `golden_diff` 104/104 + `unit_domain`/`unit_profection`/`unit_planetary_hours`）。
 - **勿强求文本对拍**：与 P3-A/P3-B 同理，原版法达表为 GDI 渲染、`-os` 不落盘，正确性由 oracle 单测兜底。
 - 实测：北京 1958-07-04 12:01 → 25 岁(1983) offs=29.995°、ASC 白羊 14.9° → 金牛 14.9°，年主星 **Venus**（金牛守护），月限 12 步各 2.5°。
+
+**P3-E 生物节律 Biorhythm — ✅ 完成（2026-09-08）**
+- 实现：`core/biorhythm.{h,cpp}` 新模块，**忠实移植** golden `astrolog.cpp:3494 RBiorhythm` + `:748 brPhy/brEmo/brInt` + `:43420 DisplayBiorhythm` 循环。
+  - 三套标准周期：生理 Physical=23 / 情绪 Emotional=28 / 智力 Intellectual=33 天。
+  - `value(day) = sin(2π·day/cycle)·100`（day = 整数存活天数，与原版 `RBiorhythm(is.JD,k)` 同；原版 `is.JD = floor(daysAlive+0.5)` 取整 → 中心日 = round(JD_target − JD_birth)）。
+  - 窗口：默认 ±7 天（golden `BIODAYS=14` → `nBioday/2=7`），输出 15 行 offset ∈ [−7,+7]。
+- API：`astrolog_lib.h` 新增 `GetBiorhythmMachineText()` / `GetBiorhythmJSON()`（`@0604` + JSON）；参数为 `(natal, target, window=7)`（目标盘复用本命地点）。
+- CLI：`cli/main.cpp` 新增 `--biorhythm M D Y T`（目标日期，地点沿用本命 dst/zon/lon/lat），追加落盘或 stdout。
+- 验收：**双位数 `-Yb`/`gBiorhythm=14` 开关不可达 → 无文本金样**，走「标准正弦公式」oracle 单测 `unit_biorhythm.cpp`（ctest 注册）：① 三周期常数（23/28/33，golden brPhy/brEmo/brInt）；② 标准公式 `sin(2π·day/cycle)·100` 独立参考实现一致性；③ 中心日 = round(JD差)、窗口 15 行、offset 单调；④ 奇偶/对称 `value(-d)=-value(d)`、半周期归零、1/4 周期 ±100% 峰值；⑤ 边界锚（target=本命→全 0%；本命+1天→三读数独立可算）；⑥ `@0604` 格式（15 行、首行 offset=-7、值可公式复算）。
+- golden 网：+10 biorhythm fixture（8 昼生场景 + 2 夜生场景），`verify_cli.py` 扩 `biorhythm` 解析器（1 位小数容差 0.05）；**golden 114/114 通过**。
+- 构建：ctest **20/20 全通过**（`unit_biorhythm` + `golden_diff` 114/114 + 其余 unit_* oracle）。
+- **勿强求文本对拍**：原版生物节律为 GDI/图形渲染、`-os` 不落盘，正确性由 oracle 单测兜底（与 P3-A/P3-B/P3-D 同理）。
 
 **P3-C 十年主星 Decennial — 🔍 侦察结论（2026-09-08，未开工，发现与计划假设不符）**
 - 入口 `ChartDecennials()`（`astrolog.cpp:39750`）+ 计算体 `class Decennial`（`newChart.h:22608`）。
