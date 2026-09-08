@@ -16,9 +16,13 @@
 # ============================================================
 set -euo pipefail
 
-# GitLab Container Registry 命名空间（外部 registry 跑在 n8n VM :5000，分离节点部署）。
-# 全小写 iyxsh/astrologasstar（Docker registry 仓库名强制小写；GitLab 项目路由大小写不敏感，
-# iyxsh/astrologasstar 解析到 iyxsh/AstrologAsStar 项目，JWT auth 照常通过）。
+# GitLab Container Registry 命名空间（本机拓扑：外部 registry 跑在 n8n VM :5000，分离节点部署；
+# 全小写 iyxsh/astrologasstar —— Docker registry 仓库名强制小写，GitLab 路由大小写不敏感照常解析）。
+# 一致性约定：推送到的命名空间必须等于目标 GitLab 项目上 .gitlab-ci.yml 全局变量
+# BUILDER_REGISTRY 的展开值（其默认 = $CI_REGISTRY_IMAGE = 实例 registry + 项目小写路径；
+# 本机注入值恰为下方默认 REGISTRY_NS）。换 GitLab/项目时：设 REGISTRY_NS=<host>/<ns>/<项目小写>
+# 推送镜像到该实例，CI 即零改动可跑；若 CI 侧想用独立外部 registry，则在项目变量
+# BUILDER_REGISTRY 覆盖并保持两边一致。
 REGISTRY_NS="${REGISTRY_NS:-192.168.56.11:5000/iyxsh/astrologasstar}"
 PUSH_REGISTRY="${PUSH_REGISTRY:-1}"
 

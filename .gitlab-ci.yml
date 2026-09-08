@@ -58,12 +58,27 @@ variables:
   # SWE 为 git submodule（astroproject/swe/swisseph），job 前必须拉取
   GIT_SUBMODULE_STRATEGY: recursive
 
+  # ---- 环境适配点（把本文件拿到其它 GitLab / runner 前必读）----
+  # ① BUILDER_REGISTRY —— builder 工具链镜像仓库基址。
+  #    默认 = $CI_REGISTRY_IMAGE（GitLab 预定义变量：本实例 Container Registry + 本项目路径，
+  #    GitLab 注入时自动转小写）→ 任意启用了 Container Registry 的实例/项目零改动即可跑；
+  #    实例未启用 Registry / 用外部 registry 时，在项目 Settings → CI/CD → Variables
+  #    设 BUILDER_REGISTRY=<host:port>/<ns>/<project小写> 覆盖（无需改本文件）。
+  # ② RUNNER_TAG —— job 统一选用的 runner tag（见 default.tags）。新平台无同名 tag
+  #    runner 时，设项目变量 RUNNER_TAG 覆盖，或删 default.tags 段让 job 落任意可跑 runner。
+  BUILDER_REGISTRY: "$CI_REGISTRY_IMAGE"
+  RUNNER_TAG: "docker"
+
 # ==== 本平台适配：单一共享 docker runner ====
 # 原设计依赖「每台环境机一个 runner」+ 在真实 OS 上 sudo 装依赖。
 # 本平台宿主机仅 16GB，无法同时跑多台环境机，故改为：
 #   一台 docker runner + 镜像提供构建环境，dev/test/prod 由分支规则区分。
 default:
   image: gcc:12
+  # 统一 runner 选择：所有 job 的 tags 收敛于此单点（job 级不再重复写 tags；
+  # tags 支持变量展开，GitLab >= 14.1；本实例 19.2.4 ✓）
+  tags:
+    - $RUNNER_TAG
   before_script:
     - |
       # 尽力而为的依赖安装：
@@ -384,8 +399,6 @@ gene_mrdesc:
     - chmod +x "$PROJECT_DIR/scripts/generate_mr_description.sh"
     - chmod +x "$PROJECT_DIR/scripts/add_mr_note.sh"
     - /usr/local/bin/bash "$PROJECT_DIR/scripts/generate_mr_description.sh"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   variables:
@@ -407,8 +420,6 @@ add_mr_note:
     - 'echo "Extracted MR IID: $MR_IID"'
     - chmod +x "$PROJECT_DIR/scripts/add_mr_note.sh"
     - bash "$PROJECT_DIR/scripts/add_mr_note.sh" "$MR_IID"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/
@@ -427,7 +438,7 @@ build_dev_ubuntu_22_04:
     PLATFORM: "ubuntu-22.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "22.04"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-ubuntu-22.04"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -438,8 +449,6 @@ build_dev_ubuntu_22_04:
     TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
     DO_STRIP: "no"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -451,7 +460,7 @@ build_dev_ubuntu_24_04:
     PLATFORM: "ubuntu-24.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "24.04"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-24.04"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-ubuntu-24.04"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -462,8 +471,6 @@ build_dev_ubuntu_24_04:
     TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
     DO_STRIP: "no"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -475,7 +482,7 @@ build_dev_debian_12:
     PLATFORM: "debian-12"
     OS_NAME: "Debian"
     OS_VERSION: "12"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-debian-12"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-debian-12"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -486,8 +493,6 @@ build_dev_debian_12:
     TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
     DO_STRIP: "no"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -499,7 +504,7 @@ build_dev_alpine_3_20:
     PLATFORM: "alpine-3.20"
     OS_NAME: "Alpine"
     OS_VERSION: "3.20"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-alpine-3.20"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-alpine-3.20"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -510,8 +515,6 @@ build_dev_alpine_3_20:
     TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
     DO_STRIP: "no"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -523,7 +526,7 @@ build_dev_rockylinux_9:
     PLATFORM: "rockylinux-9"
     OS_NAME: "Rocky Linux"
     OS_VERSION: "9"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-rockylinux-9"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-rockylinux-9"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -534,8 +537,6 @@ build_dev_rockylinux_9:
     TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
     DO_STRIP: "no"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -547,7 +548,7 @@ build_dev_fedora_40:
     PLATFORM: "fedora-40"
     OS_NAME: "Fedora"
     OS_VERSION: "40"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-fedora-40"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-fedora-40"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -558,8 +559,6 @@ build_dev_fedora_40:
     TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
     DO_STRIP: "no"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -571,7 +570,7 @@ build_dev_windows:
     PLATFORM: "windows"
     OS_NAME: "Windows"
     OS_VERSION: "10"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-windows"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-windows"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -582,8 +581,6 @@ build_dev_windows:
     TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
     DO_STRIP: "no"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -595,7 +592,7 @@ build_dev_android:
     PLATFORM: "android"
     OS_NAME: "Android"
     OS_VERSION: "API24"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-android"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-android"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "aarch64"
@@ -606,8 +603,6 @@ build_dev_android:
     TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
     DO_STRIP: "no"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -619,7 +614,7 @@ build_test_ubuntu_22_04:
     PLATFORM: "ubuntu-22.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "22.04"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-ubuntu-22.04"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -630,8 +625,6 @@ build_test_ubuntu_22_04:
     TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
     DO_STRIP: "no"
     COVERAGE: "yes"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -643,7 +636,7 @@ build_test_ubuntu_24_04:
     PLATFORM: "ubuntu-24.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "24.04"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-24.04"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-ubuntu-24.04"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -654,8 +647,6 @@ build_test_ubuntu_24_04:
     TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
     DO_STRIP: "no"
     COVERAGE: "yes"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -667,7 +658,7 @@ build_test_debian_12:
     PLATFORM: "debian-12"
     OS_NAME: "Debian"
     OS_VERSION: "12"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-debian-12"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-debian-12"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -678,8 +669,6 @@ build_test_debian_12:
     TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
     DO_STRIP: "no"
     COVERAGE: "yes"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -691,7 +680,7 @@ build_test_alpine_3_20:
     PLATFORM: "alpine-3.20"
     OS_NAME: "Alpine"
     OS_VERSION: "3.20"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-alpine-3.20"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-alpine-3.20"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -702,8 +691,6 @@ build_test_alpine_3_20:
     TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
     DO_STRIP: "no"
     COVERAGE: "yes"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -715,7 +702,7 @@ build_test_rockylinux_9:
     PLATFORM: "rockylinux-9"
     OS_NAME: "Rocky Linux"
     OS_VERSION: "9"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-rockylinux-9"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-rockylinux-9"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -726,8 +713,6 @@ build_test_rockylinux_9:
     TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
     DO_STRIP: "no"
     COVERAGE: "yes"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -739,7 +724,7 @@ build_test_fedora_40:
     PLATFORM: "fedora-40"
     OS_NAME: "Fedora"
     OS_VERSION: "40"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-fedora-40"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-fedora-40"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -750,8 +735,6 @@ build_test_fedora_40:
     TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
     DO_STRIP: "no"
     COVERAGE: "yes"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -763,7 +746,7 @@ build_test_windows:
     PLATFORM: "windows"
     OS_NAME: "Windows"
     OS_VERSION: "10"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-windows"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-windows"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -774,8 +757,6 @@ build_test_windows:
     TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
     DO_STRIP: "no"
     COVERAGE: "yes"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -787,7 +768,7 @@ build_test_android:
     PLATFORM: "android"
     OS_NAME: "Android"
     OS_VERSION: "API24"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-android"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-android"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "aarch64"
@@ -798,8 +779,6 @@ build_test_android:
     TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
     DO_STRIP: "no"
     COVERAGE: "yes"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -811,7 +790,7 @@ build_prod_ubuntu_22_04:
     PLATFORM: "ubuntu-22.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "22.04"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-ubuntu-22.04"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -822,8 +801,6 @@ build_prod_ubuntu_22_04:
     TIER_CFLAGS: "-O3 -DNDEBUG"
     DO_STRIP: "yes"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -836,7 +813,7 @@ build_prod_ubuntu_24_04:
     PLATFORM: "ubuntu-24.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "24.04"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-24.04"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-ubuntu-24.04"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -847,8 +824,6 @@ build_prod_ubuntu_24_04:
     TIER_CFLAGS: "-O3 -DNDEBUG"
     DO_STRIP: "yes"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -861,7 +836,7 @@ build_prod_debian_12:
     PLATFORM: "debian-12"
     OS_NAME: "Debian"
     OS_VERSION: "12"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-debian-12"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-debian-12"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -872,8 +847,6 @@ build_prod_debian_12:
     TIER_CFLAGS: "-O3 -DNDEBUG"
     DO_STRIP: "yes"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -886,7 +859,7 @@ build_prod_alpine_3_20:
     PLATFORM: "alpine-3.20"
     OS_NAME: "Alpine"
     OS_VERSION: "3.20"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-alpine-3.20"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-alpine-3.20"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -897,8 +870,6 @@ build_prod_alpine_3_20:
     TIER_CFLAGS: "-O3 -DNDEBUG"
     DO_STRIP: "yes"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -911,7 +882,7 @@ build_prod_rockylinux_9:
     PLATFORM: "rockylinux-9"
     OS_NAME: "Rocky Linux"
     OS_VERSION: "9"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-rockylinux-9"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-rockylinux-9"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -922,8 +893,6 @@ build_prod_rockylinux_9:
     TIER_CFLAGS: "-O3 -DNDEBUG"
     DO_STRIP: "yes"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -936,7 +905,7 @@ build_prod_fedora_40:
     PLATFORM: "fedora-40"
     OS_NAME: "Fedora"
     OS_VERSION: "40"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-fedora-40"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-fedora-40"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -947,8 +916,6 @@ build_prod_fedora_40:
     TIER_CFLAGS: "-O3 -DNDEBUG"
     DO_STRIP: "yes"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -961,7 +928,7 @@ build_prod_windows:
     PLATFORM: "windows"
     OS_NAME: "Windows"
     OS_VERSION: "10"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-windows"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-windows"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -972,8 +939,6 @@ build_prod_windows:
     TIER_CFLAGS: "-O3 -DNDEBUG"
     DO_STRIP: "yes"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -986,7 +951,7 @@ build_prod_android:
     PLATFORM: "android"
     OS_NAME: "Android"
     OS_VERSION: "API24"
-    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-android"
+    BUILD_IMAGE: "${BUILDER_REGISTRY}/builder-android"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "aarch64"
@@ -997,8 +962,6 @@ build_prod_android:
     TIER_CFLAGS: "-O3 -DNDEBUG"
     DO_STRIP: "yes"
     COVERAGE: "no"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1019,8 +982,6 @@ verify_dev_ubuntu_22_04:
   needs:
     - job: build_dev_ubuntu_22_04
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1035,8 +996,6 @@ verify_dev_ubuntu_24_04:
   needs:
     - job: build_dev_ubuntu_24_04
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1051,8 +1010,6 @@ verify_dev_debian_12:
   needs:
     - job: build_dev_debian_12
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1067,8 +1024,6 @@ verify_dev_alpine_3_20:
   needs:
     - job: build_dev_alpine_3_20
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1083,8 +1038,6 @@ verify_dev_rockylinux_9:
   needs:
     - job: build_dev_rockylinux_9
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1099,8 +1052,6 @@ verify_dev_fedora_40:
   needs:
     - job: build_dev_fedora_40
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1115,8 +1066,6 @@ verify_dev_windows:
   needs:
     - job: build_dev_windows
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1131,8 +1080,6 @@ verify_dev_android:
   needs:
     - job: build_dev_android
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1147,8 +1094,6 @@ verify_test_ubuntu_22_04:
   needs:
     - job: build_test_ubuntu_22_04
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1163,8 +1108,6 @@ verify_test_ubuntu_24_04:
   needs:
     - job: build_test_ubuntu_24_04
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1179,8 +1122,6 @@ verify_test_debian_12:
   needs:
     - job: build_test_debian_12
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1195,8 +1136,6 @@ verify_test_alpine_3_20:
   needs:
     - job: build_test_alpine_3_20
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1211,8 +1150,6 @@ verify_test_rockylinux_9:
   needs:
     - job: build_test_rockylinux_9
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1227,8 +1164,6 @@ verify_test_fedora_40:
   needs:
     - job: build_test_fedora_40
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1243,8 +1178,6 @@ verify_test_windows:
   needs:
     - job: build_test_windows
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1259,8 +1192,6 @@ verify_test_android:
   needs:
     - job: build_test_android
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1275,8 +1206,6 @@ verify_prod_ubuntu_22_04:
   needs:
     - job: build_prod_ubuntu_22_04
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1292,8 +1221,6 @@ verify_prod_ubuntu_24_04:
   needs:
     - job: build_prod_ubuntu_24_04
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1309,8 +1236,6 @@ verify_prod_debian_12:
   needs:
     - job: build_prod_debian_12
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1326,8 +1251,6 @@ verify_prod_alpine_3_20:
   needs:
     - job: build_prod_alpine_3_20
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1343,8 +1266,6 @@ verify_prod_rockylinux_9:
   needs:
     - job: build_prod_rockylinux_9
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1360,8 +1281,6 @@ verify_prod_fedora_40:
   needs:
     - job: build_prod_fedora_40
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1377,8 +1296,6 @@ verify_prod_windows:
   needs:
     - job: build_prod_windows
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1394,8 +1311,6 @@ verify_prod_android:
   needs:
     - job: build_prod_android
       artifacts: true
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1408,12 +1323,10 @@ verify_prod_android:
 
 golden_diff_dev:
   stage: verify
-  image: 192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04
+  image: ${BUILDER_REGISTRY}/builder-ubuntu-22.04
   needs: []
   variables:
     TIER: "dev"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
@@ -1431,12 +1344,10 @@ golden_diff_dev:
 
 golden_diff_test:
   stage: verify
-  image: 192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04
+  image: ${BUILDER_REGISTRY}/builder-ubuntu-22.04
   needs: []
   variables:
     TIER: "test"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
@@ -1454,12 +1365,10 @@ golden_diff_test:
 
 golden_diff_prod:
   stage: verify
-  image: 192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04
+  image: ${BUILDER_REGISTRY}/builder-ubuntu-22.04
   needs: []
   variables:
     TIER: "prod"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1495,8 +1404,6 @@ deploy_to_dev_ubuntu_22_04:
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
@@ -1514,8 +1421,6 @@ deploy_to_dev_ubuntu_24_04:
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
@@ -1533,8 +1438,6 @@ deploy_to_dev_debian_12:
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
@@ -1552,8 +1455,6 @@ deploy_to_dev_alpine_3_20:
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
@@ -1571,8 +1472,6 @@ deploy_to_dev_rockylinux_9:
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
@@ -1590,8 +1489,6 @@ deploy_to_dev_fedora_40:
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
@@ -1609,8 +1506,6 @@ deploy_to_dev_windows:
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
@@ -1628,8 +1523,6 @@ deploy_to_dev_android:
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "aarch64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
@@ -1647,8 +1540,6 @@ deploy_to_test_ubuntu_22_04:
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
@@ -1666,8 +1557,6 @@ deploy_to_test_ubuntu_24_04:
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
@@ -1685,8 +1574,6 @@ deploy_to_test_debian_12:
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
@@ -1704,8 +1591,6 @@ deploy_to_test_alpine_3_20:
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
@@ -1723,8 +1608,6 @@ deploy_to_test_rockylinux_9:
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
@@ -1742,8 +1625,6 @@ deploy_to_test_fedora_40:
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
@@ -1761,8 +1642,6 @@ deploy_to_test_windows:
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
@@ -1780,8 +1659,6 @@ deploy_to_test_android:
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "aarch64"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
@@ -1799,8 +1676,6 @@ deploy_to_prod_ubuntu_22_04:
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1819,8 +1694,6 @@ deploy_to_prod_ubuntu_24_04:
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1839,8 +1712,6 @@ deploy_to_prod_debian_12:
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1859,8 +1730,6 @@ deploy_to_prod_alpine_3_20:
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1879,8 +1748,6 @@ deploy_to_prod_rockylinux_9:
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1899,8 +1766,6 @@ deploy_to_prod_fedora_40:
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1919,8 +1784,6 @@ deploy_to_prod_windows:
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1939,8 +1802,6 @@ deploy_to_prod_android:
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "aarch64"
-  tags:
-    - docker
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
@@ -1954,8 +1815,6 @@ create_release:
   stage: release
   rules:
     - if: $CI_COMMIT_TAG
-  tags:
-    - docker
   before_script:
     - |
       # 注意：CI_COMMIT_TAG 已含 v 前缀(如 v0.1.0)，不要再加 v
@@ -2058,8 +1917,6 @@ sync_release_atomgit:
   stage: release
   rules:
     - if: $CI_COMMIT_TAG
-  tags:
-    - docker
   image: alpine:3.20
   before_script:
     - apk add --no-cache curl jq
@@ -2099,8 +1956,6 @@ sync_release_atomgit:
 
 publish_package_ubuntu_22_04:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "ubuntu-22.04"
@@ -2135,8 +1990,6 @@ publish_package_ubuntu_22_04:
 
 publish_package_ubuntu_24_04:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "ubuntu-24.04"
@@ -2171,8 +2024,6 @@ publish_package_ubuntu_24_04:
 
 publish_package_debian_12:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "debian-12"
@@ -2207,8 +2058,6 @@ publish_package_debian_12:
 
 publish_package_alpine_3_20:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "alpine-3.20"
@@ -2243,8 +2092,6 @@ publish_package_alpine_3_20:
 
 publish_package_rockylinux_9:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "rockylinux-9"
@@ -2279,8 +2126,6 @@ publish_package_rockylinux_9:
 
 publish_package_fedora_40:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "fedora-40"
@@ -2315,8 +2160,6 @@ publish_package_fedora_40:
 
 publish_package_windows:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "windows"
@@ -2351,8 +2194,6 @@ publish_package_windows:
 
 publish_package_android:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "android"

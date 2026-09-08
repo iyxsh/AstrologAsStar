@@ -41,11 +41,25 @@ Registry 版本 = {tier 友好名}-{short_sha}（dev=development / test=testing 
 import io, os, sys
 
 # ============================================================
-# GitLab Container Registry（外部 registry 跑在 n8n VM，分离节点部署）
-# builder 工具链镜像统一推到此命名空间下；命名空间必须与真实 GitLab 项目路径一致
-# （iyxsh/astrologasstar，全小写——Docker registry 仓库名强制小写；GitLab 项目路由对大小写不
-#  敏感，iyxsh/astrologasstar 会解析到 iyxsh/AstrologAsStar 项目，JWT auth 照常通过）。
-BUILDER_REGISTRY_NS = "192.168.56.11:5000/iyxsh/astrologasstar"
+# ============================================================
+# builder 工具链镜像仓库 —— 环境无关（可移植）设计（2026-09-08 改造）
+# ------------------------------------------------------------
+# 镜像名统一引用 .gitlab-ci.yml 全局变量 ${BUILDER_REGISTRY}（见 HEADER variables 段）：
+#   默认值 = $CI_REGISTRY_IMAGE —— GitLab 预定义变量，指向「本实例本项目」的 Container
+#   Registry 路径，且 GitLab 注入时已将项目路径自动转小写（本机 19.2.4 源码实证：
+#   project.rb container_registry_url = "#{host_port}/#{full_path.downcase}"）。因此：
+#   - 在任意启用了 Container Registry 的 GitLab 实例/项目（含本机 gitlab.local 的「外部
+#     registry 分离节点」拓扑：gitlab.yml registry.host/port = 192.168.56.11:5000，注入值恰为
+#     该地址 + iyxsh/astrologasstar），本文件无需任何修改即可直接跑；
+#   - 镜像物理不存在时（新环境未推 builder-*），用 scripts/build-builder-images.sh
+#     （REGISTRY_NS 参数化，见脚本头注释）推送一次即可；
+#   - 实例/项目未启用 Container Registry、或想改用独立外部 registry 时，在项目
+#     Settings → CI/CD → Variables 设 BUILDER_REGISTRY=<host:port>/<ns>/<project 小写>
+#     即可覆盖默认值 —— 全程无需改本文件。
+# 旧版硬编码 "192.168.56.11:5000/iyxsh/astrologasstar"（本机 n8n 外部 registry 全限定名）
+# 已废弃：那是「本平台适配」，不是「项目配置」，写进 yml 会让仓库在其他 GitLab 上不可用。
+# ============================================================
+BUILDER_REGISTRY_NS = None  # 已废弃：镜像命名空间改由 yml 全局变量 BUILDER_REGISTRY 提供
 
 # ============================================================
 # 平台矩阵（新增平台只需在此加一行，重新生成即可）
@@ -60,19 +74,18 @@ BUILDER_REGISTRY_NS = "192.168.56.11:5000/iyxsh/astrologasstar"
 # ============================================================
 PLATFORMS = [
     # 原生 Linux 系（docker 镜像直接构建）
-    # image = 预构建工具链镜像，全限定名指向 GitLab Container Registry（命名空间见 BUILDER_REGISTRY_NS，
-    #         全小写 iyxsh/astrologasstar，GitLab 路由大小写不敏感可解析到项目，JWT auth 通过）。
-    #         runner pull_policy=if-not-present 命中本地则直用，否则从 Registry 拉取（可复现/可移植）。
-    #         先命中本地同名镜像，缺失时从 registry 拉取，省去每 job ~400s 现场装工具链且可复现/可移植。
-    dict(id="ubuntu-22.04", image=BUILDER_REGISTRY_NS+"/builder-ubuntu-22.04",     pkg="apt", os="Ubuntu",      ver="22.04", lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="ubuntu-24.04", image=BUILDER_REGISTRY_NS+"/builder-ubuntu-24.04",     pkg="apt", os="Ubuntu",      ver="24.04", lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="debian-12",    image=BUILDER_REGISTRY_NS+"/builder-debian-12",        pkg="apt", os="Debian",      ver="12",    lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="alpine-3.20",  image=BUILDER_REGISTRY_NS+"/builder-alpine-3.20",      pkg="apk", os="Alpine",      ver="3.20",  lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="rockylinux-9", image=BUILDER_REGISTRY_NS+"/builder-rockylinux-9",     pkg="dnf", os="Rocky Linux", ver="9",     lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="fedora-40",    image=BUILDER_REGISTRY_NS+"/builder-fedora-40",        pkg="dnf", os="Fedora",      ver="40",    lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    # image = ${BUILDER_REGISTRY}/builder-<id>（仓库基址由 yml 全局变量提供，默认 $CI_REGISTRY_IMAGE；
+    #         环境无关设计见上方 BUILDER_REGISTRY_NS 处的说明注释）。runner pull_policy=if-not-present
+    #         命中本地则直用，否则从 Registry 拉取（可复现/可移植，省去每 job ~400s 现场装工具链）。
+    dict(id="ubuntu-22.04", image="${BUILDER_REGISTRY}/builder-ubuntu-22.04",     pkg="apt", os="Ubuntu",      ver="22.04", lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="ubuntu-24.04", image="${BUILDER_REGISTRY}/builder-ubuntu-24.04",     pkg="apt", os="Ubuntu",      ver="24.04", lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="debian-12",    image="${BUILDER_REGISTRY}/builder-debian-12",        pkg="apt", os="Debian",      ver="12",    lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="alpine-3.20",  image="${BUILDER_REGISTRY}/builder-alpine-3.20",      pkg="apk", os="Alpine",      ver="3.20",  lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="rockylinux-9", image="${BUILDER_REGISTRY}/builder-rockylinux-9",     pkg="dnf", os="Rocky Linux", ver="9",     lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="fedora-40",    image="${BUILDER_REGISTRY}/builder-fedora-40",        pkg="dnf", os="Fedora",      ver="40",    lib_dir="linux",   libc="",         arch="x86_64", cross=""),
     # 交叉编译目标（在现有 docker runner 内构建，无需额外 OS runner）
-    dict(id="windows",      image=BUILDER_REGISTRY_NS+"/builder-windows",          pkg="apt", os="Windows",     ver="10",    lib_dir="windows", libc="mingw-w64", arch="x86_64", cross="mingw"),
-    dict(id="android",      image=BUILDER_REGISTRY_NS+"/builder-android",         pkg="apt", os="Android",     ver="API24", lib_dir="android", libc="bionic",    arch="aarch64", cross="android"),
+    dict(id="windows",      image="${BUILDER_REGISTRY}/builder-windows",          pkg="apt", os="Windows",     ver="10",    lib_dir="windows", libc="mingw-w64", arch="x86_64", cross="mingw"),
+    dict(id="android",      image="${BUILDER_REGISTRY}/builder-android",         pkg="apt", os="Android",     ver="API24", lib_dir="android", libc="bionic",    arch="aarch64", cross="android"),
 ]
 
 # 环境矩阵（分支 → 环境名 → 触发规则 + 构建档位）
@@ -151,8 +164,6 @@ def gen_build_jobs():
     TIER_CFLAGS: "{env['cflags']}"
     DO_STRIP: "{env['strip']}"
     COVERAGE: "{env['coverage']}"
-  tags:
-    - docker
   rules:
 {rules_block(env)}
 """)
@@ -174,8 +185,6 @@ def gen_verify_jobs():
   needs:
     - job: build_{env['key']}_{s}
       artifacts: true
-  tags:
-    - docker
   rules:
 {rules_block(env)}
 """)
@@ -194,12 +203,10 @@ def gen_golden_diff_jobs():
     for env in ENVS:
         out.append(f"""golden_diff_{env['key']}:
   stage: verify
-  image: {BUILDER_REGISTRY_NS}/builder-ubuntu-22.04
+  image: ${{BUILDER_REGISTRY}}/builder-ubuntu-22.04
   needs: []
   variables:
     TIER: "{env['key']}"
-  tags:
-    - docker
   rules:
 {rules_block(env)}
   script:
@@ -236,8 +243,6 @@ def gen_deploy_jobs():
     ENVIRONMENT: "{env['env']}"
     TIER: "{env['key']}"
     ARCH: "{p['arch']}"
-  tags:
-    - docker
   rules:
 {rules_block_deploy(env)}
 """)
@@ -250,8 +255,6 @@ def gen_publish_jobs():
         s = plat_job_suffix(p)
         out.append(f"""publish_package_{s}:
   stage: release
-  tags:
-    - docker
   variables:
     BUILD_DIR: "build"
     PLATFORM: "{p['id']}"
@@ -312,8 +315,6 @@ def gen_create_release():
   stage: release
   rules:
     - if: $CI_COMMIT_TAG
-  tags:
-    - docker
   before_script:
     - |
       # 注意：CI_COMMIT_TAG 已含 v 前缀(如 v0.1.0)，不要再加 v
@@ -370,8 +371,6 @@ def gen_sync_release_atomgit():
   stage: release
   rules:
     - if: $CI_COMMIT_TAG
-  tags:
-    - docker
   image: alpine:3.20
   before_script:
     - apk add --no-cache curl jq
@@ -447,12 +446,27 @@ variables:
   # SWE 为 git submodule（astroproject/swe/swisseph），job 前必须拉取
   GIT_SUBMODULE_STRATEGY: recursive
 
+  # ---- 环境适配点（把本文件拿到其它 GitLab / runner 前必读）----
+  # ① BUILDER_REGISTRY —— builder 工具链镜像仓库基址。
+  #    默认 = $CI_REGISTRY_IMAGE（GitLab 预定义变量：本实例 Container Registry + 本项目路径，
+  #    GitLab 注入时自动转小写）→ 任意启用了 Container Registry 的实例/项目零改动即可跑；
+  #    实例未启用 Registry / 用外部 registry 时，在项目 Settings → CI/CD → Variables
+  #    设 BUILDER_REGISTRY=<host:port>/<ns>/<project小写> 覆盖（无需改本文件）。
+  # ② RUNNER_TAG —— job 统一选用的 runner tag（见 default.tags）。新平台无同名 tag
+  #    runner 时，设项目变量 RUNNER_TAG 覆盖，或删 default.tags 段让 job 落任意可跑 runner。
+  BUILDER_REGISTRY: "$CI_REGISTRY_IMAGE"
+  RUNNER_TAG: "docker"
+
 # ==== 本平台适配：单一共享 docker runner ====
 # 原设计依赖「每台环境机一个 runner」+ 在真实 OS 上 sudo 装依赖。
 # 本平台宿主机仅 16GB，无法同时跑多台环境机，故改为：
 #   一台 docker runner + 镜像提供构建环境，dev/test/prod 由分支规则区分。
 default:
   image: gcc:12
+  # 统一 runner 选择：所有 job 的 tags 收敛于此单点（job 级不再重复写 tags；
+  # tags 支持变量展开，GitLab >= 14.1；本实例 19.2.4 ✓）
+  tags:
+    - $RUNNER_TAG
   before_script:
     - |
       # 尽力而为的依赖安装：
@@ -774,8 +788,6 @@ gene_mrdesc:
     - chmod +x "$PROJECT_DIR/scripts/generate_mr_description.sh"
     - chmod +x "$PROJECT_DIR/scripts/add_mr_note.sh"
     - /usr/local/bin/bash "$PROJECT_DIR/scripts/generate_mr_description.sh"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   variables:
@@ -797,8 +809,6 @@ add_mr_note:
     - 'echo "Extracted MR IID: $MR_IID"'
     - chmod +x "$PROJECT_DIR/scripts/add_mr_note.sh"
     - bash "$PROJECT_DIR/scripts/add_mr_note.sh" "$MR_IID"
-  tags:
-    - docker
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/
