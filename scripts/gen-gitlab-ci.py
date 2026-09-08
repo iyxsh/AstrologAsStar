@@ -41,6 +41,13 @@ Registry 版本 = {tier 友好名}-{short_sha}（dev=development / test=testing 
 import io, os, sys
 
 # ============================================================
+# GitLab Container Registry（外部 registry 跑在 n8n VM，分离节点部署）
+# builder 工具链镜像统一推到此命名空间下；命名空间必须与真实 GitLab 项目路径一致
+# （iyxsh/astrologasstar，全小写——Docker registry 仓库名强制小写；GitLab 项目路由对大小写不
+#  敏感，iyxsh/astrologasstar 会解析到 iyxsh/AstrologAsStar 项目，JWT auth 照常通过）。
+BUILDER_REGISTRY_NS = "192.168.56.11:5000/iyxsh/astrologasstar"
+
+# ============================================================
 # 平台矩阵（新增平台只需在此加一行，重新生成即可）
 #  id:      平台标识（用于产物名/包名/PLATFORM 变量，如 ubuntu-22.04 / windows / android）
 #  image:   docker 镜像
@@ -53,18 +60,19 @@ import io, os, sys
 # ============================================================
 PLATFORMS = [
     # 原生 Linux 系（docker 镜像直接构建）
-    # image = 预构建工具链镜像 builder-<id>（docker/ + scripts/build-builder-images.sh 构建，
-    #          runner pull_policy=if-not-present 直命中本地，省去每 job ~400s 现场装工具链）。
-    #         本机无该镜像时回退官方 distro 名可保证 CI 可跑（见 docker/ 注释）。
-    dict(id="ubuntu-22.04", image="builder-ubuntu-22.04", pkg="apt", os="Ubuntu",      ver="22.04", lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="ubuntu-24.04", image="builder-ubuntu-24.04", pkg="apt", os="Ubuntu",      ver="24.04", lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="debian-12",    image="builder-debian-12",    pkg="apt", os="Debian",      ver="12",    lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="alpine-3.20",  image="builder-alpine-3.20",  pkg="apk", os="Alpine",      ver="3.20",  lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="rockylinux-9", image="builder-rockylinux-9", pkg="dnf", os="Rocky Linux", ver="9",     lib_dir="linux",   libc="",         arch="x86_64", cross=""),
-    dict(id="fedora-40",    image="builder-fedora-40",    pkg="dnf", os="Fedora",      ver="40",    lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    # image = 预构建工具链镜像，全限定名指向 GitLab Container Registry（命名空间见 BUILDER_REGISTRY_NS，
+    #         全小写 iyxsh/astrologasstar，GitLab 路由大小写不敏感可解析到项目，JWT auth 通过）。
+    #         runner pull_policy=if-not-present 命中本地则直用，否则从 Registry 拉取（可复现/可移植）。
+    #         先命中本地同名镜像，缺失时从 registry 拉取，省去每 job ~400s 现场装工具链且可复现/可移植。
+    dict(id="ubuntu-22.04", image=BUILDER_REGISTRY_NS+"/builder-ubuntu-22.04",     pkg="apt", os="Ubuntu",      ver="22.04", lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="ubuntu-24.04", image=BUILDER_REGISTRY_NS+"/builder-ubuntu-24.04",     pkg="apt", os="Ubuntu",      ver="24.04", lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="debian-12",    image=BUILDER_REGISTRY_NS+"/builder-debian-12",        pkg="apt", os="Debian",      ver="12",    lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="alpine-3.20",  image=BUILDER_REGISTRY_NS+"/builder-alpine-3.20",      pkg="apk", os="Alpine",      ver="3.20",  lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="rockylinux-9", image=BUILDER_REGISTRY_NS+"/builder-rockylinux-9",     pkg="dnf", os="Rocky Linux", ver="9",     lib_dir="linux",   libc="",         arch="x86_64", cross=""),
+    dict(id="fedora-40",    image=BUILDER_REGISTRY_NS+"/builder-fedora-40",        pkg="dnf", os="Fedora",      ver="40",    lib_dir="linux",   libc="",         arch="x86_64", cross=""),
     # 交叉编译目标（在现有 docker runner 内构建，无需额外 OS runner）
-    dict(id="windows",      image="builder-windows",      pkg="apt", os="Windows",     ver="10",    lib_dir="windows", libc="mingw-w64", arch="x86_64", cross="mingw"),
-    dict(id="android",      image="builder-android",      pkg="apt", os="Android",     ver="API24", lib_dir="android", libc="bionic",    arch="aarch64", cross="android"),
+    dict(id="windows",      image=BUILDER_REGISTRY_NS+"/builder-windows",          pkg="apt", os="Windows",     ver="10",    lib_dir="windows", libc="mingw-w64", arch="x86_64", cross="mingw"),
+    dict(id="android",      image=BUILDER_REGISTRY_NS+"/builder-android",         pkg="apt", os="Android",     ver="API24", lib_dir="android", libc="bionic",    arch="aarch64", cross="android"),
 ]
 
 # 环境矩阵（分支 → 环境名 → 触发规则 + 构建档位）
@@ -186,7 +194,7 @@ def gen_golden_diff_jobs():
     for env in ENVS:
         out.append(f"""golden_diff_{env['key']}:
   stage: verify
-  image: builder-ubuntu-22.04
+  image: {BUILDER_REGISTRY_NS}/builder-ubuntu-22.04
   needs: []
   variables:
     TIER: "{env['key']}"

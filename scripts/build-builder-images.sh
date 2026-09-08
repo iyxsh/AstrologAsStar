@@ -11,10 +11,16 @@
 #   bash scripts/build-builder-images.sh ubuntu-22.04    # 只重建单平台
 #   N8N_HOST=192.168.56.11 N8N_KEY=... bash scripts/build-builder-images.sh
 #
-# 镜像 tag = builder-<平台 id>（.gitlab-ci.yml 的 BUILD_IMAGE 引用同名，无 registry 前缀）
+# 镜像 tag = builder-<平台 id>（见 REGISTRY_NS 说明）。
 # Dockerfile 与 .gitlab-ci.yml default.before_script 的镜像源 sed 保持同源逻辑。
 # ============================================================
 set -euo pipefail
+
+# GitLab Container Registry 命名空间（外部 registry 跑在 n8n VM :5000，分离节点部署）。
+# 全小写 iyxsh/astrologasstar（Docker registry 仓库名强制小写；GitLab 项目路由大小写不敏感，
+# iyxsh/astrologasstar 解析到 iyxsh/AstrologAsStar 项目，JWT auth 照常通过）。
+REGISTRY_NS="${REGISTRY_NS:-192.168.56.11:5000/iyxsh/astrologasstar}"
+PUSH_REGISTRY="${PUSH_REGISTRY:-1}"
 
 N8N_KEY="${N8N_KEY:-E:/data/gitCode/AIO/devops-infra/.vagrant/machines/n8n/hyperv/private_key}"
 N8N_USER="${N8N_USER:-vagrant}"
@@ -75,4 +81,19 @@ done
 echo '===== docker images (builder-*) ====='
 sudo docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' | grep '^builder-' | sort"
 
-echo ">>> 全部完成。CI 的 BUILD_IMAGE 现指向本地 builder-* 镜像（pull_policy=if-not-present 直命中）。"
+echo ">>> 构建完成。CI 的 BUILD_IMAGE 现指向 Registry 镜像 ${REGISTRY_NS}/builder-*"
+
+# ---- 推送至 GitLab Container Registry（若启用）----
+if [ "$PUSH_REGISTRY" = "1" ]; then
+  echo ">>> 推送镜像至 ${REGISTRY_NS} ..."
+  ssh -i "$N8N_KEY" -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=15 \
+      "${N8N_USER}@${N8N_HOST}" "cd $REMOTE_DIR && for p in $BUILD_LIST; do
+    FULL='${REGISTRY_NS}/builder-\$p'
+    sudo docker tag builder-\$p \"\$FULL\" && sudo docker push \"\$FULL\" 2>&1 | tail -3
+  done
+  echo '===== 已推送 (registry images) ====='
+  sudo docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' | grep '${REGISTRY_NS#*/}' | sort"
+  echo ">>> 推送完成。CI 将从 Container Registry 拉取工具链镜像。"
+else
+  echo ">>> PUSH_REGISTRY=0：仅本地构建，未推送。"
+fi

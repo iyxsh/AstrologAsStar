@@ -427,7 +427,7 @@ build_dev_ubuntu_22_04:
     PLATFORM: "ubuntu-22.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "22.04"
-    BUILD_IMAGE: "builder-ubuntu-22.04"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -451,7 +451,7 @@ build_dev_ubuntu_24_04:
     PLATFORM: "ubuntu-24.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "24.04"
-    BUILD_IMAGE: "builder-ubuntu-24.04"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-24.04"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -475,7 +475,7 @@ build_dev_debian_12:
     PLATFORM: "debian-12"
     OS_NAME: "Debian"
     OS_VERSION: "12"
-    BUILD_IMAGE: "builder-debian-12"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-debian-12"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -499,7 +499,7 @@ build_dev_alpine_3_20:
     PLATFORM: "alpine-3.20"
     OS_NAME: "Alpine"
     OS_VERSION: "3.20"
-    BUILD_IMAGE: "builder-alpine-3.20"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-alpine-3.20"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -523,7 +523,7 @@ build_dev_rockylinux_9:
     PLATFORM: "rockylinux-9"
     OS_NAME: "Rocky Linux"
     OS_VERSION: "9"
-    BUILD_IMAGE: "builder-rockylinux-9"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-rockylinux-9"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -547,7 +547,7 @@ build_dev_fedora_40:
     PLATFORM: "fedora-40"
     OS_NAME: "Fedora"
     OS_VERSION: "40"
-    BUILD_IMAGE: "builder-fedora-40"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-fedora-40"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -571,7 +571,7 @@ build_dev_windows:
     PLATFORM: "windows"
     OS_NAME: "Windows"
     OS_VERSION: "10"
-    BUILD_IMAGE: "builder-windows"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-windows"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "x86_64"
@@ -595,7 +595,7 @@ build_dev_android:
     PLATFORM: "android"
     OS_NAME: "Android"
     OS_VERSION: "API24"
-    BUILD_IMAGE: "builder-android"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-android"
     ENVIRONMENT: "development"
     TIER: "dev"
     ARCH: "aarch64"
@@ -619,7 +619,7 @@ build_test_ubuntu_22_04:
     PLATFORM: "ubuntu-22.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "22.04"
-    BUILD_IMAGE: "builder-ubuntu-22.04"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -643,7 +643,7 @@ build_test_ubuntu_24_04:
     PLATFORM: "ubuntu-24.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "24.04"
-    BUILD_IMAGE: "builder-ubuntu-24.04"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-24.04"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -667,7 +667,7 @@ build_test_debian_12:
     PLATFORM: "debian-12"
     OS_NAME: "Debian"
     OS_VERSION: "12"
-    BUILD_IMAGE: "builder-debian-12"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-debian-12"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -691,7 +691,7 @@ build_test_alpine_3_20:
     PLATFORM: "alpine-3.20"
     OS_NAME: "Alpine"
     OS_VERSION: "3.20"
-    BUILD_IMAGE: "builder-alpine-3.20"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-alpine-3.20"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -715,7 +715,7 @@ build_test_rockylinux_9:
     PLATFORM: "rockylinux-9"
     OS_NAME: "Rocky Linux"
     OS_VERSION: "9"
-    BUILD_IMAGE: "builder-rockylinux-9"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-rockylinux-9"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -739,7 +739,7 @@ build_test_fedora_40:
     PLATFORM: "fedora-40"
     OS_NAME: "Fedora"
     OS_VERSION: "40"
-    BUILD_IMAGE: "builder-fedora-40"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-fedora-40"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -763,7 +763,7 @@ build_test_windows:
     PLATFORM: "windows"
     OS_NAME: "Windows"
     OS_VERSION: "10"
-    BUILD_IMAGE: "builder-windows"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-windows"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "x86_64"
@@ -787,7 +787,7 @@ build_test_android:
     PLATFORM: "android"
     OS_NAME: "Android"
     OS_VERSION: "API24"
-    BUILD_IMAGE: "builder-android"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-android"
     ENVIRONMENT: "testing"
     TIER: "test"
     ARCH: "aarch64"
@@ -811,7 +811,7 @@ build_prod_ubuntu_22_04:
     PLATFORM: "ubuntu-22.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "22.04"
-    BUILD_IMAGE: "builder-ubuntu-22.04"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -836,7 +836,7 @@ build_prod_ubuntu_24_04:
     PLATFORM: "ubuntu-24.04"
     OS_NAME: "Ubuntu"
     OS_VERSION: "24.04"
-    BUILD_IMAGE: "builder-ubuntu-24.04"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-24.04"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -861,7 +861,7 @@ build_prod_debian_12:
     PLATFORM: "debian-12"
     OS_NAME: "Debian"
     OS_VERSION: "12"
-    BUILD_IMAGE: "builder-debian-12"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-debian-12"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -886,7 +886,7 @@ build_prod_alpine_3_20:
     PLATFORM: "alpine-3.20"
     OS_NAME: "Alpine"
     OS_VERSION: "3.20"
-    BUILD_IMAGE: "builder-alpine-3.20"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-alpine-3.20"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -911,7 +911,7 @@ build_prod_rockylinux_9:
     PLATFORM: "rockylinux-9"
     OS_NAME: "Rocky Linux"
     OS_VERSION: "9"
-    BUILD_IMAGE: "builder-rockylinux-9"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-rockylinux-9"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -936,7 +936,7 @@ build_prod_fedora_40:
     PLATFORM: "fedora-40"
     OS_NAME: "Fedora"
     OS_VERSION: "40"
-    BUILD_IMAGE: "builder-fedora-40"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-fedora-40"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -961,7 +961,7 @@ build_prod_windows:
     PLATFORM: "windows"
     OS_NAME: "Windows"
     OS_VERSION: "10"
-    BUILD_IMAGE: "builder-windows"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-windows"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "x86_64"
@@ -986,7 +986,7 @@ build_prod_android:
     PLATFORM: "android"
     OS_NAME: "Android"
     OS_VERSION: "API24"
-    BUILD_IMAGE: "builder-android"
+    BUILD_IMAGE: "192.168.56.11:5000/iyxsh/astrologasstar/builder-android"
     ENVIRONMENT: "production"
     TIER: "prod"
     ARCH: "aarch64"
@@ -1408,7 +1408,7 @@ verify_prod_android:
 
 golden_diff_dev:
   stage: verify
-  image: builder-ubuntu-22.04
+  image: 192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04
   needs: []
   variables:
     TIER: "dev"
@@ -1431,7 +1431,7 @@ golden_diff_dev:
 
 golden_diff_test:
   stage: verify
-  image: builder-ubuntu-22.04
+  image: 192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04
   needs: []
   variables:
     TIER: "test"
@@ -1454,7 +1454,7 @@ golden_diff_test:
 
 golden_diff_prod:
   stage: verify
-  image: builder-ubuntu-22.04
+  image: 192.168.56.11:5000/iyxsh/astrologasstar/builder-ubuntu-22.04
   needs: []
   variables:
     TIER: "prod"
