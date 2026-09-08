@@ -74,20 +74,25 @@ BIO_RE = re.compile(
 
 
 def find_exe(explicit):
+    """定位 astrolog32-cli 可执行文件。
+
+    注意：build/ 下存在与 exe 同名的**目录**（CMakeFiles/astrolog32-cli.dir），
+    仅按 mtime 取最新会把目录误当 exe（cmake 重跑后该目录比 exe 还新）→ 必须先
+    isfile 过滤，并优先取结构化的 bin/windows/<cfg>/ 产物。
+    """
     if explicit:
         return os.path.abspath(explicit)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    cands = []
-    for p in glob.glob(os.path.join(root, "astroproject", "bin",
-                                    "windows", "*", "astrolog32-cli.exe")):
-        cands.append(p)
-    for p in glob.glob(os.path.join(root, "astroproject", "build",
-                                    "**", "astrolog32-cli*"), recursive=True):
-        cands.append(p)
-    cands = sorted(set(cands))
-    if not cands:
-        sys.exit("error: astrolog32-cli binary not found; pass its path")
-    return max(cands, key=os.path.getmtime)
+    pats = [os.path.join(root, "astroproject", "bin", "windows", "*",
+                         "astrolog32-cli.exe"),
+            os.path.join(root, "astroproject", "build", "**",
+                         "astrolog32-cli*.exe")]
+    for pat in pats:
+        cands = sorted(set(p for p in glob.glob(pat, recursive=True)
+                           if os.path.isfile(p)))
+        if cands:
+            return max(cands, key=os.path.getmtime)
+    sys.exit("error: astrolog32-cli binary not found; pass its path")
 
 
 # ---------------------------------------------------------------------------
@@ -517,6 +522,7 @@ def main():
             ok, problems, max_err, nskip, mode = check_golden(exe, gp, verbose)
         except Exception as e:   # noqa: BLE001 — report and continue
             ok, problems, mode = False, ["exception: %r" % e], "?"
+            max_err, nskip = 0.0, 0   # 否则后续格式化引用未绑定局部变量会二次崩溃
         by_mode[mode] = by_mode.get(mode, 0) + 1
         status = "PASS" if ok else "FAIL"
         if ok:
