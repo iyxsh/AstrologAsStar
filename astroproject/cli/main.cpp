@@ -52,7 +52,9 @@ int main(int argc, char* argv[])
 	bool aspects = false;       /* --aspects：盘后追加 -a 相位表机器行（轴3 容许度金样） */
 	bool haveProg = false;      /* --progto M D Y T：次限推进到目标日期（A8） */
 	bool phours = false;        /* --phours：行星时段（P3-A） */
+	bool haveProf = false;      /* --profto M D Y T：小限推进到目标日期（P3-B） */
 	const char* pM = nullptr, * pD = nullptr, * pY = nullptr, * pT = nullptr;
+	const char* fM = nullptr, * fD = nullptr, * fY = nullptr, * fT = nullptr;
 	std::string outFile;
 	std::string cfgFile;
 	std::vector<std::string> cfgToks;   /* engine-switch passthrough tokens */
@@ -99,6 +101,14 @@ int main(int argc, char* argv[])
 			haveProg = true;
 		} else if (a == "--phours") {
 			phours = true;   /* opt-in：行星时段 @0601 机器文本（P3-A） */
+		} else if (a == "--profto") {
+			if (k + 4 >= argc) {
+				fprintf(stderr, "error: --profto requires 4 args: M D Y T\n");
+				return 2;
+			}
+			fM = argv[k + 1]; fD = argv[k + 2]; fY = argv[k + 3]; fT = argv[k + 4];
+			k += 4;
+			haveProf = true;  /* opt-in：小限 @0602 机器文本（P3-B） */
 		} else if (a == "--text") {
 			json = false;
 		} else if (a == "-n") {
@@ -126,6 +136,7 @@ int main(int argc, char* argv[])
 				printf("    -h <center> -P <n>|-Pz|-Pn|-Pf|-P0 -Yn -YL -Yc -Yd -Yt -YC -YH\n");
 				printf("    -RA/-RE <asp>.. -Ao/-Am/-Aa/-Ad <idx> <val> -U[znblp]\n");
 				printf("  A7/A8/AX3 opt-in: --grands | --aspects | --progto M D Y T (次限)\n");
+			printf("  P3 opt-in: --phours (行星时段 @0601) | --profto M D Y T (小限 @0602)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
 				return 0;
 			}
@@ -245,6 +256,19 @@ int main(int argc, char* argv[])
 			if (f) { fputs(pu.c_str(), f); fclose(f); }
 		} else {
 			fputs(pu.c_str(), stdout);
+		}
+	}
+	/* --profto（P3-B）：小限 @0602 机器文本。与 --phours 同款，复用 outFile
+	 * 追加落盘（若存在）。目标地点沿用本命 dst/zon（同 --progto 口径）。 */
+	if (haveProf) {
+		std::wstring fw = GetProfectionMachineText(ci, atoi(fM), atoi(fD),
+			atoi(fY), fT, ci.dst, ci.zon);
+		std::string fu = w2u(fw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(fu.c_str(), f); fclose(f); }
+		} else {
+			fputs(fu.c_str(), stdout);
 		}
 	}
 	return 0;

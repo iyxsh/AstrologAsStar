@@ -740,7 +740,7 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 | 切片   | 特性                   | 源状态      | 风险  | 建议顺序          | 验收 oracle                   |
 | ---- | -------------------- | -------- | --- | ------------- | --------------------------- |
 | P3-A | 行星时段 Planetary Hours | 类体残存，仅接线 | 低   | ✅ **[x] 完成**（2026-09-08，打通流水线） | 日出/日落 + 7 主星轮转对拍（Chaldean 周期 oracle + goldenPHs[7][24] 逐字节一致） |
-| P3-B | 小限 Profection        | 需移植      | 低   | 2             | 年主星 = natal ASC 进位 sign 之主星 |
+| P3-B | 小限 Profection        | 需移植      | 低   | ✅ **[x] 完成**（2026-09-08） | 年主星 = natal ASC 进位 sign 之主星 + 每年 30° 落座断言 |
 | P3-C | 十年主星 Decennial       | 需移植      | 低-中 | 3             | chaldean 序 10 年轮转           |
 | P3-D | 法达 Firdaria          | 需移植      | 中   | 4（头条特性）       | 日/夜盘 7 周期 + 子周期对拍           |
 | P3-E | 生物节律 Biorhythm       | 需移植（纯正弦） | 低   | 5             | 物/情/智三曲线解析式                 |
@@ -769,7 +769,20 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - 金样/验收：原版行星时表为 GDI `TextOut` 渲染、`-os` 不落盘 → **无文本金样**，改走 oracle 单测 `unit_planetary_hours.cpp`（ctest 注册）；断言：① `@0601` 头 + JSON 24 条目；② 周首日主宰 `dayRuler[Mon..Sun]={1,4,2,5,3,6,0}`；③ 24 时 Chaldean 周期 `chaldeanNext={3,6,1,2,0,4,5}`；④ 昼/夜各 12 时 + 时长自洽；⑤ 当前时 containment；⑥ `goldenPHs[7][24]` 逐字节一致。
 - 构建：`cmake -G "MinGW Makefiles"` 重配，`file(GLOB_RECURSE)` 自动纳入新源；**ctest 16/16 全通过**（`unit_planetary_hours: ALL CHECKS PASSED` + `golden_diff Passed` 证明 `@0203` 零回归）。
 - 验证实例：北京 1958-07-04 12:01 CST → `weekday=4`(周五)、首日主宰 Venus、当前时=第5时=Mars、日出 `04:55:36`/日落 `19:41:23`。
-- **流水线范式已固化**：后续 P3-B~G 复制「计算体→API→CLI→oracle」五步即可，结构性前置（单盘契约、不涉双 chart 文法）均不复发，风险低。
+- **流水线范式已固化**：后续 P3-C~G 复制「计算体→API→CLI→oracle」五步即可，结构性前置（单盘契约、不涉双 chart 文法）均不复发，风险低。
+
+**P3-B 小限 Profection — ✅ 完成（2026-09-08）**
+- 实现：`core/profection.{h,cpp}` 新模块，移植 golden `newChart.h:1300 ProfectionsInit` + `:1596 calcProfPos` + `astrolog.cpp:4516` DlgProfection 循环。
+  - 推进量 `offs = Mod(ΔJD/12.17474)`，12.17474 = 365.2421904/30（天/度）→ **每年推进 1 星座 = 30°**。
+  - 应用：`cusps[1..12]/ASC/MC` 各 `+= offs`（Mod 360），**行星不动**——只转宫位/轴，这是小限的传统含义。
+  - 年主星 = 推进 ASC 落座之**传统 7 星守护**（Ari=Mar Tau=Ven Gem=Mer Cnc=Moo Leo=Sun Vir=Mer Lib=Ven Sco=Mar Sag=Jup Cap=Aqu=Sat Psc=Jup）。
+  - 月限：年推进量按 12 步(30.4368492 天)/13 步(28.0955531 天)等分。
+- API：`astrolog_lib.h` 新增 `GetProfectionMachineText()` / `GetProfectionJSON()`（`@0602` + JSON）；公共声明只放 `astrolog_lib.h` 一处（避免与 `core/profection.h` 默认参数重复定义）。
+- CLI：`cli/main.cpp --profto M D Y T`（沿用 `--progto` 双日期口径，目标地点沿用本命 dst/zon）。
+- 验收：原版小限表由 GUI ListView 填充后经 `LVM_GETITEMTEXTW` 读取再拼文本，`-os` 通道不产出该表 → **无文本金样**，同 P3-A 走 oracle 单测 `unit_profection.cpp`：① `@0602` + JSON 12 月限；② 整数年 offs ≈ N×30°；③ 推进 == 本命 + offs；④ 年主星 == 落座守护星；⑤ age=0 恒等；⑥ 月限等分。
+- **★ 关键校准**：offs 由「实际经过天数」算出，同一月日相隔 N 年与 N×回归年相差最多 ~1.5 天（闰年漂移），1 天 = 0.0822° → 容差须取 **0.15°**（初版 0.01° 误判为缺陷）。定义性事实是「每年 1 星座」的**落座断言**，不是角度精确相等。
+- 构建：ctest **17/17 全通过**（`golden_diff Passed` → `@0203` 零回归）。
+- 实测：北京 1958-07-04 12:01 → 25 岁(1983) offs=29.995°、ASC 白羊 14.9° → 金牛 14.9°，年主星 **Venus**（金牛守护），月限 12 步各 2.5°。
 
 #### 开放决策点（待用户拍板）
 

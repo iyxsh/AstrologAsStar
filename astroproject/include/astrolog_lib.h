@@ -151,6 +151,20 @@ ASTROLOG32_API std::string GetLunarEclipseTableJSON(const ChartInput& chart);
  * 的「标准占星事实 + 自洽」oracle（原版行星时表为 GDI 渲染、-os 不落盘，无文本金样）。 */
 ASTROLOG32_API std::wstring GetPlanetaryHoursMachineText(const ChartInput& chart);
 ASTROLOG32_API std::string  GetPlanetaryHoursJSON(const ChartInput& chart);
+/* P3-B — 小限 Profection（对齐 golden newChart.h:1300 ProfectionsInit + :1596
+ * calcProfPos + astrolog.cpp:4516 DlgProfection 循环）。机器文本 @0602 + JSON。
+ * 计算：offs = Mod((JD_target - JD_natal)/12.17474)（12.17474=365.2421904/30 天/度，
+ * 即每年推进 1 星座=30°）；应用时 cusps[1..12]/ASC/MC 各 += offs，**行星不动**
+ * （只转宫位/轴——小限的传统含义）；年主星 = 推进 ASC 落座之传统守护星（7 星制）；
+ * 月限按 12 步(30.4368492 天)/13 步(28.0955531 天) 等分年推进量。
+ * 验证走 unit_profection 的「标准占星事实 + 自洽」oracle（原版小限表由 GUI ListView
+ * 填充后经 LVM_GETITEMTEXTW 读取，-os 文本通道不产出该表，无文本金样可对拍）。 */
+ASTROLOG32_API std::wstring GetProfectionMachineText(const ChartInput& natal,
+	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim,
+	double tgtDst, double tgtZon, int monthSteps = 12);
+ASTROLOG32_API std::string  GetProfectionJSON(const ChartInput& natal,
+	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim,
+	double tgtDst, double tgtZon, int monthSteps = 12);
 /* P2/轴3 — 原版 -a 相位表机器行（ChartAspect 同装配，字符串版）。
  * 前置：调用方需已 cast 盘并 FCreateGrid(false) 填充全局 grid（同 --grands 路径）。
  * 每行 `<rank>: <obj1>(sign1) <ASP> (sign2)<obj2> | <orb>°<mm>' <app> | <power> |`
