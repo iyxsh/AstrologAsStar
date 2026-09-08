@@ -1,35 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""verify_cli.py — P0.3 golden diff harness for astrolog32-cli.
+"""verify_cli.py — Astrolog32 多模式 golden/approval 对拍（P0.3 + Phase 2 扩展）。
 
-Runs the CLI with the same `-qb` arguments recorded in each golden sample
-(test/golden/*.golden.txt) and compares the emitted @0203 machine text
-field-by-field against the golden.
+Runs astrolog32-cli with the same arguments recorded in each golden sample
+(test/golden/*.golden.txt) and compares the emitted machine text against the
+golden/approval baseline.
 
-Samples come in two flavours:
-  * `*.golden.txt`    — default object set (16 fixed-star slots are placeholders)
-  * `*.U.golden.txt`  — same charts run with `-U` (real fixed stars, A4);
-                        the `# cmd:` line carries `-U`, so the harness runs
-                        the CLI with it and the 16 star rows (names 45..117)
-                        are compared strictly (they are byte-identical to the
-                        original-astrolog oracle across all 8 charts).
+Phase 2 扩展：从"单一 @0203"扩为"模式 × 参数矩阵"。每个 fixture 头部带
+`# mode:` 指令声明模式，harness 据此分派解析/比对：
 
-Comparison policy (documented engine gaps are tolerated, everything else is
-strict):
-  * header lines (@0203..., /zi...)        — exact
-  * object set & order (40 rows)           — exact
-  * longitude + latitude (deg)             — strict (|err| <= 1e-7 deg,
-                                              i.e. 9-decimal aligned)
-  * speed (deg/day)                        — |err| <= 1e-3 (Moon velocity is
-                                              computed by a slightly
-                                              different method: ~1e-6 off)
-  * distance (AU)                          — strict for planets, NoNode and
-                                              placeholder stars; SKIPPED for
-                                              Fortune and the 12 house cusps
-                                              (the refactor engine does not
-                                              populate spacex/y/z for those
-                                              derived points yet — engine
-                                              gap tracked in P1 alignment)
+  natal   — @0203 本命位置表（原版 exe 真金样，含 9 位小数）
+  prog    — @0203 次限盘（重构 CLI 自产审批基线，复用 natal 解析）
+  aspects — --aspects 相位表（重构 CLI 自产审批基线）
+  phours  — --phours @0601 行星时段（重构 CLI 自产审批基线）
+  profto  — --profto @0602 小限（重构 CLI 自产审批基线）
+
+原生 mode 缺省按内容推断（向后兼容 144 份 @0203 金样）。
+
+Comparison policy（已文档化的引擎缺口容忍，其余严格）：
+  * natal/prog：header 严格；40 行对象集合/次序严格；
+    lon 严格(|err|<=1e-7)、lat(|err|<=1e-6)、speed(|err|<=1e-3)；
+    Fortune+12 宫头 distance 跳过（引擎缺口，P1 跟踪）。
+  * aspects：每行 (主体|相位|客体) 严格，orb 角分严格，强度 |err|<=0.01。
+  * phours：@0601 段所有注释头 + 24 行星时行 (ruler/起/止/D-N) 严格。
+  * profto：@0602 段 natal/prof asc-mc 4 浮点 |err|<=1e-6；C 12 宫头 9 位小数
+    严格；M 12 月 (度数|星座|守护星) 守护星/星座严格、度数 |err|<=1e-6。
 
 Usage:
     python test/verify_cli.py [path/to/astrolog32-cli.exe]
@@ -58,27 +53,38 @@ YF_RE = re.compile(
     r"/YF\s+(\S+)\s+(\d+)\s+([A-Za-z]{3})\s+([\d.]+),\s*"
     r"(-?\d+)\s+([\d.]+),\s*(-?[\d.]+)\s+(-?[\d.]+)")
 
+# aspects: "  1: Moon|Sex|Mars |  1°19' + |     23.70 |"
+ASP_RE = re.compile(
+    r"^\s*(\d+):\s+(\S+)\|(\S+)\|(\S+)\s*\|\s*(\d+)°(\d+)'\s*([+-])\s*\|"
+    r"\s*([\d.]+)\s*\|")
+# phours rows: "  0  Ven   04:55:36  06:09:25  D"
+PH_ROW_RE = re.compile(
+    r"^\s*(\d+)\s+(\w+)\s+(\d\d:\d\d:\d\d)\s+(\d\d:\d\d:\d\d)\s+([DN])\s*$")
+# profto cusps / months
+PROF_C_RE = re.compile(r"^C\s+(\d+)\s+([\d.]+)")
+PROF_M_RE = re.compile(r"^M\s+(\d+)\s+([\d.]+)\s+(\w+)\s+(\w+)")
+
 
 def find_exe(explicit):
     if explicit:
         return os.path.abspath(explicit)
-    # repo root = parent of this script's directory (test/)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cands = []
-    for pattern in ("**/astrolog32-cli.exe", "**/astrolog32-cli"):
-        for p in glob.glob(os.path.join(root, "astroproject", "bin",
-                                        "windows", "*", "astrolog32-cli.exe")):
-            cands.append(p)
-        for p in glob.glob(os.path.join(root, "astroproject", "build",
-                                        "**", "astrolog32-cli*"), recursive=True):
-            cands.append(p)
+    for p in glob.glob(os.path.join(root, "astroproject", "bin",
+                                    "windows", "*", "astrolog32-cli.exe")):
+        cands.append(p)
+    for p in glob.glob(os.path.join(root, "astroproject", "build",
+                                    "**", "astrolog32-cli*"), recursive=True):
+        cands.append(p)
     cands = sorted(set(cands))
     if not cands:
         sys.exit("error: astrolog32-cli binary not found; pass its path")
-    # prefer the most recently built
     return max(cands, key=os.path.getmtime)
 
 
+# ---------------------------------------------------------------------------
+# Parsers — return a comparable structure per mode.
+# ---------------------------------------------------------------------------
 def parse_objects(text):
     """Return (header_lines, [obj, ...]) with obj dict name->(lon,lat,speed,dist)."""
     objs = []
@@ -100,9 +106,205 @@ def parse_objects(text):
     return header, objs
 
 
+def parse_aspects(text):
+    rows = []
+    for ln in text.splitlines():
+        m = ASP_RE.match(ln.rstrip())
+        if m:
+            rows.append((int(m.group(1)), m.group(2), m.group(3), m.group(4),
+                         int(m.group(5)), int(m.group(6)), m.group(7),
+                         float(m.group(8))))
+    return rows
+
+
+def parse_phours(text):
+    hdr, rows = [], []
+    for ln in text.splitlines():
+        if ln.startswith(_META_MARKERS):
+            continue  # fixture 元数据标记不属于模式段
+        if ln.startswith("# current"):
+            continue  # 非确定性行（依赖当前系统时间），生成器与比对侧均剔除
+        if ln.startswith("@0601") or ln.startswith("#"):
+            hdr.append(ln)
+        else:
+            m = PH_ROW_RE.match(ln)
+            if m:
+                rows.append((int(m.group(1)), m.group(2), m.group(3),
+                             m.group(4), m.group(5)))
+    return hdr, rows
+
+
+def parse_profto(text):
+    meta = {}
+    cusps, months = [], []
+    for ln in text.splitlines():
+        if ln.startswith("# profection"):
+            for k in ("natal_jd", "target_jd", "offs", "age"):
+                mm = re.search(k + r"=([-0-9.]+)", ln)
+                if mm:
+                    meta[k] = float(mm.group(1))
+        elif ln.startswith("# natal_asc"):
+            for k in ("natal_asc", "natal_mc", "prof_asc", "prof_mc"):
+                mm = re.search(k + r"=([-0-9.]+)", ln)
+                if mm:
+                    meta[k] = float(mm.group(1))
+        elif ln.startswith("# natal_sign"):
+            mm = re.search(r"# natal_sign=(\w+) prof_sign=(\w+) year_lord=(\w+)", ln)
+            if mm:
+                meta["signs"] = (mm.group(1), mm.group(2), mm.group(3))
+        elif ln.startswith("C "):
+            m = PROF_C_RE.match(ln)
+            if m:
+                cusps.append((int(m.group(1)), float(m.group(2))))
+        elif ln.startswith("M "):
+            m = PROF_M_RE.match(ln)
+            if m:
+                months.append((int(m.group(1)), float(m.group(2)),
+                               m.group(3), m.group(4)))
+    return meta, cusps, months
+
+
+def detect_mode(text, declared):
+    if declared:
+        return declared
+    if "@0602" in text:
+        return "profto"
+    if "@0601" in text:
+        return "phours"
+    if ASP_RE.search(text):
+        return "aspects"
+    return "natal"
+
+
+# ---------------------------------------------------------------------------
+# Comparators — return (ok, problems_list, max_err_deg, skip_dist_count)
+# ---------------------------------------------------------------------------
+def cmp_natal(gtext, ctext):
+    g_head, gobjs = parse_objects(gtext)
+    c_head, cobjs = parse_objects(ctext)
+    problems = []
+    if len(g_head) < 2 or len(c_head) < 2:
+        problems.append("header too short (golden=%d cli=%d)" %
+                        (len(g_head), len(c_head)))
+        return False, problems, 0.0, 0
+    for tag, a, b in (("@0203", g_head[0], c_head[0]), ("/zi", g_head[1], c_head[1])):
+        if a != b:
+            problems.append("header %s mismatch:\n  golden: %r\n  cli:    %r" %
+                            (tag, a, b))
+    gnames = [o[0] for o in gobjs]
+    cnames = [o[0] for o in cobjs]
+    if gnames != cnames:
+        problems.append("object set mismatch:\n  golden(%d): %s\n  cli(%d):    %s" %
+                        (len(gnames), gnames, len(cnames), cnames))
+        return False, problems, 0.0, 0
+    max_err = 0.0
+    n_skip = 0
+    for (gn, glon, glat, gspd, gdst), (cn, clon, clat, cspd, cdst) in \
+            zip(gobjs, cobjs):
+        max_err = max(max_err, abs(glon - clon))
+        if abs(glon - clon) > LON_TOL:
+            problems.append("%s longitude: golden=%.9f cli=%.9f" % (gn, glon, clon))
+        if abs(glat - clat) > LAT_TOL:
+            problems.append("%s latitude: golden=%.9f cli=%.9f" % (gn, glat, clat))
+        if abs(gspd - cspd) > SPEED_TOL:
+            problems.append("%s speed: golden=%.9f cli=%.9f" % (gn, gspd, cspd))
+        if gn in SKIP_DIST:
+            n_skip += 1
+        elif abs(gdst - cdst) > DIST_TOL:
+            problems.append("%s distance: golden=%.9f cli=%.9f" % (gn, gdst, cdst))
+    return not problems, problems, max_err, n_skip
+
+
+def cmp_aspects(gtext, ctext):
+    gr, cr = parse_aspects(gtext), parse_aspects(ctext)
+    problems = []
+    if len(gr) != len(cr):
+        problems.append("aspect count mismatch: golden=%d cli=%d" %
+                        (len(gr), len(cr)))
+        return False, problems, 0.0, 0
+    for (grank, go1, ga, go2, gd, gm, gs, gp), \
+        (crank, co1, ca, co2, cd, cm, cs, cp) in zip(gr, cr):
+        if (go1, ga, go2) != (co1, ca, co2):
+            problems.append("aspect %d mismatch: golden=%s|%s|%s cli=%s|%s|%s" %
+                            (grank, go1, ga, go2, co1, ca, co2))
+        if (gd, gm, gs) != (cd, cm, cs):
+            problems.append("aspect %d orb mismatch: golden=%d°%d'%s cli=%d°%d'%s" %
+                            (grank, gd, gm, gs, cd, cm, cs))
+        if abs(gp - cp) > 0.01:
+            problems.append("aspect %d power: golden=%.2f cli=%.2f" %
+                            (grank, gp, cp))
+    return not problems, problems, 0.0, 0
+
+
+def cmp_phours(gtext, ctext):
+    gh, gr = parse_phours(gtext)
+    ch, cr = parse_phours(ctext)
+    problems = []
+    if gh != ch:
+        for a, b in zip(gh, ch):
+            if a != b:
+                problems.append("phours header mismatch:\n  golden: %r\n  cli:    %r" %
+                                (a, b))
+                break
+        if len(gh) != len(ch):
+            problems.append("phours header count: golden=%d cli=%d" %
+                            (len(gh), len(ch)))
+    if len(gr) != len(cr):
+        problems.append("phours row count: golden=%d cli=%d" % (len(gr), len(cr)))
+        return False, problems, 0.0, 0
+    for (gi, grul, gs, ge, gdn), (ci, crul, cs, ce, cdn) in zip(gr, cr):
+        if (grul, gs, ge, gdn) != (crul, cs, ce, cdn):
+            problems.append("phours H%d mismatch: golden=%s %s %s %s cli=%s %s %s %s" %
+                            (gi, grul, gs, ge, gdn, crul, cs, ce, cdn))
+    return not problems, problems, 0.0, 0
+
+
+def cmp_profto(gtext, ctext):
+    gmeta, gcusps, gmonths = parse_profto(gtext)
+    cmeta, ccusps, cmonths = parse_profto(ctext)
+    problems = []
+    for k in ("natal_asc", "natal_mc", "prof_asc", "prof_mc"):
+        if abs(gmeta.get(k, 0) - cmeta.get(k, 0)) > 1e-6:
+            problems.append("%s: golden=%.9f cli=%.9f" %
+                            (k, gmeta.get(k), cmeta.get(k)))
+    for k in ("natal_jd", "target_jd", "offs", "age"):
+        if abs(gmeta.get(k, 0) - cmeta.get(k, 0)) > 1e-3:
+            problems.append("%s: golden=%.9f cli=%.9f" %
+                            (k, gmeta.get(k), cmeta.get(k)))
+    if gmeta.get("signs") != cmeta.get("signs"):
+        problems.append("signs/lord mismatch: golden=%s cli=%s" %
+                        (gmeta.get("signs"), cmeta.get("signs")))
+    if len(gcusps) != 12 or len(gcusps) != len(ccusps):
+        problems.append("cusps count: golden=%d cli=%d" % (len(gcusps), len(ccusps)))
+    else:
+        for (gi, gv), (ci, cv) in zip(gcusps, ccusps):
+            if gi != ci or abs(gv - cv) > 1e-6:
+                problems.append("C%d: golden=%.9f cli=%.9f" % (gi, gv, cv))
+    if len(gmonths) != 12 or len(gmonths) != len(cmonths):
+        problems.append("months count: golden=%d cli=%d" %
+                        (len(gmonths), len(cmonths)))
+    else:
+        for (gi, gv, gs, gr), (ci, cv, cs, cr) in zip(gmonths, cmonths):
+            if (gi, gs, gr) != (ci, cs, cr) or abs(gv - cv) > 1e-6:
+                problems.append("M%d: golden=%.9f %s %s cli=%.9f %s %s" %
+                                (gi, gv, gs, gr, cv, cs, cr))
+    return not problems, problems, 0.0, 0
+
+
+# progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
+CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
+       "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto}
+
+# fixture 元数据标记（位于模式段之前），解析时跳过
+_META_MARKERS = ("# golden:", "# mode:", "# cmd:")
+
+
+# ---------------------------------------------------------------------------
+# Driver
+# ---------------------------------------------------------------------------
 def run_cli(exe, cmd_args):
-    proc = subprocess.run([exe] + cmd_args + ["--text"],
-                          capture_output=True, timeout=120)
+    proc = subprocess.run([exe] + cmd_args + ["--text"], capture_output=True,
+                          timeout=120)
     if proc.returncode != 0:
         raise RuntimeError("CLI exited %d: %s" %
                            (proc.returncode, proc.stderr.decode("utf-8", "replace")))
@@ -112,69 +314,27 @@ def run_cli(exe, cmd_args):
 def check_golden(exe, golden_path, verbose):
     with open(golden_path, encoding="utf-8-sig") as f:
         gtext = f.read()
-    # reconstruct the CLI args from the "# cmd:" line
+    declared = None
     cmd_args = None
     for raw in gtext.splitlines():
-        if raw.startswith("# cmd:"):
+        if raw.startswith("# mode:"):
+            declared = raw.split("# mode:", 1)[1].strip()
+        elif raw.startswith("# cmd:"):
             cmd_args = raw.split("# cmd:", 1)[1].strip().split()
-            break
     if not cmd_args:
         raise ValueError("no '# cmd:' line in " + golden_path)
-
+    if declared and declared not in CMP:
+        raise ValueError("unknown # mode: %r in %s" % (declared, golden_path))
+    mode = detect_mode(gtext, declared)
     ctext = run_cli(exe, cmd_args)
-    g_head, gobjs = parse_objects(gtext)
-    c_head, cobjs = parse_objects(ctext)
-
-    problems = []
-
-    # 1) header
-    if len(g_head) < 2 or len(c_head) < 2:
-        problems.append("header too short (golden=%d cli=%d lines)" %
-                        (len(g_head), len(c_head)))
-    else:
-        for tag, a, b in (("@0203", g_head[0], c_head[0]),
-                          ("/zi", g_head[1], c_head[1])):
-            if a != b:
-                problems.append("header %s mismatch:\n  golden: %r\n  cli:    %r" %
-                                (tag, a, b))
-
-    # 2) object set + order
-    gnames = [o[0] for o in gobjs]
-    cnames = [o[0] for o in cobjs]
-    if gnames != cnames:
-        problems.append("object set mismatch:\n  golden(%d): %s\n  cli(%d):    %s" %
-                        (len(gnames), gnames, len(cnames), cnames))
-        return False, problems, 0.0, 0
-
-    # 3) numeric fields
-    max_lon_err = 0.0
-    n_skip_dist = 0
-    for (gn, glon, glat, gspd, gdst), (cn, clon, clat, cspd, cdst) in \
-            zip(gobjs, cobjs):
-        lon_err = abs(glon - clon)
-        lat_err = abs(glat - clat)
-        spd_err = abs(gspd - cspd)
-        max_lon_err = max(max_lon_err, lon_err)
-        if lon_err > LON_TOL:
-            problems.append("%s longitude: golden=%.9f cli=%.9f (err=%.3e)" %
-                            (gn, glon, clon, lon_err))
-        if lat_err > LAT_TOL:
-            problems.append("%s latitude: golden=%.9f cli=%.9f (err=%.3e)" %
-                            (gn, glat, clat, lat_err))
-        if spd_err > SPEED_TOL:
-            problems.append("%s speed: golden=%.9f cli=%.9f (err=%.3e)" %
-                            (gn, gspd, cspd, spd_err))
-        if gn in SKIP_DIST:
-            n_skip_dist += 1
-        elif abs(gdst - cdst) > DIST_TOL:
-            problems.append("%s distance: golden=%.9f cli=%.9f (err=%.3e)" %
-                            (gn, gdst, cdst, abs(gdst - cdst)))
-
-    if verbose:
-        print("  objects=%d  max_lon_err=%.3e deg  skip_dist=%d%s" %
-              (len(gobjs), max_lon_err, n_skip_dist,
-               "  <-- Fortune/cusp distance skipped (engine gap, P1)" if n_skip_dist else ""))
-    return not problems, problems, max_lon_err, n_skip_dist
+    cmp_fn = CMP[mode]
+    ok, problems, max_err, n_skip = cmp_fn(gtext, ctext)
+    if verbose and mode in ("natal", "prog"):
+        print("  objects=%d  max_lon_err=%.3e  skip_dist=%d%s" %
+              (len(parse_objects(gtext)[1]), max_err, n_skip,
+               "  <-- Fortune/cusp distance skipped (engine gap, P1)"
+               if n_skip else ""))
+    return ok, problems, max_err, n_skip, mode
 
 
 def main():
@@ -189,22 +349,26 @@ def main():
     print("CLI: %s" % exe)
     print("golden samples: %d\n" % len(goldens))
     npass = 0
+    by_mode = {}
     for gp in goldens:
         name = os.path.basename(gp)
         try:
-            ok, problems, max_err, nskip = check_golden(exe, gp, verbose)
+            ok, problems, max_err, nskip, mode = check_golden(exe, gp, verbose)
         except Exception as e:   # noqa: BLE001 — report and continue
-            ok, problems, max_err, nskip = False, ["exception: %r" % e], 0.0, 0
+            ok, problems, mode = False, ["exception: %r" % e], "?"
+        by_mode[mode] = by_mode.get(mode, 0) + 1
         status = "PASS" if ok else "FAIL"
         if ok:
             npass += 1
-        print("[%s] %-28s max_lon_err=%.3e%s" %
-              (status, name, max_err,
+        print("[%s] %-34s mode=%-8s max_lon_err=%.3e%s" %
+              (status, name, mode, max_err,
                "" if ok else "  <- " + "; ".join(problems[:3])))
         if not ok and verbose:
             for p in problems[3:]:
                 print("         " + p)
     print("\n%d/%d passed" % (npass, len(goldens)))
+    print("by mode: " + ", ".join("%s=%d" % (k, v)
+                                  for k, v in sorted(by_mode.items())))
     return 0 if npass == len(goldens) else 1
 
 

@@ -1,0 +1,28 @@
+# golden: 中国北京 1958-07-04 12:01 CST(+8) [aspects]
+# mode: aspects
+# cmd: -qb 7 4 1958 12:01 0 -8 -116:23 39:54 --aspects
+  1: Moon|Sex|Mars |  1°19' + |     23.70 |
+  2: Mercury|Squ|North Node |  0°53' - |     19.46 |
+  3: Sun|Con|Midheaven |  4°03' + |     17.96 |
+  4: Mars|Opp|Jupiter |  3°19' - |     17.70 |
+  5: Mars|Tri|Saturn |  2°12' - |     15.84 |
+  6: Jupiter|Sex|Saturn |  1°06' - |     15.25 |
+  7: Venus|Sex|Uranus |  1°34' + |     13.50 |
+  8: Venus|Tri|Ascendant |  1°51' - |     12.22 |
+  9: Mercury|Squ|Neptune |  3°30' + |     12.20 |
+ 10: Sun|Squ|Ascendant |  5°02' - |     11.25 |
+ 11: Moon|Sex|Saturn |  3°32' - |     10.70 |
+ 12: Neptune|Con|North Node |  4°24' + |     10.17 |
+ 13: Moon|Tri|Jupiter |  4°38' - |      9.93 |
+ 14: Sun|Sex|Part Fortune |  0°43' - |      8.50 |
+ 15: Uranus|Sex|Ascendant |  3°26' - |      8.16 |
+ 16: Uranus|Squ|Part Fortune |  2°19' - |      7.08 |
+ 17: Neptune|Sex|Pluto |  1°35' + |      6.25 |
+ 18: Jupiter|Con|North Node |  5°32' + |      6.11 |
+ 19: Sun|Squ|Mars |  7°04' - |      4.75 |
+ 20: Moon|Squ|Part Fortune |  5°02' - |      4.47 |
+ 21: Pluto|Sex|North Node |  2°48' - |      4.13 |
+ 22: Neptune|Tri|Midheaven |  5°35' - |      3.43 |
+ 23: Moon|Opp|Uranus |  7°22' - |      2.53 |
+ 24: Mercury|Squ|Jupiter |  6°25' - |      2.16 |
+ 25: Part Fortune|Sex|Midheaven |  4°46' - |      1.42 |

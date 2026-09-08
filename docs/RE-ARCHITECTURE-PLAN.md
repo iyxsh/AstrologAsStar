@@ -150,7 +150,7 @@ L5  tests                   characterization(golden) + oracle(标准占星事实
 ## 5. 分期路线
 
 - **Phase 1（本轮）**：建 L1 `core/domain`（angle/signs/time/geo/context），迁移 `profection` + `planetary_hours` 两个既有模块消除重复；ctest 全绿。
-- **Phase 2**：扩特征测试网——`golden_diff` 从「64 样本 × 单一 @0203」扩为「模式 × 参数矩阵」approval 测试，锁死现有 12 个模式的行为。
+- **Phase 2（✅ 已完成，2026-09-08）**：扩特征测试网——`verify_cli.py` 改造为**模式感知**（按 fixture `# mode:` 分派 natal/prog/aspects/phours/profto 解析器），golden 样本从「64 × 单一 @0203」扩到 **92 = 64 本命 + 28 扩展**（aspects×8 / phours×8 / profto×6 / progto×6）。其中 @0203 是**原版 exe 真金样**（9 位小数强对齐），其余 4 模式是**重构 CLI 自产审批基线**（Feathers 特征测试标准做法——原版 exe 不认重构新机器文本格式，正确性由 `unit_*` oracle 兜底）。newfixture 由新增 `test/gen_mode_goldens.py` 一键重生。boundary：无 CLI 开关的模式（midpoint/composite/synastry-grid、arabic、transits、solar arc、eclipse、solar return）仍只靠 `unit_*` oracle，需后续加 CLI 开关才能进 golden 网。
 - **Phase 3**：按 §4 优先级移植 P0（法达 / 生物节律 / 日历星历），全部走 L1 + 契约。
 - **Phase 4**：P1（十年主星 + 黄道释放，共享 minor-years 引擎）。
 - **Phase 5**：P2 分盘族；P3 图形/数据层视需要再评估。

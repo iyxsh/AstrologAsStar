@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""gen_mode_goldens.py — Phase 2 特征测试网扩展：为 4 个 CLI 已能吐出的扩展模式
+生成审批基线（approval baseline）。
+
+背景：
+  原版 Astrolog32 console 变体（golden exe）只认原版开关，吐 @0203 表；它**不懂**
+  重构 CLI 的 --aspects / --phours / --profto / --progto 新机器文本格式。因此这些模式
+  拿不到"原版金样"，改用 Feathers 特征测试标准做法——**以重构 CLI 当前输出作为已提交
+  审批基线**，行为任何漂移都会被 verify_cli.py 捕获（正确性另有 unit_* oracle 兜底）。
+
+  行为契约（已覆盖模式）由 astrolog_lib.h 公共 API 保证；本脚本只负责把"当前行为"
+  落盘成可 diff 的基线。
+
+用法:
+  python test/gen_mode_goldens.py [path/to/astrolog32-cli.exe]
+
+fixture 命名：<scenario>.<mode>.golden.txt，例 bj-1958-1204.aspects.golden.txt。
+每个文件 = `# golden:` + `# mode:` + `# cmd:` + 模式段主体（已剔除非确定性行）。
+"""
+import glob
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "test", "golden")
+
+# id, 说明, -qb 8参, profto/progto 目标日期 [M D Y T]（None=跳过，历元边界防越界）
+SCENARIOS = [
+    ("bj-1958-1204", "中国北京 1958-07-04 12:01 CST(+8)",
+     ["-qb", "7", "4", "1958", "12:01", "0", "-8", "-116:23", "39:54"],
+     ["7", "4", "1988", "12:01"]),
+    ("ny-2000-dst", "美国纽约 2000-06-15 12:00 EDT(-4) 夏令时",
+     ["-qb", "6", "15", "2000", "12:00", "1", "+5", "74:00", "40:45"],
+     ["6", "15", "2030", "12:00"]),
+    ("lon-1900", "英国格林尼治 1900-01-01 00:00 GMT(0)",
+     ["-qb", "1", "1", "1900", "0:00", "0", "0", "0:00", "51:28"],
+     None),
+    ("lon-2100", "英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界)",
+     ["-qb", "7", "4", "2100", "12:01", "0", "0", "0:00", "51:28"],
+     None),
+    ("syd-1999-dst", "澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时",
+     ["-qb", "3", "1", "1999", "10:00", "1", "-10", "-151:13", "-33:52"],
+     ["3", "1", "2029", "10:00"]),
+    ("arctic-2020", "北极圈内 2020-12-21 12:00 CET(+1) 高纬",
+     ["-qb", "12", "21", "2020", "12:00", "0", "-1", "-15:00", "78:00"],
+     ["12", "21", "2050", "12:00"]),
+    ("shanghai-1988", "中国上海 1988-08-08 08:08 CST(+8)",
+     ["-qb", "8", "8", "1988", "8:08", "0", "-8", "-121:28", "31:14"],
+     ["8", "8", "2018", "8:08"]),
+    ("la-1969-negzone", "美国洛杉矶 1969-07-20 20:17 PDT(-7) 夏令时 (阿波罗11号)",
+     ["-qb", "7", "20", "1969", "20:17", "1", "+8", "118:15", "34:03"],
+     ["7", "20", "1999", "20:17"]),
+]
+
+ASP_RE = re.compile(r"^\s*\d+:\s")
+MODES = ["aspects", "phours", "profto", "progto"]
+
+
+def find_exe(explicit):
+    if explicit:
+        return os.path.abspath(explicit)
+    cands = []
+    for pat in (os.path.join(ROOT, "astroproject", "bin", "windows", "*",
+                             "astrolog32-cli.exe"),
+                os.path.join(ROOT, "astroproject", "build", "**",
+                             "astrolog32-cli*")):
+        for p in glob.glob(pat, recursive=True):
+            cands.append(p)
+    cands = sorted(set(cands))
+    if not cands:
+        sys.exit("error: astrolog32-cli binary not found; pass its path")
+    return max(cands, key=os.path.getmtime)
+
+
+def run(exe, args):
+    proc = subprocess.run([exe] + args + ["--text"], capture_output=True,
+                          timeout=120)
+    if proc.returncode != 0:
+        raise RuntimeError("CLI exited %d: %s" %
+                           (proc.returncode, proc.stderr.decode("utf-8", "replace")))
+    return proc.stdout.decode("utf-8-sig", "replace")
+
+
+def slice_aspects(out):
+    kept = [ln.rstrip() for ln in out.splitlines() if ASP_RE.match(ln)]
+    return "\n".join(kept) + "\n"
+
+
+def slice_from(out, marker, drop_prefix=("# current",)):
+    started = False
+    kept = []
+    for ln in out.splitlines():
+        if not started and ln.startswith(marker):
+            started = True
+        if started:
+            if drop_prefix and ln.startswith(drop_prefix):
+                continue  # 非确定性行（依赖当前系统时间）
+            kept.append(ln.rstrip())
+    return "\n".join(kept) + "\n"
+
+
+def slice_prog(out):
+    # --progto 输出即次限盘 @0203，整段保留
+    return "\n".join(ln.rstrip() for ln in out.splitlines()) + "\n"
+
+
+def norm(body):
+    # 去行尾空白、去空行（与 gen_goldens.py normalize_o0 一致）
+    lines = [ln for ln in body.splitlines() if ln.strip()]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    exe = find_exe(sys.argv[1] if len(sys.argv) > 1 else None)
+    print("CLI: %s" % exe)
+    n = 0
+    for sid, desc, qb, target in SCENARIOS:
+        # aspects
+        body = norm(slice_aspects(run(exe, qb + ["--aspects"])))
+        write(sid, "aspects", desc, qb + ["--aspects"], body); n += 1
+        # phours
+        body = norm(slice_from(run(exe, qb + ["--phours"]), "@0601"))
+        write(sid, "phours", desc, qb + ["--phours"], body); n += 1
+        # profto / progto
+        if target:
+            body = norm(slice_from(run(exe, qb + ["--profto"] + target), "@0602"))
+            write(sid, "profto", desc, qb + ["--profto"] + target, body); n += 1
+            body = norm(slice_prog(run(exe, qb + ["--progto"] + target)))
+            write(sid, "progto", desc, qb + ["--progto"] + target, body); n += 1
+        else:
+            print("  (skip profto/progto for %s — epoch boundary)" % sid)
+    print("done: %d fixtures written to %s" % (n, OUT))
+
+
+def write(sid, mode, desc, cmd, body):
+    path = os.path.join(OUT, "%s.%s.golden.txt" % (sid, mode))
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# golden: %s [%s]\n" % (desc, mode))
+        f.write("# mode: %s\n" % mode)
+        f.write("# cmd: %s\n" % " ".join(cmd))
+        f.write(body)
+    print("  wrote %s" % os.path.basename(path))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,31 @@
+# golden: 英国格林尼治 1900-01-01 00:00 GMT(0) [aspects]
+# mode: aspects
+# cmd: -qb 1 1 1900 0:00 0 0 0:00 51:28 --aspects
+  1: Sun|Opp|Midheaven |  0°47' - |     17.68 |
+  2: Moon|Con|Saturn |  4°41' + |     15.56 |
+  3: Sun|Squ|Ascendant |  2°57' + |     14.46 |
+  4: Sun|Con|Mars |  3°42' + |     14.12 |
+  5: Mercury|Con|North Node |  0°09' + |     14.01 |
+  6: Venus|Tri|Ascendant |  0°48' - |     13.31 |
+  7: Moon|Squ|Ascendant |  4°46' - |      9.93 |
+  8: Mercury|Opp|Pluto |  3°44' - |      7.56 |
+  9: Mars|Squ|Part Fortune |  1°03' - |      6.32 |
+ 10: Saturn|Opp|Neptune |  2°29' - |      6.11 |
+ 11: Sun|Con|Moon |  7°44' + |      6.04 |
+ 12: Mars|Opp|Midheaven |  4°30' - |      4.60 |
+ 13: Sun|Squ|Part Fortune |  4°46' - |      4.57 |
+ 14: Uranus|Sex|Ascendant |  2°57' + |      4.37 |
+ 15: Pluto|Tri|Part Fortune |  0°19' - |      4.05 |
+ 16: Venus|Sex|Uranus |  3°45' - |      3.93 |
+ 17: Venus|Sex|Jupiter |  5°14' + |      2.84 |
+ 18: Moon|Opp|Midheaven |  6°56' - |      2.80 |
+ 19: Mercury|Sex|Part Fortune |  4°04' + |      2.77 |
+ 20: Pluto|Opp|North Node |  3°54' - |      2.51 |
+ 21: Uranus|Opp|Pluto |  5°06' - |      2.17 |
+ 22: Part Fortune|Squ|Midheaven |  5°33' + |      1.44 |
+ 23: Mercury|Opp|Neptune |  6°13' - |      1.23 |
+ 24: Moon|Opp|Neptune |  7°11' - |      1.19 |
+ 25: North Node|Sex|Part Fortune |  4°14' + |      0.88 |
+ 26: Uranus|Sex|Part Fortune |  4°47' - |      0.86 |
+ 27: Mars|Squ|Ascendant |  6°40' + |      0.72 |
+ 28: Neptune|Opp|North Node |  6°03' - |      0.52 |
