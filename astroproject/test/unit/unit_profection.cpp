@@ -121,7 +121,7 @@ int main()
     {
         ProfectionResult r = ComputeProfection(natal, 7, 4, 1958 + N, "12:01", 0.0, -8.0);
         CHECK(r.yearLord == kRuler[r.profSign]);
-        CHECK(r.yearLord == SignTraditionalRuler(r.profSign));
+        CHECK(r.yearLord == astro::SignTraditionalRuler(r.profSign));
     }
 
     /* ---- 5) age=0：offs≈0、推进≈本命、年主星==本命 ASC 守护星 ---- */

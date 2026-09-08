@@ -1,6 +1,7 @@
 // P3-A 行星时段（对齐 golden ChartPlanetaryHours，2026-09-08）。
 // 严格移植自 golden/src/astrolog.cpp:38812；算法要点见 planetary_hours.h 注释。
 #include "../../include/core/planetary_hours.h"
+#include "../../include/core/domain.h"      /* L1：GeoOf / PlanetAbbr（唯一事实源） */
 #include "../../include/core/ephemeris.h"   /* SetEphemerisPath（主链同款路径） */
 #include "../../include/utils/utils.h"       /* DegMin2DecDeg / DayOfWeek */
 #include "../../swe/swisseph/swephexp.h"
@@ -31,12 +32,7 @@ static int EphFlag(void)
 	return cached;
 }
 
-const char* PlanetHourAbbr(int ruler)
-{
-	static const char* names[7] = { "Sun", "Moon", "Mer", "Ven", "Mar", "Jup", "Sat" };
-	if (ruler < 0 || ruler > 6) return "?";
-	return names[ruler];
-}
+/* 行星缩写统一经 L1 astro::PlanetAbbr（见 core/domain.h），本文件不另行定义。 */
 
 /* PHs[k][i]：Gregorian（日出起算）24 行星时主宰；k = 0(周一)..6(周日)。
  * PHs 值 p → 行星 object(p+1)：0=Sun 1=Moon 2=Mer 3=Ven 4=Mars 5=Jup 6=Sat。
@@ -87,8 +83,10 @@ PlanetaryHoursResult ComputePlanetaryHours(const ChartInput& chart)
 	double timDec = DegMin2DecDeg(chart.tim);
 	double dstDec = DegMin2DecDeg(chart.dst);
 	double zonDec = DegMin2DecDeg(chart.zon);
-	double lonDec = -DegMin2DecDeg(chart.lon);   /* 引擎内部西正 */
-	double latDec = DegMin2DecDeg(chart.lat);
+	/* 经度/纬度取 L1 领域层统一结果（ChartInput.lon 西正 → lonEast 东正）。 */
+	astro::Geo geo = astro::GeoOf(chart);
+	double lonDec = geo.lonEastDeg;
+	double latDec = geo.latDeg;
 	double alt = chart.alt;
 
 	bool gregflag = (yea * 10000L + mon * 100L + day < 15821015L) ? false : true;
@@ -202,13 +200,13 @@ ASTROLOG32_API std::wstring GetPlanetaryHoursMachineText(const ChartInput& chart
 	for (size_t i = 0; i < r.hours.size(); i++) {
 		const PlanetHour& h = r.hours[i];
 		snprintf(buf, sizeof(buf), "%2d  %-5s %s  %s  %c\n",
-			h.index, PlanetHourAbbr(h.ruler),
+			h.index, astro::PlanetAbbr(h.ruler),
 			LocalHMS(h.startJD).c_str(), LocalHMS(h.endJD).c_str(),
 			h.isDay ? 'D' : 'N');
 		s += buf;
 	}
 	if (r.currentHour >= 0)
-		snprintf(buf, sizeof(buf), "# current %d %s\n", r.currentHour, PlanetHourAbbr(r.currentRuler));
+		snprintf(buf, sizeof(buf), "# current %d %s\n", r.currentHour, astro::PlanetAbbr(r.currentRuler));
 	else
 		snprintf(buf, sizeof(buf), "# current -\n");
 	s += buf;
@@ -235,7 +233,7 @@ ASTROLOG32_API std::string GetPlanetaryHoursJSON(const ChartInput& chart)
 	s += buf;
 	if (r.currentHour >= 0)
 		snprintf(buf, sizeof(buf), "\"current\":{\"index\":%d,\"ruler\":\"%s\"},",
-			r.currentHour, PlanetHourAbbr(r.currentRuler));
+			r.currentHour, astro::PlanetAbbr(r.currentRuler));
 	else
 		s += "\"current\":null,";
 	s += buf;
@@ -246,7 +244,7 @@ ASTROLOG32_API std::string GetPlanetaryHoursJSON(const ChartInput& chart)
 		snprintf(buf, sizeof(buf),
 			"{\"index\":%d,\"ruler\":%d,\"rulerAbbr\":\"%s\",\"isDay\":%s,"
 			"\"start\":\"%s\",\"end\":\"%s\"}",
-			h.index, h.ruler, PlanetHourAbbr(h.ruler),
+			h.index, h.ruler, astro::PlanetAbbr(h.ruler),
 			h.isDay ? "true" : "false",
 			LocalHMS(h.startJD).c_str(), LocalHMS(h.endJD).c_str());
 		s += buf;

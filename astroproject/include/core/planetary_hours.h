@@ -24,7 +24,7 @@
 
 struct PlanetHour {
 	int    index;     /* 0..23（0..11 昼，12..23 夜） */
-	int    ruler;     /* 行星索引 0..6（0=Sun..6=Sat，见 PlanetHourAbbr） */
+	int    ruler;     /* 行星索引 0..6（0=Sun..6=Sat，见 astro::PlanetAbbr） */
 	bool   isDay;     /* true=昼时 false=夜时 */
 	double startJD;   /* 本地民用 JD（已时区校正） */
 	double endJD;
@@ -43,8 +43,7 @@ struct PlanetaryHoursResult {
 	std::vector<PlanetHour> hours;  /* 24 项 */
 };
 
-/* 行星索引 → 稳定缩写（机器文本与 JSON 共用）：Sun/Moon/Mer/Ven/Mar/Jup/Sat */
-const char* PlanetHourAbbr(int ruler);
+/* 行星索引 → 稳定缩写见 L1 领域层 astro::PlanetAbbr（Sun/Moon/Mer/Ven/Mar/Jup/Sat）。 */
 
 /* 计算给定盘（日期/时刻/地点/时区/经纬度）的行星时段。 */
 PlanetaryHoursResult ComputePlanetaryHours(const ChartInput& chart);

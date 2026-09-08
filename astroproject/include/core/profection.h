@@ -34,6 +34,7 @@
  */
 
 #include "../astrolog_lib.h"
+#include "domain.h"          /* L1 共享领域层（守护星/星座/落座唯一事实源） */
 #include <vector>
 #include <string>
 
@@ -54,19 +55,16 @@ struct ProfectionResult {
 	double profCusps[13];        /* 1..12 推进宫头 */
 	int    natalSign;            /* 本命 ASC 落座 0=Aries..11=Pisces */
 	int    profSign;             /* 推进 ASC 落座 */
-	int    yearLord;             /* 年主星 0=Sun..6=Saturn（见 ProfectionLordAbbr） */
+	int    yearLord;             /* 年主星 0=Sun..6=Saturn（见 astro::PlanetAbbr） */
 	int    monthCount;           /* 12 或 13 */
 	std::vector<double> monthOffs;   /* 各月累计推进量（度） */
 	std::vector<int>    monthSign;   /* 各月推进 ASC 落座 */
 	std::vector<int>    monthLord;   /* 各月月主星 */
 };
 
-/* 行星索引 → 稳定缩写：Sun/Moon/Mer/Ven/Mar/Jup/Sat（与 PlanetHourAbbr 同序） */
-const char* ProfectionLordAbbr(int lord);
-/* 星座索引 → 稳定缩写：Ari/Tau/Gem/Cnc/Leo/Vir/Lib/Sco/Sgr/Cap/Aqr/Psc */
-const char* ProfectionSignAbbr(int sign);
-/* 星座 → 传统守护星（7 星制） */
-int          SignTraditionalRuler(int sign);
+/* 行星/星座缩写与守护星表已统一在 L1 领域层（astro::PlanetAbbr /
+ * astro::SignAbbr / astro::SignTraditionalRuler，见 include/core/domain.h）。
+ * 调用处直接使用 astro::*，本文件不声明/不内联任何副本。 */
 
 /* 计算小限。natal=本命；tgtMon/Day/Yea/tgtTim=目标日期时刻（本地时，tz 由
  * tgtZon/tgtDst 给出，西正同引擎惯例）；monthSteps=12（默认）或 13。

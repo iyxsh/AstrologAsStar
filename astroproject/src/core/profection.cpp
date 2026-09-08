@@ -2,52 +2,21 @@
 // + :1596 calcProfPos + astrolog.cpp:4516 DlgProfection 循环，2026-09-08）。
 // 算法要点见 include/core/profection.h 顶部注释（单一事实源，勿在此重复）。
 #include "../../include/core/profection.h"
-#include "../../include/core/ephemeris.h"   /* SetEphemerisPath（主链同款路径） */
-#include "../../include/utils/utils.h"       /* DegMin2DecDeg / Mod */
-#include "../../include/astrolog.h"          /* MdytszToJulian / RParseSz / pmTim */
-#include "../../swe/swisseph/swephexp.h"
+#include "../../include/utils/utils.h"       /* Mod */
+#include "../../include/astrolog.h"          /* RParseSz / pmTim */
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
 #include <string>
 
-static void EnsureSwe(void)
-{
-	static int done = 0;
-	if (!done) { SetEphemerisPath(); done = 1; }
-}
+/* 星历路径初始化、宫位计算、时间换算、守护星表与落座算法已全部上收至
+ * L1 共享领域层（include/core/domain.h，astro::*）。本文件不再自建副本，
+ * 也不再直接调用 swe_houses / MdytszToJulian / DegMin2DecDeg。 */
 
-/* 星座 → 传统守护星（7 星制，行星索引 0=Sun..6=Saturn，与 PlanetHourAbbr 同序）
- * Ari Tau Gem Cnc Leo Vir Lib Sco Sgr Cap Aqr Psc
- * Mar Ven Mer Moo Sun Mer Ven Mar Jup Sat Sat Jup */
-int SignTraditionalRuler(int sign)
-{
-	static const int kRuler[12] = { 4, 3, 2, 1, 0, 2, 3, 4, 5, 6, 6, 5 };
-	sign = ((sign % 12) + 12) % 12;
-	return kRuler[sign];
-}
+/* 星座 → 传统守护星、星座/行星缩写、落座计算一律走 L1 领域层 astro::*
+ * （唯一事实源，见 include/core/domain.h）。本文件不再内联任何副本。 */
 
-const char* ProfectionLordAbbr(int lord)
-{
-	static const char* kAbbr[7] = { "Sun", "Moon", "Mer", "Ven", "Mar", "Jup", "Sat" };
-	if (lord < 0 || lord > 6) return "???";
-	return kAbbr[lord];
-}
-
-const char* ProfectionSignAbbr(int sign)
-{
-	static const char* kAbbr[12] = {
-		"Ari", "Tau", "Gem", "Cnc", "Leo", "Vir",
-		"Lib", "Sco", "Sgr", "Cap", "Aqr", "Psc" };
-	sign = ((sign % 12) + 12) % 12;
-	return kAbbr[sign];
-}
-
-static int SignOf(double lon)
-{
-	int s = (int)floor(Mod(lon) / 30.0);
-	return ((s % 12) + 12) % 12;
-}
+/* 缩写统一经 L1 astro::PlanetAbbr / astro::SignAbbr（见 core/domain.h），本文件不另行定义。 */
 
 ProfectionResult ComputeProfection(const ChartInput& natal,
 	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim,
@@ -55,13 +24,11 @@ ProfectionResult ComputeProfection(const ChartInput& natal,
 {
 	ProfectionResult r;
 	memset(&r, 0, sizeof(r));
-	EnsureSwe();
 
-	/* 本命/目标 UT 儒略日（引擎同款 MdytszToJulian；tim 为本地时，
+	/* 本命/目标 UT 儒略日：走 L1 领域层唯一入口（tim 为本地时，
 	 * zon/dst 西正，内部按 UT = local + zon - dst 归一）。 */
-	r.jdNatal = MdytszToJulian(natal.mon, natal.day, natal.yea,
-		natal.tim, natal.dst, natal.zon);
-	r.jdTarget = MdytszToJulian(tgtMon, tgtDay, tgtYea,
+	r.jdNatal = astro::JulianUTOf(natal);
+	r.jdTarget = astro::JulianUT(tgtMon, tgtDay, tgtYea,
 		RParseSz(tgtTim, pmTim), tgtDst, tgtZon);
 
 	/* 推进量：offs = Mod(ΔJD / 12.17474)，即每年 30°。 */
@@ -69,20 +36,14 @@ ProfectionResult ComputeProfection(const ChartInput& natal,
 	r.offs = Mod(diffjd / PROF_DAYS_PER_DEG);
 	r.age = diffjd / PROF_TROPICAL_YEAR;
 
-	/* 本命 ASC/MC/宫头：swe_houses 需东正经度，而引擎 ChartInput.lon 为西正
-	 * （与 SwissHouse 内 `lon = -lon` 同口径），故取负。 */
-	double latDeg = DegMin2DecDeg(natal.lat);
-	double lonEast = -DegMin2DecDeg(natal.lon);
-	double cusp[13], ascmc[10];
-	memset(cusp, 0, sizeof(cusp));
-	memset(ascmc, 0, sizeof(ascmc));
-	if (swe_houses(r.jdNatal, latDeg, lonEast, houseSys, cusp, ascmc) >= 0 || ascmc[0] != 0.0)
-	{
-		r.natalAsc = Mod(ascmc[0]);
-		r.natalMc = Mod(ascmc[1]);
-		for (int i = 1; i <= 12; i++)
-			r.natalCusps[i] = Mod(cusp[i]);
-	}
+	/* 本命 ASC/MC/宫头：全仓唯一一次算宫位，走 L1 BuildContext
+	 * （内部已处理「ChartInput.lon 西正 → swe_houses 东正」的符号翻转，
+	 *  与 SwissHouse 内 `lon = -lon` 同口径）。 */
+	astro::ChartContext ctx = astro::BuildContext(natal, houseSys);
+	r.natalAsc = ctx.asc;
+	r.natalMc = ctx.mc;
+	for (int i = 1; i <= 12; i++)
+		r.natalCusps[i] = ctx.cusp[i];
 
 	/* 推进（calcProfPos）：宫头/ASC/MC 各 += offs（行星不动）。 */
 	r.profAsc = Mod(r.natalAsc + r.offs);
@@ -90,9 +51,9 @@ ProfectionResult ComputeProfection(const ChartInput& natal,
 	for (int i = 1; i <= 12; i++)
 		r.profCusps[i] = Mod(r.natalCusps[i] + r.offs);
 
-	r.natalSign = SignOf(r.natalAsc);
-	r.profSign = SignOf(r.profAsc);
-	r.yearLord = SignTraditionalRuler(r.profSign);
+	r.natalSign = astro::SignIndexOf(r.natalAsc);
+	r.profSign = astro::SignIndexOf(r.profAsc);
+	r.yearLord = astro::SignTraditionalRuler(r.profSign);
 
 	/* 月限：年推进量按 12/13 步等分（原版 30.4368492 / 28.0955531 天步长）。 */
 	r.monthCount = (monthSteps == 13) ? 13 : 12;
@@ -101,8 +62,8 @@ ProfectionResult ComputeProfection(const ChartInput& natal,
 	{
 		double mOffs = Mod((diffjd + m * stepDays) / PROF_DAYS_PER_DEG);
 		r.monthOffs.push_back(mOffs);
-		r.monthSign.push_back(SignOf(Mod(r.natalAsc + mOffs)));
-		r.monthLord.push_back(SignTraditionalRuler(r.monthSign.back()));
+		r.monthSign.push_back(astro::SignIndexOf(Mod(r.natalAsc + mOffs)));
+		r.monthLord.push_back(astro::SignTraditionalRuler(r.monthSign.back()));
 	}
 	return r;
 }
@@ -133,13 +94,13 @@ std::wstring GetProfectionMachineText(const ChartInput& natal,
 	AppendFmt(s, L"# natal_asc=%.9f natal_mc=%.9f prof_asc=%.9f prof_mc=%.9f\n",
 		r.natalAsc, r.natalMc, r.profAsc, r.profMc);
 	AppendFmt(s, L"# natal_sign=%hs prof_sign=%hs year_lord=%hs\n",
-		ProfectionSignAbbr(r.natalSign), ProfectionSignAbbr(r.profSign),
-		ProfectionLordAbbr(r.yearLord));
+		astro::SignAbbr(r.natalSign), astro::SignAbbr(r.profSign),
+		astro::PlanetAbbr(r.yearLord));
 	for (int i = 1; i <= 12; i++)
 		AppendFmt(s, L"C %2d %.9f\n", i, r.profCusps[i]);
 	for (int m = 0; m < (int)r.monthOffs.size(); m++)
 		AppendFmt(s, L"M %2d %.9f %hs %hs\n", m, r.monthOffs[m],
-			ProfectionSignAbbr(r.monthSign[m]), ProfectionLordAbbr(r.monthLord[m]));
+			astro::SignAbbr(r.monthSign[m]), astro::PlanetAbbr(r.monthLord[m]));
 	return s;
 }
 
@@ -159,8 +120,8 @@ std::string GetProfectionJSON(const ChartInput& natal,
 		r.natalAsc, r.natalMc, r.profAsc, r.profMc);
 	out += buf;
 	snprintf(buf, sizeof(buf), "\"natal_sign\":\"%s\",\"prof_sign\":\"%s\",\"year_lord\":\"%s\",",
-		ProfectionSignAbbr(r.natalSign), ProfectionSignAbbr(r.profSign),
-		ProfectionLordAbbr(r.yearLord));
+		astro::SignAbbr(r.natalSign), astro::SignAbbr(r.profSign),
+		astro::PlanetAbbr(r.yearLord));
 	out += buf;
 	out += "\"cusps\":[";
 	for (int i = 1; i <= 12; i++)
@@ -174,7 +135,7 @@ std::string GetProfectionJSON(const ChartInput& natal,
 		snprintf(buf, sizeof(buf),
 			"%s{\"index\":%d,\"offs\":%.9f,\"sign\":\"%s\",\"lord\":\"%s\"}",
 			(m ? "," : ""), m, r.monthOffs[m],
-			ProfectionSignAbbr(r.monthSign[m]), ProfectionLordAbbr(r.monthLord[m]));
+			astro::SignAbbr(r.monthSign[m]), astro::PlanetAbbr(r.monthLord[m]));
 		out += buf;
 	}
 	out += "]}}";

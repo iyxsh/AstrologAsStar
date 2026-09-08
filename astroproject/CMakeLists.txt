@@ -303,6 +303,14 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_planetary_hours COMMAND astrolog32_unit_planetary_hours)
 
+# L1 共享领域层契约测试（经度符号 / 时区口径 / 守护星表唯一事实源）
+add_executable(astrolog32_unit_domain test/unit/unit_domain.cpp)
+target_link_libraries(astrolog32_unit_domain astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_domain PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_domain COMMAND astrolog32_unit_domain)
+
 # P3-B 小限 Profection 单测（oracle：标准占星事实 + 自洽）
 add_executable(astrolog32_unit_profection test/unit/unit_profection.cpp)
 target_link_libraries(astrolog32_unit_profection astrolog32)
