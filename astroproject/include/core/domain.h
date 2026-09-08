@@ -14,6 +14,7 @@
 
 #include "../astrolog_lib.h"   /* ChartInput */
 #include <string.h>
+#include <string>
 
 namespace astro {
 
@@ -86,6 +87,18 @@ struct ChartContext {
  * Swiss Eph 宫位系字符，如 'P'=Placidus）。所有需要 cusps/ASC/MC 的 mode
  * 都应复用本函数结果，禁止各自重算。 */
 ChartContext BuildContext(const ChartInput& c, int houseSys);
+
+/* ---------------- 文本格式化 ---------------- */
+
+/* 把 printf 风格的宽字符格式化结果追加到 s（vswprintf 封装）。
+ *
+ * ★ 全仓**唯一**实现——各 L2 计算体（mode）**禁止**再复制一份 AppendFmt。
+ *   历史教训（2026-09-08）：biorhythm/calendar/ephemtable/firdaria/profection
+ *   各自复制了同一份 AppendFmt 却都没带 <stdarg.h>，MinGW 因传递包含掩盖了
+ *   问题，GCC/Linux 直接报 "'va_start' was not declared in this scope"，
+ *   导致 6 个 Linux 构建 + golden_diff_prod 连续 7 条流水线失败（#55~#61）。
+ *   复制即漂移——需要格式化一律调用本函数。 */
+void   AppendFmt(std::wstring& s, const wchar_t* fmt, ...);
 
 } /* namespace astro */
 

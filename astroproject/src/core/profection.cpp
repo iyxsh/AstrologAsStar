@@ -8,6 +8,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <string>
+#include "../../include/core/domain.h"   /* astro::AppendFmt */
 
 /* 星历路径初始化、宫位计算、时间换算、守护星表与落座算法已全部上收至
  * L1 共享领域层（include/core/domain.h，astro::*）。本文件不再自建副本，
@@ -70,15 +71,11 @@ ProfectionResult ComputeProfection(const ChartInput& natal,
 
 /* ---------------- 机器文本 @0602 / JSON ---------------- */
 
-static void AppendFmt(std::wstring& s, const wchar_t* fmt, ...)
-{
-	wchar_t buf[512];
-	va_list ap;
-	va_start(ap, fmt);
-	vswprintf(buf, sizeof(buf) / sizeof(wchar_t), fmt, ap);
-	va_end(ap);
-	s += buf;
-}
+/* AppendFmt 已收敛至 L1 域层 astro::AppendFmt。
+ * 历史教训：此处曾有 5 份完全相同的副本且各自漏带 <stdarg.h>，
+ * MinGW 因传递包含掩盖、GCC/Linux 直接编译失败（流水线 #55~#61）。
+ * 详见 include/core/domain.h 注释——需要格式化一律用 astro::AppendFmt。 */
+using astro::AppendFmt;
 
 std::wstring GetProfectionMachineText(const ChartInput& natal,
 	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim,

@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string>
 #include <vector>
+#include "../../include/core/domain.h"   /* astro::AppendFmt */
 
 /* 月份名 / 星期名（golden Lang(tMonth,·) / Lang(tDay,·) 英文表）。 */
 static const char* kMonthName[13] = {
@@ -135,15 +136,11 @@ CalendarYear ComputeCalendarYear(int yea, int hiliteMon, int hiliteDay)
 
 /* ---------- 文本渲染（对齐 golden 布局） ---------- */
 
-static void AppendFmt(std::wstring& s, const wchar_t* fmt, ...)
-{
-	wchar_t buf[512];
-	va_list ap;
-	va_start(ap, fmt);
-	vswprintf(buf, sizeof(buf) / sizeof(wchar_t), fmt, ap);
-	va_end(ap);
-	s += buf;
-}
+/* AppendFmt 已收敛至 L1 域层 astro::AppendFmt。
+ * 历史教训：此处曾有 5 份完全相同的副本且各自漏带 <stdarg.h>，
+ * MinGW 因传递包含掩盖、GCC/Linux 直接编译失败（流水线 #55~#61）。
+ * 详见 include/core/domain.h 注释——需要格式化一律用 astro::AppendFmt。 */
+using astro::AppendFmt;
 
 static void AppendCells(std::wstring& s, const std::vector<CalendarCell>& row)
 {

@@ -9,6 +9,8 @@
 #include "../../include/utils/utils.h"      /* DegMin2DecDeg / Mod / MdytszToJulian */
 #include "../../swe/swisseph/swephexp.h"
 #include <math.h>
+#include <stdarg.h>     /* va_list / va_start / va_end —— AppendFmt 依赖 */
+#include <stdio.h>      /* vswprintf */
 #include <string.h>
 
 namespace astro {
@@ -132,6 +134,18 @@ ChartContext BuildContext(const ChartInput& c, int houseSys)
 	}
 	memcpy(ctx.ascmc, ascmc, sizeof(ascmc));
 	return ctx;
+}
+
+/* ---------------- 文本格式化 ---------------- */
+
+void AppendFmt(std::wstring& s, const wchar_t* fmt, ...)
+{
+	wchar_t buf[512];
+	va_list ap;
+	va_start(ap, fmt);
+	vswprintf(buf, sizeof(buf) / sizeof(wchar_t), fmt, ap);
+	va_end(ap);
+	s += buf;
 }
 
 } /* namespace astro */
