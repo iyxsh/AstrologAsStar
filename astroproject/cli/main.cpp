@@ -51,6 +51,7 @@ int main(int argc, char* argv[])
 	bool grands = false;        /* --grands：盘后追加格局检测行（A7① 真实盘对拍） */
 	bool aspects = false;       /* --aspects：盘后追加 -a 相位表机器行（轴3 容许度金样） */
 	bool haveProg = false;      /* --progto M D Y T：次限推进到目标日期（A8） */
+	bool phours = false;        /* --phours：行星时段（P3-A） */
 	const char* pM = nullptr, * pD = nullptr, * pY = nullptr, * pT = nullptr;
 	std::string outFile;
 	std::string cfgFile;
@@ -96,6 +97,8 @@ int main(int argc, char* argv[])
 			pM = argv[k + 1]; pD = argv[k + 2]; pY = argv[k + 3]; pT = argv[k + 4];
 			k += 4;
 			haveProg = true;
+		} else if (a == "--phours") {
+			phours = true;   /* opt-in：行星时段 @0601 机器文本（P3-A） */
 		} else if (a == "--text") {
 			json = false;
 		} else if (a == "-n") {
@@ -229,6 +232,19 @@ int main(int argc, char* argv[])
 			printf("GR %s %d %d %d %d\n",
 				ac >= 1 && ac <= 8 ? acname[ac] : "?",
 				as[t][1], as[t][2], as[t][3], as[t][4]);
+		}
+	}
+
+	/* --phours（P3-A）：行星时段 @0601 机器文本。与 --aspects/--grands 同款，
+	 * 复用 outFile 追加落盘（若存在）。 */
+	if (phours) {
+		std::wstring pw = GetPlanetaryHoursMachineText(ci);
+		std::string pu = w2u(pw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(pu.c_str(), f); fclose(f); }
+		} else {
+			fputs(pu.c_str(), stdout);
 		}
 	}
 	return 0;

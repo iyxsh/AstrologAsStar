@@ -144,6 +144,13 @@ ASTROLOG32_API std::wstring GetSolarEclipseTableText(const ChartInput& chart);
 ASTROLOG32_API std::wstring GetLunarEclipseTableText(const ChartInput& chart);
 ASTROLOG32_API std::string GetSolarEclipseTableJSON(const ChartInput& chart);
 ASTROLOG32_API std::string GetLunarEclipseTableJSON(const ChartInput& chart);
+/* P3-A — 行星时段（对齐 golden ChartPlanetaryHours）。机器文本 @0601 + JSON。
+ * 计算：今日/昨日/明日日出日落(swe_rise_trans) → 时区校正本地时 → 24 行星时
+ * 均分(12 昼 + 12 夜) → PHs[7][24] 主宰表（k=DayOfWeek;if0→7;k--，0=周一..6=周日；
+ * PHs 值 p→object(p+1):0=Sun..6=Sat）。默认 Gregorian 日出序。验证走 unit_planetary_hours
+ * 的「标准占星事实 + 自洽」oracle（原版行星时表为 GDI 渲染、-os 不落盘，无文本金样）。 */
+ASTROLOG32_API std::wstring GetPlanetaryHoursMachineText(const ChartInput& chart);
+ASTROLOG32_API std::string  GetPlanetaryHoursJSON(const ChartInput& chart);
 /* P2/轴3 — 原版 -a 相位表机器行（ChartAspect 同装配，字符串版）。
  * 前置：调用方需已 cast 盘并 FCreateGrid(false) 填充全局 grid（同 --grands 路径）。
  * 每行 `<rank>: <obj1>(sign1) <ASP> (sign2)<obj2> | <orb>°<mm>' <app> | <power> |`

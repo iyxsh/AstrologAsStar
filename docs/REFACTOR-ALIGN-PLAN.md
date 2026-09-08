@@ -1,25 +1,25 @@
 # AstrologAsStar 完全重构对齐方案（基线：Astrolog32 v3.51）
 
-> 状态：**待确认草案**（2026-09-04）。本文档为重构的设计依据与实施路线图；
-> 经确认后按 Git 技能规范分阶段落地，每阶段提交 + 双端/三端同步。
-> 对齐目标 = **原版引擎计算能力**；GUI / 图形 / 档案库 / 解释文案等原版
+> 状态：**待确认草案**（2026-09-04）。本文档为重构的设计依据与实施路线图；  
+> 经确认后按 Git 技能规范分阶段落地，每阶段提交 + 双端/三端同步。  
+> 对齐目标 = **原版引擎计算能力**；GUI / 图形 / 档案库 / 解释文案等原版  
 > Windows 专属层**不在**对齐范围（新项目定位即"无 GUI 跨平台引擎"）。
 
 ---
 
 ## 0. 结论摘要
 
-- 原版 `A32_V3_51_Proj`（E:\IT\astrolog\A32_V3_51_Proj，★正确基线）是 **~11.7 万行**的
-  纯 Win32 SDK 单文件巨型应用（非 MFC）
-  （astrolog.cpp 84,291 行 + newChart.h 22,986 行 + dbmanage.h 7,943 行 + 资源/地名库/星历文件），
+- 原版 `A32_V3_51_Proj`（E:\IT\astrolog\A32_V3_51_Proj，★正确基线）是 **~11.7 万行**的  
+  纯 Win32 SDK 单文件巨型应用（非 MFC）  
+  （astrolog.cpp 84,291 行 + newChart.h 22,986 行 + dbmanage.h 7,943 行 + 资源/地名库/星历文件），  
   **纯计算能力远超**现重构版。
-- 现重构版 `AstrologAsStar` 仅 ~1.07 万行，是"沿主链精简"的产物：
-  **本命盘主链可用，其余能力要么是桩、要么是死代码、要么无入口**，且
+- 现重构版 `AstrologAsStar` 仅 ~1.07 万行，是"沿主链精简"的产物：  
+  **本命盘主链可用，其余能力要么是桩、要么是死代码、要么无入口**，且  
   缺配置解析、无数值测试、编码与许可均有隐患。
-- 最佳方案 = **以原版为"行为金标准"，在新架构内分阶段补全 + 金样对拍验收**，
+- 最佳方案 = **以原版为"行为金标准"，在新架构内分阶段补全 + 金样对拍验收**，  
   不搬运 Windows/GUI/DB 代码。保留 8 平台 CI 流水线与跨平台静态库 API 形态。
-- 关键使能点：原版代码保留了完整**文本输出链**（ChartListing/PrintChart/FOutputData，
-  `is.S=stdout` 输出、`-o` 写 UTF-8 文件），但 GUI exe 命令行模式不触发该链 →
+- 关键使能点：原版代码保留了完整**文本输出链**（ChartListing/PrintChart/FOutputData，  
+  `is.S=stdout` 输出、`-o` 写 UTF-8 文件），但 GUI exe 命令行模式不触发该链 →  
   金样生成器 = **给原版源码加 console 入口，用宿主 VS2026 编译一次**（详见 §5.1 修正）。
 
 ---
@@ -27,18 +27,21 @@
 ## 1. 背景、目标与硬约束
 
 ### 1.1 背景
-AstrologAsStar = 从 Astrolog32（5.40G 血统 + 6.00+ 片段 + 中文定制，内部版号
-3.51，见 `version.h` `szVersionCore="3.51"`）重构出的**无 GUI 跨平台 C++11 引擎**，
-当前形态：静态库 `astrolog32` + 4 个公开 API + 3 个演示 exe；SWE 以 git submodule
+
+AstrologAsStar = 从 Astrolog32（5.40G 血统 + 6.00+ 片段 + 中文定制，内部版号  
+3.51，见 `version.h` `szVersionCore="3.51"`）重构出的**无 GUI 跨平台 C++11 引擎**，  
+当前形态：静态库 `astrolog32` + 4 个公开 API + 3 个演示 exe；SWE 以 git submodule  
 源码构建；CI 在单一 docker runner 上做 8 平台 × 3 档（dev/test/prod）矩阵构建。
 
 ### 1.2 目标
+
 1. 与原版**引擎计算能力对齐**（不是文件对齐，是能力/数值对齐）。
 2. 修复现存缺陷（宫位映射、节点/莉莉丝占位、桩函数、编码、许可等）。
 3. **保留**：8 平台 CI 流水线、跨平台静态库/API、SWE 源码构建铁律、产物命名规范。
 4. 建立**可长期演进**的测试网（数值金样 + 单测），杜绝"无测试重构"再发生。
 
 ### 1.3 硬约束（不可变）
+
 - 无 GUI、无 Windows-only 依赖；保持 C++11；Linux/Windows/Android 交叉编译不破坏；
 - CI 仍跑在 n8n VM 单一 docker runner 上（内存受限），单测必须轻量；
 - SWE 一律源码构建（预编译二进制铁律，E30/E31）；
@@ -48,128 +51,134 @@ AstrologAsStar = 从 Astrolog32（5.40G 血统 + 6.00+ 片段 + 中文定制，�
 
 ## 2. 两侧工程解剖（事实基线）
 
+
 ### 2.1 原版 A32_V3_51_Proj（E:\IT\astrolog\A32_V3_51_Proj）★正确基线（2026-09-04 纠正）
 
-> **位置纠错**：此前分析误用 `A32_V3_51_Proj_2022`（同族旧副本，含调试弹窗/多语言
-> 发布资产）。用户指正**权威原工程 = `A32_V3_51_Proj`**（无后缀）。
-> 经函数面比对（下详），**两版核心代码 100% 一致**（574 函数全同，_2022 仅多
-> InitConsole/MyTextOutputA/MyTextOutputW 3 个调试函数 + 全局变量 `ignore1` 改名 +
-> 注释差异），本方案差距矩阵/功能结论不受影响；仅路径、行号、exe 版本需按本表更新。
-> **另修正**：原版为**纯 Win32 SDK 程序（UseOfMfc=false，零 MFC 头引用）**，
+> **位置纠错**：此前分析误用 `A32_V3_51_Proj_2022`（同族旧副本，含调试弹窗/多语言  
+> 发布资产）。用户指正**权威原工程 = `A32_V3_51_Proj`**（无后缀）。  
+> 经函数面比对（下详），**两版核心代码 100% 一致**（574 函数全同，\_2022 仅多  
+> InitConsole/MyTextOutputA/MyTextOutputW 3 个调试函数 + 全局变量 `ignore1` 改名 +  
+> 注释差异），本方案差距矩阵/功能结论不受影响；仅路径、行号、exe 版本需按本表更新。  
+> **另修正**：原版为**纯 Win32 SDK 程序（UseOfMfc=false，零 MFC 头引用）**，  
 > 非"Windows MFC 应用"——GUI 层是手写 WNDCLASS/WndProc 经典 Win32。
 
-| 资产 | 规模/说明 |
-|---|---|
-| astrolog.cpp | **84,291 行**（UTF-16）：引擎+GUI 交织单文件（WinMain 9780 / WndProc 11807；纯计算 CastChart 20629、DoReturn 17828、Action 17948、CastRelation 42411、DisplayGrands 36883、NCheckEclipse 38267、ChartListing 36076、ChartFirdaria 40357、ChartAstroGraph 40837、DisplayPrimDirs 33219、PrintChart 41477、FOutputData 49223） |
-| newChart.h | 22,986 行（gb18030）：**面向对象进阶计算层**（内联类：Houses/Planet/Planets/两 Speculum/Fortune/MidPoints/ZodPars/Firdaria/Syzygy/Essentials/Accidentals/SecMotion/Transit/Profections/Decennial/ZodRelL1/**PrimDirs ~1.3 万行**/PDsInChart…），非绘图模块 |
-| new.h | 784 行：印度盘/中文拼音等 |
-| dbmanage.h | 7,943 行：SQLite 人物档案库（PERSON 表 + ListView + 增删改查 + .dat/.json 导入导出） |
-| resources_en.h | 2,468 行：839 个 sXXXX 字符串 + 526 个 cmd 菜单命令 + 75 菜单/对话框资源 |
-| atlas.h | 2.18MB：Walter Pullen 国际地名内嵌表（26,733 城）+ int/atlas/american、int/atlas/international 外置 |
-| 编译 | astrolog32_en.vcxproj（v143/VS2022，Unicode，/SUBSYSTEM:Windows）：astrolog.cpp + cJSON.c + sqlite3\sqlite3.c + xmlParser.cpp + General\CharStrings.cpp + **内嵌 SWE 全套 swe*.c（2.10.03）** + resources_en.rc；Release_en/ 留有 2025-03-12 完整 .obj（可增量链接） |
-| 数据资产 | int/ephemeris/（sepl_18.se1 484KB、semo_18.se1 1.30MB、seas_18.se1 223KB，DE431 系）；int/main/sefstars.txt（恒星表）；int/main/FIXSTARS.CAT；int/charts/（John_Lennon/Yoko_Ono.dat 样例盘） |
-| 运行版 | int/main/astrolog32.exe（9.2MB，2025-03-12，**干净版**，无调试弹窗；Astrolog32.db 档案库、Help.chm 等随行） |
-| 命令行 | 经典 astrolog 字母开关体系（FProcessSwitchesMain 21846；-M 宏、-Y 图类、#扩展开关）；**但为 GUI 程序：WinMain 解析开关后进消息循环，从不触发 Action() 文本输出** → 金样通道不能直接跑 exe -o（见 §5.1 修正） |
+| 资产             | 规模/说明                                                                                                                                                                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| astrolog.cpp   | **84,291 行**（UTF-16）：引擎+GUI 交织单文件（WinMain 9780 / WndProc 11807；纯计算 CastChart 20629、DoReturn 17828、Action 17948、CastRelation 42411、DisplayGrands 36883、NCheckEclipse 38267、ChartListing 36076、ChartFirdaria 40357、ChartAstroGraph 40837、DisplayPrimDirs 33219、PrintChart 41477、FOutputData 49223） |
+| newChart.h     | 22,986 行（gb18030）：**面向对象进阶计算层**（内联类：Houses/Planet/Planets/两 Speculum/Fortune/MidPoints/ZodPars/Firdaria/Syzygy/Essentials/Accidentals/SecMotion/Transit/Profections/Decennial/ZodRelL1/**PrimDirs ~1.3 万行**/PDsInChart…），非绘图模块                                                                   |
+| new.h          | 784 行：印度盘/中文拼音等                                                                                                                                                                                                                                                                                  |
+| dbmanage.h     | 7,943 行：SQLite 人物档案库（PERSON 表 + ListView + 增删改查 + .dat/.json 导入导出）                                                                                                                                                                                                                               |
+| resources_en.h | 2,468 行：839 个 sXXXX 字符串 + 526 个 cmd 菜单命令 + 75 菜单/对话框资源                                                                                                                                                                                                                                           |
+| atlas.h        | 2.18MB：Walter Pullen 国际地名内嵌表（26,733 城）+ int/atlas/american、int/atlas/international 外置                                                                                                                                                                                                            |
+| 编译             | astrolog32_en.vcxproj（v143/VS2022，Unicode，/SUBSYSTEM:Windows）：astrolog.cpp + cJSON.c + sqlite3\sqlite3.c + xmlParser.cpp + General\CharStrings.cpp + *内嵌 SWE 全套 swe.c（2.10.03）** + resources_en.rc；Release_en/ 留有 2025-03-12 完整 .obj（可增量链接）                                                      |
+| 数据资产           | int/ephemeris/（sepl_18.se1 484KB、semo_18.se1 1.30MB、seas_18.se1 223KB，DE431 系）；int/main/sefstars.txt（恒星表）；int/main/FIXSTARS.CAT；int/charts/（John_Lennon/Yoko_Ono.dat 样例盘）                                                                                                                        |
+| 运行版            | int/main/astrolog32.exe（9.2MB，2025-03-12，**干净版**，无调试弹窗；Astrolog32.db 档案库、Help.chm 等随行）                                                                                                                                                                                                           |
+| 命令行            | 经典 astrolog 字母开关体系（FProcessSwitchesMain 21846；-M 宏、-Y 图类、#扩展开关）；**但为 GUI 程序：WinMain 解析开关后进消息循环，从不触发 Action() 文本输出** → 金样通道不能直接跑 exe -o（见 §5.1 修正）                                                                                                                                                |
 
 ### 2.2 原版能力总览（对齐目标面）
 
-- **天体**：118 对象槽 = 日/月/五星 + 天海冥 + Chiron + 谷神/智神/婚神/灶神 +
-  南北交 + 莉莉丝 + 福点/Vertex/EP + 12 宫头 + **9 颗天王星族(Cupido…Proserpina)** +
+- **天体**：118 对象槽 = 日/月/五星 + 天海冥 + Chiron + 谷神/智神/婚神/灶神 +  
+  南北交 + 莉莉丝 + 福点/Vertex/EP + 12 宫头 + **9 颗天王星族(Cupido…Proserpina)** +  
   **75 颗恒星**（可选）；阿拉伯点**按需计算 177 个**（`cPart=177`）。
-- **宫位**：16 系（Placidus/Koch/Equal(Asc)/Campanus/Meridian/Regiomontanus/
-  Porphyry/Morinus/Topocentric/Alcabitius/Equal(MC)/Neo-Porphyry/Whole/Vedic/
+- **宫位**：16 系（Placidus/Koch/Equal(Asc)/Campanus/Meridian/Regiomontanus/  
+  Porphyry/Morinus/Topocentric/Alcabitius/Equal(MC)/Neo-Porphyry/Whole/Vedic/  
   Null(整星座制)/Shripati）+ 3D 宫（RHousePlaceIn3D）。
-- **相位**：18 型主次族 + 平行/反平行（declination）；主/次容许度表可自定义；
+- **相位**：18 型主次族 + 平行/反平行（declination）；主/次容许度表可自定义；  
   格局识别码 acS..acK（stellium/大三角/T三角/Yod/大十字…）。
-- **盘型/功能**：本命、行运、次限、太阳弧/月亮弧、PD（主限方向，黄道/宫位/入世
-  多轴全矩阵）、法达 Firdaria、Profection、Decennial、黄道释放 ZodRelL1、
-  日月返、合盘/组合盘/中点关系盘、泛音、移置（改地重算）、映点/反映点、
-  十二分盘、九分盘(Navamsa)、行星时段、日/月食、生物节律、AstroGraph、
+- **盘型/功能**：本命、行运、次限、太阳弧/月亮弧、PD（主限方向，黄道/宫位/入世  
+  多轴全矩阵）、法达 Firdaria、Profection、Decennial、黄道释放 ZodRelL1、  
+  日月返、合盘/组合盘/中点关系盘、泛音、移置（改地重算）、映点/反映点、  
+  十二分盘、九分盘(Navamsa)、行星时段、日/月食、生物节律、AstroGraph、  
   恒星列表、日历/月历/星历表(ephemeris listing)。
-- **输出**：文本长表 ChartListing、文本轮 ChartWheel、盘格 ChartGrid、
+- **输出**：文本长表 ChartListing、文本轮 ChartWheel、盘格 ChartGrid、  
   相位表 ChartAspect(+Summary)、speculum 宫位表、格局文本；PS/WMF 图形。
-- **应用层**：解释引擎（外库 .DAT 文本）、atlases 地名/时区、配置文本
+- **应用层**：解释引擎（外库 .DAT 文本）、atlases 地名/时区、配置文本  
   astrolog32.dat、语言 DLL。
+
 
 ### 2.3 重构版 AstrologAsStar 现状（实现度矩阵）
 
-| 模块 | 判定 | 说明 |
-|---|---|---|
-| core/chart.cpp（397） | ✅ 真实现 | CastChart/ProcessInput/computeRiseSet；福点/南交补算；Dignify 真数据 |
-| core/ephemeris.cpp（158） | ✅ 真实现 | SWE 循环计算；遗留 `..\main` Windows 反斜杠路径残留 |
-| core/planet.cpp（1007） | ⚠️ 双引擎，Kepler 死 | SE 映射全（含 9 天王星族）；但 Kepler 引擎仅被桩函数调用 |
-| core/houses.cpp（210） | ⚠️ 接线缺陷 | **hsEqualMC/hsWhole/hsNull 三系落到整宫 'A'**（Null 应为空宫） |
-| core/aspects.cpp（605） | ⚠️ 有实现 | 18 型齐但默认只放行 5 主相位；关系盘 `\|\|` 判断语义可疑 |
-| core/fixed_stars.cpp（374） | 🪦 死代码 | ComputeStars 完整但**零调用**，恒星全被 initEnv 屏蔽 |
-| core/lunar_nodes.cpp（52） | 🪦 半桩 | 南交=北交+180 近似；真节点/真莉莉丝为占位；**无调用方** |
-| core/progressions/synastry/transits.cpp（28~39） | 🪦 **假桩** | 三者同体，= 普通本命重算（不调 ProcessInput、不算宫头、无 JD 推进）；**无调用方** |
-| utils/formatter.cpp / parser.cpp（5+5） | 🪦 纯桩 | 空文件；头文件也仅注释 |
-| utils/TransU.cpp（132） | ⚠️ 真但脆 | setlocale 每调用一次（非线程安全）；注释乱码 U+FFFD |
-| src/astrolog.cpp（5137） | ✅/🪦 混合 | ChartListing/ChartAspect/ChartAspectRelation/CastRelation/DisplayGrands/食/映点/十二分/九分 多数组件"移植但无开关/无入口"；PD/Firdaria 仅剩标题与注释；GetMainChartAspect 有 stdout 副作用 |
-| include/core/options.h（613） | 🪦 **从未实例化** | Options 类无任何引用（仅被 .bak 引用） |
-| config | ❌ 无 | 无配置解析器；`astrolog32.dat` 从未打开 → 宫位/黄道/天体集/容许度只能改常量 |
-| test/（260） | ❌ 演示壳 | 3 exe 无断言、无数值校验、永远 exit 0 |
-| CI verify | ❌ 存在性门禁 | 只查 .a 非空 + 头文件存在；**从不解包运行任何 exe**；无任何数值金样 |
-| 许可 | ❌ 矛盾 | 文件头保留 Walter Pullen 5.40G/6.00 GPL 声明，根 LICENSE 却标 2025 iyxsh MIT |
-| 中文/编码 | ⚠️ 双端风险 | Win 端 CP_ACP 转宽、Linux 端 C locale mbstowcs 失效；CI 不运行 exe 故未暴露 |
+| 模块                                             | 判定              | 说明                                                                                                                                                       |
+| ---------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| core/chart.cpp（397）                            | ✅ 真实现           | CastChart/ProcessInput/computeRiseSet；福点/南交补算；Dignify 真数据                                                                                                |
+| core/ephemeris.cpp（158）                        | ✅ 真实现           | SWE 循环计算；遗留 `..\main` Windows 反斜杠路径残留                                                                                                                    |
+| core/planet.cpp（1007）                          | ⚠️ 双引擎，Kepler 死 | SE 映射全（含 9 天王星族）；但 Kepler 引擎仅被桩函数调用                                                                                                                      |
+| core/houses.cpp（210）                           | ⚠️ 接线缺陷         | **hsEqualMC/hsWhole/hsNull 三系落到整宫 'A'**（Null 应为空宫）                                                                                                       |
+| core/aspects.cpp（605）                          | ⚠️ 有实现          | 18 型齐但默认只放行 5 主相位；关系盘 `\|\|` 判断语义可疑                                                                                                                      |
+| core/fixed_stars.cpp（374）                      | 🪦 死代码          | ComputeStars 完整但**零调用**，恒星全被 initEnv 屏蔽                                                                                                                  |
+| core/lunar_nodes.cpp（52）                       | 🪦 半桩           | 南交=北交+180 近似；真节点/真莉莉丝为占位；**无调用方**                                                                                                                        |
+| core/progressions/synastry/transits.cpp（28~39） | 🪦 **假桩**       | 三者同体，= 普通本命重算（不调 ProcessInput、不算宫头、无 JD 推进）；**无调用方**                                                                                                     |
+| utils/formatter.cpp / parser.cpp（5+5）          | 🪦 纯桩           | 空文件；头文件也仅注释                                                                                                                                              |
+| utils/TransU.cpp（132）                          | ⚠️ 真但脆          | setlocale 每调用一次（非线程安全）；注释乱码 U+FFFD                                                                                                                       |
+| src/astrolog.cpp（5137）                         | ✅/🪦 混合         | ChartListing/ChartAspect/ChartAspectRelation/CastRelation/DisplayGrands/食/映点/十二分/九分 多数组件"移植但无开关/无入口"；PD/Firdaria 仅剩标题与注释；GetMainChartAspect 有 stdout 副作用 |
+| include/core/options.h（613）                    | 🪦 **从未实例化**    | Options 类无任何引用（仅被 .bak 引用）                                                                                                                               |
+| config                                         | ❌ 无             | 无配置解析器；`astrolog32.dat` 从未打开 → 宫位/黄道/天体集/容许度只能改常量                                                                                                        |
+| test/（260）                                     | ❌ 演示壳           | 3 exe 无断言、无数值校验、永远 exit 0                                                                                                                                |
+| CI verify                                      | ❌ 存在性门禁         | 只查 .a 非空 + 头文件存在；**从不解包运行任何 exe**；无任何数值金样                                                                                                                |
+| 许可                                             | ❌ 矛盾            | 文件头保留 Walter Pullen 5.40G/6.00 GPL 声明，根 LICENSE 却标 2025 iyxsh MIT                                                                                        |
+| 中文/编码                                          | ⚠️ 双端风险         | Win 端 CP_ACP 转宽、Linux 端 C locale mbstowcs 失效；CI 不运行 exe 故未暴露                                                                                             |
 
 ### 2.4 API 现状（astrolog_lib.h）
 
 `initEnv / RParseSz / SetChartData(mode, ChartInput) / GetMainChartAspect /
 GetChartAspectRelation / GetChartResult`。
+
 - `GetMainChartAspect` = 本命位置 + 相位文本（含向 stdout 打印横幅副作用）。
-- `GetChartAspectRelation` = CastRelation 但 `us.nRel` 默认 rcNone → 仅"盘2星体落
+- `GetChartAspectRelation` = CastRelation 但 `us.nRel` 默认 rcNone → 仅"盘2星体落  
   盘1宫 + 相位表"，composite/midpoint 分支无入口。
-- **没有任何盘型/配置参数**：无法切换行运/次限/返照/合盘、宫位系、黄道、天体集、
+- **没有任何盘型/配置参数**：无法切换行运/次限/返照/合盘、宫位系、黄道、天体集、  
   容许度、日心/恒星黄道等 —— 这是与"引擎库"定位最不相称的架构缺口。
 
 ---
 
+
 ## 3. 差距矩阵（对齐动作总表）
 
-| # | 能力域 | 原版 v3.51 | AstrologAsStar 现状 | 缺口 | 对齐动作 |
-|---|---|---|---|---|---|
-| A1 | 本命盘主链 | ✅ | ✅（基本一致） | 低 | 金样校准微差 |
-| A2 | 宫位系统接线 | 16 系全 | 枚举 16，**实际 3 系错映射**（EqualMC/Whole/Null→整宫） | 高 | 修正 SwissHouse 映射 + 3D 宫复测 |
-| A3 | 南北交点/莉莉丝 | 真交点 + 真莉莉丝远地点 | 已与原版对齐（2026-09-05 实证） | 完成 | SE 路由 + `-Yn`/`-YL` 已接，实证见 P1 清单 |
-| A4 | 小行星/天王星族/恒星 | 全量可开关 | 恒星 `-U` 已对齐（2026-09-05 实证 128/128 行 9 位零差）；小行星/天王星族开关仍缺 | 恒星子项完成；余天体集开关 | 恒星接入 ComputeStars + `-U`；小行星/天王星族对象开关 = 天体集配置化（A4 子项 2） |
-| A5 | 阿拉伯点 | 177 点按需 | 177 点表+引擎已落地（2026-09-05 实证 354/354 oracle 零差）；仅剩输出/展示路径 | 低（余展示接线） | 移植 tArabicPart 177 点表 + 引擎已毕；`-P` listing 展示路径待接 |
-| A6 | 相位集/容许度 | 18 型+平行/反平行+自定义表 | `-RA/-RE` 屏蔽、`-Ao/-Am` 容差、`-Aa` 角度、`-Ad` 对象增量均已接（2026-09-05）；`-An/-AA` 命名属语言资源域（no-op） | 低 | 屏蔽 + 容差/角度自定义已毕；格局 API 已接 |
-| A7 | 格局识别 | ac 码 + 搜索 | `DetectGrands` API + `DisplayGrands` 单一实现 + 标签修复 + 真实盘 golden `-g0` 计数对拍 8/8 均毕（2026-09-05） | 低 | 格局检测 API 已接 + 合成单测 8/8 + CI `grands_oracle` |
-| A8 | 行运/次限/太阳弧 | Action/CastChart 标志真算法 | **假桩**（=本命重算） | 极高 | P2 重写（ProcessInput 已有 fProgressUS 骨架） |
-| A9 | 日月返 | DoReturn | ❌ | 极高 | P2 移植 |
-| A10 | 合盘/组合盘/中点 | 多关系盘 | 仅"落宫+相位表"；composite/midpoint 分支无入口 | 高 | P2 接 CastRelation 全分支 + API 参数 |
-| A11 | 映点/反映点/十二分/九分 | 有 | 真算法残存但无开关 | 中 | P2/P3 接线 |
-| A12 | 法达/Profection/Decennial/ZodRel/行星时段/日历月历星历表/生物节律 | 有 | ❌（Firdaria 仅标题） | 高 | P3 移植 |
-| A13 | PD 主限方向（黄道/宫位/入世全矩阵） | ~1.3 万行 | ❌ | 极高 | **P4 可选大项**（成本最高，见决策点） |
-| A14 | AstroGraph 世界地图 | 有 | ❌ | 高（量小但依赖地图坐标） | P4 可选 |
-| A15 | 日食/月食表 | 有（NCheckEclipse…） | 几何函数在、无入口无测 | 中 | P2/P3 接线 |
-| A16 | 配置/选项 | astrolog32.dat + 开关体系 | **无解析器、Options 类死** | 极高 | **P1 建立 Config**（先于一切功能补齐） |
-| A17 | 星历数据策略 | .se1 + Moshier 回退 | 仅 SWIEPH 无文件（远日期/星历缺失区不稳） | 中 | 复用宿主 .se1 或 Moshier 回退 + 环境变量 |
-| A18 | 输出形态 | 文本长表/轮/格/相位/speculum/格局 | ChartListing/ChartAspect/OutStr* 在但契约未稳定 | 中 | 稳定输出层 + CLI（见 5） |
-| A19 | 数值测试 | 无（GUI 时代） | 无 | 极高 | **P0 金样对拍 + 单测网** |
-| A20 | CLI | 经典开关 | 3 个固定参数演示壳 | 高 | P0 落地真 CLI（对拍/交付兼用） |
-| A21 | 编码/中文 | 语言 DLL + 宽字符 | 双端 locale 隐患、乱码注释 | 中 | P0 统一 UTF-8/UTF-16 边界 |
-| A22 | 许可 | GPL/5.40G 条款 | MIT 冲突 | 高 | P0 定 License+NOTICE（见决策点） |
-| A23 | API 副作用 | — | 打印横幅等 stdout 副作用 | 中 | P0 净化（回调/去打印） |
-| A24 | 死代码清理 | — | .bak 22,993 行头、假桩、Kepler 死引擎 | 低 | P0 清理/标注 |
+| #   | 能力域                                              | 原版 v3.51                | AstrologAsStar 现状                                                                           | 缺口            | 对齐动作                                                    |
+| --- | ------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------- |
+| A1  | 本命盘主链                                            | ✅                       | ✅（基本一致）                                                                                     | 低             | 金样校准微差                                                  |
+| A2  | 宫位系统接线                                           | 16 系全                   | 枚举 16，**实际 3 系错映射**（EqualMC/Whole/Null→整宫）                                                  | 高             | 修正 SwissHouse 映射 + 3D 宫复测                               |
+| A3  | 南北交点/莉莉丝                                         | 真交点 + 真莉莉丝远地点           | 已与原版对齐（2026-09-05 实证）                                                                       | 完成            | SE 路由 + `-Yn`/`-YL` 已接，实证见 P1 清单                        |
+| A4  | 小行星/天王星族/恒星                                      | 全量可开关                   | 恒星 `-U` 已对齐（2026-09-05 实证 128/128 行 9 位零差）；小行星/天王星族开关仍缺                                     | 恒星子项完成；余天体集开关 | 恒星接入 ComputeStars + `-U`；小行星/天王星族对象开关 = 天体集配置化（A4 子项 2） |
+| A5  | 阿拉伯点                                             | 177 点按需                 | 177 点表+引擎已落地（2026-09-05 实证 354/354 oracle 零差）；仅剩输出/展示路径                                     | 低（余展示接线）      | 移植 tArabicPart 177 点表 + 引擎已毕；`-P` listing 展示路径待接        |
+| A6  | 相位集/容许度                                          | 18 型+平行/反平行+自定义表        | `-RA/-RE` 屏蔽、`-Ao/-Am` 容差、`-Aa` 角度、`-Ad` 对象增量均已接（2026-09-05）；`-An/-AA` 命名属语言资源域（no-op）      | 低             | 屏蔽 + 容差/角度自定义已毕；格局 API 已接                               |
+| A7  | 格局识别                                             | ac 码 + 搜索               | `DetectGrands` API + `DisplayGrands` 单一实现 + 标签修复 + 真实盘 golden `-g0` 计数对拍 8/8 均毕（2026-09-05） | 低             | 格局检测 API 已接 + 合成单测 8/8 + CI `grands_oracle`             |
+| A8  | 行运/次限/太阳弧                                        | Action/CastChart 标志真算法  | **假桩**（=本命重算）                                                                               | 极高            | P2 重写（ProcessInput 已有 fProgressUS 骨架）                   |
+| A9  | 日月返                                              | DoReturn                | ❌                                                                                           | 极高            | P2 移植                                                   |
+| A10 | 合盘/组合盘/中点                                        | 多关系盘                    | 仅"落宫+相位表"；composite/midpoint 分支无入口                                                          | 高             | P2 接 CastRelation 全分支 + API 参数                          |
+| A11 | 映点/反映点/十二分/九分                                    | 有                       | 真算法残存但无开关                                                                                   | 中             | P2/P3 接线                                                |
+| A12 | 法达/Profection/Decennial/ZodRel/行星时段/日历月历星历表/生物节律 | 有                       | ❌（Firdaria 仅标题）                                                                             | 高             | P3 移植                                                   |
+| A13 | PD 主限方向（黄道/宫位/入世全矩阵）                             | ~1.3 万行                 | ❌                                                                                           | 极高            | **P4 可选大项**（成本最高，见决策点）                                  |
+| A14 | AstroGraph 世界地图                                  | 有                       | ❌                                                                                           | 高（量小但依赖地图坐标）  | P4 可选                                                   |
+| A15 | 日食/月食表                                           | 有（NCheckEclipse…）       | 几何函数在、无入口无测                                                                                 | 中             | P2/P3 接线                                                |
+| A16 | 配置/选项                                            | astrolog32.dat + 开关体系   | **无解析器、Options 类死**                                                                         | 极高            | **P1 建立 Config**（先于一切功能补齐）                              |
+| A17 | 星历数据策略                                           | .se1 + Moshier 回退       | 仅 SWIEPH 无文件（远日期/星历缺失区不稳）                                                                   | 中             | 复用宿主 .se1 或 Moshier 回退 + 环境变量                           |
+| A18 | 输出形态                                             | 文本长表/轮/格/相位/speculum/格局 | ChartListing/ChartAspect/OutStr* 在但契约未稳定                                                    | 中             | 稳定输出层 + CLI（见 5）                                        |
+| A19 | 数值测试                                             | 无（GUI 时代）               | 无                                                                                           | 极高            | **P0 金样对拍 + 单测网**                                       |
+| A20 | CLI                                              | 经典开关                    | 3 个固定参数演示壳                                                                                  | 高             | P0 落地真 CLI（对拍/交付兼用）                                     |
+| A21 | 编码/中文                                            | 语言 DLL + 宽字符            | 双端 locale 隐患、乱码注释                                                                           | 中             | P0 统一 UTF-8/UTF-16 边界                                   |
+| A22 | 许可                                               | GPL/5.40G 条款            | MIT 冲突                                                                                      | 高             | P0 定 License+NOTICE（见决策点）                               |
+| A23 | API 副作用                                          | —                       | 打印横幅等 stdout 副作用                                                                            | 中             | P0 净化（回调/去打印）                                           |
+| A24 | 死代码清理                                            | —                       | .bak 22,993 行头、假桩、Kepler 死引擎                                                                | 低             | P0 清理/标注                                                |
 
 ---
 
 ## 4. 根因结论
 
 为什么重构版"缺这么多"：
-1. **精简式重构只保主链**：把 GUI 单文件里"本命盘文本输出"这条路抽出来跨平台化，
-   其余功能（即便已在同文件里）多数以"注释掉 / 删掉 / 留桩"处理，且**没有保留
+
+1. **精简式重构只保主链**：把 GUI 单文件里"本命盘文本输出"这条路抽出来跨平台化，  
+   其余功能（即便已在同文件里）多数以"注释掉 / 删掉 / 留桩"处理，且**没有保留  
    行为基线**——无从知道砍掉后算得对不对。
-2. **Options/配置层没接线**：原版的自由度都靠 `us`/配置文件/开关，重构时开关体系
+2. **Options/配置层没接线**：原版的自由度都靠 `us`/配置文件/开关，重构时开关体系  
    没迁 → 大量真实现（CastRelation 各分支、映点、格局、食）变成"无入口死代码"。
-3. **测试与 CI 只做存在性门禁**：3 个演示 exe 永远 exit 0，CI 从不执行 → 桩函数、
+3. **测试与 CI 只做存在性门禁**：3 个演示 exe 永远 exit 0，CI 从不执行 → 桩函数、  
    错映射、编码问题全部隐身。
-4. **模块化只拆了壳**：目录结构现代化了，但全局单例（us/is/ciCore/cp0..cp4）
+4. **模块化只拆了壳**：目录结构现代化了，但全局单例（us/is/ciCore/cp0..cp4）  
    与函数间隐式耦合照搬，模块间仍是"原文件分段"，PD 等复杂状态机难以直接嵌入。
 
 ---
+
 
 ## 5. 目标架构与设计原则
 
@@ -200,74 +209,80 @@ astroproject/
 ```
 
 设计原则：
+
 1. **原版即规格**：任何"该算什么"以原版行为为准；任何"怎么算"以可测试的数值一致为准。
 2. **先配置后功能**：P1 先打通 Options/Config 再到全功能（否则每加一个功能都要开洞）。
 3. **先金样后实现**：每个能力先固化金样（红），再实现到绿。
-4. **不搬运**：MFC/GDI/资源 DLL/SQLite 档案/解释文案库/语言 DLL 一律不迁；
+4. **不搬运**：MFC/GDI/资源 DLL/SQLite 档案/解释文案库/语言 DLL 一律不迁；  
    解释文案若未来需要 → 独立数据层 + 许可单列（决策点）。
-5. **兼容旧 API**：`SetChartData/Get*` 签名不动，新增
-   `SetChartOptions(const ChartOptions&)` / `GetChartText(ChartType,…)` 等扩展入口；
-   `CastChart` 等内部全局单例保留但收敛读写点，文档明示非线程安全
+5. **兼容旧 API**：`SetChartData/Get*` 签名不动，新增  
+   `SetChartOptions(const ChartOptions&)` / `GetChartText(ChartType,…)` 等扩展入口；  
+   `CastChart` 等内部全局单例保留但收敛读写点，文档明示非线程安全  
    （并发抽取为可选项，见决策点）。
+
 
 ### 5.1 金样对拍机制（验收的锚）★2026-09-04 修正
 
-**重要实证修正**：原版 `astrolog32.exe` 是 GUI 程序——命令行传 `-o`/日期开关后，
-WinMain（L9780）调 FProcessCommandLine（L18191）→ FProcessSwitchesMain（L21846）解析
-开关即进入**消息循环**，从不调用 Action()（L17948）→ 实测 `-o out.txt` 运行 8s 后
-进程仍存活、文件不生成（int/main 与 ch/main 两个 exe 均如此，_2022 调试版还弹窗）。
+**重要实证修正**：原版 `astrolog32.exe` 是 GUI 程序——命令行传 `-o`/日期开关后，  
+WinMain（L9780）调 FProcessCommandLine（L18191）→ FProcessSwitchesMain（L21846）解析  
+开关即进入**消息循环**，从不调用 Action()（L17948）→ 实测 `-o out.txt` 运行 8s 后  
+进程仍存活、文件不生成（int/main 与 ch/main 两个 exe 均如此，\_2022 调试版还弹窗）。  
 因此"直接跑原版 exe -o 产金样"**不可行**。
 
 **可行方案（金样生成器 = 原版 console 变体）**：
-- 原版文本输出链完整且**不依赖 GUI**：ChartListing（L36076）/PrintChart（L41477）以
-  `is.S=stdout` 输出文本；`-o` 经 FOutputData（L49223）用 CreateFileW 写 UTF-8（BOM+@0102
+
+- 原版文本输出链完整且**不依赖 GUI**：ChartListing（L36076）/PrintChart（L41477）以  
+  `is.S=stdout` 输出文本；`-o` 经 FOutputData（L49223）用 CreateFileW 写 UTF-8（BOM+@0102  
   头）；`-os` 将文本重定向文件（is.szFileScreen）。GUI 只是把 stdout 接到窗口缓冲。
-- 做法：以原版 astrolog.cpp 为底，**新增一个 console 入口**（仿经典 Astrolog 文本模式
-  main：解析开关 → 若非图形模式调 Action()/PrintChart → `-o` 落盘 → exit），
-  用宿主 **VS2026 Community**（v143 工具链，Release_en 已有全部 .obj 佐证可编译）编译
+- 做法：以原版 astrolog.cpp 为底，**新增一个 console 入口**（仿经典 Astrolog 文本模式  
+  main：解析开关 → 若非图形模式调 Action()/PrintChart → `-o` 落盘 → exit），  
+  用宿主 **VS2026 Community**（v143 工具链，Release_en 已有全部 .obj 佐证可编译）编译  
   出 `astrolog32-golden.exe`。产物不入 AstrologAsStar 仓库，仅宿主生成金样用。
-- 命令形如：`astrolog32-golden -qy 1958 -qm 7 -qd 4 -qt 12:01 -z0 -Y0 -o <out>`；
-  若 console 改造有 GUI 初始化阻碍（LoadLanguagePack/字体等），退路 = 用
+- 命令形如：`astrolog32-golden -qy 1958 -qm 7 -qd 4 -qt 12:01 -z0 -Y0 -o <out>`；  
+  若 console 改造有 GUI 初始化阻碍（LoadLanguagePack/字体等），退路 = 用  
   `SendMessage` 驱动 GUI 的 cmdSaveText（40200）菜单命令（GUI 自动化，不推荐首选）。
-- 生成：按"能力×代表盘"矩阵批量产出（本命/宫位系/推进/合盘等，覆盖中文名/东西经/
-  夏令时/负时区/近两极/±100 年）；归一化（去 @0102 头/版本行/日期行/空白）后提交
+- 生成：按"能力×代表盘"矩阵批量产出（本命/宫位系/推进/合盘等，覆盖中文名/东西经/  
+  夏令时/负时区/近两极/±100 年）；归一化（去 @0102 头/版本行/日期行/空白）后提交  
   `test/golden/*.golden.txt`。
-- 校验：CI verify 阶段（Linux 容器）跑 `astrolog32-cli` 同输入 → 归一化 → diff 金样。
+- 校验：CI verify 阶段（Linux 容器）跑 `astrolog32-cli` 同输入 → 归一化 → diff 金样。  
   跨平台（mingw/android）保持编译 + 冒烟，数值对拍以原生 6 平台为准。
-- 局限与对策：金样只取数值行（位置/宫头/相位/容许度等），排版不比对；历元选 .se1
-  覆盖范围（1900–2100 稳妥，DE431 更宽）；sweph 同源（原版内嵌 2.10.03，AstrologAsStar
+- 局限与对策：金样只取数值行（位置/宫头/相位/容许度等），排版不比对；历元选 .se1  
+  覆盖范围（1900–2100 稳妥，DE431 更宽）；sweph 同源（原版内嵌 2.10.03，AstrologAsStar  
   submodule 版本需对齐或金样用 Moshier 区段保证可比）。
 
 **✅ 2026-09-04 实施状态（console 变体已跑通）**：
-- 工具链改为 **mingw32（32-bit x86，与原版 exe 对齐）**——VS cl 缺 SDK/ucrt 不可用；
-  源码工作副本在 `E:\data\astrolog_golden\src`（UTF-16/GB18030→UTF-8 转码 + 最小 mingw
-  适配：`-fno-operator-names`/`-D_stdcall`/`-fpermissive`/`-std=c++14`/`-fexec-charset=GBK`
-  `-include mingw_patch.h`；`x_memset` __asm→memset；dbmanage.h throw 改
+
+- 工具链改为 **mingw32（32-bit x86，与原版 exe 对齐）**——VS cl 缺 SDK/ucrt 不可用；  
+  源码工作副本在 `E:\data\astrolog_golden\src`（UTF-16/GB18030→UTF-8 转码 + 最小 mingw  
+  适配：`-fno-operator-names`/`-D_stdcall`/`-fpermissive`/`-std=c++14`/`-fexec-charset=GBK`  
+  `-include mingw_patch.h`；`x_memset` \_\_asm→memset；dbmanage.h throw 改  
   std::runtime_error；about_dialog_text 改 extern；min/max 混型补转型；htmlhelp stub）。
 - 产物 `run\astrolog32-golden.exe`（console 全静态）+ `run\ephemeris\*.se1`。
-- **命令行语法（实证）**：`-qb M D Y T dst zon lon lat` 全参（lon 西正东负、zon 东正
-  西负）；`-os <file>` 落文本（UTF-16LE）；**原版 `case 'o'` 实际消费文件名**
-  （`is.szFileOut=A2U(SzPersist(argv[1]))`），且原生支持 `-o0` 开关
-  （`SwitchF(us.fWritePos)` + `SwitchF(us.fWriteFile)`）。但原版 GUI 的 `Action()` 只在
-  `FRedraw()`（窗口重绘）中被调用，headless 下进消息循环挂起、不自动落盘 → 故用
-  console 变体 `golden_main` 直接驱动 `Action()`；它强制 `fGraphics=FALSE`（原版静态
-  初始化=TRUE→走 FActionX 而非文本 PrintChart）+ `ciNatal=ciCore`（缺则 PrintHeader
-  哨兵 -1 崩溃），并用自有 `--o0 <path>` preswitch 预设 `fWriteFile/fWritePos/is.szFileOut`
+- **命令行语法（实证）**：`-qb M D Y T dst zon lon lat` 全参（lon 西正东负、zon 东正  
+  西负）；`-os <file>` 落文本（UTF-16LE）；**原版 `case 'o'` 实际消费文件名**  
+  （`is.szFileOut=A2U(SzPersist(argv[1]))`），且原生支持 `-o0` 开关  
+  （`SwitchF(us.fWritePos)` + `SwitchF(us.fWriteFile)`）。但原版 GUI 的 `Action()` 只在  
+  `FRedraw()`（窗口重绘）中被调用，headless 下进消息循环挂起、不自动落盘 → 故用  
+  console 变体 `golden_main` 直接驱动 `Action()`；它强制 `fGraphics=FALSE`（原版静态  
+  初始化=TRUE→走 FActionX 而非文本 PrintChart）+ `ciNatal=ciCore`（缺则 PrintHeader  
+  哨兵 -1 崩溃），并用自有 `--o0 <path>` preswitch 预设 `fWriteFile/fWritePos/is.szFileOut`  
   直驱 `FOutputData` 输出 @0203。
-- **✅ 首批 8 份 @0203 数值金样已归一化入库 `AstrologAsStar/test/golden/`**（北京/纽约
-  夏令时/格林尼治 1900&2100/悉尼夏令时/北极圈 78N/上海/洛杉矶负时区），UTF-8 LF、去 BOM/
+- **✅ 首批 8 份 @0203 数值金样已归一化入库 `AstrologAsStar/test/golden/`**（北京/纽约  
+  夏令时/格林尼治 1900&2100/悉尼夏令时/北极圈 78N/上海/洛杉矶负时区），UTF-8 LF、去 BOM/  
   CRLF/行尾空白/空行，`# golden:`+`# cmd:` 头 + @0203 主体；同输入双跑字节一致。
-- **✅ 金样正确性三层验证已通过**：① printf 语义 artifact 修复（`_stprintf`→`_swprintf`
-  1690 处，还原 MSVC 宽串语义，应用名 `Astrolog32`/星座 `Can` 与原版一致）；② 修复前后
-  160 浮点 token 逐位一致；③ 独立 oracle（pymeeus 纯 Python 第二实现）对 8 场景×10 主
-  行星"星座归属一致性"检查 8/8 sign_mismatch=0，无错配/乱码。详见 `test/golden/README.md`
+- **✅ 金样正确性三层验证已通过**：① printf 语义 artifact 修复（`_stprintf`→`_swprintf`  
+  1690 处，还原 MSVC 宽串语义，应用名 `Astrolog32`/星座 `Can` 与原版一致）；② 修复前后  
+  160 浮点 token 逐位一致；③ 独立 oracle（pymeeus 纯 Python 第二实现）对 8 场景×10 主  
+  行星"星座归属一致性"检查 8/8 sign_mismatch=0，无错配/乱码。详见 `test/golden/README.md`  
   与 `test/oracle_check.py`。
 
 ---
 
 ## 6. 分阶段实施计划
 
+
 ### P0 · 地基与测试网（先决，不可跳）
+
 - [x] 决策点确认（§8 第 1-4 项已拍板：P0-P3 核心对齐不含 PD/AstroGraph、正式 astrolog32-cli、金样入库 CI 对拍、衍生双段许可；5/6 线程安全/应用层内容留待 P1 前）。
 - [x] 许可处理：LICENSE 双段（上游 GPL-2.0-or-later 聚合声明 + 新代码 MIT）+ NOTICE 溯源（71a329e）。
 - [x] 金样生成器：给原版 astrolog.cpp 加 console 入口（`golden_main.cpp` 单 TU include + 复刻非 GUI 初始化），**mingw32 x86 编译**（VS2026 cl 缺 SDK/ucrt 实测不可用，改 mingw32 与原版 exe PE 对齐）产出 `astrolog32-golden.exe`；跑通 8 个代表输入（中文名/东西经/夏令时/负时区/近两极 78N/±100 年），首批 8 份 @0203 数值金样已入库 `test/golden/`。
@@ -278,448 +293,524 @@ WinMain（L9780）调 FProcessCommandLine（L18191）→ FProcessSwitchesMain（
   - 已知引擎 GAP（P1 引擎对齐追踪，验证脚本显式跳过）：Fortune/宫位 cusp 的 spacex/y/z 未填充 → distance 恒 0（金样为随盘变化的 ~1.0 AU 地日距）。
 - [x] CTest 接入 + `test/unit`（API 冒烟、输入校验、编码往返）+ CI verify 升级为"运行 CLI → diff 金样"。
   - CMakeLists：`enable_testing()` + `astrolog32_unit`（`test/unit/unit_smoke.cpp`，无 gtest 依赖纯断言）
-    + `golden_diff` CTest（`Python3 + test/verify_cli.py + $<TARGET_FILE:astrolog32-cli>`）。
-  - `unit_smoke.cpp` 五组：RParseSz 解析、@0203 结构（40 行/占位星/For+cusp speed=360/999）、
+    - `golden_diff` CTest（`Python3 + test/verify_cli.py + $<TARGET_FILE:astrolog32-cli>`）。
+  - `unit_smoke.cpp` 五组：RParseSz 解析、@0203 结构（40 行/占位星/For+cusp speed=360/999）、  
     JSON 形态（40 objects+houses）、非法输入不崩溃、中文名 UTF-8 往返。本地 `ctest` **2/2 PASS**。
-  - CI：`gen-gitlab-ci.py` 新增 `golden_diff_{dev,test,prod}` job（stage verify，needs:[] 与制品解耦，
-    builder-ubuntu-22.04 镜像内 cmake 构建 CLI → `python3 test/verify_cli.py`；CLI 自带 Swiss Moshier
+  - CI：`gen-gitlab-ci.py` 新增 `golden_diff_{dev,test,prod}` job（stage verify，needs:[] 与制品解耦，  
+    builder-ubuntu-22.04 镜像内 cmake 构建 CLI → `python3 test/verify_cli.py`；CLI 自带 Swiss Moshier  
     回退无需 .se1，已实测 8/8 一致）。重生成 `.gitlab-ci.yml`（+75 行，仅新增 3 job）。
 - [x] P0.5 清理（#134）：`git rm` 孤儿 22993 行 MFC 头 `include/core/newChart.h.bak`（重构后无真身/无引用）；progressions/synastry/transits/lunar_nodes 四模块零调用（实测全仓无引用方）→ 顶部加 **STUB 横幅**（保留作 P2 重写骨架）；`planet.cpp ComputePlanets()` 旧 Kepler 引擎仅被上述 STUB 引用 → 加 **LEGACY 死代码横幅**（删除条件 = P2 完成 STUB 重写）；`SetChartData/GetChartResult/GetMainChartAspect/GetChartAspectRelation` 的调试 `wprintf`/`ChartListing` stdout 副作用全部纳入 `g_fSilent` 门控（静音默认 false，旧 demo 行为不变）；`src/utils/TransU.cpp` 头部 7 处 GBK 误读损坏注释重写为规范 UTF-8；`ephemeris.cpp` Windows 反斜杠目录表清理为跨平台正斜杠 + 惰性语义注释。回归：全量构建零 error、ctest 2/2、金样 8/8（max_lon_err ≤3.5e-10°）。
-- 验收：CI 绿 + 首批金样 diff 全过 + 旧 API 行为不变。
+- [ ] 验收：CI 绿 + 首批金样 diff 全过 + 旧 API 行为不变。
+
 
 ### P1 · 配置层 + 本命盘修正
-- [x] **P1.1 Config 层（A16 闸门，batch-1）**：新建 `include/core/config.h` +
-  `src/core/config.cpp` —— 原版 astrolog32.dat 格式开关解释器（`ConfigProcessTokens`/
-  `ConfigLoadFile`，默认值=原版即 us 静态聚合，未覆盖不变），词汇 = 原版
-  FProcessSwitchesMain 子集（用户拍板：dat 原版格式 + P1 特性域 ~25 开关，非 JSON）：
-  `-c <n>` 宫位系 / `-s` 恒星黄道族（offset、-sr/-sh/-sd/-sz/-sm）/ `-h <n>` 中心天体 /
-  `-P` 阿拉伯点族（<n>/z/n/f/0）/ `-Y` 族（n 真节点、L 真莉莉丝 oscLilith、c/d/t/C/H）；
-  未知/未实现开关安全 no-op（与原版容错分层一致）。CLI 接线：`--cfg <file>`（dat 先加载、
-  命令行开关后覆盖）+ 引擎开关透传（`-c 6 -Yn -P 20 …`）。单测 `astrolog32_unit_config`
-  （CTest unit_config）8 组断言。**交叉对拍实证**：`-c 6`(Porphyry) 宫头与原版 golden runner
-  `astrolog32-golden.exe --o0` **9 位小数逐位一致**（Asc..12th），行星/福点仅末位噪声；
-  dat 文件路径与直传 `-c 6` 输出全等；非法参数报 `(file … line N)`。回归：ctest 3/3、
-  金样 8/8 不破。注：Options 类（MFC 默认表/显示参数）保持休眠 —— 引擎配置由 `us` 单例 +
+
+- [x] **P1.1 Config 层（A16 闸门，batch-1）**：新建 `include/core/config.h` +  
+  `src/core/config.cpp` —— 原版 astrolog32.dat 格式开关解释器（`ConfigProcessTokens`/  
+  `ConfigLoadFile`，默认值=原版即 us 静态聚合，未覆盖不变），词汇 = 原版  
+  FProcessSwitchesMain 子集（用户拍板：dat 原版格式 + P1 特性域 ~25 开关，非 JSON）：  
+  `-c <n>` 宫位系 / `-s` 恒星黄道族（offset、-sr/-sh/-sd/-sz/-sm）/ `-h <n>` 中心天体 /  
+  `-P` 阿拉伯点族（<n>/z/n/f/0）/ `-Y` 族（n 真节点、L 真莉莉丝 oscLilith、c/d/t/C/H）；  
+  未知/未实现开关安全 no-op（与原版容错分层一致）。CLI 接线：`--cfg <file>`（dat 先加载、  
+  命令行开关后覆盖）+ 引擎开关透传（`-c 6 -Yn -P 20 …`）。单测 `astrolog32_unit_config`  
+  （CTest unit_config）8 组断言。**交叉对拍实证**：`-c 6`(Porphyry) 宫头与原版 golden runner  
+  `astrolog32-golden.exe --o0` **9 位小数逐位一致**（Asc..12th），行星/福点仅末位噪声；  
+  dat 文件路径与直传 `-c 6` 输出全等；非法参数报 `(file … line N)`。回归：ctest 3/3、  
+  金样 8/8 不破。注：Options 类（MFC 默认表/显示参数）保持休眠 —— 引擎配置由 `us` 单例 +  
   本解释器承担，P1.5 阿拉伯点表头化时再行归并。
-- [x] A2 宫位三系修正（hsNull 空宫语义）—— **2026-09-04 修复**：根因 = houses.cpp SwissHouse 把
-  Swiss 无对应的 hsEqualMC(10)/hsWhole(12)/hsNull(14) 落 `default:'A'` 后，原版的
-  `if (ch=='A') ComputeHouses(housesystem)` 后处理在重构中被**注释删除** → 三系退化为
-  swe 'A' 等宫。修复 = 恢复该分发并移植原版 `HouseEqualMidheaven()`（cusp=MC−270+30(i−1)）/
-  `HouseWhole()`（cusp=整宫 0°，宫 1=Asc 所在星座）/`HouseNull()`（cusp=Sign2Z(i)）三算法。
-  实证：**16/16 宫位系 × 3 盘（bj/bombay/syd）与原版 golden runner 逐位一致**；ctest 3/3 +
+- [x] A2 宫位三系修正（hsNull 空宫语义）—— **2026-09-04 修复**：根因 = houses.cpp SwissHouse 把  
+  Swiss 无对应的 hsEqualMC(10)/hsWhole(12)/hsNull(14) 落 `default:'A'` 后，原版的  
+  `if (ch=='A') ComputeHouses(housesystem)` 后处理在重构中被**注释删除** → 三系退化为  
+  swe 'A' 等宫。修复 = 恢复该分发并移植原版 `HouseEqualMidheaven()`（cusp=MC−270+30(i−1)）/  
+  `HouseWhole()`（cusp=整宫 0°，宫 1=Asc 所在星座）/`HouseNull()`（cusp=Sign2Z(i)）三算法。  
+  实证：**16/16 宫位系 × 3 盘（bj/bombay/syd）与原版 golden runner 逐位一致**；ctest 3/3 +  
   金样 8/8 回归不破。3D 宫复测归 P1.7 矩阵。
-- [x] A3 真节点/真莉莉丝（#136）—— **2026-09-05 实证收尾**：① 引擎核查——planet.cpp
-  `astrolog_object_2_SE_object()` 的 NoNode→`us.fTrueNode?SE_TRUE_NODE:SE_MEAN_NODE`、
-  Lil→`oscLilith?SE_OSCU_APOG:SE_MEAN_APOG` 与 golden 原版 astrolog.cpp:76381/76385 **逐行一致**；
-  SoNode 派生（chart.cpp：NoNode+180 / vel 复制 / lat 不处理）与 golden:20740 逐行一致；金样 8/8 中
-  的 NoN(mean node) 9 位零差已覆盖默认链。② 开关——`-Yn`(fTrueNode)/`-YL`(oscLilith) 已于 P1.1 接入
-  config，全局默认 `oscLilith=0`（mean，同 golden）；unit_config 2 组 toggle 断言在册。③ **交叉对拍**：
-  golden runner 开启对象 17/18（`-YR 17 17 0 -YR 18 18 0`）得 4 变体锚点：mean NoN=27Lib35.817169449、
-  `-Yn`=28Lib5.270379889（mean↔true 差 ~29.5′）、`-YL` Lil 15Ari0.524→23Ari21.985（差 ~8.6°，速度变负），
-  SoN=NoN+180。本地 CLI 四变体同命令对拍：**mean 9 位零差**；`-Yn` 真节点 bj-1958 差 1.5e-4°(0.55")
-  但 syd/ny 仅 ~3e-6°(0.01")——归因**两侧 swe 2.10.03 源码文件漂移**（sweph.c 34 行 / swemmoon.c 12 行 /
-  swephlib.c 100 行 diff，mean/解析路径不受影响）；**同表环境实证**（.se1 可达）golden 与本地 CLI 逐位
-  一致（5.485724545）→ 路由与 swe 版本等价，无逻辑错。④ 顺带还原 `initEnv()` 曾强制 `eepp=1`(SWIEPH)
-  的硬编码为原版 `eepp=-1`（golden 从不强制；实证本地缺表 fallback==显式 MOSEPH，无数值影响，
+- [x] A3 真节点/真莉莉丝（#136）—— **2026-09-05 实证收尾**：① 引擎核查——planet.cpp  
+  `astrolog_object_2_SE_object()` 的 NoNode→`us.fTrueNode?SE_TRUE_NODE:SE_MEAN_NODE`、  
+  Lil→`oscLilith?SE_OSCU_APOG:SE_MEAN_APOG` 与 golden 原版 astrolog.cpp:76381/76385 **逐行一致**；  
+  SoNode 派生（chart.cpp：NoNode+180 / vel 复制 / lat 不处理）与 golden:20740 逐行一致；金样 8/8 中  
+  的 NoN(mean node) 9 位零差已覆盖默认链。② 开关——`-Yn`(fTrueNode)/`-YL`(oscLilith) 已于 P1.1 接入  
+  config，全局默认 `oscLilith=0`（mean，同 golden）；unit_config 2 组 toggle 断言在册。③ **交叉对拍**：  
+  golden runner 开启对象 17/18（`-YR 17 17 0 -YR 18 18 0`）得 4 变体锚点：mean NoN=27Lib35.817169449、  
+  `-Yn`=28Lib5.270379889（mean↔true 差 ~29.5′）、`-YL` Lil 15Ari0.524→23Ari21.985（差 ~8.6°，速度变负），  
+  SoN=NoN+180。本地 CLI 四变体同命令对拍：**mean 9 位零差**；`-Yn` 真节点 bj-1958 差 1.5e-4°(0.55")  
+  但 syd/ny 仅 ~3e-6°(0.01")——归因**两侧 swe 2.10.03 源码文件漂移**（sweph.c 34 行 / swemmoon.c 12 行 /  
+  swephlib.c 100 行 diff，mean/解析路径不受影响）；**同表环境实证**（.se1 可达）golden 与本地 CLI 逐位  
+  一致（5.485724545）→ 路由与 swe 版本等价，无逻辑错。④ 顺带还原 `initEnv()` 曾强制 `eepp=1`(SWIEPH)  
+  的硬编码为原版 `eepp=-1`（golden 从不强制；实证本地缺表 fallback==显式 MOSEPH，无数值影响，  
   .se1 存在时自动用表）。回归：ctest 3/3、金样 8/8 不破。遗留：`-YR` 对象开关启用属 A4 天体集范围。
-- [x] A4 恒星启用 `-U`（天体集子项 1）—— **2026-09-05 实证收尾**：① 语义定位——金样 40 行对象集中
-  16 个恒星占位槽（45/46/47/52/57/67/74/79/81/82/91/93/99/104/114/117）原版默认输出
-  `0 Ari 0, 0, 57.295779513 999`，仅 `-U` 填真实恒星；A4 = 把原「零调用」的 `ComputeStars`
-  （fixed_stars.cpp，读内嵌 75 星 J2000 赤经赤纬表，sefstars.txt 存在则 swe_fixstar 覆盖）接入主链。
-  ② 接线——`settings.h`：**US 结构体末尾**新增 `bool fAllStar`（★勿插中部：US 静态聚合初始化
-  `US us={…}` 按成员序对位，插入早段会使后续 `1.0`(double nHarmonic) 错位落到 `int objOnAsc`
-  触发 `-Wnarrowing`，重构教训已录）；`config.cpp`：`case 'U'` 置 `us.fAllStar=1`，`-Uz/n/b/l/p`
-  同时记 `us.nStar`（排序模式）；`chart.cpp`：`CastChart` 在 `ComputeWithSwissEphemeris(is.T)` 后调
-  `ComputeStars(us.fSidereal ? 0.0 : -Off)` —— **SD 必须传 `-Off` 而非 0**（初版传 0 致 16 星黄经
-  整体偏移 -24.16°：`#define rEpoch2000 (-24.736467)` 常量外还需 tropical 岁差项 SD=+ayanamsa
-  抵消常量并施加 J2000→盘面剩余岁差，与原版 golden astrolog.cpp:20783 调用**逐字一致**）；
-  `astrolog.cpp`：`GetChartMachineText` 占位槽按 `us.fAllStar` 分流——置位输出
-  `cp0.longitude/latitude/vel_longitude` 真实值（速度 0.000037909=岁差速率，距离仍 999），默认
-  保持占位（金样不破）。③ **交叉对拍**：golden runner `--o0 -U` × 8 盘（1900/1958/1969/1988/
-  1999/2000/2020/2100，含南半球/夏令时/负时区/78N 高纬）= **16×8=128 恒星行逐字节 9 位一致**
-  （黄经/黄纬/速度/距离全同）；行星仅既有末位噪声，福点/宫头距离跳过（engine gap，verify_cli
-  容差内）。④ unit_config 新增 `-U`/`-Uz`/`-Ub` 断言（fAllStar 置位 + nStar 排序 + restore
-  回滚）；ctest 3/3 + 金样 8/8 不破。遗留：小行星/天王星族(11-15/34-42)对象级开关 = A4 子项 2
+- [x] A4 恒星启用 `-U`（天体集子项 1）—— **2026-09-05 实证收尾**：① 语义定位——金样 40 行对象集中  
+  16 个恒星占位槽（45/46/47/52/57/67/74/79/81/82/91/93/99/104/114/117）原版默认输出  
+  `0 Ari 0, 0, 57.295779513 999`，仅 `-U` 填真实恒星；A4 = 把原「零调用」的 `ComputeStars`  
+  （fixed_stars.cpp，读内嵌 75 星 J2000 赤经赤纬表，sefstars.txt 存在则 swe_fixstar 覆盖）接入主链。  
+  ② 接线——`settings.h`：**US 结构体末尾**新增 `bool fAllStar`（★勿插中部：US 静态聚合初始化  
+  `US us={…}` 按成员序对位，插入早段会使后续 `1.0`(double nHarmonic) 错位落到 `int objOnAsc`  
+  触发 `-Wnarrowing`，重构教训已录）；`config.cpp`：`case 'U'` 置 `us.fAllStar=1`，`-Uz/n/b/l/p`  
+  同时记 `us.nStar`（排序模式）；`chart.cpp`：`CastChart` 在 `ComputeWithSwissEphemeris(is.T)` 后调  
+  `ComputeStars(us.fSidereal ? 0.0 : -Off)` —— **SD 必须传 `-Off` 而非 0**（初版传 0 致 16 星黄经  
+  整体偏移 -24.16°：`#define rEpoch2000 (-24.736467)` 常量外还需 tropical 岁差项 SD=+ayanamsa  
+  抵消常量并施加 J2000→盘面剩余岁差，与原版 golden astrolog.cpp:20783 调用**逐字一致**）；  
+  `astrolog.cpp`：`GetChartMachineText` 占位槽按 `us.fAllStar` 分流——置位输出  
+  `cp0.longitude/latitude/vel_longitude` 真实值（速度 0.000037909=岁差速率，距离仍 999），默认  
+  保持占位（金样不破）。③ **交叉对拍**：golden runner `--o0 -U` × 8 盘（1900/1958/1969/1988/  
+  1999/2000/2020/2100，含南半球/夏令时/负时区/78N 高纬）= **16×8=128 恒星行逐字节 9 位一致**  
+  （黄经/黄纬/速度/距离全同）；行星仅既有末位噪声，福点/宫头距离跳过（engine gap，verify_cli  
+  容差内）。④ unit_config 新增 `-U`/`-Uz`/`-Ub` 断言（fAllStar 置位 + nStar 排序 + restore  
+  回滚）；ctest 3/3 + 金样 8/8 不破。遗留：小行星/天王星族(11-15/34-42)对象级开关 = A4 子项 2  
   「天体集开关配置化」，与 A5 同批或后置。
-- [x] A5 阿拉伯点 177 表 + 引擎（P1.5 首步）—— **2026-09-05 落地**：① 数据——
-  `src/core/arabic_parts_data.inc` 177 行 {form,name} 逐字转录自原版 `ai[cPart]`（原版
-  `#ifdef ARABIC` 恒开；form=11 字符公式 DSL = 3 组 [mod][obj10][obj1]，name 即原版
-  tArabicPart 语言表内容），表头化入 `include/models/arabic_parts.h`（`cPart=177` 归口，
-  astrolog.cpp/config.cpp 本地宏留 `#ifndef` 兼容）。② 引擎——`src/core/arabic_parts.cpp`
-  `ComputeArabicParts(rPart[177])` 数值核心逐行对齐原版 `DisplayArabic()` 取位段（golden
-  A32_V3_51 astrolog.cpp:33295）：修饰符 h 宫头 / r 宫头星座守护星 / j 宫头+10° / H 落宫宫头 /
-  R 落宫星座守护星 / D 所落星座守护星 / '0'-'3' 常量度数 / ' ' 普通对象或 F(福点)/S(精神点)
-  前序递归；`rCur = rBit1−rBit2`；`form[9]=='F'` 福点族日夜翻转（条件同 CastChart 内联）；
-  `rPart[i]=Mod(rCur+rBit0)`；屏蔽对象/引用未算前序点 → 槽保持 -360 哨兵。依赖
-  cp0.cusp_pos/house_no、rules、ignore1、isDayBirth（CastChart 后就绪）。
-  ③ **验证**——`test/unit/unit_arabic.cpp`：bj/la 两盘 apFor=0 == CastChart 内联
-  cp0.longitude[oFor]（bj golden 锚点 226.637503635117° 零差）+ apSpi==Asc±(Sun−Moon) +
-  全量 ∈[0,360)；`test/verify_arabic.py` python 独立重解公式 DSL 与引擎逐点对拍
-  **354/354 ≤1.5e-11°**（含 H/R 落宫、F/S 递归、常量度数与日夜翻转；python 端曾因
-  0°Ari 环绕宫未线性化误判落宫，已修）。ctest 5/5（新增 unit_arabic + arabic_oracle）。
-  遗留：阿拉伯点**输出/展示路径**（原版为文本 listing，由 `-P` 起 us.nArabic 触发，
+- [x] A5 阿拉伯点 177 表 + 引擎（P1.5 首步）—— **2026-09-05 落地**：① 数据——  
+  `src/core/arabic_parts_data.inc` 177 行 {form,name} 逐字转录自原版 `ai[cPart]`（原版  
+  `#ifdef ARABIC` 恒开；form=11 字符公式 DSL = 3 组 \[mod\]\[obj10\]\[obj1]，name 即原版  
+  tArabicPart 语言表内容），表头化入 `include/models/arabic_parts.h`（`cPart=177` 归口，  
+  astrolog.cpp/config.cpp 本地宏留 `#ifndef` 兼容）。② 引擎——`src/core/arabic_parts.cpp`  
+  `ComputeArabicParts(rPart[177])` 数值核心逐行对齐原版 `DisplayArabic()` 取位段（golden  
+  A32_V3_51 astrolog.cpp:33295）：修饰符 h 宫头 / r 宫头星座守护星 / j 宫头+10° / H 落宫宫头 /  
+  R 落宫星座守护星 / D 所落星座守护星 / '0'-'3' 常量度数 / ' ' 普通对象或 F(福点)/S(精神点)  
+  前序递归；`rCur = rBit1−rBit2`；`form[9]=='F'` 福点族日夜翻转（条件同 CastChart 内联）；  
+  `rPart[i]=Mod(rCur+rBit0)`；屏蔽对象/引用未算前序点 → 槽保持 -360 哨兵。依赖  
+  cp0.cusp_pos/house_no、rules、ignore1、isDayBirth（CastChart 后就绪）。  
+  ③ **验证**——`test/unit/unit_arabic.cpp`：bj/la 两盘 apFor=0 == CastChart 内联  
+  cp0.longitude[oFor]（bj golden 锚点 226.637503635117° 零差）+ apSpi==Asc±(Sun−Moon) +  
+  全量 ∈[0,360)；`test/verify_arabic.py` python 独立重解公式 DSL 与引擎逐点对拍  
+  **354/354 ≤1.5e-11°**（含 H/R 落宫、F/S 递归、常量度数与日夜翻转；python 端曾因  
+  0°Ari 环绕宫未线性化误判落宫，已修）。ctest 5/5（新增 unit_arabic + arabic_oracle）。  
+  遗留：阿拉伯点**输出/展示路径**（原版为文本 listing，由 `-P` 起 us.nArabic 触发，  
   非 @0203 机器行）+ `-Pz/n/f` 排序接线 → 与 A6 相位集或 P1.7 矩阵同批。
-- [x] A6 相位屏蔽配置化（A7 格局 API 前置）—— **2026-09-05 落地**：`ignoreA[]` 由 const
-  改可写（aspects.cpp/ aspects.h），config 层新增 `-RA <asp>…`（屏蔽 ignoreA=1）/
-  `-RE <asp>…`（启用 ignoreA=0），镜像原版 astrolog.cpp:22779/22799 语义（pmAspect 数值、
-  越界报错、非数字停消费、无数字 no-op）；`UpdateAspectCount()` 按启动公式重算
-  `nAsp = cAspect − 屏蔽数`。默认 ignoreA 仍屏蔽 6..18 → nAsp 默认 5 不变（金样 16/16、
-  ctest 5/5 回归通过）。unit_config 新增 -RE 6（nAsp=6）/ -RA 3（nAsp=4）/ 越界报错 /
-  无参 no-op / -Rq no-op 断言。`-Ao/-Am` 容差自定义已补（492b975，见 A6 行）。遗留：
-  自定义相位**角度/命名**（-Aa 需 rAspAngle 去 const；-An/-AA 属语言资源域）。A7 格局
+- [x] A6 相位屏蔽配置化（A7 格局 API 前置）—— **2026-09-05 落地**：`ignoreA[]` 由 const  
+  改可写（aspects.cpp/ aspects.h），config 层新增 `-RA <asp>…`（屏蔽 ignoreA=1）/  
+  `-RE <asp>…`（启用 ignoreA=0），镜像原版 astrolog.cpp:22779/22799 语义（pmAspect 数值、  
+  越界报错、非数字停消费、无数字 no-op）；`UpdateAspectCount()` 按启动公式重算  
+  `nAsp = cAspect − 屏蔽数`。默认 ignoreA 仍屏蔽 6..18 → nAsp 默认 5 不变（金样 16/16、  
+  ctest 5/5 回归通过）。unit_config 新增 -RE 6（nAsp=6）/ -RA 3（nAsp=4）/ 越界报错 /  
+  无参 no-op / -Rq no-op 断言。`-Ao/-Am` 容差自定义已补（492b975，见 A6 行）。遗留：  
+  自定义相位**角度/命名**（-Aa 需 rAspAngle 去 const；-An/-AA 属语言资源域）。A7 格局  
   API 已独立落地（见下条）。
 - [x] A7 格局识别 API 入口（DetectGrands）—— **2026-09-05 落地**：`DetectGrands(const GridInfo*,
-  int out[][5], int maxOut)` 记录 8 类格局 {ac, 对象…}（acS 合群/ acGT 大三角/ acK 风筝 /
-  acTS T三角 / acY 上帝手指 / acGC 大十字 / acC 摇篮 / acMR 神秘矩形），条件与
-  `DisplayGrands()` 取格局分支**逐行镜像**（原版不排除 l==i/j/k 的怪癖照搬，避免漂移；
-  Kite 依原版对 GT 三成员的两两六分探测会重复记录）。`unit_grands`：合成网格 8/8 检出 +
-  空网格 0（含 GC/Cradle 的 MinDistance 位置约束）。ctest 6/6 全绿、金样 16/16 不破。
-  **遗留② 单一实现重构 2026-09-05 完成**：DisplayGrands 收为薄壳（DetectGrands + 按记录序
-  回放 PrintGrand，-120 行），unit_grands §9 以「打印行数 == DetectGrands 记录数 + 空盘
-  No-major」守护防漏打/重打（检测正确性由 §1-8 覆盖）。
-  **遗留① 真实盘 golden 对拍 2026-09-05 完成**：发现 golden_main 支持 `-os` 文本 listing
-  且 `-g0` 触发格局段 → CLI 加 opt-in `--grands`（FCreateGrid(false)+DetectGrands，默认不
-  触发不影响金样）；8 盘 golden `-g0` 计数 fixture 入 `test/golden/*.grands.json`，
-  `verify_grands.py`（ctest `grands_oracle`）8/8 与本地逐类型一致（含 Stellium/T-Square/
-  Cradle/GT/Kite）。**展示层标签 bug 已修**：tAspectConfig 缺 [0] 占位致 `acS=1..acK=8`
-  错位（acK 越界）——golden lang 资源带前导 `|`；补 `""` 首元素后 unit_grands §9 升级为
-  标签级断言。③ A6 余项：`-Ao/-Am` 容差（492b975）+ `-Aa` 角度 / `-Ad` 对象容差增量
+  int out[][5], int maxOut)` 记录 8 类格局 {ac, 对象…}（acS 合群/ acGT 大三角/ acK 风筝 /  
+  acTS T三角 / acY 上帝手指 / acGC 大十字 / acC 摇篮 / acMR 神秘矩形），条件与  
+  `DisplayGrands()` 取格局分支**逐行镜像**（原版不排除 l==i/j/k 的怪癖照搬，避免漂移；  
+  Kite 依原版对 GT 三成员的两两六分探测会重复记录）。`unit_grands`：合成网格 8/8 检出 +  
+  空网格 0（含 GC/Cradle 的 MinDistance 位置约束）。ctest 6/6 全绿、金样 16/16 不破。  
+  **遗留② 单一实现重构 2026-09-05 完成**：DisplayGrands 收为薄壳（DetectGrands + 按记录序  
+  回放 PrintGrand，-120 行），unit_grands §9 以「打印行数 == DetectGrands 记录数 + 空盘  
+  No-major」守护防漏打/重打（检测正确性由 §1-8 覆盖）。  
+  **遗留① 真实盘 golden 对拍 2026-09-05 完成**：发现 golden_main 支持 `-os` 文本 listing  
+  且 `-g0` 触发格局段 → CLI 加 opt-in `--grands`（FCreateGrid(false)+DetectGrands，默认不  
+  触发不影响金样）；8 盘 golden `-g0` 计数 fixture 入 `test/golden/*.grands.json`，  
+  `verify_grands.py`（ctest `grands_oracle`）8/8 与本地逐类型一致（含 Stellium/T-Square/  
+  Cradle/GT/Kite）。**展示层标签 bug 已修**：tAspectConfig 缺 [0] 占位致 `acS=1..acK=8`  
+  错位（acK 越界）——golden lang 资源带前导 `|`；补 `""` 首元素后 unit_grands §9 升级为  
+  标签级断言。③ A6 余项：`-Ao/-Am` 容差（492b975）+ `-Aa` 角度 / `-Ad` 对象容差增量  
   （97e4ec0 后同批）已落地；`-An/-AA` 命名属语言资源域（no-op，无数值影响）。
 - [x] 金样矩阵（轴1 宫位系已固化）—— 48 份 `test/golden/*.hs<NN>.golden.txt`（bj/syd/la × hs00..15，原版 `--o0 -c <hs>`）入 CI；verify_cli 样本 16→64，逐字段 9 位零差（A2 实证固化，golden_diff 9.2s）。轴2 天体集 = 现有 8 份默认 + 8 份 `-U` 金样。轴3 容许度 = 需相位文本通道（待接）。
-- 验收：本命盘数值与金样逐项一致。
+- [ ] 验收：本命盘数值与金样逐项一致。
 
 #### 轴3 容许度金样矩阵 —— 侦察纪要 + 实施设计（2026-09-05 晚间，待开工）
 
-**目标**：把「相位表（含容许度）在自定义 orb 下与原版逐行一致」固化进金样矩阵。
+**目标**：把「相位表（含容许度）在自定义 orb 下与原版逐行一致」固化进金样矩阵。  
 **原版锚点格式（console 变体 `-os ... -a`，已实测捕获）**：
+
 ```
                                                     Orb           Power
   1:          Moon (Aqu) Sex  (Ari) Mars         |  1°19' + |     23.70 |
 ```
-- 行 token：`<rank>: <obj1>(<sign1>) <ASP> <sign2>(<obj2>) | <orb°'> <+/−> | <power> |`
+
+- 行 token：`<rank>: <obj1>(<sign1>) <ASP> <sign2>(<obj2>) | <orb°'> <+/−> | <power> |`  
   （末尾有 ` |`）；obj 含派生点（Asc/MC/Part Fortune/NoNode 等）；按 power 降序。
-- **字形变体**：对象旁符号用 `(Can)` 或 `[Lib]` 两种括号——疑似 dignity/宫位相关标记，
+- **字形变体**：对象旁符号用 `(Can)` 或 `[Lib]` 两种括号——疑似 dignity/宫位相关标记，  
   非数值核心；行数值锚点只取 rank/obj1/asp/obj2/orb(min)/app(±)/power，忽略字形。
-- **已测开关行为**（bj 1958-07-04 12:01 西正 cmd）：默认 25 行；`-Ao 4`/`-Ao 10` → 99 行、
-  `-Ao 1` → 25 行（`-Ao` 疑似 orb **倍率**，语义待定论）；`-c 0` 内容突变（配对全变
+- **已测开关行为**（bj 1958-07-04 12:01 西正 cmd）：默认 25 行；`-Ao 4`/`-Ao 10` → 99 行、  
+  `-Ao 1` → 25 行（`-Ao` 疑似 orb **倍率**，语义待定论）；`-c 0` 内容突变（配对全变  
   `<Ari>` 0°00' 系，行数仍 25）——需复现；`-U` 加恒星 → 39 行；`-Ad 0` 无影响。
-- **本地差距**：lib 已有 `ChartAspect()`（astrolog.cpp:2886）/`OutStrChartAspect()`(4637)/
-  config `case 'a'`，但 **CLI 无相位输出通道**（`--text` 仅 @0203 位置行，`-a` 被透传后
-  无处落盘）→ 轴3 前置 = 给 CLI 加相位表输出（仿 --grands：`-a` 置位时在 @0203 后追加
+- **本地差距**：lib 已有 `ChartAspect()`（astrolog.cpp:2886）/`OutStrChartAspect()`(4637)/  
+  config `case 'a'`，但 **CLI 无相位输出通道**（`--text` 仅 @0203 位置行，`-a` 被透传后  
+  无处落盘）→ 轴3 前置 = 给 CLI 加相位表输出（仿 --grands：`-a` 置位时在 @0203 后追加  
   相位行；`--aspects` opt-in 更干净）。
-- **实施建议（切片）**：① CLI 相位通道 + 归一化提取（rank/obj/asp/orb/app/power 行）+
-  本引擎输出与原版 diff 对齐（处理 dignity 字形差异、-c0 突变、排序稳定性）；② 新增
-  轴3 金样 = 2 盘 × 3 orb 档（默认/`-Ao 4`/`-Ao 1`）≈ 6 份 + verify 纳入 ctest；③ `-Ao`
+- **实施建议（切片）**：① CLI 相位通道 + 归一化提取（rank/obj/asp/orb/app/power 行）+  
+  本引擎输出与原版 diff 对齐（处理 dignity 字形差异、-c0 突变、排序稳定性）；② 新增  
+  轴3 金样 = 2 盘 × 3 orb 档（默认/`-Ao 4`/`-Ao 1`）≈ 6 份 + verify 纳入 ctest；③ `-Ao`  
   倍率语义先对原版定论再固化。预估为独立专项（数小时级），**未开工**。
 
-**✅ 切片① 已落地（2026-09-05 晚间）**：CLI `--aspects` opt-in + lib
-`GetChartAspectMachineText()`（ChartAspect 同装配的字符串版）。前置 FCreateGrid(false)
-（同 --grands）。实测 bj 默认盘 **25 行与原版逐行数值一致**（rank/obj1/asp/obj2/orb/±/
-power 全同；本地行省略 sign 字形，属归一化层差异）；`-c 0` 与默认一致（原版早前「内容
-突变」为 probe 污染，干净复测 = 与默认相同）✓。ctest 15/15 不破。
-**切片① 遗留开放项（需专项定论后再做 ②③）**：① **`-Ao` 参数形态分歧**——原版为
-`-Ao <aspA> <aspB> <orb_i..orb_j>`（范围+逐相位值，见 original src:10885-10920），本地
-A6 实现为 `-Ao <asp> <deg>`（config.cpp:168-176），`-Ao 4` 两引擎行为不同（原版 99 行、
-本地 0 行）——需对齐原版文法或明确本地扩展；② `-U` 恒星相位行：原版 39 行 vs 本地 25
-（本地 aspect 网格未纳入恒星对象）；③ sign 字形（(Can)/[Lib]）语义无需复现但 harness
+**✅ 切片① 已落地（2026-09-05 晚间）**：CLI `--aspects` opt-in + lib  
+`GetChartAspectMachineText()`（ChartAspect 同装配的字符串版）。前置 FCreateGrid(false)  
+（同 --grands）。实测 bj 默认盘 **25 行与原版逐行数值一致**（rank/obj1/asp/obj2/orb/±/  
+power 全同；本地行省略 sign 字形，属归一化层差异）；`-c 0` 与默认一致（原版早前「内容  
+突变」为 probe 污染，干净复测 = 与默认相同）✓。ctest 15/15 不破。  
+**切片① 遗留开放项（需专项定论后再做 ②③）**：① **`-Ao` 参数形态分歧**——原版为  
+`-Ao <aspA> <aspB> <orb_i..orb_j>`（范围+逐相位值，见 original src:10885-10920），本地  
+A6 实现为 `-Ao <asp> <deg>`（config.cpp:168-176），`-Ao 4` 两引擎行为不同（原版 99 行、  
+本地 0 行）——需对齐原版文法或明确本地扩展；② `-U` 恒星相位行：原版 39 行 vs 本地 25  
+（本地 aspect 网格未纳入恒星对象）；③ sign 字形（(Can)/[Lib]）语义无需复现但 harness  
 归一化需定义。
 
-**`-Ao` 深挖定论（2026-09-05 深夜，追加）**：原版 console 变体实测——名称文法
-（`-Ao Conjunct Conjunct 10`）**rc=3 拒绝**（原版 pmAspect 实为数值索引）；数值范围
-`-Ao i j v..`：单值（i==j，如 `-Ao 1 1 0.1`→22 行、`-Ao 3 3 0.1`→20 行）**正常**；
-但**多值范围（j>i，如 `-Ao 1 5 8 8 8 8 8`）→ 输出退化为 Ari0° 99 行乱表**（值列表
-吞掉 -qb 参数、行星被置于 0°Ari）→ **原版 mingw console 端口的 -A 族多值路径不可靠**。
-本地引擎单值文法 `-Ao 3 0.1`→18 行、`-Ao 1 0.1`→22 行与数值预期一致（Con/Squ 表精确
-对应用行数变化）；**orb 轴金样（原版侧生成）被阻塞**，需改用 config 文件通道或修原版
-console 端口后方可继续切片②。CLI 侧已顺带修复：透传改为消费「非 '-' 开头值块」（原先
+**`-Ao` 深挖定论（2026-09-05 深夜，追加）**：原版 console 变体实测——名称文法  
+（`-Ao Conjunct Conjunct 10`）**rc=3 拒绝**（原版 pmAspect 实为数值索引）；数值范围  
+`-Ao i j v..`：单值（i==j，如 `-Ao 1 1 0.1`→22 行、`-Ao 3 3 0.1`→20 行）**正常**；  
+但**多值范围（j>i，如 `-Ao 1 5 8 8 8 8 8`）→ 输出退化为 Ari0° 99 行乱表**（值列表  
+吞掉 -qb 参数、行星被置于 0°Ari）→ **原版 mingw console 端口的 -A 族多值路径不可靠**。  
+本地引擎单值文法 `-Ao 3 0.1`→18 行、`-Ao 1 0.1`→22 行与数值预期一致（Con/Squ 表精确  
+对应用行数变化）；**orb 轴金样（原版侧生成）被阻塞**，需改用 config 文件通道或修原版  
+console 端口后方可继续切片②。CLI 侧已顺带修复：透传改为消费「非 '-' 开头值块」（原先  
 只吃单个数字 token，`-Ao 6 9.5` 等本地文法经 CLI 从未真正生效）。
 
 
 ### P2 · 动态盘第一梯队（核心业务盘型）
-- [ ] relation.cpp：CastRelation 全分支正式化；`ChartType` API 参数（行运/次限/
+
+- [ ] relation.cpp：CastRelation 全分支正式化；`ChartType` API 参数（行运/次限/  
   太阳弧/月亮弧/合盘/组合盘/中点/映点/移置）。
 - [ ] returns.cpp：日月返（含双月返 IsDoubleReturn 逻辑）。
 
 #### A9 日月返侦察结论（2026-09-05，定界）
-- golden 机制：`DoReturn()`（astrolog.cpp ~17823）非自行解算，而是：cast 本命后把
-  ignore 全屏蔽仅放行 Sun(1)/Moon(2)，调 **`ChartTransitSearch(0)`** 推进 ciTwin 起点
-  直到日/月回归 natal 黄经 → 存入 `ciSolarReturn/ciLunarReturn`，随后按返照时刻 cast
+
+- golden 机制：`DoReturn()`（astrolog.cpp ~17823）非自行解算，而是：cast 本命后把  
+  ignore 全屏蔽仅放行 Sun(1)/Moon(2)，调 **`ChartTransitSearch(0)`** 推进 ciTwin 起点  
+  直到日/月回归 natal 黄经 → 存入 `ciSolarReturn/ciLunarReturn`，随后按返照时刻 cast  
   （isSolarReturn/isLunarReturn 分支，astrolog.cpp:3599/3607 已见）。
-- **本地无 ChartTransitSearch**（transits.cpp 为 STUB、ciSolarReturn/IsDoubleReturn 仅
+- **本地无 ChartTransitSearch**（transits.cpp 为 STUB、ciSolarReturn/IsDoubleReturn 仅  
   全局壳）→ A9 前置 = 移植 golden 行运搜索内核（大模块），不能沿用 A8 的单盘 API 通道。
-- 设计分片：A9-0 先移植/实现**太阳返照**时刻解算（回归 Sun 黄经 == natal Sun；用 swe
-  迭代），验证用身份恒等「返照盘 Sun == 本命 Sun（±1e-9）」+ pymeeus 返照时刻交叉
-  （时刻互差 < 1min 级）；A9-1 月亮返照 + 双月返（IsDoubleReturn 语义需先读 golden
+- 设计分片：A9-0 先移植/实现**太阳返照**时刻解算（回归 Sun 黄经 == natal Sun；用 swe  
+  迭代），验证用身份恒等「返照盘 Sun == 本命 Sun（±1e-9）」+ pymeeus 返照时刻交叉  
+  （时刻互差 < 1min 级）；A9-1 月亮返照 + 双月返（IsDoubleReturn 语义需先读 golden  
   ChartTransitSearch 返回粒度，勿臆造）。
 
 **A9-0 太阳返照解算 2026-09-05 落地**（`core/returns.cpp`，定义驱动）：
-- 天文定义：目标年内 Sun 黄经（tropical 视黄经，引擎同路径 swe，jde=jd+ΔT）首次回到
+
+- 天文定义：目标年内 Sun 黄经（tropical 视黄经，引擎同路径 swe，jde=jd+ΔT）首次回到  
   本命 Sun 黄经的时刻（UT JD）。实现绕开归一化回卷：年初已过 target 先等回卷再二分。
-- `SolarReturnJulian(natalSunLon, year)` / `SunEclipticLon(jd)`；
-  `unit_returns`（ctest）：bj-1958 本命 Sun → 2026/2027/2033 返照，身份恒等
+- `SolarReturnJulian(natalSunLon, year)` / `SunEclipticLon(jd)`；  
+  `unit_returns`（ctest）：bj-1958 本命 Sun → 2026/2027/2033 返照，身份恒等  
   SunErr≈2e-10°、逐年 ~365d；pymeeus 独立交叉 Sun≈natal 差 0.00074°（独立模型系统差）。
-- 边界：本模块只解时刻（UT JD），返照盘 cast（ChartInput civil 装配 + golden 分段插值
+- 边界：本模块只解时刻（UT JD），返照盘 cast（ChartInput civil 装配 + golden 分段插值  
   粒度语义）留 A9-1（月亮返照/双月返同批）。
 
 **A9-1 月亮返照 + 双月返 2026-09-05 落地**（同模块扩展）：
-- `MoonEclipticLon(jd)`（swe SE_MOON 同路径）+ `LunarReturnJulians(natalMoonLon,y,m,out,max)`
+
+- [ ] `MoonEclipticLon(jd)`（swe SE_MOON 同路径）+ `LunarReturnJulians(natalMoonLon,y,m,out,max)`  
   —— 目标日历月内全部月亮返照时刻（0.25d 扫描 unwrapped 穿越 + 二分；月内 1~2 次）。
-- 双月返 = 月内返回 2 个（golden IsDoubleReturn 场景，无需另存 ciLunarReturn0）。
-- unit_returns：2026 逐月身份恒等全过（Moon==本命 ≤1e-6）；全年 total=13 次、
+- [ ] 双月返 = 月内返回 2 个（golden IsDoubleReturn 场景，无需另存 ciLunarReturn0）。
+- [ ] unit_returns：2026 逐月身份恒等全过（Moon==本命 ≤1e-6）；全年 total=13 次、  
   7 月双返 1 例；ctest 11/11。
-- **A9 civil cast 收口 2026-09-05**：`GetSolarReturnMachineText(natal, year)`（astrolog.cpp）
-  ——**引擎空间解算**：以引擎自身 cast 的 Sun 黄经为被解函数，目标年逐日正午找跨越
-  （unwrap 含 360 回卷），日内连续时间二分求 civil 时刻并直接出盘（地点/时区沿用本命），
-  规避 JD→civil 时区语义推导。unit_returns 端到端：返照盘 Sun==本命 Sun **4.7e-4°**
-  （bj 2026-07-03 22:26 本地）。排掉三个签名坑：MdyToJulian(mon,day,yea)、
+- [ ] **A9 civil cast 收口 2026-09-05**：`GetSolarReturnMachineText(natal, year)`（astrolog.cpp）  
+  ——**引擎空间解算**：以引擎自身 cast 的 Sun 黄经为被解函数，目标年逐日正午找跨越  
+  （unwrap 含 360 回卷），日内连续时间二分求 civil 时刻并直接出盘（地点/时区沿用本命），  
+  规避 JD→civil 时区语义推导。unit_returns 端到端：返照盘 Sun==本命 Sun **4.7e-4°**  
+  （bj 2026-07-03 22:26 本地）。排掉三个签名坑：MdyToJulian(mon,day,yea)、  
   JulianToMdy(mon,day,yea)、swe_revjul(year,mon,day,hour[0-24])。
-- 边界：golden 经 ChartTransitSearch 分段插值取返照（本地无该内核）；本实现按天文定义
-  + 引擎空间高精度解算（civil 分钟级），语义一致、精度更高，文档已声明。
+- [ ] 边界：golden 经 ChartTransitSearch 分段插值取返照（本地无该内核）；本实现按天文定义
+  - 引擎空间高精度解算（civil 分钟级），语义一致、精度更高，文档已声明。
 - [x] A15 日月食表入口（2026-09-05 落地，commit 见 git log）。
-- 验收：与金样一致（覆盖代表日期 ±100 年）。
+- [ ] 验收：与金样一致（覆盖代表日期 ±100 年）。
 
 **A15 日月食表 2026-09-05 落地**（`core/eclipses.cpp`，golden `PrintSolarEclipse/
 PrintLunarEclipse` → `solar_eclipse()/lunar_eclipse()` 对齐）：
-- 语义：以**本命盘年份**为窗口（Jan 1 00:00 UT 起）循环 `swe_sol/lun_eclipse_when_glob`
-  求下一次食的极大时刻，**越年即止**（UT 年 > 盘年 break），上限 10 次；时刻按盘时区转
-  本地时（`swe_utc_time_zone`）。原版推进 `t_ut += direction`（direction 初值 0，依赖 swe
+
+- 语义：以**本命盘年份**为窗口（Jan 1 00:00 UT 起）循环 `swe_sol/lun_eclipse_when_glob`  
+  求下一次食的极大时刻，**越年即止**（UT 年 > 盘年 break），上限 10 次；时刻按盘时区转  
+  本地时（`swe_utc_time_zone`）。原版推进 `t_ut += direction`（direction 初值 0，依赖 swe  
   自行前移）；本地显式 `t = tret[0] + 0.5`（同类食间隔 ≥29d，保证前移且不漏食）。
-- 新 API：`GetSolarEclipseTableText/GetLunarEclipseTableText/…JSON`；机器文本 **@0503**
-  （日食）/ **@0504**（月食），每行
-  `<year> <mon> <day> <hour> <min> <type> <jd_ut> <mag> <lon> <lat>`；
-  type 取英文稳定 token（Total/Annular/AnnularTotal/Partial/Penumbral/NonCentral，
-  由 SE_ECL_* 位标志映射，ANNULAR_TOTAL 优先判——hybrid 同时置 ANNULAR|TOTAL）。
-  lon/lat = 极大点地理坐标（`swe_sol_eclipse_where`；月食恒 0），mag = 食分
+- 新 API：`GetSolarEclipseTableText/GetLunarEclipseTableText/…JSON`；机器文本 **@0503**  
+  （日食）/ **@0504**（月食），每行  
+  `<year> <mon> <day> <hour> <min> <type> <jd_ut> <mag> <lon> <lat>`；  
+  type 取英文稳定 token（Total/Annular/AnnularTotal/Partial/Penumbral/NonCentral，  
+  由 SE_ECL\_* 位标志映射，ANNULAR_TOTAL 优先判——hybrid 同时置 ANNULAR|TOTAL）。  
+  lon/lat = 极大点地理坐标（`swe_sol_eclipse_where`；月食恒 0），mag = 食分  
   （月食 = umbral magnitude）。星历档位与主链一致：缺 .se1 回退 Moshier。
-- `unit_eclipse` 五重断言：①头标记 ②条数窗口（日 2~5 / 月 2~3）+ jd 严格升序
-  ③**极大时刻极值自洽**：日食处日月经度距角为局部极小、月食为局部极大（±0.05d 对比）
+- `unit_eclipse` 五重断言：①头标记 ②条数窗口（日 2~~5 / 月 2~~3）+ jd 严格升序  
+  ③**极大时刻极值自洽**：日食处日月经度距角为局部极小、月食为局部极大（±0.05d 对比）  
   ④2026 已知食锚定 ⑤JSON 条数一致 + 全局泄漏回归。ctest 12/12 + golden 64 不破。
-- 实测（北京 2026，东八区）：日食 2/17 20:11 环食、8/13 01:45 全食；
-  月食 3/3 19:33 全影、8/28 12:12 偏食（UT 12:11 / 17:46 / 11:33 / 04:13 + 8h）——
+- 实测（北京 2026，东八区）：日食 2/17 20:11 环食、8/13 01:45 全食；  
+  月食 3/3 19:33 全影、8/28 12:12 偏食（UT 12:11 / 17:46 / 11:33 / 04:13 + 8h）——  
   与 NASA 食表一致。
 
-**★ 时区/经度符号约定（2026-09-05 实测定论，跨模块通用）**：本仓 `zon` 与 `lon` **同为
-「西正」**——`MdytszToJulian = MdyToJulian + (tim + zon − dst)/24`，即 **UT = local + zon**。
-实测锚点：北京 1958-07-04 12:01 传 `zon=-8` → Sun 11 Can 40.93 = **101.68°** ≈ 地方正午
-真值 101.71°；传 `+8` → 12 Can 19.06 = 102.32° ≈ UT 20:01 值。**东八区须传 -8**（东经须传
-负经度，如北京 `-116:23`）。由此：本地时 = UT − zon，`swe_utc_time_zone(…, +zon)` 即
-「本地→UTC」方向（传 −zon 才是 UTC→本地）。
+**★ 时区/经度符号约定（2026-09-05 实测定论，跨模块通用）**：本仓 `zon` 与 `lon` **同为  
+「西正」**——`MdytszToJulian = MdyToJulian + (tim + zon − dst)/24`，即 **UT = local + zon**。  
+实测锚点：北京 1958-07-04 12:01 传 `zon=-8` → Sun 11 Can 40.93 = **101.68°** ≈ 地方正午  
+真值 101.71°；传 `+8` → 12 Can 19.06 = 102.32° ≈ UT 20:01 值。**东八区须传 -8**（东经须传  
+负经度，如北京 `-116:23`）。由此：本地时 = UT − zon，`swe_utc_time_zone(…, +zon)` 即  
+「本地→UTC」方向（传 −zon 才是 UTC→本地）。  
 ⚠️ 存量修正进展（2026-09-05 晚间）：`unit_midpoint/composite/synastry/progress/solararc/
-returns/transit` 已全部改为**西正写法**（北京 zon=-8、纽约 +5、极区 -1；断言均为内部
-一致性，翻转后 ctest 15/15 不破）。**test/golden 64 份 + 8 份 grands.json 也已全部重生成**
+returns/transit` 已全部改为**西正写法**（北京 zon=-8、纽约 +5、极区 -1；断言均为内部  
+一致性，翻转后 ctest 15/15 不破）。**test/golden 64 份 + 8 份 grands.json 也已全部重生成**  
 （commit `00e6d90`，2026-09-05）：用原版 console 变体 `E:\data\astrolog_golden\run\
-astrolog32-golden.exe`（mingw 构建，§5.1 记录在案）以新 cmd 重出 @0203 主体；dst 语义经
-3 组恒等校验、NY/LA 标准正午 Sun≈MC（<0.8°）独立确认；verify_cli 64/64、verify_grands
-8/8、ctest 15/15。golden 现为**天文正确时刻**（北京样例即北京正午）。工具链规范源
-（`E:\data\astrolog_golden\gen_goldens.py` 场景与 `oracle_check.py` ut_epoch）已同步。
+astrolog32-golden.exe`（mingw 构建，§5.1 记录在案）以新 cmd 重出 @0203 主体；dst 语义经  
+3 组恒等校验、NY/LA 标准正午 Sun≈MC（<0.8°）独立确认；verify_cli 64/64、verify_grands  
+8/8、ctest 15/15。golden 现为**天文正确时刻**（北京样例即北京正午）。工具链规范源  
+（`E:\data\astrolog_golden\gen_goldens.py` 场景与 `oracle_check.py` ut_epoch）已同步。  
 金样 cmd 约定 owner = 本段 + `test/golden/README.md`。
 
 #### P2 启动规划（设计稿 v0，2026-09-05；待确认后实施）
-**目标与顺序**：A8（单盘动态 = 行运/次限/太阳弧/月亮弧，value 最高）→ A9（日月返）→
-A10（关系盘：合盘/组合盘/中点）。
-**A8 现状核查（2026-09-05 实测，勿轻信"全缺"）**：本地 `ProcessInput`（chart.cpp ~160-200）**已镜像**
-次限推进公式 `is.T = JD+tim+(JDp−JD−tim)/rProgDay`（与 golden astrolog.cpp:50576 逐行同源）；
-`astrolog.cpp:1325/1542/1600` 与 `progressions.cpp:41` 已有 `fProgressUS` 分支；`settings.h` 含
-`fProgressUS/fSolarArc/rProgDay/fTransit`。**真缺口**：① `fProgressUS` 置位入口与 `is.JDp`
-目标日期计算未核（golden CastChart ~20644-20690 推运分支，含 solarArc=2/4 先算 Sun/Moon 方向点）；
-② CLI 无动态日期参数（`-t`/推进目标日期）透传；③ 动态盘 @0203/文本金样零覆盖。
+
+**目标与顺序**：A8（单盘动态 = 行运/次限/太阳弧/月亮弧，value 最高）→ A9（日月返）→  
+A10（关系盘：合盘/组合盘/中点）。  
+**A8 现状核查（2026-09-05 实测，勿轻信"全缺"）**：本地 `ProcessInput`（chart.cpp ~160-200）**已镜像**  
+次限推进公式 `is.T = JD+tim+(JDp−JD−tim)/rProgDay`（与 golden astrolog.cpp:50576 逐行同源）；  
+`astrolog.cpp:1325/1542/1600` 与 `progressions.cpp:41` 已有 `fProgressUS` 分支；`settings.h` 含  
+`fProgressUS/fSolarArc/rProgDay/fTransit`。**真缺口**：① `fProgressUS` 置位入口与 `is.JDp`  
+目标日期计算未核（golden CastChart ~20644-20690 推运分支，含 solarArc=2/4 先算 Sun/Moon 方向点）；  
+② CLI 无动态日期参数（`-t`/推进目标日期）透传；③ 动态盘 @0203/文本金样零覆盖。  
 **设计三切片（每切片独立可测可提交）**：
-1. **切片 A8-1 次限 + 太阳弧主链**：移植 golden CastChart 推运分支（is.JDp = 本命 + 日/年
-   推进，MdytszToJulian）；`-pd`（rProgDay）驱动。**验收**：若动态盘仍走 @0203 机器行通道
+
+1. **切片 A8-1 次限 + 太阳弧主链**：移植 golden CastChart 推运分支（is.JDp = 本命 + 日/年  
+   推进，MdytszToJulian）；`-pd`（rProgDay）驱动。**验收**：若动态盘仍走 @0203 机器行通道  
    则与 P1 同法金样对拍；否则先定文本通道（P1.7 轴3 前置，见 A7 遗留②）。
-2. **切片 A8-2 行运 + 行运影响**：`ChartTransitSearch/Influence` 移植；`-t` 日期参数 +
+2. **切片 A8-2 行运 + 行运影响**：`ChartTransitSearch/Influence` 移植；`-t` 日期参数 +  
    transit 标志接线 CLI。
-3. **切片 A8-3 月亮弧 / 泛太阳弧 变体**：solarArc 2/4 双算点逻辑移植 + 相位引擎复用。
-**验收**：每切片 golden runner `--0o`（含动态日期参数）9 位对拍 + 默认金样回归 +
-  单元断言；**runner 内存约束**：builder 镜像链复用，不加并发（n8n concurrent=1 铁律）。
-**前置依赖**：CLI 日期参数已支持 -qb（单盘）；动态盘需新增目标日期参数解析（
-  原版 `-qy/-qm/-qd/-qt` 之外的 -t/推进日）→ P1.1 config 层扩展或 CLI 直传。
-**A8-0 侦察结论（2026-09-05 实测）**：
-- 触发链 golden 侧 = `-r p`（`us.nRel=rcProgress`，`-rp0`→solarArc=1 / `-rp1`→solarArc=2），
+3. **切片 A8-3 月亮弧 / 泛太阳弧 变体**：solarArc 2/4 双算点逻辑移植 + 相位引擎复用。  
+   **验收**：每切片 golden runner `--0o`（含动态日期参数）9 位对拍 + 默认金样回归 +  
+   单元断言；**runner 内存约束**：builder 镜像链复用，不加并发（n8n concurrent=1 铁律）。  
+   **前置依赖**：CLI 日期参数已支持 -qb（单盘）；动态盘需新增目标日期参数解析（  
+   原版 `-qy/-qm/-qd/-qt` 之外的 -t/推进日）→ P1.1 config 层扩展或 CLI 直传。  
+   **A8-0 侦察结论（2026-09-05 实测）**：
+
+- 触发链 golden 侧 = `-r p`（`us.nRel=rcProgress`，`-rp0`→solarArc=1 / `-rp1`→solarArc=2），  
   双日期经 ciCore/ciTwin 交换后读入（golden astrolog.cpp:23345-23372 / ~23000-23190 关系解析区）。
-- **CLI 格式定论（决定性）**：golden `case 'r'` 消费 **2 个 token = 两个「chart 保存文件」路径**
-  （`FInputData(A2U(argv[2]))`→ciTwin(目标)、`FInputData(argv[1])`→ciCore(本命)，i=2）；
-  `case 'y'`（-yp）= SetHereAndNow 作目标 + 单文件 = 推进到"现在"（不可复现，弃）。
-  → **golden 金样前置 = astrolog chart 保存文件文法（FInputData 解析格式）**，非日期 token；
+- **CLI 格式定论（决定性）**：golden `case 'r'` 消费 **2 个 token = 两个「chart 保存文件」路径**  
+  （`FInputData(A2U(argv[2]))`→ciTwin(目标)、`FInputData(argv[1])`→ciCore(本命)，i=2）；  
+  `case 'y'`（-yp）= SetHereAndNow 作目标 + 单文件 = 推进到"现在"（不可复现，弃）。  
+  → **golden 金样前置 = astrolog chart 保存文件文法（FInputData 解析格式）**，非日期 token；  
   无此文法则无法产出可复现次限金样。
-- 本地侧整链已在（astrolog.cpp:3726-3755：JDp←ciMain + fProgressUS + ignore3 交换 + CastChart，
-  与 golden:20644 同源）→ **A8 实现侧基本就绪**；金样可行性依赖 FInputData/save-file 文法研究
-  （~数百行，独立专turn），或降级独立 oracle（pymeeus 已装）对拍本地推进输出（需先建本地
+- 本地侧整链已在（astrolog.cpp:3726-3755：JDp←ciMain + fProgressUS + ignore3 交换 + CastChart，  
+  与 golden:20644 同源）→ **A8 实现侧基本就绪**；金样可行性依赖 FInputData/save-file 文法研究  
+  （~数百行，独立专turn），或降级独立 oracle（pymeeus 已装）对拍本地推进输出（需先建本地  
   双日期 API 通道）。
-- **FInputData 专turn定论（2026-09-05）**：golden_main（console 金样变体）**关系路径不可用**——
-  `-rp nul set` 直接 SEGV(139)、`-r p` 解析错(3)（golden_main 只按单本命盘最小化实现）。
-  FInputData 文法已通读：`.hor`=外来导入（带 2 字符前导标记的数字 token，无写出端/样本）、
-  `.dat`=`@` 开头逐行开关文件（可含 `-qb` 行）、另有 `nul/set/now` 虚拟文件。
-  **结论：golden runner 无法产出可复现次限 @0203 → golden 金样路线对 A8 关闭。**
-  两条替代：① 独立 oracle（pymeeus 等，0.1~0.5° 容差；需先建本地双日期 API 通道，推荐）；
+- **FInputData 专turn定论（2026-09-05）**：golden_main（console 金样变体）**关系路径不可用**——  
+  `-rp nul set` 直接 SEGV(139)、`-r p` 解析错(3)（golden_main 只按单本命盘最小化实现）。  
+  FInputData 文法已通读：`.hor`=外来导入（带 2 字符前导标记的数字 token，无写出端/样本）、  
+  `.dat`=`@` 开头逐行开关文件（可含 `-qb` 行）、另有 `nul/set/now` 虚拟文件。  
+  **结论：golden runner 无法产出可复现次限 @0203 → golden 金样路线对 A8 关闭。**  
+  两条替代：① 独立 oracle（pymeeus 等，0.1~0.5° 容差；需先建本地双日期 API 通道，推荐）；  
   ② 改造 golden_main 补关系初始化后重编 mingw32（涉 oracle 纯度，不推荐，除非要 9 位级）。
 
 **A8 采用方案 + 落地（2026-09-05，推荐路线①）**：
-- **本地双日期 API 通道**：astrolog.cpp 新增 `GetProgressedMachineText(natal, M,D,Y,T,dst,zon)`
-  （镜像 rcProgress ~3623 注入：`us.fProgressUS` + `is.JDp=MdytszToJulian(目标,…)` +
-  `us.rProgDay=365.24219`，再 `CastChart(1)`）；@0203 写行器抽为单源 `BuildMachineText()`
-  （GetChartMachineText 与推进 API 共用，64 金样零回归）。CLI opt-in `--progto M D Y T`
+
+- **本地双日期 API 通道**：astrolog.cpp 新增 `GetProgressedMachineText(natal, M,D,Y,T,dst,zon)`  
+  （镜像 rcProgress ~3623 注入：`us.fProgressUS` + `is.JDp=MdytszToJulian(目标,…)` +  
+  `us.rProgDay=365.24219`，再 `CastChart(1)`）；@0203 写行器抽为单源 `BuildMachineText()`  
+  （GetChartMachineText 与推进 API 共用，64 金样零回归）。CLI opt-in `--progto M D Y T`  
   （地点沿用本命 dst/zon，默认不触发不影响金样）。
-- **delta=0 golden 恒等（9 位级，ctest `unit_progress`）**：推进到本命日期时刻 == 本命
+- **delta=0 golden 恒等（9 位级，ctest `unit_progress`）**：推进到本命日期时刻 == 本命  
   @0203 逐字节（任何 JD/时区/推进公式漂移都会打破）→ 整条触发链达 golden 级验证。
-- **pymeeus 独立 oracle（`test/verify_progress.py`，venv 运行）**：Sun 校准绝对法
-  （±1.2d 内反解引擎本命绝对 JD 后 + ddays/365.24219 预测推进历元）——8 基础盘 × 2 目标
+- **pymeeus 独立 oracle（`test/verify_progress.py`，venv 运行）**：Sun 校准绝对法  
+  （±1.2d 内反解引擎本命绝对 JD 后 + ddays/365.24219 预测推进历元）——8 基础盘 × 2 目标  
   **16/16 通过，worst Sun=1e-5° / Moon=0.0048°**（独立星历 arcsec 级确认推进数值正确）。
-- 结论：A8 次限（rcProgress 语义）数值正确性已由「delta=0 golden 恒等 + 独立星历 arcsec 级
+- 结论：A8 次限（rcProgress 语义）数值正确性已由「delta=0 golden 恒等 + 独立星历 arcsec 级  
   交叉」双重锁定；后续 P2 动态盘（行运/月亮弧/合盘）可复用该 API 通道与验证模式。
 
-**A8-1 行运（rcTransit）2026-09-05 落地**：新增 `GetTransitMachineText(target)`（rcTransit
-镜像：ignore1=ignore2 行运选择集后 CastChart）——单盘行运数值 ≡ 目标时刻普通盘（宫位
-ignore 不影响 cp0 位置），故正确性由既有 64 金样直接继承；`unit_transit`（ctest）以
+**A8-1 行运（rcTransit）2026-09-05 落地**：新增 `GetTransitMachineText(target)`（rcTransit  
+镜像：ignore1=ignore2 行运选择集后 CastChart）——单盘行运数值 ≡ 目标时刻普通盘（宫位  
+ignore 不影响 cp0 位置），故正确性由既有 64 金样直接继承；`unit_transit`（ctest）以  
 「行运文本 == 目标盘文本 逐字节」断言锁定（bj-1958 / 2026 未来 / 78N 高纬 3 例）。
 
-**A8-2 太阳/月亮弧（solarArc 方向）2026-09-05 落地**（P2 最后一项真缺口，本地此前缺整段
+**A8-2 太阳/月亮弧（solarArc 方向）2026-09-05 落地**（P2 最后一项真缺口，本地此前缺整段  
 方向移位）：
-- chart.cpp CastChart 镜像 golden（预计算 ~20647 + 移位 ~20914）：新增全局 `gSolarArc`
-  （int 0/1/2/4——不用 us.fSolarArc bool 承载 2/4，避免动 US 结构体布局）；`gSolarArc`
-  2/4 时先以推进 T 单算 Sun/Moon（ignore 全屏蔽仅放行）得 dir 位置，再本命 T 主计算后
-  全体（longitude + cusp_pos）+= 弧差（1=naive(JDp−JD−0.5)/rProgDay、2=推进Sun−本命Sun、
+
+- chart.cpp CastChart 镜像 golden（预计算 ~20647 + 移位 ~20914）：新增全局 `gSolarArc`  
+  （int 0/1/2/4——不用 us.fSolarArc bool 承载 2/4，避免动 US 结构体布局）；`gSolarArc`  
+  2/4 时先以推进 T 单算 Sun/Moon（ignore 全屏蔽仅放行）得 dir 位置，再本命 T 主计算后  
+  全体（longitude + cusp_pos）+= 弧差（1=naive(JDp−JD−0.5)/rProgDay、2=推进Sun−本命Sun、  
   4=推进Moon−本命Moon）。
 - API `GetSolarArcMachineText(natal,M,D,Y,T,mode,dst,zon)`（与次限同链 fProgressUS+JDp）。
-- `unit_solararc`（ctest）：构造恒等**全 0 误差**——mode2 Sun==次限 Sun、mode4 Moon==次限
+- `unit_solararc`（ctest）：构造恒等**全 0 误差**——mode2 Sun==次限 Sun、mode4 Moon==次限  
   Moon、均匀移位（Mar−Sun 相对差不变）、delta0（目标==本命）≈本命。
 - ctest 10/10、金样 64 不破。
 
 #### A10 关系盘侦察定界（2026-09-05，实测；修正 A10 表格行"缺数值核心"旧判）
+
 **实现侧整链已在本地**（推翻此前"composite/midpoint 分支无入口、缺双盘装配核心"判断）：
-- `CastRelation()`（astrolog.cpp:3502-3848，346 行）已完整移植 golden 关系装配：内部先
-  `CastChart` 得 cp1（第一盘）→ `ciCore=ciTwin` 再 cast 得 cp2（第二盘）→ `ciCore=ciMain`
+
+- `CastRelation()`（astrolog.cpp:3502-3848，346 行）已完整移植 golden 关系装配：内部先  
+  `CastChart` 得 cp1（第一盘）→ `ciCore=ciTwin` 再 cast 得 cp2（第二盘）→ `ciCore=ciMain`  
   恢复 → `ratio=us.nRatio1/(nRatio1+nRatio2)`（默认 0.5）→ 分支装配：
-  * `rcComposite`（3765-3800）：cp0.longitude/latitude/vel 与 cusp_pos 全体 `Ratio()` 中点，
+  - `rcComposite`（3765-3800）：cp0.longitude/latitude/vel 与 cusp_pos 全体 `Ratio()` 中点，  
     跨 180° 补 `Mod(+360*ratio)`，cusp 互补对 >90° 补 180、ASC 对 >90° 补 180
-  * `rcMidpoint`：时间地点中点（is.T/lon/lat/zon/dst 的 ratio）+ JulianToMdy 回写 + recast
-  * `nRel<=rcSynastry`（rcDual/rcNone/rcSynastry）：`cp0.cusp_pos=cp1.cusp_pos`（落宫=盘1宫头）
-- **双盘注入通道 = `SetChartData(ChartMode=2, input)`**（astrolog.cpp:4868，case 2 →
+  - `rcMidpoint`：时间地点中点（is.T/lon/lat/zon/dst 的 ratio）+ JulianToMdy 回写 + recast
+  - `nRel<=rcSynastry`（rcDual/rcNone/rcSynastry）：`cp0.cusp_pos=cp1.cusp_pos`（落宫=盘1宫头）
+- **双盘注入通道 = `SetChartData(ChartMode=2, input)`**（astrolog.cpp:4868，case 2 →  
   ciTwin/ciTran/ciNatal2，4939）；ChartInput 字段齐（mon/day/yea/tim/dst/zon/lon/lat/alt/nam/loc）。
-- @0203 写行器 `BuildMachineText()`（astrolog.cpp:5293）单源读 cp0/is/us——合成盘只是 cp0
+- @0203 写行器 `BuildMachineText()`（astrolog.cpp:5293）单源读 cp0/is/us——合成盘只是 cp0  
   数值不同，**机器文本通道天然可用**（A8 已抽单源防双份）。
-- 已导出旧 API `GetChartAspectRelation()`（4998）= CastRelation + 落宫文本 +
-  `FCreateGridRelation(FALSE)` 跨盘相位网格，返回拼接宽字符串、绑定"本命+第二盘"单入口，
-  非 @0203 机器行 → 不作 P2 新 API 复用。
-**真缺口（A10 待办）**：无**双 ChartInput 关系盘 MachineText API**；CastRelation 强耦合
-显示层全局（isSolarReturn/isLunarReturn/IsAgeHarmAndNatal/hRevers/fCP3+cp3/ignore1..3/
-fAnti/f12parts2…），直接复用有全局泄漏风险 → rcComposite/rcMidpoint 纯 cp0 装配段宜
-提取镜像，且须在 API 层做全局保存/恢复（沿用 A8 API 的 SetupChartQuiet 静音 + 状态还原约定）。
-**金样路线**：对 A8 已关（golden_main 关系路径 SEGV(139)/解析错(3)，FInputData 无样本端）。
-A10 验证走 oracle：
-- 合成盘中点本质 = 两盘独立位置的算术中点 → 两次独立本命 CastChart 取 la/lb，断言
-  `cp0.longitude[i] == Mod(la[i] + wrap180(lb[i]-la[i])*0.5)` 全对象（强自校验，无漂移面）；
-  跨 180 分支、cusp 180 校正构造反例单测；pymeeus 对拍 Sun 中点弧秒级。
-**分片设计（拟，待确认）**：
-1. **A10-1 合成盘 Composite** `GetCompositeMachineText(a,b)`：SetupChartQuiet(a) cast 存 cp1 →
-   注入 ciTwin=b cast 存 cp2 → 镜像 rcComposite 装配段 → 恢复全局 → BuildMachineText。
+- 已导出旧 API `GetChartAspectRelation()`（4998）= CastRelation + 落宫文本 +  
+  `FCreateGridRelation(FALSE)` 跨盘相位网格，返回拼接宽字符串、绑定"本命+第二盘"单入口，  
+  非 @0203 机器行 → 不作 P2 新 API 复用。  
+  **真缺口（A10 待办）**：无**双 ChartInput 关系盘 MachineText API**；CastRelation 强耦合  
+  显示层全局（isSolarReturn/isLunarReturn/IsAgeHarmAndNatal/hRevers/fCP3+cp3/ignore1..3/  
+  fAnti/f12parts2…），直接复用有全局泄漏风险 → rcComposite/rcMidpoint 纯 cp0 装配段宜  
+  提取镜像，且须在 API 层做全局保存/恢复（沿用 A8 API 的 SetupChartQuiet 静音 + 状态还原约定）。  
+  **金样路线**：对 A8 已关（golden_main 关系路径 SEGV(139)/解析错(3)，FInputData 无样本端）。  
+  A10 验证走 oracle：
+- 合成盘中点本质 = 两盘独立位置的算术中点 → 两次独立本命 CastChart 取 la/lb，断言  
+  `cp0.longitude[i] == Mod(la[i] + wrap180(lb[i]-la[i])*0.5)` 全对象（强自校验，无漂移面）；  
+  跨 180 分支、cusp 180 校正构造反例单测；pymeeus 对拍 Sun 中点弧秒级。  
+  **分片设计（拟，待确认）**：
+
+1. **A10-1 合成盘 Composite** `GetCompositeMachineText(a,b)`：SetupChartQuiet(a) cast 存 cp1 →  
+   注入 ciTwin=b cast 存 cp2 → 镜像 rcComposite 装配段 → 恢复全局 → BuildMachineText。  
    单测 unit_composite（中点恒等全对象 + 跨180反例 + cusp 校正）；回归 64 金样不破。
-2. **A10-2 时空中点 Midpoint** `GetMidpointMachineText(a,b)`：双时刻双地点 ratio + recast
+2. **A10-2 时空中点 Midpoint** `GetMidpointMachineText(a,b)`：双时刻双地点 ratio + recast  
    （语义=两盘时空折中盘，API 双 ChartInput 天然携带）。**2026-09-05 已落地**（见下）。
-3. **A10-3 Synastry 关系网格** `GetSynastryGridMachineText(a,b)`：两盘交叉相位网格（盘A×盘B）
+3. **A10-3 Synastry 关系网格** `GetSynastryGridMachineText(a,b)`：两盘交叉相位网格（盘A×盘B）  
    ——**2026-09-05 已落地**（见下）。
 
 **A10-1 合成盘 Composite 2026-09-05 落地**（A10 分片①，采用方案 = 复用 CastRelation 而非复制分支）：
-- 新 API（astrolog_lib.h + astrolog.cpp）：`GetCompositeMachineText(a,b)`（@0203 文本）与
-  `GetCompositeChartJSON(a,b)`（十进制 JSON）；共享装配核心 `CastCompositeChart`（static）：
-  两次 SetupChartQuiet（借 ChartInput→CI 转换，盘2 转存 ciMain 后切回盘1 主盘）→
-  `us.nRel=rcComposite` + `us.nRatio1=nRatio2=1`（50:50，不依赖全局初值）→ ciTwin/ciTran/
-  ciNatal2=twin → 调 CastRelation() 原函数（内部 cast cp1/cp2 + 中点装配 + ComputeInHouses）
+
+- 新 API（astrolog_lib.h + astrolog.cpp）：`GetCompositeMachineText(a,b)`（@0203 文本）与  
+  `GetCompositeChartJSON(a,b)`（十进制 JSON）；共享装配核心 `CastCompositeChart`（static）：  
+  两次 SetupChartQuiet（借 ChartInput→CI 转换，盘2 转存 ciMain 后切回盘1 主盘）→  
+  `us.nRel=rcComposite` + `us.nRatio1=nRatio2=1`（50:50，不依赖全局初值）→ ciTwin/ciTran/  
+  ciNatal2=twin → 调 CastRelation() 原函数（内部 cast cp1/cp2 + 中点装配 + ComputeInHouses）  
   → 出口备份还原 us.nRel/ciTwin/ciTran/ciNatal2/ignore1..3（API 全局自洽）。
 - GetChartJSON 重构：JSON 写行抽 `BuildChartJSON()` 单源（GetChartJSON 与新 API 共用防双份）。
-- `unit_composite`（ctest，no gtest）：①恒等自反 composite(A,A)==chart(A) 逐字节（中点自反
-  ⇒ 方向性错误全破）②中点公式 40 对象 JSON 通道（行星/Node/Fortune 严格 midpoint 1e-5、
-  宫头允许 180 校正、占位星恒 0）——A=北京1958 / B=纽约1985 异半球跨 0° 组合自然覆盖
-  ③泄漏回归 composite 后 chart(A) 仍逐字节不变 ④JSON 恒等。ctest 12/12、金样 64 不破。
+- `unit_composite`（ctest，no gtest）：①恒等自反 composite(A,A)==chart(A) 逐字节（中点自反  
+  ⇒ 方向性错误全破）②中点公式 40 对象 JSON 通道（行星/Node/Fortune 严格 midpoint 1e-5、  
+  宫头允许 180 校正、占位星恒 0）——A=北京1958 / B=纽约1985 异半球跨 0° 组合自然覆盖  
+  ③泄漏回归 composite 后 chart(A) 仍逐字节不变 ④JSON 恒等。ctest 12/12、金样 64 不破。  
   测试陷阱：断言差须走 wrap180 域（norm360 会把负小差翻成 359.9° 假失败）。
 
 **A10-2 时空中点 Midpoint 2026-09-05 落地**（A10 分片②，复用 A10-1 双盘通道）：
-- 新 API（astrolog_lib.h + astrolog.cpp）：`GetMidpointMachineText(a,b)`（@0203 文本）与
-  `GetMidpointChartJSON(a,b)`（十进制 JSON）；共享装配核心 `CastMidpointChart`（static）：
-  与 `CastCompositeChart` 同构，仅 `us.nRel=rcMidpoint` + `us.nRatio1=nRatio2=1`（50:50 时空中点，
-  不依赖全局初值）→ 两次 SetupChartQuiet 借 ChartInput→CI 转换（盘2 转存 ciMain 后切回盘1 主盘）
+
+- 新 API（astrolog_lib.h + astrolog.cpp）：`GetMidpointMachineText(a,b)`（@0203 文本）与  
+  `GetMidpointChartJSON(a,b)`（十进制 JSON）；共享装配核心 `CastMidpointChart`（static）：  
+  与 `CastCompositeChart` 同构，仅 `us.nRel=rcMidpoint` + `us.nRatio1=nRatio2=1`（50:50 时空中点，  
+  不依赖全局初值）→ 两次 SetupChartQuiet 借 ChartInput→CI 转换（盘2 转存 ciMain 后切回盘1 主盘）  
   → 调 `CastRelation()` 原函数（rcMidpoint 分支：is.T=Ratio(t1,t2,ratio) + 经纬/时区中点
-  + 跨 180° 经度补 Mod(+360*ratio) → 按中点时空 recast）→ 出口备份还原
-  us.nRel/ciTwin/ciTran/ciNatal2/ignore1..3（API 全局自洽）。
-- `unit_midpoint`（ctest，no gtest）：①恒等自反 midpoint(A,A)==chart(A) 逐字节
-  ②对称 midpoint(A,B)==midpoint(B,A) 逐字节（时空中点对称，破方向性 bug）③JSON 恒等
-  ④时空中点数值锚定：同日同地 A2=12:00/B2=18:00 → 中点盘 == 同地 15:00 普通盘（引擎自身
-  chart 作 oracle，40 对象 1e-6 内）⑤泄漏回归 midpoint 后 chart(A) 仍逐字节 ⑥良构性 40 对象 ∈[0,360)。
+  - 跨 180° 经度补 Mod(+360*ratio) → 按中点时空 recast）→ 出口备份还原  
+    us.nRel/ciTwin/ciTran/ciNatal2/ignore1..3（API 全局自洽）。
+- `unit_midpoint`（ctest，no gtest）：①恒等自反 midpoint(A,A)==chart(A) 逐字节  
+  ②对称 midpoint(A,B)==midpoint(B,A) 逐字节（时空中点对称，破方向性 bug）③JSON 恒等  
+  ④时空中点数值锚定：同日同地 A2=12:00/B2=18:00 → 中点盘 == 同地 15:00 普通盘（引擎自身  
+  chart 作 oracle，40 对象 1e-6 内）⑤泄漏回归 midpoint 后 chart(A) 仍逐字节 ⑥良构性 40 对象 ∈[0,360)。  
   ctest 全绿（10 unit + golden_diff），金样 64 不破。
-- 验证模式：A8/A10 金样路线对关系盘已关（golden_main 关系路径 SEGV）；A10-2 正确性由
+- 验证模式：A8/A10 金样路线对关系盘已关（golden_main 关系路径 SEGV）；A10-2 正确性由  
   「自反恒等 + 对称 + 时空中点 Oracle（同地邻时中点 == 普通盘）」三重锁定。
 
 **A10-3 Synastry 关系网格 2026-09-05 落地**（A10 分片③，复用 A10-1/2 双盘通道）：
-- 新 API（astrolog_lib.h + astrolog.cpp）：`GetSynastryGridMachineText(a,b)`（@0403 文本）与
-  `GetSynastryGridJSON(a,b)`（十进制 JSON）；共享装配核心 `CastSynastryGrid`（static）：
-  两次 SetupChartQuiet（盘2 转存 ciMain 后切回盘1 主盘）→ `us.nRel=rcDual`（仅触发 CastRelation
-  把两盘分别 cast 入 cp1=盘A / cp2=盘B，combine 步改 cp0 与网格无关）→ `ciTwin/ciTran/ciNatal2=twin`
-  → `CastRelation()` 原函数 → `FCreateGridRelation(FALSE)` 把全局 `grid` 填为「盘A×盘B 交叉相位」
-  （`grid->n[i][j]=aspect`，i=cp2=B, j=cp1=A）→ 出口备份还原 us.nRel/ciTwin/ciTran/ciNatal2/ignore1..3
+
+- 新 API（astrolog_lib.h + astrolog.cpp）：`GetSynastryGridMachineText(a,b)`（@0403 文本）与  
+  `GetSynastryGridJSON(a,b)`（十进制 JSON）；共享装配核心 `CastSynastryGrid`（static）：  
+  两次 SetupChartQuiet（盘2 转存 ciMain 后切回盘1 主盘）→ `us.nRel=rcDual`（仅触发 CastRelation  
+  把两盘分别 cast 入 cp1=盘A / cp2=盘B，combine 步改 cp0 与网格无关）→ `ciTwin/ciTran/ciNatal2=twin`  
+  → `CastRelation()` 原函数 → `FCreateGridRelation(FALSE)` 把全局 `grid` 填为「盘A×盘B 交叉相位」  
+  （`grid->n[i][j]=aspect`，i=cp2=B, j=cp1=A）→ 出口备份还原 us.nRel/ciTwin/ciTran/ciNatal2/ignore1..3  
   （cp1/cp2/grid 不还原，供写行器读出）。
-- **格式定论（原"待定"项）**：网格非 @0203 盘而是一组交叉相位，故新开 @0403 文本，每行
-  `<objA_idx> <asp_abbr> <objB_idx> <lonA> <lonB> <orb_deg> <exact_deg>`——对象用**引擎序号**
-  （0=Earth,1=Sun,...见 s_szObjShortNameEnglish，避 cObj=117 超 s_szObjShortNameEnglish[46] 界
-  与本地化），asp 取英文缩写 `tAspectAbbrev`（Con/Opp/Squ/Tri/Sex/...）。忽略集**同步**
+- **格式定论（原"待定"项）**：网格非 @0203 盘而是一组交叉相位，故新开 @0403 文本，每行  
+  `<objA_idx> <asp_abbr> <objB_idx> <lonA> <lonB> <orb_deg> <exact_deg>`——对象用**引擎序号**  
+  （0=Earth,1=Sun,...见 s_szObjShortNameEnglish，避 cObj=117 超 s_szObjShortNameEnglish[46] 界  
+  与本地化），asp 取英文缩写 `tAspectAbbrev`（Con/Opp/Squ/Tri/Sex/...）。忽略集**同步**  
   `ignore2=ignore3=ignore1` 使 FCreateGridRelation 的 UNION 语义退化为单一对象集（默认不纳入恒星）。
-- `unit_synastry`（ctest，no gtest）：①对称——grid(A,B) 与 grid(B,A) 交换 A/B designation 后逐行
+- `unit_synastry`（ctest，no gtest）：①对称——grid(A,B) 与 grid(B,A) 交换 A/B designation 后逐行  
   集合相等（破两盘被当同一盘 / i,j 映射错）②角度自洽——每行 `orb ≈ wrap180(MinDistance(lonA,lonB)
-  − exact)`（grid 内部即如此存 orb，浮点尾差 < 弧分）③asp 合法 token ④头标记 @0403 ⑤JSON 与文本
-  逐条一致 ⑥泄漏回归（grid 后 chart(A) 仍逐字节）。ctest 11/11 + golden_diff 64 不破；A=北京1958 /
+  − exact)`（grid 内部即如此存 orb，浮点尾差 < 弧分）③asp 合法 token ④头标记 @0403 ⑤JSON 与文本  
+  逐条一致 ⑥泄漏回归（grid 后 chart(A) 仍逐字节）。ctest 11/11 + golden_diff 64 不破；A=北京1958 /  
   B=纽约1985 实测 22 条交叉相位。
 - 验证模式：网格正确性由「对称 + 角度自洽 + asp 合法 + JSON 一致」四重锁定（金样路线对关系盘已关）。
 - **A10 全分片完成**（A10-1 Composite / A10-2 Midpoint / A10-3 Synastry grid 均落地，三端已推）。
-- **CI 触发记录（2026-09-05）**：三端推送 `cdf10b6..9ac9846` 后，GitLab 自动建流水线 **#46**
-  （A10-2 源码，sha `cdf10b6`）与 **#47**（A10-3，sha `9ac9846`），证明 `workflow:rules` 新增的
-  `changes` 过滤**未误杀源码推送**（纯文档提交才 `when: never`）。runner `concurrent=1`，
+- **CI 触发记录（2026-09-05）**：三端推送 `cdf10b6..9ac9846` 后，GitLab 自动建流水线 **#46**  
+  （A10-2 源码，sha `cdf10b6`）与 **#47**（A10-3，sha `9ac9846`），证明 `workflow:rules` 新增的  
+  `changes` 过滤**未误杀源码推送**（纯文档提交才 `when: never`）。runner `concurrent=1`，  
   25 job 串行，单条流水线耗时高于 12.5min 基线属预期。
 
-**A6 余项前置核查（2026-09-05）**：本地**无** `rAspOrb/rObjOrb/rAspInf` 数组（引擎容差为内联
-`rOrb` 逻辑）→ `-Ao/-Am` 自定义容差表需先移植 golden 容差基础设施，非小改；与 -Aa（改
+**A6 余项前置核查（2026-09-05）**：本地**无** `rAspOrb/rObjOrb/rAspInf` 数组（引擎容差为内联  
+`rOrb` 逻辑）→ `-Ao/-Am` 自定义容差表需先移植 golden 容差基础设施，非小改；与 -Aa（改  
 rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"需专项"。
 
+### P3 · 第二梯队（时间主星族）— 启动规划（2026-09-08 起草）
 
+#### P3.0 现状侦察结论（收窄式，决定性定论）
 
-### P3 · 第二梯队（时间主星族）
-- [ ] 法达 Firdaria、Profection、Decennial、黄道释放 ZodRel、行星时段、
-  日历/月历/星历表 listing、生物节律（纯计算段）。
-- 验收：金样一致。
+- 引擎 `astroproject/src/astrolog.cpp` 在早前瘦身时**只保留时间主星族的选项声明与表头打印桩，计算体被剔除**：
+  - `settings.h:24` 声明 `bool fFirdaria;`；`astrolog.cpp:1530/1538` 仅在表头打印 "Firdaria for day/night birth" / "Planetary Hours"，**无任何计算输出**。
+  - `fFirdaria` / `fPlanetaryHours` **全仓无任何赋值点** → 当前 CLI 无开关接入，特性完全不可用。
+  - `PlanetaryHours` 是**真实存在的类**（`astrolog.cpp:3221+`，含 `PlanetaryHoursInit(lon,lat,alt,weekday,jd)` 计算体），但未被调用/接线到输出。
+  - `Firdaria` / `Profection` / `Decennial` / `ZodRel` / `Biorhythm` 的计算体在瘦身中**已删除**，需从原版 Astrolog 源码重新移植。
+- **Eclipse 已不属于 P3**：P2/A15 已将日/月食表接入 public API（`astrolog_lib.h` 的 `GetSolar/LunarEclipseTable{Text,JSON}`），从本阶段划掉。
+- 结论：**P3 = 原版源码基础上重新移植各时间主星计算 + 接入 public API + 接 CLI + 金样对齐**（与 P0–P2 同纪律，禁止漂移）。
+
+#### P3.1 架构路线（每个特性的可重复 5 步流水线）
+
+复用 P2 已验证范式（以 A15 食表 / A8 次限为参照）：
+
+1. **计算体**：优先复用引擎内残存类（如 `PlanetaryHours`）；缺失者从原版 Astrolog 移植到 `astrolog.cpp`（或新 `core/timelords.cpp`）。纯计算、显式输入（natal chart + 目标日期），不依赖全局单例隐式状态，便于单测。
+2. **public API**：在 `include/astrolog_lib.h` + `astrolog.cpp` 增加 `GetXxxText(const ChartInput&)` / `GetXxxJSON(...)`（对齐 A15 风格）。输入用 `ChartInput`（本命盘 + 目标日期），输出机器可读文本/JSON。
+3. **CLI 接线**：在 `cli/main.cpp` 增加开关（如 `--firdaria`/`--profection`/`--phours`/`--decennial`/`--zodrel`/`--biorhythm`/`--calendar`），路由到对应 API，沿用 `-qb ...` 本命盘输入。
+4. **金样生成**：用仓外原版 console 变体 `E:\data\astrolog_golden\astrolog32-golden.exe` 在宿主生成 `@0203` 机器格式金样（同 P0 约定），提交 `test/golden/<case>.p3-<feat>.golden.txt`。
+5. **验收**：写 `verify_p3_<feat>.py` 独立 oracle（参照 `verify_progress.py` 增量法），或 9 位小数对拍；CI `golden_diff` 纳入。
+
+#### P3.2 切片顺序与优先级（建议）
+
+| 切片   | 特性                   | 源状态      | 风险  | 建议顺序          | 验收 oracle                   |
+| ---- | -------------------- | -------- | --- | ------------- | --------------------------- |
+| P3-A | 行星时段 Planetary Hours | 类体残存，仅接线 | 低   | ✅ **[x] 完成**（2026-09-08，打通流水线） | 日出/日落 + 7 主星轮转对拍（Chaldean 周期 oracle + goldenPHs[7][24] 逐字节一致） |
+| P3-B | 小限 Profection        | 需移植      | 低   | 2             | 年主星 = natal ASC 进位 sign 之主星 |
+| P3-C | 十年主星 Decennial       | 需移植      | 低-中 | 3             | chaldean 序 10 年轮转           |
+| P3-D | 法达 Firdaria          | 需移植      | 中   | 4（头条特性）       | 日/夜盘 7 周期 + 子周期对拍           |
+| P3-E | 生物节律 Biorhythm       | 需移植（纯正弦） | 低   | 5             | 物/情/智三曲线解析式                 |
+| P3-F | 日历/月历/星历表 listing    | 需移植      | 中   | 6             | 区间逐日/逐月位置表                  |
+| P3-G | 黄道释放 ZodRel          | 需移植（多层级） | 高   | 末切            | Valens 释放层级（最难）             |
+
+#### P3.3 结构性前置（开工前需拍板/侦察）
+
+- **单盘输入契约**：所有 P3 特性均为「本命盘 + 目标日期」单盘派生，**不涉双 chart 文件 `FInputData` 文法**（即 P2/A8 阻塞点**不复发**），风险低。
+- **机器输出格式**：新表需在 `@0203` 机器格式下定义稳定行式（如 `/YPH` 行星时段行、`/YFD` 法达行），供金样对拍；沿用 `/YF` 行解析惯例。
+- **金样工具链可达性**：`E:\data\astrolog_golden\` 为 Windows exe，CI(Linux) 只跑 oracle 验证；金样在宿主生成后入仓（同 P0）。需确认该工具链仍可用（前次 P0 已验证路径/转码）。
+- **是否进核心矩阵/CI**：P3 全部特性默认纳入 `golden_diff` 轻量 job（runner 内存受限，不跑全 8 平台×3 档）；按 P0 约定只进原生平台 verify。
+
+#### P3.4 验收与提交节奏
+
+- 每切片：实现 + API + CLI + 金样 + oracle 全绿后，**单独 conventional commit**（如 `feat(timelord): P3-A 行星时段 PlanetaryHours 接入 API/CLI + 金样`），遵循 Git 技能规范；双端推送逐端 `ls-remote` 校验（upstream 当前 gone，需补推）。
+- 阶段末：更新 README/能力矩阵 + 记忆归档（`.workbuddy/memory` + 视情况 `EXPERIENCE-LOG`）。
+- **不得**破坏旧 API 与平台矩阵（P1~P4 铁律）。
+
+#### P3.5 切片验收档案（每片完成即补）
+
+**P3-A 行星时段 Planetary Hours — ✅ 完成（2026-09-08）**
+- 实现：`core/planetary_hours.{h,cpp}` 新模块，从 golden `astrolog.cpp:ChartPlanetaryHours()` 精确移植；`swe_rise_trans` 求今/昨/明 日出日落 → 按盘 zon（西正）校正本地时；24 时 = 12 昼 + 12 夜 均分推进；主宰表 `PHs[7][24]`（Gregorian 日出序），`k=weekday;if0→7;k--` 映射。
+- API：`astrolog_lib.h` 新增 `GetPlanetaryHoursMachineText()` / `GetPlanetaryHoursJSON()`（输出 `@0601` 机器行 + 24 行 `H ruler start end D/N` + `# current`）。
+- CLI：`cli/main.cpp` 新增 `--phours` 开关，复用 `-qb` 本命盘输入，落盘或 stdout。
+- 金样/验收：原版行星时表为 GDI `TextOut` 渲染、`-os` 不落盘 → **无文本金样**，改走 oracle 单测 `unit_planetary_hours.cpp`（ctest 注册）；断言：① `@0601` 头 + JSON 24 条目；② 周首日主宰 `dayRuler[Mon..Sun]={1,4,2,5,3,6,0}`；③ 24 时 Chaldean 周期 `chaldeanNext={3,6,1,2,0,4,5}`；④ 昼/夜各 12 时 + 时长自洽；⑤ 当前时 containment；⑥ `goldenPHs[7][24]` 逐字节一致。
+- 构建：`cmake -G "MinGW Makefiles"` 重配，`file(GLOB_RECURSE)` 自动纳入新源；**ctest 16/16 全通过**（`unit_planetary_hours: ALL CHECKS PASSED` + `golden_diff Passed` 证明 `@0203` 零回归）。
+- 验证实例：北京 1958-07-04 12:01 CST → `weekday=4`(周五)、首日主宰 Venus、当前时=第5时=Mars、日出 `04:55:36`/日落 `19:41:23`。
+- **流水线范式已固化**：后续 P3-B~G 复制「计算体→API→CLI→oracle」五步即可，结构性前置（单盘契约、不涉双 chart 文法）均不复发，风险低。
+
+#### 开放决策点（待用户拍板）
+
+- **首切选 P3-A（行星时段，最低风险打通流水线）还是 P3-D（法达，头条可见）？** 推荐 **P3-A**：先固化「计算→API→CLI→金样→oracle」五步范式，后续切片复制即可，整体漂移风险最低。
 
 ### P4 · 高精/可选大项
+
 - [ ] PD 主限方向全矩阵（若决策要做；移植量 ~1.3 万行内联逻辑，需状态机重构）。
 - [ ] AstroGraph（若决策要做）。
-- 验收：金样一致（PD 以原版对拍为准）。
+- [ ] 验收：金样一致（PD 以原版对拍为准）。
 
-> 每个 P 阶段结束：更新 README/能力矩阵 + 提交（Git 技能规范）+ 双端推送 +
+> 每个 P 阶段结束：更新 README/能力矩阵 + 提交（Git 技能规范）+ 双端推送 +  
 > 记忆归档。P1~P4 均**不得**破坏旧 API 与平台矩阵。
 
 ---
 
 ## 7. 风险与对策
 
-| 风险 | 对策 |
-|---|---|
+| 风险                                             | 对策                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
 | 原版 GUI exe 无法命令行批处理输出（WinMain 进消息循环不触发 Action） | 金样生成器 = 原版源码加 console 入口 + 宿主 VS2026 编译；文本输出链本就不依赖 GUI（is.S=stdout） |
-| PD/法达等依赖原版全局单例状态机，移植易引入漂移 | 以原版 console 变体对拍为准 + 单元化（输入状态显式化）；PD 放 P4 |
-| 远日期（<1800/>2400）sweph 文件缺失 | Moshier 回退 + 金样限 .se1 可靠区间 |
-| 中文/编码在 Linux CI 从未被跑 | P0 加"中文输入→CLI→UTF-8 输出"CI 用例（容器内 zh_CN.UTF-8 或显式 UTF-8 管道） |
-| 许可风险（再分发含上游代码/文案） | P0 处理；解释文案/恒星释义若入包需逐项核上游许可 |
-| runner 内存受限、8 平台×3 档矩阵时间 | 单测/对拍只进原生平台 verify 的轻量 job；不做全矩阵测试 |
+| PD/法达等依赖原版全局单例状态机，移植易引入漂移                      | 以原版 console 变体对拍为准 + 单元化（输入状态显式化）；PD 放 P4                           |
+| 远日期（<1800/>2400）sweph 文件缺失                     | Moshier 回退 + 金样限 .se1 可靠区间                                          |
+| 中文/编码在 Linux CI 从未被跑                           | P0 加"中文输入→CLI→UTF-8 输出"CI 用例（容器内 zh_CN.UTF-8 或显式 UTF-8 管道）          |
+| 许可风险（再分发含上游代码/文案）                              | P0 处理；解释文案/恒星释义若入包需逐项核上游许可                                          |
+| runner 内存受限、8 平台×3 档矩阵时间                       | 单测/对拍只进原生平台 verify 的轻量 job；不做全矩阵测试                                  |
 
 ---
 
 ## 8. 决策点（需用户拍板）
 
-1. **对齐范围与深度**：
-   A) 分阶段核心对齐（P0–P3：本命/行运/次限/太阳弧/返照/合盘/组合/中点/法达等 + 修缺陷）——**推荐**；
-   B) 全量含 P4（PD 主限全矩阵 + AstroGraph，成本与周期显著更高）；
+1. **对齐范围与深度**：  
+   A) 分阶段核心对齐（P0–P3：本命/行运/次限/太阳弧/返照/合盘/组合/中点/法达等 + 修缺陷）——**推荐**；  
+   B) 全量含 P4（PD 主限全矩阵 + AstroGraph，成本与周期显著更高）；  
    C) 仅修缺陷 + 配置化（P0+P1，最小改动）。
-2. **正式 CLI**：是否新增 `astrolog32-cli`（对拍/交付/调试三用，含 JSON 输出）？
+2. **正式 CLI**：是否新增 `astrolog32-cli`（对拍/交付/调试三用，含 JSON 输出）？  
    要（推荐）／ 不要（仅 API + 单测内部驱动）。
-3. **金样对拍**：是否接受"金样 = 原版源码 console 变体（宿主 VS2026 编译 astrolog32-golden.exe）生成、提交仓库、CI 对拍"作为验收机制？（已确认替代"跑 GUI exe -o"）
+3. **金样对拍**：是否接受"金样 = 原版源码 console 变体（宿主 VS2026 编译 astrolog32-golden.exe）生成、提交仓库、CI 对拍"作为验收机制？（已确认替代"跑 GUI exe -o"）  
    接受（推荐）／ 只要手工对照／ 不做数值对拍（仅单测自洽）。
-4. **许可**：LICENSE 改为衍生双段（保留上游声明 + NOTICE + 明确 MIT 仅覆盖新代码）？
+4. **许可**：LICENSE 改为衍生双段（保留上游声明 + NOTICE + 明确 MIT 仅覆盖新代码）？  
    改为衍生合规（推荐）／ 维持现状 MIT（接受再分发风险）。
-5. **线程安全**：本阶段 API 维持"单线程全局单例"（文档明示）还是投入抽取 ChartContext 支持并发？
+5. **线程安全**：本阶段 API 维持"单线程全局单例"（文档明示）还是投入抽取 ChartContext 支持并发？  
    维持单线程（推荐）／ 并发化。
 6. **解释文案/档案库等原版应用层内容**：一律不迁移（推荐）／ 需要解释文案（另行评估许可与数据层）。
