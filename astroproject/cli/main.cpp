@@ -56,6 +56,10 @@ int main(int argc, char* argv[])
 	bool firdaria = false;       /* --firdaria：法达 @0603 机器文本（P3-D，自动昼夜） */
 	bool firdariaBon = false;    /* --firdaria-bonatti：法达 Bonatti 夜生变体（P3-D） */
 	bool biorhythm = false;      /* --biorhythm M D Y T：生物节律 @0604 机器文本（P0） */
+	bool calendar = false;       /* --calendar：月历（gCalendar=7，原版 CLI 不可达 → oracle） */
+	bool calendarYear = false;   /* --calendar-year：年历 4×3（对齐原版 -K 真金样） */
+	bool ephemeris = false;      /* --ephemeris [N]：星历表（对齐原版 -E/-Ey/-EY<N>） */
+	int  ephemYears = 0;         /* 0=单月；>=1=连续 N 年 */
 	const char* pM = nullptr, * pD = nullptr, * pY = nullptr, * pT = nullptr;
 	const char* fM = nullptr, * fD = nullptr, * fY = nullptr, * fT = nullptr;
 	std::string outFile;
@@ -124,6 +128,16 @@ int main(int argc, char* argv[])
 			pM = argv[k + 1]; pD = argv[k + 2]; pY = argv[k + 3]; pT = argv[k + 4];
 			k += 4;
 			biorhythm = true;  /* opt-in：生物节律 @0604 机器文本（P0） */
+		} else if (a == "--calendar") {
+			calendar = true;      /* opt-in：月历（gCalendar=7） */
+		} else if (a == "--calendar-year") {
+			calendarYear = true;  /* opt-in：年历 4×3（对齐原版 -K） */
+		} else if (a == "--ephemeris") {
+			ephemeris = true;     /* opt-in：星历表（对齐原版 -E） */
+			if (k + 1 < argc && argv[k + 1][0] >= '0' && argv[k + 1][0] <= '9') {
+				ephemYears = atoi(argv[k + 1]);
+				k++;
+			}
 		} else if (a == "--text") {
 			json = false;
 		} else if (a == "-n") {
@@ -154,6 +168,7 @@ int main(int argc, char* argv[])
 			printf("  P3 opt-in: --phours (行星时段 @0601) | --profto M D Y T (小限 @0602)\n");
 			printf("  P3-D opt-in: --firdaria (法达 @0603，自动昼夜) | --firdaria-bonatti (夜生 Bonatti 变体)\n");
 		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
+	printf("  P0 opt-in: --calendar (月历) | --calendar-year (年历 4x3，对齐原版 -K) | --ephemeris [N] (星历表，对齐原版 -E/-Ey/-EY<N>)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
 				return 0;
 			}
@@ -216,6 +231,25 @@ int main(int argc, char* argv[])
 			if (f) { fputs(j.c_str(), f); fputc('\n', f); fclose(f); }
 		} else {
 			fputs(j.c_str(), stdout); fputc('\n', stdout);
+		}
+		/* P0：日历 / 星历 JSON（与文本侧同源，供程序化消费） */
+		if (calendarYear) {
+			std::string cj = GetCalendarJSON(ci.yea, ci.mon, ci.day);
+			if (!outFile.empty()) {
+				FILE* f = fopen(outFile.c_str(), "ab");
+				if (f) { fputs(cj.c_str(), f); fputc('\n', f); fclose(f); }
+			} else {
+				fputs(cj.c_str(), stdout); fputc('\n', stdout);
+			}
+		}
+		if (ephemeris) {
+			std::string ej = GetEphemerisJSON(ci, ephemYears);
+			if (!outFile.empty()) {
+				FILE* f = fopen(outFile.c_str(), "ab");
+				if (f) { fputs(ej.c_str(), f); fputc('\n', f); fclose(f); }
+			} else {
+				fputs(ej.c_str(), stdout); fputc('\n', stdout);
+			}
 		}
 	} else {
 		/* A8：--progto 时输出次限推进盘（目标地点沿用本命 dst/zon） */
@@ -324,6 +358,42 @@ int main(int argc, char* argv[])
 			if (f) { fputs(bu.c_str(), f); fclose(f); }
 		} else {
 			fputs(bu.c_str(), stdout);
+		}
+	}
+	/* --calendar / --calendar-year（P0，gCalendar=7）：公历日历。
+	 * --calendar-year 布局对齐原版 `-K` 输出 → 可走**真·原版金样**；
+	 * --calendar（月历）原版 CLI 不可达 → 仅 oracle 单测。
+	 * JSON 侧统一输出年历结构。 */
+	if (calendar) {
+		std::wstring cw = GetCalendarMonthText(ci.yea, ci.mon, ci.mon, ci.day);
+		std::string cu = w2u(cw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(cu.c_str(), f); fclose(f); }
+		} else {
+			fputs(cu.c_str(), stdout);
+		}
+	}
+	if (calendarYear) {
+		std::wstring cw = GetCalendarYearText(ci.yea, ci.mon, ci.day);
+		std::string cu = w2u(cw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(cu.c_str(), f); fclose(f); }
+		} else {
+			fputs(cu.c_str(), stdout);
+		}
+	}
+	/* --ephemeris [N]（P0，gEphemeris=10）：星历表，布局对齐原版 `-E`/`-Ey`/
+	 * `-EY<N>` 输出 → 可走**真·原版金样**。 */
+	if (ephemeris) {
+		std::wstring ew = GetEphemerisText(ci, ephemYears);
+		std::string eu = w2u(ew);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(eu.c_str(), f); fclose(f); }
+		} else {
+			fputs(eu.c_str(), stdout);
 		}
 	}
 	return 0;

@@ -134,7 +134,7 @@ L5  tests                   characterization(golden) + oracle(标准占星事实
 |---|---|---|---|---|
 | **P0** | `gFirdaria=34` 法达 | 纯周期表 + 昼夜 sect | 业界共识表（75 年，Abu Ma'shar/Dykes）+ oracle | ✅ 已完成（2026-09-08，L1+契约+oracle，见下） |
 | **P0** | `gBiorhythm=14` 生物节律 | 纯正弦公式（23/28/33） | 标准公式 oracle | ✅ 已完成（2026-09-08，@0604 + unit_biorhythm） |
-| **P0** | `gCalendar=7` / `gEphemeris=10` 日历·星历表 | SWE 逐日 | characterization | 待做 |
+| **P0** | `gCalendar=7` / `gEphemeris=10` 日历·星历表 | 纯历法算术 + SWE 逐日 | **原版 exe 真金样**（`-K`/`-E`，11 列逐字符一致）+ oracle | ✅ 已完成（2026-09-08，见下） |
 | **P1** | `gDecennials=56` 十年主星 | 小年限 + 黄道序行星 | oracle（与 ZodRel 共享 minor-years 引擎） | 待做（**与 P3-G 合并**） |
 | **P1** | `gZodRel=55` 黄道释放 | Lot of Fortune/Spirit + 4 层 | oracle + 分部特征测试 | 待做 |
 | **P1** | `gDisposit=8` 互容 / `gHouseLord=57` 宫主 | 本命盘派生 | characterization | 待做 |
@@ -151,8 +151,16 @@ L5  tests                   characterization(golden) + oracle(标准占星事实
 
 - **Phase 1（本轮）**：建 L1 `core/domain`（angle/signs/time/geo/context），迁移 `profection` + `planetary_hours` 两个既有模块消除重复；ctest 全绿。
 - **Phase 2（✅ 已完成，2026-09-08）**：扩特征测试网——`verify_cli.py` 改造为**模式感知**（按 fixture `# mode:` 分派 natal/prog/aspects/phours/profto 解析器），golden 样本从「64 × 单一 @0203」扩到 **92 = 64 本命 + 28 扩展**（aspects×8 / phours×8 / profto×6 / progto×6）。其中 @0203 是**原版 exe 真金样**（9 位小数强对齐），其余 4 模式是**重构 CLI 自产审批基线**（Feathers 特征测试标准做法——原版 exe 不认重构新机器文本格式，正确性由 `unit_*` oracle 兜底）。newfixture 由新增 `test/gen_mode_goldens.py` 一键重生。boundary：无 CLI 开关的模式（midpoint/composite/synastry-grid、arabic、transits、solar arc、eclipse、solar return）仍只靠 `unit_*` oracle，需后续加 CLI 开关才能进 golden 网。
-- **Phase 3**：按 §4 优先级移植 P0（法达 / 生物节律 / 日历星历），全部走 L1 + 契约。**已完成：法达(P3-D) + 生物节律(P0)，均通过 oracle + golden 网**。
+- **Phase 3**：按 §4 优先级移植 P0（法达 / 生物节律 / 日历星历），全部走 L1 + 契约。**✅ 已全部完成（2026-09-08）：法达(P3-D) + 生物节律(P0) + 日历/星历(P0)**。
   - **P3-D 法达 Firdaria ✅ 已完成（2026-09-08）**：`core/firdaria.{h,cpp}` 忠实移植 golden `newChart.h:4853 Firdaria` 类（三套 75 年周期表 Diurnal/AlBiruni/Bonatti + 12 主周期均分 7 子周期 + 节点主周期无子周期）；昼夜判定自洽（swe_rise_trans + 时区校正，不复用全局）；`GetFirdariaMachineText/@0603` + `GetFirdariaJSON`；CLI `--firdaria`/`--firdaria-bonatti`；oracle `unit_firdaria.cpp` 锁 75 年表+昼夜 sect+子周期+边界；golden 网 +12 firdaria fixture（104/104 通过）。双位数 `-YY34` 不可达 → 走 oracle（与计划 §6.3 一致）。
+  - **P0 日历 / 星历 ✅ 已完成（2026-09-08）—— P0 档首个「真·原版金样」**：
+    - `core/calendar.{h,cpp}` 移植 golden `ChartCalendarMonth:43172` / `ChartCalendarYear:43236` / `DayInMonth:44842` / `DaysInMonth:44863` / `DayOfWeek:44874` / `AddDay:44886`；`core/ephemtable.{h,cpp}` 移植 `ChartEphemeris:44578`。
+    - **关键侦察结论（修正既有认知）**：`gCalendar=7`/`gEphemeris=10` 在原版 CLI 上经 **`-K` / `-E` / `-Ey` / `-EY<n>` 可达**（`-YY` 双位数限制只作用于法达/生物节律一类），故这两项**不必**退化为自产审批基线，可直接拿原版输出做真金样。
+    - 星历列集合 = golden 主链实际可算的 11 列（Sun..Pluto + NoNode）；原版尾部的 75 个恒星列在金样环境中因未加载 sefstars.txt 恒为 ` 0Ar00`（**环境相关、非算法**）→ 明确**不纳入移植范围**，生成器按名剔除。
+    - 对拍采用与渲染同构的**定宽切片**（表头列起于 8、宽 7；数据列起于 9、宽 7 含 1 字符逆行标记）——注意 ` 3Aq30.29Aq17.` 这类列会**粘连**，空白分词会误判，必须定宽。
+    - 新增 `test/gen_orig_calendar_goldens.py`（跑原版 exe 落盘；注意原版 `-os` 输出为 **UTF-16LE+BOM**，须按 BOM 解码）；`verify_cli.py` 增 `calendar-year`/`ephemeris` 解析器（先跳到首个月份标题行 / `Mo/Dy/Yr` 行，以跳过 CLI 先行的 @0203 块）。
+    - oracle：`unit_calendar.cpp`（星期/闰年/世纪年/1582-10 跳日/月历与年历网格）、`unit_ephemtable.cpp`（列集合/行数/值域/太阳单调不逆行/北交全程逆行/整年模式）。
+    - **验证**：golden 样本 114 → **124**（+6 日历 +4 星历），**124/124 通过**；ctest 20 → **22/22 全通过**。1582-10 真金样显示 `-- 1 2 3 4 15 16`（跳过 5–14），换历逻辑经原版交叉验证。
 - **Phase 4**：P1（十年主星 + 黄道释放，共享 minor-years 引擎）。
 - **Phase 5**：P2 分盘族；P3 图形/数据层视需要再评估。
 

@@ -183,6 +183,22 @@ ASTROLOG32_API std::wstring GetBiorhythmMachineText(const ChartInput& natal,
 	const ChartInput& target, int window = 7);
 ASTROLOG32_API std::string  GetBiorhythmJSON(const ChartInput& natal,
 	const ChartInput& target, int window = 7);
+
+/* P0 — 公历日历（gCalendar=7，golden ChartCalendarMonth/Year）。
+ * 原版 `-K` 开关可达 → 走**真·原版金样**而非自产审批基线。
+ * GetCalendarMonthText(yea, mon, hiliteMon, hiliteDay)：月历（原版 CLI 不可达，
+ * 仅 oracle 单测）；GetCalendarYearText：年历 4×3（对齐 `-K` 输出）。 */
+ASTROLOG32_API std::wstring GetCalendarMonthText(int yea, int mon,
+	int hiliteMon, int hiliteDay);
+ASTROLOG32_API std::wstring GetCalendarYearText(int yea,
+	int hiliteMon, int hiliteDay);
+ASTROLOG32_API std::string  GetCalendarJSON(int yea, int hiliteMon, int hiliteDay);
+
+/* P0 — 星历表（gEphemeris=10，golden ChartEphemeris）。
+ * years=0 → 单月（ci.mon）；years>=1 → 自 ci.yea 起连续 years 年。
+ * 原版 `-E` 开关可达 → 走**真·原版金样**。 */
+ASTROLOG32_API std::wstring GetEphemerisText(const ChartInput& ci, int years = 0);
+ASTROLOG32_API std::string  GetEphemerisJSON(const ChartInput& ci, int years = 0);
 /* P2/轴3 — 原版 -a 相位表机器行（ChartAspect 同装配，字符串版）。
  * 前置：调用方需已 cast 盘并 FCreateGrid(false) 填充全局 grid（同 --grands 路径）。
  * 每行 `<rank>: <obj1>(sign1) <ASP> (sign2)<obj2> | <orb>°<mm>' <app> | <power> |`

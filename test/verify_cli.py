@@ -212,6 +212,54 @@ def parse_biorhythm(text):
     return rows
 
 
+# calendar-year：4 行 × 3 月年历（对齐原版 -K）。首行为 "    January 2026   ..."
+CAL_TITLE_RE = re.compile(
+    r"^\s*(January|February|March|April|May|June|July|August|September|"
+    r"October|November|December)\s+\d{4}")
+# ephemeris：定宽列（表头起于 8 宽 7；数据起于 9 宽 7，含 1 字符逆行标记）
+EPH_HDR_OFF, EPH_HDR_W = 8, 7
+EPH_DAT_OFF, EPH_DAT_W = 9, 7
+
+
+def _skip_to(text, pred):
+    """返回自首个满足 pred 的行起的内容（用于跳过 CLI 先行的 @0203 块）。"""
+    lines = text.splitlines()
+    for i, ln in enumerate(lines):
+        if pred(ln):
+            return "\n".join(lines[i:])
+    return ""
+
+
+def parse_calendar_year(text):
+    """年历 → 行 token 序列（严格比对，含月份名/年份/星期名/日格/-- 占位）。"""
+    body = _skip_to(text, lambda ln: CAL_TITLE_RE.match(ln))
+    return [ln.split() for ln in body.splitlines() if ln.split()]
+
+
+def parse_ephemeris(text):
+    """星历 → (列名, [(日期, (列值...))])；列值按定宽切片，含逆行标记。"""
+    body = _skip_to(text, lambda ln: ln.startswith("Mo/Dy/Yr"))
+    names, rows = [], []
+    for ln in body.splitlines():
+        if ln.startswith("Mo/Dy/Yr"):
+            k = 0
+            while EPH_HDR_OFF + EPH_HDR_W * k + 6 <= len(ln):
+                cell = ln[EPH_HDR_OFF + EPH_HDR_W * k:
+                          EPH_HDR_OFF + EPH_HDR_W * k + EPH_HDR_W]
+                names.append(cell[2:6].strip())
+                k += 1
+            continue
+        if not ln.strip():
+            continue
+        cells, k = [], 0
+        while EPH_DAT_OFF + EPH_DAT_W * k + 6 <= len(ln):
+            cells.append(ln[EPH_DAT_OFF + EPH_DAT_W * k:
+                            EPH_DAT_OFF + EPH_DAT_W * k + EPH_DAT_W])
+            k += 1
+        rows.append((ln[:8].strip(), tuple(cells)))
+    return names, rows
+
+
 def detect_mode(text, declared):
     if declared:
         return declared
@@ -373,11 +421,40 @@ def cmp_biorhythm(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+def cmp_calendar_year(gtext, ctext):
+    g, c = parse_calendar_year(gtext), parse_calendar_year(ctext)
+    problems = []
+    if len(g) != len(c):
+        problems.append("calendar row count: golden=%d cli=%d" % (len(g), len(c)))
+        return False, problems, 0.0, 0
+    for i, (a, b) in enumerate(zip(g, c)):
+        if a != b:
+            problems.append("calendar row %d:\n  golden: %r\n  cli:    %r" % (i, a, b))
+    return not problems, problems, 0.0, 0
+
+
+def cmp_ephemeris(gtext, ctext):
+    gn, gr = parse_ephemeris(gtext)
+    cn, cr = parse_ephemeris(ctext)
+    problems = []
+    if gn != cn:
+        problems.append("ephemeris columns:\n  golden: %r\n  cli:    %r" % (gn, cn))
+        return False, problems, 0.0, 0
+    if len(gr) != len(cr):
+        problems.append("ephemeris row count: golden=%d cli=%d" % (len(gr), len(cr)))
+        return False, problems, 0.0, 0
+    for (gd, gc), (cd, cc) in zip(gr, cr):
+        if gd != cd or gc != cc:
+            problems.append("ephemeris %s:\n  golden: %r\n  cli:    %r" % (gd, gc, cc))
+    return not problems, problems, 0.0, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto,
        "firdaria": cmp_firdaria, "firdaria-bonatti": cmp_firdaria,
-       "biorhythm": cmp_biorhythm}
+       "biorhythm": cmp_biorhythm,
+       "calendar-year": cmp_calendar_year, "ephemeris": cmp_ephemeris}
 
 # fixture 元数据标记（位于模式段之前），解析时跳过
 _META_MARKERS = ("# golden:", "# mode:", "# cmd:")

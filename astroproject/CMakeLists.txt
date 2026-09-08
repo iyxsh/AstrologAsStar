@@ -335,6 +335,22 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_biorhythm COMMAND astrolog32_unit_biorhythm)
 
+# P0 公历日历 Calendar 单测（oracle：星期/闰年/1582 换历/月历与年历网格）
+add_executable(astrolog32_unit_calendar test/unit/unit_calendar.cpp)
+target_link_libraries(astrolog32_unit_calendar astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_calendar PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_calendar COMMAND astrolog32_unit_calendar)
+
+# P0 星历表 Ephemeris 单测（oracle：列集合/行数/值域/天文锚/整年模式）
+add_executable(astrolog32_unit_ephemtable test/unit/unit_ephemtable.cpp)
+target_link_libraries(astrolog32_unit_ephemtable astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_ephemtable PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_ephemtable COMMAND astrolog32_unit_ephemtable)
+
 # 金样对拍：运行 astrolog32-cli → 与 test/golden/*.golden.txt 逐字段 diff
 # （需要 Python3 解释器；未找到时跳过注册，可手动跑 test/verify_cli.py）
 find_package(Python3 COMPONENTS Interpreter)

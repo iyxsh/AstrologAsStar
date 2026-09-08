@@ -812,6 +812,17 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - 构建：ctest **20/20 全通过**（`unit_biorhythm` + `golden_diff` 114/114 + 其余 unit_* oracle）。
 - **勿强求文本对拍**：原版生物节律为 GDI/图形渲染、`-os` 不落盘，正确性由 oracle 单测兜底（与 P3-A/P3-B/P3-D 同理）。
 
+**P0 日历 / 星历表（gCalendar=7 / gEphemeris=10）— ✅ 完成（2026-09-08）**
+- 实现：`core/calendar.{h,cpp}` + `core/ephemtable.{h,cpp}`。
+  - 日历移植 golden `ChartCalendarMonth:43172` / `ChartCalendarYear:43236` / `DayInMonth:44842` / `DaysInMonth:44863` / `DayOfWeek:44874` / `AddDay:44886`；星历移植 `ChartEphemeris:44578`。
+- **★ 侦察修正（重要）**：既有认知「`-YY<n>` 只取单数字 → 双位数模式不可达」**只适用于法达/生物节律一类**。`gCalendar=7`/`gEphemeris=10` 在原版 CLI 上经 **`-K`（年历）/ `-E`（单月）/ `-Ey`（整年）/ `-EY<n>`（n 年）** 直接可达 → 这两项**不必**退化为重构 CLI 自产审批基线，可拿**原版输出做真金样**（P0 档首个）。
+- API：`GetCalendarMonthText/GetCalendarYearText/GetCalendarJSON`、`GetEphemerisText/GetEphemerisJSON`；CLI `--calendar`（月历，原版 CLI 不可达 → 仅 oracle）/ `--calendar-year` / `--ephemeris [N]`。
+- 星历列集合：golden `ephemeris.cpp:75` 主链跳过 `(ignore1[i] && i>oMoo)` 与 `FBetween(i,oFor,cuspHi)` → 实际 11 列 Sun..Pluto + NoNode。原版尾部的 75 恒星列在金样环境中恒为 ` 0Ar00`（**未加载 sefstars.txt，环境相关非算法**）→ **明确不纳入移植范围**，生成器按名剔除。
+- **★ 对拍必须定宽切片**：表头列起于 8 宽 7、数据列起于 9 宽 7（含 1 字符逆行标记）。` 3Aq30.29Aq17.` 这类相邻列会**粘连**（前列 1 位度 + 逆行点 + 后列 2 位度），空白分词会误判。
+- 工具链：新增 `test/gen_orig_calendar_goldens.py`（跑原版 exe；**原版 `-os` 输出为 UTF-16LE+BOM，须按 BOM 解码**）；`verify_cli.py` 增 `calendar-year`/`ephemeris` 解析器（先跳到首个月份标题行 / `Mo/Dy/Yr` 行，以跳过 CLI 先行的 @0203 块）。
+- 验收：golden 114 → **124**（+6 日历 +4 星历）**124/124 通过**；`unit_calendar.cpp`（星期/闰年/世纪年/1582-10 跳日/网格）+ `unit_ephemtable.cpp`（列集合/行数/值域/太阳单调不逆行/北交全程逆行/整年）；ctest 20 → **22/22**。
+- 交叉验证：1582-10 真金样显示 `-- 1 2 3 4 15 16`（AddDay 跳过 5–14），与我们的换历实现一致。
+
 **P3-C 十年主星 Decennial — 🔍 侦察结论（2026-09-08，未开工，发现与计划假设不符）**
 - 入口 `ChartDecennials()`（`astrolog.cpp:39750`）+ 计算体 `class Decennial`（`newChart.h:22608`）。
 - **★ 与 §P3.2 假设不符**：计划写「chaldean 序 10 年轮转」，实际代码是**昼生/夜生两套 7 星「月」周期**：
