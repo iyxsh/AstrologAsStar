@@ -1,0 +1,88 @@
+# golden: 美国纽约 2000-06-15 12:00 EDT(-4) 夏令时 [firdaria]
+# mode: firdaria
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --firdaria
+@0603
+# mode: firdaria
+# is_day=1 variant=diurnal birth=2000.06.15
+P 0 planet=Sun years=10 start=2000.06.15 end=2010.06.14
+S 0 planet=Sun start=2000.06.15
+S 1 planet=Ven start=2001.11.18
+S 2 planet=Mer start=2003.04.24
+S 3 planet=Moo start=2004.09.27
+S 4 planet=Sat start=2006.03.02
+S 5 planet=Jup start=2007.08.06
+S 6 planet=Mar start=2009.01.09
+P 1 planet=Ven years=8 start=2010.06.15 end=2018.06.14
+S 0 planet=Ven start=2010.06.15
+S 1 planet=Mer start=2011.08.06
+S 2 planet=Moo start=2012.09.26
+S 3 planet=Sat start=2013.11.18
+S 4 planet=Jup start=2015.01.09
+S 5 planet=Mar start=2016.03.02
+S 6 planet=Sun start=2017.04.23
+P 2 planet=Mer years=13 start=2018.06.15 end=2031.06.14
+S 0 planet=Mer start=2018.06.15
+S 1 planet=Moo start=2020.04.23
+S 2 planet=Sat start=2022.03.02
+S 3 planet=Jup start=2024.01.09
+S 4 planet=Mar start=2025.11.18
+S 5 planet=Sun start=2027.09.27
+S 6 planet=Ven start=2029.08.05
+P 3 planet=Moo years=9 start=2031.06.15 end=2040.06.14
+S 0 planet=Moo start=2031.06.15
+S 1 planet=Sat start=2032.09.26
+S 2 planet=Jup start=2034.01.09
+S 3 planet=Mar start=2035.04.24
+S 4 planet=Sun start=2036.08.05
+S 5 planet=Ven start=2037.11.18
+S 6 planet=Mer start=2039.03.03
+P 4 planet=Sat years=11 start=2040.06.15 end=2051.06.14
+S 0 planet=Sat start=2040.06.15
+S 1 planet=Jup start=2042.01.09
+S 2 planet=Mar start=2043.08.06
+S 3 planet=Sun start=2045.03.02
+S 4 planet=Ven start=2046.09.27
+S 5 planet=Mer start=2048.04.23
+S 6 planet=Moo start=2049.11.18
+P 5 planet=Jup years=12 start=2051.06.15 end=2063.06.14
+S 0 planet=Jup start=2051.06.15
+S 1 planet=Mar start=2053.03.02
+S 2 planet=Sun start=2054.11.18
+S 3 planet=Ven start=2056.08.05
+S 4 planet=Mer start=2058.04.23
+S 5 planet=Moo start=2060.01.09
+S 6 planet=Sat start=2061.09.26
+P 6 planet=Mar years=7 start=2063.06.15 end=2070.06.14
+S 0 planet=Mar start=2063.06.15
+S 1 planet=Sun start=2064.06.14
+S 2 planet=Ven start=2065.06.14
+S 3 planet=Mer start=2066.06.14
+S 4 planet=Moo start=2067.06.15
+S 5 planet=Sat start=2068.06.14
+S 6 planet=Jup start=2069.06.14
+P 7 planet=NNode years=3 start=2070.06.15 end=2073.06.14
+P 8 planet=SNode years=2 start=2073.06.15 end=2075.06.14
+P 9 planet=Sun years=10 start=2075.06.15 end=2085.06.14
+S 0 planet=Sun start=2075.06.15
+S 1 planet=Ven start=2076.11.17
+S 2 planet=Mer start=2078.04.23
+S 3 planet=Moo start=2079.09.27
+S 4 planet=Sat start=2081.03.02
+S 5 planet=Jup start=2082.08.06
+S 6 planet=Mar start=2084.01.10
+P 10 planet=Ven years=8 start=2085.06.15 end=2093.06.14
+S 0 planet=Ven start=2085.06.15
+S 1 planet=Mer start=2086.08.06
+S 2 planet=Moo start=2087.09.27
+S 3 planet=Sat start=2088.11.18
+S 4 planet=Jup start=2090.01.09
+S 5 planet=Mar start=2091.03.03
+S 6 planet=Sun start=2092.04.23
+P 11 planet=Mer years=13 start=2093.06.15 end=2106.06.14
+S 0 planet=Mer start=2093.06.15
+S 1 planet=Moo start=2095.04.24
+S 2 planet=Sat start=2097.03.02
+S 3 planet=Jup start=2099.01.09
+S 4 planet=Mar start=2100.11.18
+S 5 planet=Sun start=2102.09.27
+S 6 planet=Ven start=2104.08.05

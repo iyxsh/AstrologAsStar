@@ -63,6 +63,11 @@ PH_ROW_RE = re.compile(
 # profto cusps / months
 PROF_C_RE = re.compile(r"^C\s+(\d+)\s+([\d.]+)")
 PROF_M_RE = re.compile(r"^M\s+(\d+)\s+([\d.]+)\s+(\w+)\s+(\w+)")
+# firdaria: "P 0 planet=Sun years=10 start=1958.07.04 end=1968.07.03" / "S 0 planet=Sun start=1958.07.04"
+FIR_P_RE = re.compile(
+    r"^P\s+(\d+)\s+planet=(\w+)\s+years=(\d+)\s+"
+    r"start=(\d+)\.(\d+)\.(\d+)\s+end=(\d+)\.(\d+)\.(\d+)")
+FIR_S_RE = re.compile(r"^S\s+(\d+)\s+planet=(\w+)\s+start=(\d+)\.(\d+)\.(\d+)")
 
 
 def find_exe(explicit):
@@ -164,9 +169,35 @@ def parse_profto(text):
     return meta, cusps, months
 
 
+def parse_firdaria(text):
+    """Return list of entries from the @0603 block: tuples
+    ('P', idx, planet, years, (sy,sm,sd), (ey,em,ed)) or
+    ('S', idx, planet, (sy,sm,sd))."""
+    entries = []
+    for ln in text.splitlines():
+        ln = ln.rstrip()
+        if ln.startswith(_META_MARKERS):
+            continue  # fixture 元数据标记不属于模式段
+        if ln.startswith("#"):
+            continue  # @0603 块内注释（# mode:/# is_day:）跳过
+        m = FIR_P_RE.match(ln)
+        if m:
+            entries.append(("P", int(m.group(1)), m.group(2), int(m.group(3)),
+                            (int(m.group(4)), int(m.group(5)), int(m.group(6))),
+                            (int(m.group(7)), int(m.group(8)), int(m.group(9)))))
+            continue
+        m = FIR_S_RE.match(ln)
+        if m:
+            entries.append(("S", int(m.group(1)), m.group(2),
+                            (int(m.group(3)), int(m.group(4)), int(m.group(5)))))
+    return entries
+
+
 def detect_mode(text, declared):
     if declared:
         return declared
+    if "@0603" in text:
+        return "firdaria"
     if "@0602" in text:
         return "profto"
     if "@0601" in text:
@@ -291,9 +322,22 @@ def cmp_profto(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+def cmp_firdaria(gtext, ctext):
+    gp, cp = parse_firdaria(gtext), parse_firdaria(ctext)
+    problems = []
+    if len(gp) != len(cp):
+        problems.append("firdaria entry count: golden=%d cli=%d" % (len(gp), len(cp)))
+        return False, problems, 0.0, 0
+    for a, b in zip(gp, cp):
+        if a != b:
+            problems.append("firdaria mismatch: golden=%r cli=%r" % (a, b))
+    return not problems, problems, 0.0, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
-       "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto}
+       "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto,
+       "firdaria": cmp_firdaria, "firdaria-bonatti": cmp_firdaria}
 
 # fixture 元数据标记（位于模式段之前），解析时跳过
 _META_MARKERS = ("# golden:", "# mode:", "# cmd:")

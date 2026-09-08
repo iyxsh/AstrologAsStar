@@ -319,6 +319,14 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_profection COMMAND astrolog32_unit_profection)
 
+# P3-D 法达 Firdaria 单测（oracle：75 年周期表 + 昼夜 sect + 子周期均分 + 边界）
+add_executable(astrolog32_unit_firdaria test/unit/unit_firdaria.cpp)
+target_link_libraries(astrolog32_unit_firdaria astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_firdaria PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_firdaria COMMAND astrolog32_unit_firdaria)
+
 # 金样对拍：运行 astrolog32-cli → 与 test/golden/*.golden.txt 逐字段 diff
 # （需要 Python3 解释器；未找到时跳过注册，可手动跑 test/verify_cli.py）
 find_package(Python3 COMPONENTS Interpreter)

@@ -1,0 +1,88 @@
+# golden: 北极圈内 2020-12-21 12:00 CET(+1) 高纬 [firdaria]
+# mode: firdaria
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --firdaria
+@0603
+# mode: firdaria
+# is_day=0 variant=albiruni birth=2020.12.21
+P 0 planet=Moo years=9 start=2020.12.21 end=2029.12.20
+S 0 planet=Moo start=2020.12.21
+S 1 planet=Sat start=2022.04.04
+S 2 planet=Jup start=2023.07.18
+S 3 planet=Mar start=2024.10.29
+S 4 planet=Sun start=2026.02.11
+S 5 planet=Ven start=2027.05.26
+S 6 planet=Mer start=2028.09.07
+P 1 planet=Sat years=11 start=2029.12.21 end=2040.12.20
+S 0 planet=Sat start=2029.12.21
+S 1 planet=Jup start=2031.07.18
+S 2 planet=Mar start=2033.02.11
+S 3 planet=Sun start=2034.09.08
+S 4 planet=Ven start=2036.04.04
+S 5 planet=Mer start=2037.10.30
+S 6 planet=Moo start=2039.05.27
+P 2 planet=Jup years=12 start=2040.12.21 end=2052.12.20
+S 0 planet=Jup start=2040.12.21
+S 1 planet=Mar start=2042.09.08
+S 2 planet=Sun start=2044.05.26
+S 3 planet=Ven start=2046.02.11
+S 4 planet=Mer start=2047.10.30
+S 5 planet=Moo start=2049.07.17
+S 6 planet=Sat start=2051.04.04
+P 3 planet=Mar years=7 start=2052.12.21 end=2059.12.20
+S 0 planet=Mar start=2052.12.21
+S 1 planet=Sun start=2053.12.21
+S 2 planet=Ven start=2054.12.21
+S 3 planet=Mer start=2055.12.21
+S 4 planet=Moo start=2056.12.20
+S 5 planet=Sat start=2057.12.20
+S 6 planet=Jup start=2058.12.20
+P 4 planet=Sun years=10 start=2059.12.21 end=2069.12.20
+S 0 planet=Sun start=2059.12.21
+S 1 planet=Ven start=2061.05.25
+S 2 planet=Mer start=2062.10.29
+S 3 planet=Moo start=2064.04.03
+S 4 planet=Sat start=2065.09.07
+S 5 planet=Jup start=2067.02.11
+S 6 planet=Mar start=2068.07.17
+P 5 planet=Ven years=8 start=2069.12.21 end=2077.12.20
+S 0 planet=Ven start=2069.12.21
+S 1 planet=Mer start=2071.02.11
+S 2 planet=Moo start=2072.04.03
+S 3 planet=Sat start=2073.05.26
+S 4 planet=Jup start=2074.07.17
+S 5 planet=Mar start=2075.09.08
+S 6 planet=Sun start=2076.10.29
+P 6 planet=Mer years=13 start=2077.12.21 end=2090.12.20
+S 0 planet=Mer start=2077.12.21
+S 1 planet=Moo start=2079.10.30
+S 2 planet=Sat start=2081.09.07
+S 3 planet=Jup start=2083.07.17
+S 4 planet=Mar start=2085.05.26
+S 5 planet=Sun start=2087.04.04
+S 6 planet=Ven start=2089.02.10
+P 7 planet=NNode years=3 start=2090.12.21 end=2093.12.20
+P 8 planet=SNode years=2 start=2093.12.21 end=2095.12.20
+P 9 planet=Moo years=9 start=2095.12.21 end=2104.12.20
+S 0 planet=Moo start=2095.12.21
+S 1 planet=Sat start=2097.04.03
+S 2 planet=Jup start=2098.07.17
+S 3 planet=Mar start=2099.10.29
+S 4 planet=Sun start=2101.02.11
+S 5 planet=Ven start=2102.05.26
+S 6 planet=Mer start=2103.09.08
+P 10 planet=Sat years=11 start=2104.12.21 end=2115.12.20
+S 0 planet=Sat start=2104.12.21
+S 1 planet=Jup start=2106.07.17
+S 2 planet=Mar start=2108.02.11
+S 3 planet=Sun start=2109.09.07
+S 4 planet=Ven start=2111.04.04
+S 5 planet=Mer start=2112.10.29
+S 6 planet=Moo start=2114.05.26
+P 11 planet=Jup years=12 start=2115.12.21 end=2127.12.20
+S 0 planet=Jup start=2115.12.21
+S 1 planet=Mar start=2117.09.07
+S 2 planet=Sun start=2119.05.26
+S 3 planet=Ven start=2121.02.10
+S 4 planet=Mer start=2122.10.29
+S 5 planet=Moo start=2124.07.16
+S 6 planet=Sat start=2126.04.03

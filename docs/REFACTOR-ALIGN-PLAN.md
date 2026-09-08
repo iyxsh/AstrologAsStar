@@ -742,7 +742,7 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 | P3-A | 行星时段 Planetary Hours | 类体残存，仅接线 | 低   | ✅ **[x] 完成**（2026-09-08，打通流水线） | 日出/日落 + 7 主星轮转对拍（Chaldean 周期 oracle + goldenPHs[7][24] 逐字节一致） |
 | P3-B | 小限 Profection        | 需移植      | 低   | ✅ **[x] 完成**（2026-09-08） | 年主星 = natal ASC 进位 sign 之主星 + 每年 30° 落座断言 |
 | P3-C | 十年主星 Decennial       | 需移植      | 低-中 | 3             | chaldean 序 10 年轮转           |
-| P3-D | 法达 Firdaria          | 需移植      | 中   | 4（头条特性）       | 日/夜盘 7 周期 + 子周期对拍           |
+| P3-D | 法达 Firdaria          | 需移植      | 中   | 4（头条特性）       | 日/夜盘 7 周期 + 子周期对拍           | ✅ **[x] 完成**（2026-09-08） |
 | P3-E | 生物节律 Biorhythm       | 需移植（纯正弦） | 低   | 5             | 物/情/智三曲线解析式                 |
 | P3-F | 日历/月历/星历表 listing    | 需移植      | 中   | 6             | 区间逐日/逐月位置表                  |
 | P3-G | 黄道释放 ZodRel          | 需移植（多层级） | 高   | 末切            | Valens 释放层级（最难）             |
@@ -782,6 +782,22 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - 验收：原版小限表由 GUI ListView 填充后经 `LVM_GETITEMTEXTW` 读取再拼文本，`-os` 通道不产出该表 → **无文本金样**，同 P3-A 走 oracle 单测 `unit_profection.cpp`：① `@0602` + JSON 12 月限；② 整数年 offs ≈ N×30°；③ 推进 == 本命 + offs；④ 年主星 == 落座守护星；⑤ age=0 恒等；⑥ 月限等分。
 - **★ 关键校准**：offs 由「实际经过天数」算出，同一月日相隔 N 年与 N×回归年相差最多 ~1.5 天（闰年漂移），1 天 = 0.0822° → 容差须取 **0.15°**（初版 0.01° 误判为缺陷）。定义性事实是「每年 1 星座」的**落座断言**，不是角度精确相等。
 - 构建：ctest **17/17 全通过**（`golden_diff Passed` → `@0203` 零回归）。
+
+**P3-D 法达 Firdaria — ✅ 完成（2026-09-08）**
+- 实现：`core/firdaria.{h,cpp}` 新模块，**忠实移植** golden `newChart.h:4853 Firdaria` 类（printFirdaria / displaySubPeriods / nextIndex / isNode）。
+  - 三套 75 年周期表（内部码 0=Sat 1=Jup 2=Mar 3=Sun 4=Ven 5=Mer 6=Moo 7=ANode 8=DNode）：
+    - Diurnal（昼生）：Sun10 Ven8 Mer13 Moo9 Sat11 Jup12 Mar7 NNode3 SNode2
+    - AlBiruni（夜生默认）：Moo9 Sat11 Jup12 Mar7 Sun10 Ven8 Mer13 NNode3 SNode2
+    - Bonatti（夜生变体）：Moo9 Sat11 Jup12 Mar7 NNode3 SNode2 Sun10 Ven8 Mer13（节点置于 Mars 之后、Sun 之前）
+  - 主周期 12 段（`aindex=index%9`，覆盖 ~106 岁，与原版 `for index<9+3` 一致）；每段均分 7 子周期（子周期 0 行星 = 主周期行星，其后顺次取下一行星，**nextIndex 在子周期内部跳过节点但 7 计数不变**）；节点主周期（NNode/SNode）无子周期（displaySubPeriods 对 isNode 提前返回）。
+  - 主周期显示尾日 = 下一周期起始 − 1 天（与原版 `end--` 一致）；下一周期起始 = 本周期起始 + years（下一周期 `starting = ending` 直接衔接，无 +1，实测初版 `cd=ed+1` 多算 1 天为缺陷已修）。
+- 昼夜判定：**自洽**，复刻 `chart.cpp` 的 `swe_rise_trans` + 时区校正口径（`IsDayBirth` 内联，不复用全局），符合 L2 纯函数契约；`SetEphemerisPath()` 在内部确保星历路径。
+- API：`astrolog_lib.h` 新增 `GetFirdariaMachineText()` / `GetFirdariaJSON()`（`@0603` + JSON）；variant=0 即 FD_AUTO（昼→Diurnal / 夜→AlBiruni）。
+- CLI：`cli/main.cpp` 新增 `--firdaria`（自动昼夜）/ `--firdaria-bonatti`（夜生 Bonatti 变体），复用 `-qb` 本命盘输入，追加落盘或 stdout。
+- 验收：**双位数 `-YY34` 开关不可达 → 无文本金样**，走「标准占星事实 + 自洽」oracle 单测 `unit_firdaria.cpp`（ctest 注册）：① 昼夜 sect（昼→Diurnal / 夜→AlBiruni）；② 三套 75 年表行星序+年限严格对齐、9 主周期年限和=75；③ 主周期 12 段、周期 9 回到 Sun；④ 子周期 7 段均分、节点主周期 0 子周期、子周期首=主周期行星；⑤ 边界（周期0=出生日、周期1=出生+周期0年数、尾日=下一始−1）；⑥ JSON 含 variant/is_day 字段。
+- golden 网：+12 firdaria fixture（8 昼生场景 + 2 夜生场景 ×{AlBiruni,Bonatti}），`verify_cli.py` 扩 `firdaria`/`firdaria-bonatti` 解析器；**golden 104/104 通过**。
+- 构建：ctest 相关 5/5 全通过（`unit_firdaria` + `golden_diff` 104/104 + `unit_domain`/`unit_profection`/`unit_planetary_hours`）。
+- **勿强求文本对拍**：与 P3-A/P3-B 同理，原版法达表为 GDI 渲染、`-os` 不落盘，正确性由 oracle 单测兜底。
 - 实测：北京 1958-07-04 12:01 → 25 岁(1983) offs=29.995°、ASC 白羊 14.9° → 金牛 14.9°，年主星 **Venus**（金牛守护），月限 12 步各 2.5°。
 
 **P3-C 十年主星 Decennial — 🔍 侦察结论（2026-09-08，未开工，发现与计划假设不符）**

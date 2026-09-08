@@ -1,0 +1,88 @@
+# golden: 美国洛杉矶 1969-07-20 20:17 PDT(-7) 夜生 (阿波罗11号) [firdaria]
+# mode: firdaria
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --firdaria
+@0603
+# mode: firdaria
+# is_day=0 variant=albiruni birth=1969.07.20
+P 0 planet=Moo years=9 start=1969.07.20 end=1978.07.19
+S 0 planet=Moo start=1969.07.20
+S 1 planet=Sat start=1970.11.01
+S 2 planet=Jup start=1972.02.14
+S 3 planet=Mar start=1973.05.28
+S 4 planet=Sun start=1974.09.10
+S 5 planet=Ven start=1975.12.23
+S 6 planet=Mer start=1977.04.06
+P 1 planet=Sat years=11 start=1978.07.20 end=1989.07.19
+S 0 planet=Sat start=1978.07.20
+S 1 planet=Jup start=1980.02.14
+S 2 planet=Mar start=1981.09.10
+S 3 planet=Sun start=1983.04.07
+S 4 planet=Ven start=1984.11.01
+S 5 planet=Mer start=1986.05.29
+S 6 planet=Moo start=1987.12.24
+P 2 planet=Jup years=12 start=1989.07.20 end=2001.07.19
+S 0 planet=Jup start=1989.07.20
+S 1 planet=Mar start=1991.04.07
+S 2 planet=Sun start=1992.12.23
+S 3 planet=Ven start=1994.09.10
+S 4 planet=Mer start=1996.05.28
+S 5 planet=Moo start=1998.02.13
+S 6 planet=Sat start=1999.11.01
+P 3 planet=Mar years=7 start=2001.07.20 end=2008.07.19
+S 0 planet=Mar start=2001.07.20
+S 1 planet=Sun start=2002.07.20
+S 2 planet=Ven start=2003.07.20
+S 3 planet=Mer start=2004.07.19
+S 4 planet=Moo start=2005.07.20
+S 5 planet=Sat start=2006.07.20
+S 6 planet=Jup start=2007.07.20
+P 4 planet=Sun years=10 start=2008.07.20 end=2018.07.19
+S 0 planet=Sun start=2008.07.20
+S 1 planet=Ven start=2009.12.23
+S 2 planet=Mer start=2011.05.29
+S 3 planet=Moo start=2012.11.01
+S 4 planet=Sat start=2014.04.06
+S 5 planet=Jup start=2015.09.10
+S 6 planet=Mar start=2017.02.13
+P 5 planet=Ven years=8 start=2018.07.20 end=2026.07.19
+S 0 planet=Ven start=2018.07.20
+S 1 planet=Mer start=2019.09.10
+S 2 planet=Moo start=2020.10.31
+S 3 planet=Sat start=2021.12.23
+S 4 planet=Jup start=2023.02.13
+S 5 planet=Mar start=2024.04.06
+S 6 planet=Sun start=2025.05.28
+P 6 planet=Mer years=13 start=2026.07.20 end=2039.07.19
+S 0 planet=Mer start=2026.07.20
+S 1 planet=Moo start=2028.05.28
+S 2 planet=Sat start=2030.04.06
+S 3 planet=Jup start=2032.02.13
+S 4 planet=Mar start=2033.12.23
+S 5 planet=Sun start=2035.11.01
+S 6 planet=Ven start=2037.09.09
+P 7 planet=NNode years=3 start=2039.07.20 end=2042.07.19
+P 8 planet=SNode years=2 start=2042.07.20 end=2044.07.19
+P 9 planet=Moo years=9 start=2044.07.20 end=2053.07.19
+S 0 planet=Moo start=2044.07.20
+S 1 planet=Sat start=2045.11.01
+S 2 planet=Jup start=2047.02.14
+S 3 planet=Mar start=2048.05.28
+S 4 planet=Sun start=2049.09.10
+S 5 planet=Ven start=2050.12.23
+S 6 planet=Mer start=2052.04.06
+P 10 planet=Sat years=11 start=2053.07.20 end=2064.07.19
+S 0 planet=Sat start=2053.07.20
+S 1 planet=Jup start=2055.02.14
+S 2 planet=Mar start=2056.09.10
+S 3 planet=Sun start=2058.04.07
+S 4 planet=Ven start=2059.11.02
+S 5 planet=Mer start=2061.05.29
+S 6 planet=Moo start=2062.12.24
+P 11 planet=Jup years=12 start=2064.07.20 end=2076.07.19
+S 0 planet=Jup start=2064.07.20
+S 1 planet=Mar start=2066.04.07
+S 2 planet=Sun start=2067.12.24
+S 3 planet=Ven start=2069.09.10
+S 4 planet=Mer start=2071.05.29
+S 5 planet=Moo start=2073.02.13
+S 6 planet=Sat start=2074.11.01

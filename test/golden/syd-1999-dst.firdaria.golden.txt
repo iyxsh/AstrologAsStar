@@ -1,0 +1,88 @@
+# golden: 澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时 [firdaria]
+# mode: firdaria
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --firdaria
+@0603
+# mode: firdaria
+# is_day=1 variant=diurnal birth=1999.03.01
+P 0 planet=Sun years=10 start=1999.03.01 end=2009.02.28
+S 0 planet=Sun start=1999.03.01
+S 1 planet=Ven start=2000.08.03
+S 2 planet=Mer start=2002.01.07
+S 3 planet=Moo start=2003.06.13
+S 4 planet=Sat start=2004.11.16
+S 5 planet=Jup start=2006.04.22
+S 6 planet=Mar start=2007.09.26
+P 1 planet=Ven years=8 start=2009.03.01 end=2017.02.28
+S 0 planet=Ven start=2009.03.01
+S 1 planet=Mer start=2010.04.22
+S 2 planet=Moo start=2011.06.13
+S 3 planet=Sat start=2012.08.04
+S 4 planet=Jup start=2013.09.25
+S 5 planet=Mar start=2014.11.17
+S 6 planet=Sun start=2016.01.08
+P 2 planet=Mer years=13 start=2017.03.01 end=2030.02.28
+S 0 planet=Mer start=2017.03.01
+S 1 planet=Moo start=2019.01.08
+S 2 planet=Sat start=2020.11.16
+S 3 planet=Jup start=2022.09.25
+S 4 planet=Mar start=2024.08.04
+S 5 planet=Sun start=2026.06.13
+S 6 planet=Ven start=2028.04.21
+P 3 planet=Moo years=9 start=2030.03.01 end=2039.02.28
+S 0 planet=Moo start=2030.03.01
+S 1 planet=Sat start=2031.06.13
+S 2 planet=Jup start=2032.09.25
+S 3 planet=Mar start=2034.01.07
+S 4 planet=Sun start=2035.04.22
+S 5 planet=Ven start=2036.08.03
+S 6 planet=Mer start=2037.11.16
+P 4 planet=Sat years=11 start=2039.03.01 end=2050.02.28
+S 0 planet=Sat start=2039.03.01
+S 1 planet=Jup start=2040.09.25
+S 2 planet=Mar start=2042.04.22
+S 3 planet=Sun start=2043.11.17
+S 4 planet=Ven start=2045.06.13
+S 5 planet=Mer start=2047.01.08
+S 6 planet=Moo start=2048.08.04
+P 5 planet=Jup years=12 start=2050.03.01 end=2062.02.28
+S 0 planet=Jup start=2050.03.01
+S 1 planet=Mar start=2051.11.17
+S 2 planet=Sun start=2053.08.04
+S 3 planet=Ven start=2055.04.22
+S 4 planet=Mer start=2057.01.07
+S 5 planet=Moo start=2058.09.25
+S 6 planet=Sat start=2060.06.12
+P 6 planet=Mar years=7 start=2062.03.01 end=2069.02.28
+S 0 planet=Mar start=2062.03.01
+S 1 planet=Sun start=2063.03.01
+S 2 planet=Ven start=2064.02.29
+S 3 planet=Mer start=2065.02.28
+S 4 planet=Moo start=2066.03.01
+S 5 planet=Sat start=2067.03.01
+S 6 planet=Jup start=2068.02.29
+P 7 planet=NNode years=3 start=2069.03.01 end=2072.02.29
+P 8 planet=SNode years=2 start=2072.03.01 end=2074.02.28
+P 9 planet=Sun years=10 start=2074.03.01 end=2084.02.29
+S 0 planet=Sun start=2074.03.01
+S 1 planet=Ven start=2075.08.04
+S 2 planet=Mer start=2077.01.07
+S 3 planet=Moo start=2078.06.13
+S 4 planet=Sat start=2079.11.17
+S 5 planet=Jup start=2081.04.22
+S 6 planet=Mar start=2082.09.26
+P 10 planet=Ven years=8 start=2084.03.01 end=2092.02.29
+S 0 planet=Ven start=2084.03.01
+S 1 planet=Mer start=2085.04.22
+S 2 planet=Moo start=2086.06.13
+S 3 planet=Sat start=2087.08.05
+S 4 planet=Jup start=2088.09.25
+S 5 planet=Mar start=2089.11.17
+S 6 planet=Sun start=2091.01.08
+P 11 planet=Mer years=13 start=2092.03.01 end=2105.02.28
+S 0 planet=Mer start=2092.03.01
+S 1 planet=Moo start=2094.01.08
+S 2 planet=Sat start=2095.11.17
+S 3 planet=Jup start=2097.09.25
+S 4 planet=Mar start=2099.08.04
+S 5 planet=Sun start=2101.06.13
+S 6 planet=Ven start=2103.04.22

@@ -1,0 +1,88 @@
+# golden: 中国北京 1958-07-04 23:30 CST(+8) 夜生 [firdaria-bonatti]
+# mode: firdaria-bonatti
+# cmd: -qb 7 4 1958 23:30 0 -8 -116:23 39:54 --firdaria-bonatti
+@0603
+# mode: firdaria
+# is_day=0 variant=bonatti birth=1958.07.04
+P 0 planet=Moo years=9 start=1958.07.04 end=1967.07.03
+S 0 planet=Moo start=1958.07.04
+S 1 planet=Sat start=1959.10.16
+S 2 planet=Jup start=1961.01.28
+S 3 planet=Mar start=1962.05.12
+S 4 planet=Sun start=1963.08.25
+S 5 planet=Ven start=1964.12.06
+S 6 planet=Mer start=1966.03.21
+P 1 planet=Sat years=11 start=1967.07.04 end=1978.07.03
+S 0 planet=Sat start=1967.07.04
+S 1 planet=Jup start=1969.01.28
+S 2 planet=Mar start=1970.08.25
+S 3 planet=Sun start=1972.03.21
+S 4 planet=Ven start=1973.10.16
+S 5 planet=Mer start=1975.05.13
+S 6 planet=Moo start=1976.12.07
+P 2 planet=Jup years=12 start=1978.07.04 end=1990.07.03
+S 0 planet=Jup start=1978.07.04
+S 1 planet=Mar start=1980.03.21
+S 2 planet=Sun start=1981.12.07
+S 3 planet=Ven start=1983.08.25
+S 4 planet=Mer start=1985.05.12
+S 5 planet=Moo start=1987.01.28
+S 6 planet=Sat start=1988.10.15
+P 3 planet=Mar years=7 start=1990.07.04 end=1997.07.03
+S 0 planet=Mar start=1990.07.04
+S 1 planet=Sun start=1991.07.04
+S 2 planet=Ven start=1992.07.03
+S 3 planet=Mer start=1993.07.03
+S 4 planet=Moo start=1994.07.04
+S 5 planet=Sat start=1995.07.04
+S 6 planet=Jup start=1996.07.03
+P 4 planet=NNode years=3 start=1997.07.04 end=2000.07.03
+P 5 planet=SNode years=2 start=2000.07.04 end=2002.07.03
+P 6 planet=Sun years=10 start=2002.07.04 end=2012.07.03
+S 0 planet=Sun start=2002.07.04
+S 1 planet=Ven start=2003.12.07
+S 2 planet=Mer start=2005.05.12
+S 3 planet=Moo start=2006.10.16
+S 4 planet=Sat start=2008.03.21
+S 5 planet=Jup start=2009.08.25
+S 6 planet=Mar start=2011.01.29
+P 7 planet=Ven years=8 start=2012.07.04 end=2020.07.03
+S 0 planet=Ven start=2012.07.04
+S 1 planet=Mer start=2013.08.25
+S 2 planet=Moo start=2014.10.16
+S 3 planet=Sat start=2015.12.08
+S 4 planet=Jup start=2017.01.28
+S 5 planet=Mar start=2018.03.22
+S 6 planet=Sun start=2019.05.13
+P 8 planet=Mer years=13 start=2020.07.04 end=2033.07.03
+S 0 planet=Mer start=2020.07.04
+S 1 planet=Moo start=2022.05.13
+S 2 planet=Sat start=2024.03.21
+S 3 planet=Jup start=2026.01.28
+S 4 planet=Mar start=2027.12.08
+S 5 planet=Sun start=2029.10.16
+S 6 planet=Ven start=2031.08.25
+P 9 planet=Moo years=9 start=2033.07.04 end=2042.07.03
+S 0 planet=Moo start=2033.07.04
+S 1 planet=Sat start=2034.10.16
+S 2 planet=Jup start=2036.01.29
+S 3 planet=Mar start=2037.05.12
+S 4 planet=Sun start=2038.08.25
+S 5 planet=Ven start=2039.12.07
+S 6 planet=Mer start=2041.03.21
+P 10 planet=Sat years=11 start=2042.07.04 end=2053.07.03
+S 0 planet=Sat start=2042.07.04
+S 1 planet=Jup start=2044.01.29
+S 2 planet=Mar start=2045.08.25
+S 3 planet=Sun start=2047.03.22
+S 4 planet=Ven start=2048.10.16
+S 5 planet=Mer start=2050.05.13
+S 6 planet=Moo start=2051.12.08
+P 11 planet=Jup years=12 start=2053.07.04 end=2065.07.03
+S 0 planet=Jup start=2053.07.04
+S 1 planet=Mar start=2055.03.22
+S 2 planet=Sun start=2056.12.07
+S 3 planet=Ven start=2058.08.25
+S 4 planet=Mer start=2060.05.12
+S 5 planet=Moo start=2062.01.28
+S 6 planet=Sat start=2063.10.16

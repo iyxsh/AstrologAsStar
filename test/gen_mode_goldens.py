@@ -58,6 +58,15 @@ SCENARIOS = [
 ASP_RE = re.compile(r"^\s*\d+:\s")
 MODES = ["aspects", "phours", "profto", "progto"]
 
+# 夜生场景（专供 firdaria 的 Al-Biruni / Bonatti 夜生变体覆盖；昼生场景已在 SCENARIOS）。
+# id, 说明, -qb 8 参
+NIGHT_SCENARIOS = [
+    ("bj-night-1958", "中国北京 1958-07-04 23:30 CST(+8) 夜生",
+     ["-qb", "7", "4", "1958", "23:30", "0", "-8", "-116:23", "39:54"]),
+    ("la-night-1969", "美国洛杉矶 1969-07-20 20:17 PDT(-7) 夜生 (阿波罗11号)",
+     ["-qb", "7", "20", "1969", "20:17", "1", "+8", "118:15", "34:03"]),
+]
+
 
 def find_exe(explicit):
     if explicit:
@@ -132,6 +141,15 @@ def main():
             write(sid, "progto", desc, qb + ["--progto"] + target, body); n += 1
         else:
             print("  (skip profto/progto for %s — epoch boundary)" % sid)
+        # firdaria（自动昼夜，昼夜 sect 由出生时刻决定）
+        body = norm(slice_from(run(exe, qb + ["--firdaria"]), "@0603"))
+        write(sid, "firdaria", desc, qb + ["--firdaria"], body); n += 1
+    # 夜生场景：firdaria（Al-Biruni 夜生）+ firdaria-bonatti 两种变体
+    for sid, desc, qb in NIGHT_SCENARIOS:
+        body = norm(slice_from(run(exe, qb + ["--firdaria"]), "@0603"))
+        write(sid, "firdaria", desc, qb + ["--firdaria"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--firdaria-bonatti"]), "@0603"))
+        write(sid, "firdaria-bonatti", desc, qb + ["--firdaria-bonatti"], body); n += 1
     print("done: %d fixtures written to %s" % (n, OUT))
 
 

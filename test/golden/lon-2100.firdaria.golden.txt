@@ -1,0 +1,88 @@
+# golden: 英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界) [firdaria]
+# mode: firdaria
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --firdaria
+@0603
+# mode: firdaria
+# is_day=1 variant=diurnal birth=2100.07.04
+P 0 planet=Sun years=10 start=2100.07.04 end=2110.07.03
+S 0 planet=Sun start=2100.07.04
+S 1 planet=Ven start=2101.12.07
+S 2 planet=Mer start=2103.05.13
+S 3 planet=Moo start=2104.10.16
+S 4 planet=Sat start=2106.03.21
+S 5 planet=Jup start=2107.08.25
+S 6 planet=Mar start=2109.01.28
+P 1 planet=Ven years=8 start=2110.07.04 end=2118.07.03
+S 0 planet=Ven start=2110.07.04
+S 1 planet=Mer start=2111.08.25
+S 2 planet=Moo start=2112.10.15
+S 3 planet=Sat start=2113.12.07
+S 4 planet=Jup start=2115.01.28
+S 5 planet=Mar start=2116.03.21
+S 6 planet=Sun start=2117.05.12
+P 2 planet=Mer years=13 start=2118.07.04 end=2131.07.03
+S 0 planet=Mer start=2118.07.04
+S 1 planet=Moo start=2120.05.12
+S 2 planet=Sat start=2122.03.21
+S 3 planet=Jup start=2124.01.28
+S 4 planet=Mar start=2125.12.07
+S 5 planet=Sun start=2127.10.16
+S 6 planet=Ven start=2129.08.24
+P 3 planet=Moo years=9 start=2131.07.04 end=2140.07.03
+S 0 planet=Moo start=2131.07.04
+S 1 planet=Sat start=2132.10.15
+S 2 planet=Jup start=2134.01.28
+S 3 planet=Mar start=2135.05.13
+S 4 planet=Sun start=2136.08.24
+S 5 planet=Ven start=2137.12.07
+S 6 planet=Mer start=2139.03.22
+P 4 planet=Sat years=11 start=2140.07.04 end=2151.07.03
+S 0 planet=Sat start=2140.07.04
+S 1 planet=Jup start=2142.01.28
+S 2 planet=Mar start=2143.08.25
+S 3 planet=Sun start=2145.03.21
+S 4 planet=Ven start=2146.10.16
+S 5 planet=Mer start=2148.05.12
+S 6 planet=Moo start=2149.12.07
+P 5 planet=Jup years=12 start=2151.07.04 end=2163.07.03
+S 0 planet=Jup start=2151.07.04
+S 1 planet=Mar start=2153.03.21
+S 2 planet=Sun start=2154.12.07
+S 3 planet=Ven start=2156.08.24
+S 4 planet=Mer start=2158.05.12
+S 5 planet=Moo start=2160.01.28
+S 6 planet=Sat start=2161.10.15
+P 6 planet=Mar years=7 start=2163.07.04 end=2170.07.03
+S 0 planet=Mar start=2163.07.04
+S 1 planet=Sun start=2164.07.03
+S 2 planet=Ven start=2165.07.03
+S 3 planet=Mer start=2166.07.03
+S 4 planet=Moo start=2167.07.04
+S 5 planet=Sat start=2168.07.03
+S 6 planet=Jup start=2169.07.03
+P 7 planet=NNode years=3 start=2170.07.04 end=2173.07.03
+P 8 planet=SNode years=2 start=2173.07.04 end=2175.07.03
+P 9 planet=Sun years=10 start=2175.07.04 end=2185.07.03
+S 0 planet=Sun start=2175.07.04
+S 1 planet=Ven start=2176.12.06
+S 2 planet=Mer start=2178.05.12
+S 3 planet=Moo start=2179.10.16
+S 4 planet=Sat start=2181.03.21
+S 5 planet=Jup start=2182.08.25
+S 6 planet=Mar start=2184.01.29
+P 10 planet=Ven years=8 start=2185.07.04 end=2193.07.03
+S 0 planet=Ven start=2185.07.04
+S 1 planet=Mer start=2186.08.25
+S 2 planet=Moo start=2187.10.16
+S 3 planet=Sat start=2188.12.07
+S 4 planet=Jup start=2190.01.28
+S 5 planet=Mar start=2191.03.22
+S 6 planet=Sun start=2192.05.12
+P 11 planet=Mer years=13 start=2193.07.04 end=2206.07.03
+S 0 planet=Mer start=2193.07.04
+S 1 planet=Moo start=2195.05.13
+S 2 planet=Sat start=2197.03.21
+S 3 planet=Jup start=2199.01.28
+S 4 planet=Mar start=2200.12.07
+S 5 planet=Sun start=2202.10.16
+S 6 planet=Ven start=2204.08.24

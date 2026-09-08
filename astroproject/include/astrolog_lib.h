@@ -165,6 +165,14 @@ ASTROLOG32_API std::wstring GetProfectionMachineText(const ChartInput& natal,
 ASTROLOG32_API std::string  GetProfectionJSON(const ChartInput& natal,
 	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim,
 	double tgtDst, double tgtZon, int monthSteps = 12);
+/* P3-D — 法达 Firdaria（对齐 golden newChart.h:4853 Firdaria 类）。机器文本 @0603 + JSON。
+ * 计算：昼/夜 sect（swe_rise_trans + 时区校正自判）三套 75 年周期表
+ * （Diurnal / Nocturnal-AlBiruni / Nocturnal-Bonatti），主周期 12 段各均分 7 子周期
+ * （节点主周期无子周期）。variant=0 即 FD_AUTO（昼→Diurnal / 夜→AlBiruni）。
+ * 验证走 unit_firdaria 的「标准占星事实 + 自洽」oracle（原版法达表为 GDI 渲染、
+ * -os 不落盘，且无文本金样可对拍；CLI -YY34 双位数开关不可达只能走 oracle）。 */
+ASTROLOG32_API std::wstring GetFirdariaMachineText(const ChartInput& natal, int variant = 0);
+ASTROLOG32_API std::string  GetFirdariaJSON(const ChartInput& natal, int variant = 0);
 /* P2/轴3 — 原版 -a 相位表机器行（ChartAspect 同装配，字符串版）。
  * 前置：调用方需已 cast 盘并 FCreateGrid(false) 填充全局 grid（同 --grands 路径）。
  * 每行 `<rank>: <obj1>(sign1) <ASP> (sign2)<obj2> | <orb>°<mm>' <app> | <power> |`

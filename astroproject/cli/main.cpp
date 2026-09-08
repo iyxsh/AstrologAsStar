@@ -53,6 +53,8 @@ int main(int argc, char* argv[])
 	bool haveProg = false;      /* --progto M D Y T：次限推进到目标日期（A8） */
 	bool phours = false;        /* --phours：行星时段（P3-A） */
 	bool haveProf = false;      /* --profto M D Y T：小限推进到目标日期（P3-B） */
+	bool firdaria = false;       /* --firdaria：法达 @0603 机器文本（P3-D，自动昼夜） */
+	bool firdariaBon = false;    /* --firdaria-bonatti：法达 Bonatti 夜生变体（P3-D） */
 	const char* pM = nullptr, * pD = nullptr, * pY = nullptr, * pT = nullptr;
 	const char* fM = nullptr, * fD = nullptr, * fY = nullptr, * fT = nullptr;
 	std::string outFile;
@@ -109,6 +111,10 @@ int main(int argc, char* argv[])
 			fM = argv[k + 1]; fD = argv[k + 2]; fY = argv[k + 3]; fT = argv[k + 4];
 			k += 4;
 			haveProf = true;  /* opt-in：小限 @0602 机器文本（P3-B） */
+		} else if (a == "--firdaria") {
+			firdaria = true;   /* opt-in：法达 @0603 机器文本（P3-D，自动昼夜） */
+		} else if (a == "--firdaria-bonatti") {
+			firdariaBon = true; /* opt-in：法达 Bonatti 夜生变体（P3-D） */
 		} else if (a == "--text") {
 			json = false;
 		} else if (a == "-n") {
@@ -137,6 +143,7 @@ int main(int argc, char* argv[])
 				printf("    -RA/-RE <asp>.. -Ao/-Am/-Aa/-Ad <idx> <val> -U[znblp]\n");
 				printf("  A7/A8/AX3 opt-in: --grands | --aspects | --progto M D Y T (次限)\n");
 			printf("  P3 opt-in: --phours (行星时段 @0601) | --profto M D Y T (小限 @0602)\n");
+			printf("  P3-D opt-in: --firdaria (法达 @0603，自动昼夜) | --firdaria-bonatti (夜生 Bonatti 变体)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
 				return 0;
 			}
@@ -263,6 +270,28 @@ int main(int argc, char* argv[])
 	if (haveProf) {
 		std::wstring fw = GetProfectionMachineText(ci, atoi(fM), atoi(fD),
 			atoi(fY), fT, ci.dst, ci.zon);
+		std::string fu = w2u(fw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(fu.c_str(), f); fclose(f); }
+		} else {
+			fputs(fu.c_str(), stdout);
+		}
+	}
+	/* --firdaria（P3-D）：法达 @0603 机器文本。与 --phours/--profto 同款，复用
+	 * outFile 追加落盘（若存在）。昼夜自动判定；--firdaria-bonatti 强制夜生 Bonatti 变体。 */
+	if (firdaria) {
+		std::wstring fw = GetFirdariaMachineText(ci, 0 /* FD_AUTO */);
+		std::string fu = w2u(fw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(fu.c_str(), f); fclose(f); }
+		} else {
+			fputs(fu.c_str(), stdout);
+		}
+	}
+	if (firdariaBon) {
+		std::wstring fw = GetFirdariaMachineText(ci, 3 /* FD_BONATTI */);
 		std::string fu = w2u(fw);
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "ab");
