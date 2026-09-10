@@ -55,6 +55,9 @@ int main(int argc, char* argv[])
 	bool haveProf = false;      /* --profto M D Y T：小限推进到目标日期（P3-B） */
 	bool firdaria = false;       /* --firdaria：法达 @0603 机器文本（P3-D，自动昼夜） */
 	bool firdariaBon = false;    /* --firdaria-bonatti：法达 Bonatti 夜生变体（P3-D） */
+	bool decennial = false;      /* --decennial：十年主星 @0605 机器文本（P3-C） */
+	int  decOrder = 0;           /* 十年主星序列口径：0=Chaldean（默认） 1=Zodiacal */
+	int  decStartWith = 0;       /* 黄道序起点行星（0=自动：昼 Sun / 夜 Moon） */
 	bool biorhythm = false;      /* --biorhythm M D Y T：生物节律 @0604 机器文本（P0） */
 	bool calendar = false;       /* --calendar：月历（gCalendar=7，原版 CLI 不可达 → oracle） */
 	bool calendarYear = false;   /* --calendar-year：年历 4×3（对齐原版 -K 真金样） */
@@ -120,6 +123,18 @@ int main(int argc, char* argv[])
 			firdaria = true;   /* opt-in：法达 @0603 机器文本（P3-D，自动昼夜） */
 		} else if (a == "--firdaria-bonatti") {
 			firdariaBon = true; /* opt-in：法达 Bonatti 夜生变体（P3-D） */
+		} else if (a == "--decennial") {
+			decennial = true;    /* opt-in：十年主星 @0605 机器文本（P3-C，迦勒底序） */
+		} else if (a == "--decennial-zodiacal") {
+			decennial = true;
+			decOrder = 1;        /* opt-in：十年主星改用黄道序（本命七政黄经升序） */
+		} else if (a == "--decennial-startwith") {
+			if (k + 1 >= argc) {
+				fprintf(stderr, "error: --decennial-startwith requires 1 arg: N\n");
+				return 2;
+			}
+			decStartWith = atoi(argv[++k]);   /* 黄道序起点行星（golden 对象号 1..7） */
+			decennial = true;
 		} else if (a == "--biorhythm") {
 			if (k + 4 >= argc) {
 				fprintf(stderr, "error: --biorhythm requires 4 args: M D Y T\n");
@@ -167,6 +182,8 @@ int main(int argc, char* argv[])
 				printf("  A7/A8/AX3 opt-in: --grands | --aspects | --progto M D Y T (次限)\n");
 			printf("  P3 opt-in: --phours (行星时段 @0601) | --profto M D Y T (小限 @0602)\n");
 			printf("  P3-D opt-in: --firdaria (法达 @0603，自动昼夜) | --firdaria-bonatti (夜生 Bonatti 变体)\n");
+		printf("  P3-C opt-in: --decennial (十年主星 @0605，迦勒底序) | --decennial-zodiacal (黄道序)\n");
+		printf("               --decennial-startwith N (黄道序起点行星 1..7，0=自动：昼日/夜月)\n");
 		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
 	printf("  P0 opt-in: --calendar (月历) | --calendar-year (年历 4x3，对齐原版 -K) | --ephemeris [N] (星历表，对齐原版 -E/-Ey/-EY<N>)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
@@ -342,6 +359,18 @@ int main(int argc, char* argv[])
 			if (f) { fputs(fu.c_str(), f); fclose(f); }
 		} else {
 			fputs(fu.c_str(), stdout);
+		}
+	}
+	/* --decennial（P3-C）：十年主星 @0605 机器文本。序列口径 decOrder
+	 * （0=Chaldean / 1=Zodiacal），黄道序起点 decStartWith。复用 outFile 追加落盘。 */
+	if (decennial) {
+		std::wstring dw = GetDecennialMachineText(ci, decOrder, decStartWith);
+		std::string du = w2u(dw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(du.c_str(), f); fclose(f); }
+		} else {
+			fputs(du.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

@@ -2,6 +2,7 @@
 // 算法要点见 include/core/firdaria.h 顶部注释（单一事实源，勿在此重复）。
 #include "../../include/core/firdaria.h"
 #include "../../include/core/domain.h"      /* astro::GeoOf / JulianUTOf */
+#include "../../include/core/daybirth.h"   /* astro::IsDayBirth / IsGregorianDate（昼夜判定共享） */
 #include "../../include/core/ephemeris.h"   /* SetEphemerisPath */
 #include "../../include/utils/utils.h"       /* DegMin2DecDeg / Mod */
 #include "../../include/astrolog.h"          /* RParseSz / pm* */
@@ -23,17 +24,6 @@ const char* FirdariaPlanetAbbr(int code)
 	return kFirdariaPlanet[code];
 }
 
-/* Julian/Gregorian 切换点：1582-10-15（Papal bull 最后一 Julian 日 = 1582-10-04）。
- * 与 golden newChart.h SWITCH_YEAR/MONTH/DAY 一致。 */
-static bool IsGregorian(int y, int m, int d)
-{
-	if (y < 1582) return false;
-	if (y > 1582) return true;
-	if (m < 10) return false;
-	if (m > 10) return true;
-	return d >= 15;   /* 1582-10：d>=15 为 Gregorian */
-}
-
 static double YmdToJD(int y, int m, int d, bool greg)
 {
 	return swe_julday(y, m, d, 0.0, greg ? SE_GREG_CAL : SE_JUL_CAL);
@@ -44,47 +34,11 @@ static void JDToYmd(double jd, bool greg, int& y, int& m, int& d, double& frac)
 	swe_revjul(jd, greg ? SE_GREG_CAL : SE_JUL_CAL, &y, &m, &d, &frac);
 }
 
-/* 昼夜判定（自洽，复刻 chart.cpp 的 swe_rise_trans + 时区校正口径）。 */
-static bool IsDayBirth(const ChartInput& c)
-{
-	astro::Geo geo = astro::GeoOf(c);
-	double lonEast = geo.lonEastDeg;
-	double lat = geo.latDeg;
-	bool greg = IsGregorian(c.yea, c.mon, c.day);
-	SetEphemerisPath();
-
-	double tjd = swe_julday(c.yea, c.mon, c.day, 0.0, greg ? SE_GREG_CAL : SE_JUL_CAL);
-	double dt = lonEast / 360.0;
-	tjd = tjd - dt;
-
-	double datm[2] = { 1013.25, 15.0 };
-	double geopos[3] = { lonEast, lat, 0.0 };
-	char serr[256];
-	double trise = 0, tset = 0;
-	swe_rise_trans(tjd, SE_SUN, (char*)"", SEFLG_SWIEPH,
-		SE_CALC_RISE | SE_BIT_HINDU_RISING, geopos, datm[0], datm[1], &trise, serr);
-	swe_rise_trans(tjd, SE_SUN, (char*)"", SEFLG_SWIEPH,
-		SE_CALC_SET | SE_BIT_DISC_CENTER | SE_BIT_NO_REFRACTION,
-		geopos, datm[0], datm[1], &tset, serr);
-
-	/* 校正回本地时（zon 西正：北京 -8 → 减 -8/24 = 加 8h）。 */
-	trise = trise - c.zon / 24.0;
-	tset = tset - c.zon / 24.0;
-
-	double jh, jh2;
-	int jy, jm, jd, jy2, jm2, jd2;
-	swe_revjul(trise, trise >= 2299171.0, &jy, &jm, &jd, &jh);
-	swe_revjul(tset, tset >= 2299171.0, &jy2, &jm2, &jd2, &jh2);
-
-	double d_hour = DegMin2DecDeg(c.tim) - c.dst;
-	return (d_hour >= jh && d_hour < jh2);
-}
-
 FirdariaResult ComputeFirdaria(const ChartInput& natal, int variant)
 {
 	FirdariaResult res;
 	res.birthYear = natal.yea; res.birthMon = natal.mon; res.birthDay = natal.day;
-	res.isDay = IsDayBirth(natal);
+	res.isDay = astro::IsDayBirth(natal);
 
 	int resolved = variant;
 	if (variant == FD_AUTO) resolved = res.isDay ? FD_DIURNAL : FD_ALBIRUNI;
@@ -128,7 +82,7 @@ FirdariaResult ComputeFirdaria(const ChartInput& natal, int variant)
 
 		/* 主周期结束 = 起始 + years（同日）；显示尾日 = 下一周期起始 - 1 天。 */
 		int ey = cy + years, em = cm, ed = cd;
-		bool gregEnd = IsGregorian(ey, em, ed);
+		bool gregEnd = astro::IsGregorianDate(ey, em, ed);
 		double endJD = YmdToJD(ey, em, ed, gregEnd) - 1.0;
 		int ry, rm, rd; double rfrac;
 		JDToYmd(endJD, gregEnd, ry, rm, rd, rfrac);
@@ -141,9 +95,9 @@ FirdariaResult ComputeFirdaria(const ChartInput& natal, int variant)
 		/* 子周期：把主周期均分 7 段（除节点主周期外）。displaySubPeriods 用
 		 * 起始日期的日历标记 revjul，故 calStart 由 (cy,cm,cd) 决定一次。 */
 		if (!isNode(aindex)) {
-			bool gregStart = IsGregorian(cy, cm, cd);
+			bool gregStart = astro::IsGregorianDate(cy, cm, cd);
 			double start = YmdToJD(cy, cm, cd, gregStart);
-			bool gregEnd2 = IsGregorian(ey, em, ed);
+			bool gregEnd2 = astro::IsGregorianDate(ey, em, ed);
 			double eJD = YmdToJD(ey, em, ed, gregEnd2);
 			double diff = (eJD - start) / 7.0;
 			int sidx = aindex;

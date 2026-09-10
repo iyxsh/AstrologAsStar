@@ -335,6 +335,15 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_biorhythm COMMAND astrolog32_unit_biorhythm)
 
+# P3-C 十年主星 Decennial 单测（oracle：迦勒底/黄道序 + 3870 天主周期步长
+# + 子周期长度与行星序 + 49 条结构 + @0605 机器文本；原版无 CLI 开关→无金样）
+add_executable(astrolog32_unit_decennial test/unit/unit_decennial.cpp)
+target_link_libraries(astrolog32_unit_decennial astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_decennial PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_decennial COMMAND astrolog32_unit_decennial)
+
 # P0 公历日历 Calendar 单测（oracle：星期/闰年/1582 换历/月历与年历网格）
 add_executable(astrolog32_unit_calendar test/unit/unit_calendar.cpp)
 target_link_libraries(astrolog32_unit_calendar astrolog32)

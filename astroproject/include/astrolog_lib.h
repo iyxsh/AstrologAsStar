@@ -184,6 +184,21 @@ ASTROLOG32_API std::wstring GetBiorhythmMachineText(const ChartInput& natal,
 ASTROLOG32_API std::string  GetBiorhythmJSON(const ChartInput& natal,
 	const ChartInput& target, int window = 7);
 
+/* P3-C — 十年主星 Decennial（对齐 golden newChart.h:22608 class Decennial
+ * + astrolog.cpp:39750 ChartDecennials）。机器文本 @0605 + JSON。
+ * 计算：昼/夜 sect（共享 astro::IsDayBirth）取迦勒底序或黄道序，七政年限
+ * （Sun19/Moo25/Mer20/Ven8/Mar15/Jup12/Sat30，×30 天/年）；主周期 7 段各固定
+ * 推进 3870 天（≈10.6 年，"十年"之由来），每段含 6 子周期（长度 days[0..5]，
+ * 行星 objorder[(i+j+1)%7]）→ 共 49 条。planetOrder：0=Chaldean（默认）
+ * 1=Zodiacal；startWith 仅黄道序生效（0=自动：昼 Sun / 夜 Moon）。
+ * 验证走 unit_decennial 的「标准占星事实 + 自洽」oracle——该表仅菜单
+ * cmdDece(41314)→wi.nMode=56 可达，**无 CLI 开关、无原版文本金样**，
+ * 只能走 Feathers 自产审批基线（见 include/core/decennial.h 顶部注释）。 */
+ASTROLOG32_API std::wstring GetDecennialMachineText(const ChartInput& natal,
+	int planetOrder = 0, int startWith = 0);
+ASTROLOG32_API std::string  GetDecennialJSON(const ChartInput& natal,
+	int planetOrder = 0, int startWith = 0);
+
 /* P0 — 公历日历（gCalendar=7，golden ChartCalendarMonth/Year）。
  * 原版 `-K` 开关可达 → 走**真·原版金样**而非自产审批基线。
  * GetCalendarMonthText(yea, mon, hiliteMon, hiliteDay)：月历（原版 CLI 不可达，

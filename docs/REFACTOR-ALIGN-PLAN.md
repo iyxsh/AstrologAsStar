@@ -741,7 +741,7 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 | ---- | -------------------- | -------- | --- | ------------- | --------------------------- |
 | P3-A | 行星时段 Planetary Hours | 类体残存，仅接线 | 低   | ✅ **[x] 完成**（2026-09-08，打通流水线） | 日出/日落 + 7 主星轮转对拍（Chaldean 周期 oracle + goldenPHs[7][24] 逐字节一致） |
 | P3-B | 小限 Profection        | 需移植      | 低   | ✅ **[x] 完成**（2026-09-08） | 年主星 = natal ASC 进位 sign 之主星 + 每年 30° 落座断言 |
-| P3-C | 十年主星 Decennial       | 需移植      | 低-中 | 3             | chaldean 序 10 年轮转           |
+| P3-C | 十年主星 Decennial       | 需移植      | 低-中 | 3             | ✅ **[x] 完成**（2026-09-10）：49 条（7 主+42 子）、主周期恒 3870 天（≈10.6 年）、迦勒底/黄道双序 oracle |
 | P3-D | 法达 Firdaria          | 需移植      | 中   | 4（头条特性）       | 日/夜盘 7 周期 + 子周期对拍           | ✅ **[x] 完成**（2026-09-08） |
 | P3-E | 生物节律 Biorhythm       | 需移植（纯正弦） | 低   | 5             | 物/情/智三曲线解析式                 | ✅ **[x] 完成**（2026-09-08） |
 | P3-F | 日历/月历/星历表 listing    | 需移植      | 中   | 6             | 区间逐日/逐月位置表                  |
@@ -823,16 +823,25 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - 验收：golden 114 → **124**（+6 日历 +4 星历）**124/124 通过**；`unit_calendar.cpp`（星期/闰年/世纪年/1582-10 跳日/网格）+ `unit_ephemtable.cpp`（列集合/行数/值域/太阳单调不逆行/北交全程逆行/整年）；ctest 20 → **22/22**。
 - 交叉验证：1582-10 真金样显示 `-- 1 2 3 4 15 16`（AddDay 跳过 5–14），与我们的换历实现一致。
 
-**P3-C 十年主星 Decennial — 🔍 侦察结论（2026-09-08，未开工，发现与计划假设不符）**
-- 入口 `ChartDecennials()`（`astrolog.cpp:39750`）+ 计算体 `class Decennial`（`newChart.h:22608`）。
-- **★ 与 §P3.2 假设不符**：计划写「chaldean 序 10 年轮转」，实际代码是**昼生/夜生两套 7 星「月」周期**：
-  - 昼生：太阳-金星-水星-月亮-土星-木星-火星 = 19/8/20/25/30/12/15 月
-  - 夜生：月亮-土星-木星-火星-太阳-金星-水星 = 25/30/12/15/19/8/20 月
-  - 合计 **129 月**——这正是**法达 Firdaria 周期表**（土星30 木星12 火星15 太阳19 金星8 水星20 月亮25），**不是 10 年轮转**。
-- **★ 与 ZodRel（P3-G）纠缠**：成员含 `sign1=options.ZodRelsign`、`period1=options.ZodRelperiod`、`zrs zrsA[120]`、`options.zregyptian`（360 vs 365.25 天/年）、`options.zr27cap`（27 vs 30）→ 实为 **P3-G 黄道释放的同源结构**，P3-C 与 P3-G 边界需重划。
-- **★ 可能是三片中唯一有真实文本金样的**：`ChartDecennials` 走 `PrintSzW(Desc.disp[i])`（**非** GDI TextOut、非 ListView 读取），是 P3 前两片不具备的文本通道 → 值得先查证 `-os` 能否落盘；若能，P3-C 可做**真金样对拍**（强于 oracle）。
-- **开关阻塞**：`us.fDecennials` ← `case gDecennials(56)`（23860）/ `wi.nMode=gDecennials`（26070）；CLI 数值开关 `-YY<n>` 只取单数字（`astrolog.cpp:10587` `i = ch1-'0'`），**56 无法直传**，需先定位 `-X`/菜单别名。
-- **建议（待拍板）**：① 先补「开关定位 + 金样可达性」小侦察；② 或把 P3-C 与 P3-G 合并为「黄道释放/法达周期族」一次做，避免同一套周期表在两片中各自漂移。
+**P3-C 十年主星 Decennial — ✅ 完成（2026-09-10）**
+
+- **★ 开关/金样可达性侦察（决定性定论，2026-09-10 补完）**——原「可能是三片中唯一有真实文本金样」的猜想**证伪**：
+  - `us.fDecennials` 全仓**唯一置位点** = `astrolog.cpp:23861`（`ProcessState()` 内 `switch(wi.nMode)` 的 `case gDecennials(56)`）；
+  - `wi.nMode = 56` 同样**唯一**来自 `astrolog.cpp:26070` 的 `case cmdDece:`（`cmdDece = 41314`，GUI 菜单命令）；
+  - 已穷举 CLI 全部开关字母（`Y C d D H L m n N t Z Q o c z l P b E R A j J r q I k G F U O S X`）逐一排除：`-YY` 限单数字且 `i>=3` 分支实为 `FLoadZoneLinks`；`-X` → `process_switches_YX()` 是绘图/装饰类子开关（`-YXC/-YXG/-YXg/-YXf/-YXp…`）；`-k` 为颜色/键盘宏；顶层 `-K`(22044) = `SwitchF(us.fCalendar)`、`-E`(10791) = 轨道要素入参——**不存在「按命令号/模式号执行」的通用 CLI 通道**。
+  - 对照：日历之所以可达，是因为 `-K` **直接置位 flag**（`SwitchF(us.fCalendar)`），而 Decennial 无对应 flag 开关。
+  - → **无原版文本金样**，走 Feathers 自产审批基线（与 P3-A/B/D/E 同纪律）。`ChartDecennials()` 虽用 `PrintSzW`（文本通道）却无法从 CLI 触发，该通道不可利用。
+- **★ 算法实为「十年」而非「129 月」**（澄清 09-08 侦察的部分表述）：七政年限（Sun19/Moo25/Mer20/Ven8/Mar15/Jup12/Sat30）合计 129 是**以「月(=30 天)」为单位**的行星年限表（与法达同源）；但**主周期推进恒为 3870 天 = 129×30 ≈ 10.6 年**——这才是 "Decennial/十年" 之名的由来。每段含 6 子周期，长度取 `days[0..5]`（按 `objorder` 序的年限×30），子周期行星 = `objorder[(i+j+1) mod 7]` → **7 主 + 42 子 = 49 条**。
+- **★ 与 P3-G 边界划定**：`newChart.h` 中 `class ZodRelL1(22374)` 与 `class Decennial(22608)` 确为同源复制体（同含 `zrs zrsA[120]` / `sign1=options.ZodRelsign` / `period1=options.ZodRelperiod` / `printZodRel()`）。但 Decennial 只有 L1/L2 两层且主周期恒 3870 天，ZodRelL1 走多层级 Valens 释放 → **P3-C 可独立交付**（已如此做），P3-G 另切、复用 `zrs` 结构与周期族基元。
+- **死代码不入移植**：`calc()` 内 `daysperyear`(360 vs 365.25, `options.zregyptian`) 与局部 `planper[]`（含 `options.zr27cap` 的 27/30 开关）声明后**从未使用**（ZodRelL1 复制演化残留），本实现不移植并在 `decennial.h` 注明。
+- **实现**：新建 `core/decennial.{h,cpp}`，忠实移植 `DecennialInit`/`calc`/`printZodRel` 的日期语义（`swe_julday`+`swe_revjul` 推进，1582-10-15 前后自动切 Julian/Gregorian；时分沿用出生时不推进）。
+- **★ 顺带收敛昼夜判定**：新建 `core/daybirth.{h,cpp}`（`astro::IsDayBirth` / `astro::IsGregorianDate`），把原内联在 `firdaria.cpp` 的 `IsDayBirth`+`IsGregorian` 提为共享实现，firdaria 改为引用——P3-C 若照抄即产生第二份副本（同类重复曾引发 AppendFmt 的 CI 构建事故）。`unit_firdaria` 全通过证明收敛无回归。
+- API：`astrolog_lib.h` 新增 `GetDecennialMachineText()` / `GetDecennialJSON()`（`@0605` + JSON；`@0604` 已被生物节律占用）。
+- CLI：`cli/main.cpp` 新增 `--decennial`（迦勒底序）/ `--decennial-zodiacal`（黄道序，按本命七政黄经升序）/ `--decennial-startwith N`（黄道序起点 1..7，0=自动昼日/夜月）。
+- 验收：oracle 单测 `unit_decennial.cpp`（ctest 注册）：① 昼夜 sect；② 迦勒底双序（昼 `Sun-Ven-Mer-Moo-Sat-Jup-Mar` / 夜 `Moo-Sat-Jup-Mar-Sun-Ven-Mer`）；③ 49 条结构（7 主 + 42 子，主位于 `i*7`）；④ 主周期步长恒 3870 天；⑤ 子周期长度 = `days[0..5]`；⑥ 子周期行星 = `objorder[(i+j+1)%7]`；⑦ 首主周期 = 出生日 + 日期单调；⑧ 黄道序为 1..7 排列且 `startWith` 生效；⑨ `@0605` 头/seq 行/行数（4 头 + 49）。
+- 构建：重跑 `cmake -S . -B build`（GLOB 拾取新源，铁律⑤）→ ctest **23/23 全通过**（新增 `unit_decennial`；`unit_firdaria` + `golden_diff` 124/124 零回归）。
+- 实测：北京 1958-07-04 12:01（昼生）→ `P0 Sun 1958.07.04`、`S1 Ven 1960.01.25`（+570 天 = 19×30）、`P7 Ven 1969.02.06`（+3870 天 ≈ 10.6 年）。
+- **未进 golden 测试网**：与 P3-D/E 现状一致（`verify_cli.py` 虽有 `firdaria`/`biorhythm` 解析器，但二者同样未生成 fixture），P3-C 正确性由 oracle 单测兜底；后续如统一补 fixture 可一并纳入。
 
 #### 开放决策点（待用户拍板）
 
