@@ -843,6 +843,52 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - 实测：北京 1958-07-04 12:01（昼生）→ `P0 Sun 1958.07.04`、`S1 Ven 1960.01.25`（+570 天 = 19×30）、`P7 Ven 1969.02.06`（+3870 天 ≈ 10.6 年）。
 - **未进 golden 测试网**：与 P3-D/E 现状一致（`verify_cli.py` 虽有 `firdaria`/`biorhythm` 解析器，但二者同样未生成 fixture），P3-C 正确性由 oracle 单测兜底；后续如统一补 fixture 可一并纳入。
 
+**P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
+
+- **★ 可达性侦察（三步法结论，2026-09-10）**：与 P3-C **同构不可达**。
+  1. `us.fZodRel` 全仓唯一置位点 = `astrolog.cpp:23858`（`ProcessState()` 内 `switch(wi.nMode)` 的 `case gZodRel(55)`）；
+  2. `wi.nMode = gZodRel` 唯一来自 `astrolog.cpp:26053` 的 `case cmdZodRel2:`（GUI 菜单命令；`cmdZodRel`=28187 只是 `WiDoDialog(DlgZodRel)` 开对话框）；
+  3. CLI 开关字母穷举结论沿用 P3-C（`-YY` 限单数字、`-X` 为绘图装饰、`-k` 为颜色宏，无按模式号执行的通用通道）。
+  → **无原版文本金样**，走 Feathers 自产审批基线（oracle 单测），与 P3-A/B/C/D/E 同纪律。
+
+- **★ 算法剖析（`newChart.h:22374 class ZodRelL1.calc()`，忠实移植，勿"修正"）**：
+  - 这是**星座时段**体系（区别于 Decennial 的**七政时段**）：年份表 `planper[12] = {15,8,20,25,19,20,8,15,12,30,30,12}`，即**按星座守护星分配七政年限**——Ari/Sco=Mar15、Tau/Lib=Ven8、Gem/Vir=Mer20、Cnc=Moo25、Leo=Sun19、Sag/Psc=Jup12、Cap/Aqu=Sat30（Sat 占两宫 30/30，Sun 只占 Leo 19、Moon 只占 Cnc 25），合计 214。
+  - 年长 `daysperyear = 365.25`（默认）；`options.zregyptian` → **360**（埃及年）。`options.zr27cap` → `planper[9] = 27`（土星 27 年上限变体），否则 30。
+  - **L1（level=1）**：从 `options.ZodRelsign`（0..11）起，共 `options.ZodRelperiod`（默认 6）段；第 n 段星座 = `(sign + n) mod 12`，段长 = `daysperyear × planper[sign_n]` **天**（`swe_julday + diff → swe_revjul`，1582-10-15 前后自动切 Julian/Gregorian）。
+  - **L2（level=2）**：每段 L1 内从本段星座 `signsub = sign1` 起逐星座细分，步长 = `(daysperyear/12) × planper[signsub]`；累计 `months += planper[signsub]`，当 `months/12.0 > planper[sign1]`（即 L2 累计 ≥ L1 段长）停止。
+  - **LB（Lord Bound，"--- LB" 标记）**：当 L2 序列的下一星座 `signsubid` 回到 L1 段首星座 `sign1` 且本段尚未 LB 过（`!waslb`）→ 跳到**对宫**（`signsub = (signsub+6) mod 12`），`lb=TRUE, waslb=TRUE`；每 L1 段最多一次。
+  - 起始日期 = 本命 `yea/mon/day`（`ZodRelL1Init` 取 `time1.origyear/origmonth/origday`，未经时区换算）；时分沿用出生时分、不推进。
+  - **原版内存护栏**：`zrs zrsA[120]` 固定数组。默认参数（sign=0/period=6）实测约 72 条不溢出；极端配置（如 sign=9 或 10，planper=30）单段可达 ~45 条 → 6 段 ~270 条**会越界写（UB）**。本实现用 `std::vector` 存储但**保留终止条件原样**，并加 `num >= 120` 安全护栏（注释标明为护栏而非算法）。
+
+- **边界（与 P3-C 的差异，勿混用）**：ZodRel **不用**昼夜 sect、不用本命七政黄经；仅依赖起始星座 + L1 段数 + 两个年长/年限开关。Decennial 的 `sign1` 只是复制残留（未参与输出）。
+
+- **接口设计**：
+  - `core/zodrel.h`：
+    - `struct ZodRelPeriod { int sign; int level; int y,m,d; int hour,min; bool lb; }`
+    - `struct ZodRelResult { int startSign; int periods1; bool egyptian; bool cap27; int birthYear/Mon/Day; std::vector<ZodRelPeriod> periods; }`
+    - `ZodRelResult ComputeZodRel(const ChartInput& natal, int sign = 0, int period = 6, bool egyptian = false, bool cap27 = false);`
+    - `const char* ZodRelSignAbbr(int sign);`（"Ari".."Psc"）
+  - `astrolog_lib.h`：`GetZodRelMachineText()` / `GetZodRelJSON()` → 机器号 **`@0606`**（`@0605` 已属 Decennial）。
+  - CLI：`--zodrel`（默认 Aries/6 段）、`--zodrel-sign N`（0..11）、`--zodrel-period N`、`--zodrel-egyptian`（360 天/年）、`--zodrel-27cap`（土星 27 年）。
+- **验收**：oracle 单测 `unit_zodrel.cpp`（ctest 注册）：① L1 段数 == period、星座按 `(sign+n)%12` 递增；② L1 段长 == `daysperyear×planper[s]`（±1 天闰年容差）；③ L2 累计 ≈ 覆盖 L1 段长（末条后累计 > 段长）；④ LB 每 L1 段恰好一次且在 L2 序列回到段首星座处触发、跳对宫；⑤ 日期严格单调；⑥ `egyptian` 缩短 / `27cap` 只改 Cap(9)；⑦ `@0606` 头 + JSON 字段；⑧ 首条 == 出生日、首条 sign == startSign。
+
+**P3-G 实现结果（2026-09-10，✅ 完成）**
+
+- 实现：`core/zodrel.{h,cpp}` 新模块，忠实移植 `ZodRelL1Init`/`calc`；`swe_julday`+`swe_revjul` 推进，1582-10-15 前后切 Julian/Gregorian（复用 `astro::IsGregorianDate`）；时分沿用出生时、不推进。
+- API：`astrolog_lib.h` 新增 `GetZodRelMachineText()` / `GetZodRelJSON()` → **`@0606`**（`@0605` 属 Decennial）。
+- CLI：`--zodrel` / `--zodrel-sign N`(0..11) / `--zodrel-period N` / `--zodrel-egyptian` / `--zodrel-27cap`。
+- 验收：oracle 单测 `unit_zodrel.cpp`，ctest **24/24 全通过**（新增 `unit_zodrel`；`golden_diff` 124/124 零回归）。
+- **实测**（北京 1958-07-04 12:01 CST，默认 Aries/6 段/365.25）：
+  - 段0 `Ari 1958.07.04` → 段1 `Tau 1973.07.03`（段长 `365.25×15 = 5478.75` 天）；L2 首条 `Tau 1959.10.03`（步长 `(365.25/12)×15 = 456.56` 天）。
+  - LB 共 **4 次**：`Z29 Sgr 1999.04.28`、`Z43 Cap 2019.04.28`、`Z59 Aqr 2044.04.27`、`Z72 Psc 2063.04.27`——即 Gem/Cnc/Leo/Vir 四段（Ari 15、Tau 8 段太短，L2 未走满一圈）。
+  - `--zodrel-sign 9 --zodrel-period 1`（Cap 段）：L2 第 12 条 `Cnc 1976.04.28 lb=1`（Sag 走回段首前一宫 → 跳对宫 Gem 的下一星座 Cnc），与手算一致。
+- **★ 判据（可复用的 LB 触发条件）**：L2 从 `sign1` 起累加一圈恰为 214（planper 总和），故「**`12 × planper[sign1] >= 214`（即年限 ≥ 17.83，实际 ≥19）才触发 LB**」——单测即按此逐段断言，非拍脑袋写死数字。
+- **★ 两处原版 UB 护栏（已在代码注释标明为护栏、非算法）**：
+  1. `signsubid = signsub+1` 在 LB 分支**不回绕**（signsub=11 → 12 越界；例：起始 Libra 段会触发）→ 按 mod 12 取确定值。
+  2. `zrsA[120]` 固定数组：极端配置（起始 Cap/Aqu，单段 ~19~45 条 L2 × 6 段）会越界写 → 改 `std::vector` 存储并保留 `num>=120` 停止；终止条件本身原样未改。
+- **★ 27cap 影响面澄清（单测初版断言误判已修）**：`planper[9]` 不只影响「起始 Cap」的段——**任何 L2 序列走经 Cap(9) 的段**，其步长都会变（如起始 Aries 的段0，L2 sign 1..10 就含 Cap）。正确判据是「L1 段长只取 `planper[sign1]`，故 sign1∉{9} 时 L1 起始日期不受 27cap 影响」。
+- **未进 golden 测试网**：与 P3-C/D/E 一致（原版 CLI 不可达 → 无原版 fixture），正确性由 oracle 单测兜底。
+
 #### 开放决策点（待用户拍板）
 
 - **首切选 P3-A（行星时段，最低风险打通流水线）还是 P3-D（法达，头条可见）？** 推荐 **P3-A**：先固化「计算→API→CLI→金样→oracle」五步范式，后续切片复制即可，整体漂移风险最低。

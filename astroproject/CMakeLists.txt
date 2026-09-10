@@ -344,6 +344,15 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_decennial COMMAND astrolog32_unit_decennial)
 
+# P3-G 黄道释放 Zodiacal Releasing 单测（oracle：L1/L2 段长 = 星座年限×年长
+# + LB 触发条件与对宫跳转 + 埃及年/27cap 开关 + @0606 机器文本；同 P3-C 无金样）
+add_executable(astrolog32_unit_zodrel test/unit/unit_zodrel.cpp)
+target_link_libraries(astrolog32_unit_zodrel astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_zodrel PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_zodrel COMMAND astrolog32_unit_zodrel)
+
 # P0 公历日历 Calendar 单测（oracle：星期/闰年/1582 换历/月历与年历网格）
 add_executable(astrolog32_unit_calendar test/unit/unit_calendar.cpp)
 target_link_libraries(astrolog32_unit_calendar astrolog32)

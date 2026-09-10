@@ -199,6 +199,23 @@ ASTROLOG32_API std::wstring GetDecennialMachineText(const ChartInput& natal,
 ASTROLOG32_API std::string  GetDecennialJSON(const ChartInput& natal,
 	int planetOrder = 0, int startWith = 0);
 
+/* P3-G — 黄道释放 Zodiacal Releasing（对齐 golden newChart.h:22374 class ZodRelL1
+ * + astrolog.cpp:39708 ChartZodRel）。机器文本 @0606 + JSON。
+ * 计算：星座年限 planper[12]={15,8,20,25,19,20,8,15,12,30,30,12}（= 星座守护星的
+ * 七政年限，Sat30 占 Cap/Aqu、Jup12 占 Sag/Psc、Mar15 占 Ari/Sco、Ven8 占 Tau/Lib、
+ * Mer20 占 Gem/Vir、Moo25 占 Cnc、Sun19 占 Leo）；年长 365.25（zregyptian → 360）、
+ * zr27cap → planper[9]=27。L1 自 startSign 起共 period 段（默认 6），段长
+ * daysperyear×planper[sign]；每段内 L2 按 (daysperyear/12)×planper[signsub]
+ * 逐星座细分至覆盖满 L1；L2 回到段首星座时触发一次 LB 并跳对宫。
+ * 与 P3-C Decennial 同源复制演化，但**不涉昼夜 sect / 本命七政**（见 core/zodrel.h）。
+ * 验证走 unit_zodrel 的「算法自洽 + 标准占星事实」oracle——该表仅菜单
+ * cmdZodRel2 → wi.nMode=gZodRel(55) 可达，**无 CLI 开关、无原版文本金样**，
+ * 只能走 Feathers 自产审批基线（见 include/core/zodrel.h 顶部注释）。 */
+ASTROLOG32_API std::wstring GetZodRelMachineText(const ChartInput& natal,
+	int sign = 0, int period = 6, bool egyptian = false, bool cap27 = false);
+ASTROLOG32_API std::string  GetZodRelJSON(const ChartInput& natal,
+	int sign = 0, int period = 6, bool egyptian = false, bool cap27 = false);
+
 /* P0 — 公历日历（gCalendar=7，golden ChartCalendarMonth/Year）。
  * 原版 `-K` 开关可达 → 走**真·原版金样**而非自产审批基线。
  * GetCalendarMonthText(yea, mon, hiliteMon, hiliteDay)：月历（原版 CLI 不可达，
