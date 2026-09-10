@@ -231,6 +231,29 @@ ASTROLOG32_API std::string  GetCalendarJSON(int yea, int hiliteMon, int hiliteDa
  * 原版 `-E` 开关可达 → 走**真·原版金样**。 */
 ASTROLOG32_API std::wstring GetEphemerisText(const ChartInput& ci, int years = 0);
 ASTROLOG32_API std::string  GetEphemerisJSON(const ChartInput& ci, int years = 0);
+/* P1-R — 互容/接纳 Reception（对齐 golden astrolog.cpp:8761 Reception()
+ * + rulesT 入庙表 / rulesT2 擢升表）。机器文本 @0607 + JSON。
+ * gridIn：传 nullptr = 判定七政全部 21 对（古典"主宰关系"口径，单测用）；
+ * 传 CLI FCreateGrid(false) 后的全局 grid = 忠实原版只取**有相位**的星对。
+ * 守护/擢升表已收口为 L1 astro::SignTraditionalRuler / astro::SignExaltationRuler
+ * （本次新增擢升表，原重构仓缺失）。该表仅 GUI 对话框 IDC_CHECK1 可开，
+ * **无 CLI 开关、无原版文本金样** → 走 Feathers 自产 oracle（unit_reception）。 */
+ASTROLOG32_API std::wstring GetReceptionMachineText(const ChartInput& natal,
+	const GridInfo* gridIn = nullptr);
+ASTROLOG32_API std::string  GetReceptionJSON(const ChartInput& natal,
+	const GridInfo* gridIn = nullptr);
+
+/* P1-H — 宫主星 House Lords（对齐 golden astrolog.cpp:40325-40344 的**计算核心**，
+ * 不含 144 段中文解释文案与 speculum 渲染层）。机器文本 @0608 + JSON。
+ * 逐宫输出「宫头落座 → 传统守护星(1..7) → 宫主星所落宫」，并给出命主星
+ * （第 1 宫宫主）及其落宫与落宫宫头星座（原版 lifelord[] 索引依据）。
+ * proseIndex = 原版 exprastion[lordHouse-1][house-1] 扁平下标（-1 = 原版会 UB）。
+ * 该表仅菜单 gHouseLord(57) 可达，**无 CLI 开关、无原版文本金样** → oracle。 */
+ASTROLOG32_API std::wstring GetHouseLordMachineText(const ChartInput& natal,
+	int houseSys = 'P');
+ASTROLOG32_API std::string  GetHouseLordJSON(const ChartInput& natal,
+	int houseSys = 'P');
+
 /* P2/轴3 — 原版 -a 相位表机器行（ChartAspect 同装配，字符串版）。
  * 前置：调用方需已 cast 盘并 FCreateGrid(false) 填充全局 grid（同 --grands 路径）。
  * 每行 `<rank>: <obj1>(sign1) <ASP> (sign2)<obj2> | <orb>°<mm>' <app> | <power> |`

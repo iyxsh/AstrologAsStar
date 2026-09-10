@@ -62,6 +62,55 @@ int SignTraditionalRuler(int sign)
 	return kRuler[NormSign(sign)];
 }
 
+/* 星历路径只初始化一次（定义在本文件末尾，此处前置声明供上方函数使用） */
+static void EnsureSwe(void);
+
+/* 擢升：golden astrolog.cpp:8766
+ *   rulesT2[] = {0, 1, 2, 0, 6, 0, 3, 7, 0, 0, 5, 0, 4}（1 基星座 → 1 基对象号
+ *   1=Sun..7=Saturn，0=无）。转 0 基星座 / 0 基行星后即下表。 */
+int SignExaltationRuler(int sign)
+{
+	static const int kExalt[12] = { 0, 1, -1, 5, -1, 2, 6, -1, -1, 4, -1, 3 };
+	return kExalt[NormSign(sign)];
+}
+
+int HouseIndexOf(double lon, const double cusp[13])
+{
+	double d = Mod(lon);
+	for (int h = 1; h <= 12; h++) {
+		double a = Mod(cusp[h]);
+		double b = Mod(cusp[h == 12 ? 1 : h + 1]);
+		if (a < b) {                       /* 常规：不跨 0 点 */
+			if (d >= a && d < b) return h;
+		} else {                           /* 跨 0 点：区间 [a,360)∪[0,b) */
+			if (d >= a || d < b) return h;
+		}
+	}
+	return 0;
+}
+
+bool TraditionalPlanetLons(double jdUT, double out[8])
+{
+	EnsureSwe();
+	static const int kSeBody[7] = {
+		SE_SUN, SE_MOON, SE_MERCURY, SE_VENUS, SE_MARS, SE_JUPITER, SE_SATURN
+	};
+	for (int i = 0; i < 8; i++) out[i] = NAN;
+
+	double jde = jdUT + swe_deltat(jdUT);
+	int flag = SEFLG_SPEED;
+	for (int p = 1; p <= 7; p++) {
+		double x[6];
+		char serr[256];
+		if (swe_calc(jde, kSeBody[p - 1], flag, x, serr) < 0) {
+			if (swe_calc(jde, kSeBody[p - 1], SEFLG_MOSEPH | SEFLG_SPEED, x, serr) < 0)
+				return false;
+		}
+		out[p] = Mod(x[0]);
+	}
+	return true;
+}
+
 /* ---------------- 地理 ---------------- */
 
 Geo GeoOf(const ChartInput& c)

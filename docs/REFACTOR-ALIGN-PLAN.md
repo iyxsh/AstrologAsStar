@@ -889,8 +889,46 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - **★ 27cap 影响面澄清（单测初版断言误判已修）**：`planper[9]` 不只影响「起始 Cap」的段——**任何 L2 序列走经 Cap(9) 的段**，其步长都会变（如起始 Aries 的段0，L2 sign 1..10 就含 Cap）。正确判据是「L1 段长只取 `planper[sign1]`，故 sign1∉{9} 时 L1 起始日期不受 27cap 影响」。
 - **未进 golden 测试网**：与 P3-C/D/E 一致（原版 CLI 不可达 → 无原版 fixture），正确性由 oracle 单测兜底。
 
+#### P1-R / P1-H 验收档案（2026-09-10 完成，P1 收尾两切）
+
+**P1-R 互容 / 接纳 Reception**（golden `astrolog.cpp:8761 Reception()` + `:8765 rulesT` + `:8766 rulesT2`）
+- 可达性：`disReception` 唯一置位点在 GUI 对话框 `:54014 GetCheck(IDC_CHECK1)` → **无 CLI 开关、无原版文本金样** → Feathers oracle。
+- 算法：对七政两两星对 (i>j)，`j1 = 落座主宰(j)`、`i1 = 落座主宰(i)`；
+  `j1==i` → j 被 i 接纳，`i1==j` → i 被 j 接纳，二者同时 → 互容。擢升表同法再判一遍。
+- **★ 事实源补齐**：重构仓原有入庙表 `char rules[]`（planet.cpp:553，与 golden `rulesT` 逐项一致），
+  但**缺擢升表** → 新增 L1 `astro::SignExaltationRuler()`（domain.h/cpp），不另建副本。
+- **★ 相位筛选是「实现耦合」而非古典定义**：原版 Reception 挂在 `ChartAspect` 的 grid 扫描循环里，
+  靠 `if (k = tempgrid.n[j][i])` 只判**有相位**的星对。本实现以 `gridIn` 参数二选一：
+  `nullptr` = 判全部 21 对（古典"主宰关系"口径，可注入 lons 做单测）；
+  传 `FCreateGrid(false)` 后的 grid = 忠实原版（CLI `--reception-aspected`）。
+- 交付：`core/reception.{h,cpp}`、API `@0607`、`--reception` / `--reception-aspected`、
+  oracle `unit_reception`（8 组，注入七政黄经断言特定星对存在/不存在/互容标志）。
+- 实测（北京 1958-07-04 12:01 真星历）：全量 10 条（Sun<-Moon、Mer<-Moon、Ven<-Mer、
+  Jup<-Ven、Moon<-Sat、Sat<-Jup … + 4 条擢升）；相位筛选后 5 条（按原版力量降序）。
+
+**P1-H 宫主星 House Lords**（golden `astrolog.cpp:40325-40344` 的**计算核心**）
+- **★ 定界（决定性定论）**：`ChartHouseLord()` 全长 ~3400 行，主体是
+  ① 12×12=144 段中文解释文案 `exprastion[12][12][1024]`（`:39982-41310`，~130KB 纯文案）；
+  ② primary directions speculum / Placidian-Regiomontan 的 GDI 渲染（`:41313-43200`）。
+  真正计算只有 `:40325-40344` 这 20 行 → **渲染层与文案表不进重构仓**，只落计算核心，
+  并输出 `proseIndex = (lordHouse-1)*12 + (house-1)` 保留"若将来要引文案"的索引。
+- 算法：`ru[12]={5,4,3,2,1,3,4,5,6,7,7,6}`（0 基星座 → 1 基对象号）；逐宫
+  `cuspSign = 宫头落座`、`lord = ru[cuspSign]`、`lordHouse = house_no[lord]`；
+  命主星 = 第 1 宫宫主，另记其落宫与落宫宫头星座（原版 `lifelord[]` 索引依据）。
+- **★ 原版 UB 护栏**：原版直接 `exprastion[c-1][i]`，`house_no[lord]==0` 时下标 −1 越界
+  → 本实现 `lordHouse==0` 时置 0、`proseIndex=-1`，并在代码注释标明为护栏非算法。
+- L1 新增：`astro::HouseIndexOf(lon, cusp[13])`（落宫判定，跨 0 点回绕）、
+  `astro::TraditionalPlanetLons(jdUT, out[8])`（七政黄经唯一入口，避免各模块各自 swe_calc）。
+- 交付：`core/houselord.{h,cpp}`、API `@0608`、`--houselord`、oracle `unit_houselord`（8 组）。
+- 实测（同盘，Placidus）：命主星 **Ven**（1 宫头 Lib）落 9 宫（宫头 Gem）；
+  12 宫逐一给出 cusp/lord/lord_house，与真星历一致。
+
 #### 开放决策点（待用户拍板）
 
+- **P1-H 的 144 段中文解释文案是否要入仓？** 三种取法：
+  A) **不入仓（当前已选）** —— 只交付计算核心 + `proseIndex` 索引，纯数据层与算法解耦；
+  B) 以 `.inc` 数据文件单独入仓（~130KB，需从 golden 机械抽取，注意许可与转义）；
+  C) 彻底放弃文案，删掉 `proseIndex` 字段。
 - **首切选 P3-A（行星时段，最低风险打通流水线）还是 P3-D（法达，头条可见）？** 推荐 **P3-A**：先固化「计算→API→CLI→金样→oracle」五步范式，后续切片复制即可，整体漂移风险最低。
 
 ### P4 · 高精/可选大项

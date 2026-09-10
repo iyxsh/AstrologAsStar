@@ -64,6 +64,9 @@ int main(int argc, char* argv[])
 	bool zrEgyptian = false;     /* 埃及年 360 天（默认 365.25） */
 	bool zrCap27 = false;        /* 土星 27 年上限变体（planper[9]=27） */
 	bool biorhythm = false;      /* --biorhythm M D Y T：生物节律 @0604 机器文本（P0） */
+	bool reception = false;      /* --reception：互容/接纳 @0607（P1-R） */
+	bool recAspected = false;    /* --reception-aspected：只判有相位星对（忠实原版） */
+	bool houselord = false;      /* --houselord：宫主星 @0608（P1-H） */
 	bool calendar = false;       /* --calendar：月历（gCalendar=7，原版 CLI 不可达 → oracle） */
 	bool calendarYear = false;   /* --calendar-year：年历 4×3（对齐原版 -K 真金样） */
 	bool ephemeris = false;      /* --ephemeris [N]：星历表（对齐原版 -E/-Ey/-EY<N>） */
@@ -162,6 +165,13 @@ int main(int argc, char* argv[])
 		} else if (a == "--zodrel-27cap") {
 			zrCap27 = true;      /* 土星 27 年上限变体：planper[9]=27（默认 30） */
 			zodrel = true;
+		} else if (a == "--reception") {
+			reception = true;    /* opt-in：互容/接纳 @0607（P1-R，全部 21 对） */
+		} else if (a == "--reception-aspected") {
+			reception = true;
+			recAspected = true;  /* 忠实原版：只判存在相位的星对（需先 FCreateGrid） */
+		} else if (a == "--houselord") {
+			houselord = true;    /* opt-in：宫主星 @0608（P1-H，Placidus 默认） */
 		} else if (a == "--biorhythm") {
 			if (k + 4 >= argc) {
 				fprintf(stderr, "error: --biorhythm requires 4 args: M D Y T\n");
@@ -213,6 +223,8 @@ int main(int argc, char* argv[])
 		printf("               --decennial-startwith N (黄道序起点行星 1..7，0=自动：昼日/夜月)\n");
 		printf("  P3-G opt-in: --zodrel (黄道释放 @0606，默认 Aries/6 段) | --zodrel-sign N (0..11)\n");
 		printf("               --zodrel-period N (L1 段数) | --zodrel-egyptian (年长 360) | --zodrel-27cap (土星 27)\n");
+		printf("  P1 opt-in: --reception (互容/接纳 @0607，七政全部 21 对) | --reception-aspected (只判有相位对，忠实原版)\n");
+		printf("             --houselord (宫主星 @0608，Placidus)\n");
 		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
 	printf("  P0 opt-in: --calendar (月历) | --calendar-year (年历 4x3，对齐原版 -K) | --ephemeris [N] (星历表，对齐原版 -E/-Ey/-EY<N>)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
@@ -412,6 +424,33 @@ int main(int argc, char* argv[])
 			if (f) { fputs(zu.c_str(), f); fclose(f); }
 		} else {
 			fputs(zu.c_str(), stdout);
+		}
+	}
+	/* --reception（P1-R）：互容/接纳 @0607 机器文本。默认判七政全部 21 对；
+	 * --reception-aspected 时先 FCreateGrid(false) 取全局 grid，只判有相位对
+	 * （忠实 golden Reception() 挂在 grid 扫描循环里的实现耦合）。
+	 * 复用 outFile 追加落盘。 */
+	if (reception) {
+		if (recAspected) FCreateGrid(false);
+		std::wstring rw = GetReceptionMachineText(ci, recAspected ? grid : nullptr);
+		std::string ru = w2u(rw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(ru.c_str(), f); fclose(f); }
+		} else {
+			fputs(ru.c_str(), stdout);
+		}
+	}
+	/* --houselord（P1-H）：宫主星 @0608 机器文本。逐宫输出宫头落座 / 传统
+	 * 守护星 / 宫主落宫，并给出命主星。复用 outFile 追加落盘。 */
+	if (houselord) {
+		std::wstring hw = GetHouseLordMachineText(ci);
+		std::string hu = w2u(hw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(hu.c_str(), f); fclose(f); }
+		} else {
+			fputs(hu.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

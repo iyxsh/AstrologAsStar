@@ -353,6 +353,24 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_zodrel COMMAND astrolog32_unit_zodrel)
 
+# P1-R 互容/接纳 Reception 单测（oracle：入庙表 = golden rulesT、擢升表 =
+# golden rulesT2 + 入庙/擢升单向与互容判定 + @0607 机器文本；GUI-only → 无金样）
+add_executable(astrolog32_unit_reception test/unit/unit_reception.cpp)
+target_link_libraries(astrolog32_unit_reception astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_reception PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_reception COMMAND astrolog32_unit_reception)
+
+# P1-H 宫主星 House Lords 单测（oracle：逐宫 lord = 宫头落座传统守护星 +
+# lordHouse 落宫 + proseIndex 扁平下标 + 命主星一致 + @0608 机器文本；无金样）
+add_executable(astrolog32_unit_houselord test/unit/unit_houselord.cpp)
+target_link_libraries(astrolog32_unit_houselord astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_houselord PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_houselord COMMAND astrolog32_unit_houselord)
+
 # P0 公历日历 Calendar 单测（oracle：星期/闰年/1582 换历/月历与年历网格）
 add_executable(astrolog32_unit_calendar test/unit/unit_calendar.cpp)
 target_link_libraries(astrolog32_unit_calendar astrolog32)

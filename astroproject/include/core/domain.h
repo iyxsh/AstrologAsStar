@@ -45,6 +45,23 @@ const char* PlanetAbbr(int planet);
  *   Mar  Ven  Mer  Moo  Sun  Mer  Ven  Mar  Jup  Sat  Sat  Jup */
 int    SignTraditionalRuler(int sign);
 
+/* 星座 → 传统 7 星擢升（返回 0=Sun .. 6=Saturn，与 PlanetAbbr 同序；-1 = 无擢升）
+ *   Ari  Tau  Gem  Cnc  Leo  Vir  Lib  Sco  Sgr  Cap  Aqr  Psc
+ *   Sun  Moo   -   Jup   -   Mer  Sat   -    -   Mar   -   Ven
+ * 对齐 golden astrolog.cpp:8766 rulesT2[]（Reception 擢升接纳的唯一事实源）。
+ * 注意 golden 的 Z2Sign 为 **1 基**（1=Ari），而本域层星座索引为 **0 基**。 */
+int    SignExaltationRuler(int sign);
+
+/* 黄经 → 落宫（1..12）。cusp[1..12] 为已归一的宫头黄经（顺时针升序）。
+ * 判定：自第 1 宫起，lon 落在 [cusp[h], cusp[h+1]) 区间即第 h 宫（跨 0 点回绕）。
+ * 全区间不匹配（异常/未算宫位）返回 0。 */
+int    HouseIndexOf(double lon, const double cusp[13]);
+
+/* 传统七政黄经：out[1..7] = Sun..Saturn 的视黄经（已归一 [0,360)）。
+ * 失败返回 false（out 置 NAN）。星历路径与主链同款（SetEphemerisPath）。
+ * 供互容/宫主等只涉七政的模块取星，避免各模块各自 swe_calc 副本。 */
+bool   TraditionalPlanetLons(double jdUT, double out[8]);
+
 /* ---------------- 地理 ---------------- */
 
 struct Geo {
