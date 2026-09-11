@@ -373,6 +373,16 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_houselord COMMAND astrolog32_unit_houselord)
 
+# P2 分盘族「映点 / 反映点 / 十二分盘」Antiscia 单测
+# （oracle：古典轴映射 + 对合性 + golden 12 分变体 ≠ 经典 12·lon +
+#   球面天文 sin(decl) 交叉 + @0609 机器文本/JSON；CLI 不可达故无金样）
+add_executable(astrolog32_unit_antiscia test/unit/unit_antiscia.cpp)
+target_link_libraries(astrolog32_unit_antiscia astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_antiscia PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_antiscia COMMAND astrolog32_unit_antiscia)
+
 # P0 公历日历 Calendar 单测（oracle：星期/闰年/1582 换历/月历与年历网格）
 add_executable(astrolog32_unit_calendar test/unit/unit_calendar.cpp)
 target_link_libraries(astrolog32_unit_calendar astrolog32)

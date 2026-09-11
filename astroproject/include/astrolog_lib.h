@@ -254,6 +254,19 @@ ASTROLOG32_API std::wstring GetHouseLordMachineText(const ChartInput& natal,
 ASTROLOG32_API std::string  GetHouseLordJSON(const ChartInput& natal,
 	int houseSys = 'P');
 
+/* P2 分盘族第一片 — 映点 / 反映点 / 十二分盘（对齐 golden newChart.h:3755-3965
+ * Antiscion / Antiscia 类）。机器文本 @0609 + JSON。
+ * 一次算出三组派生位置：映点（关于 0°Cancer/0°Capricorn 轴镜像）、反映点
+ * （映点 +180，关于 0°Aries/0°Libra 轴）、十二分盘（30·sign + 12·星座内度数，
+ * ★golden 变体，非经典 12·lon）。对象为 12 星体 + Lot of Fortune + ASC + MC。
+ * 三个模式（gAnti=52 / gAnti2=53 / g12parts2=51）在 golden 中**只由 GUI 菜单
+ * 命令置位**（cmdShowAntiscia / cmdShowContraAnti / cmdShowDode3），
+ * **CLI 不可达、无原版文本金样** → 走 oracle（unit_antiscia）。 */
+ASTROLOG32_API std::wstring GetAntisciaMachineText(const ChartInput& natal,
+	int houseSys = 'P');
+ASTROLOG32_API std::string  GetAntisciaJSON(const ChartInput& natal,
+	int houseSys = 'P');
+
 /* P2/轴3 — 原版 -a 相位表机器行（ChartAspect 同装配，字符串版）。
  * 前置：调用方需已 cast 盘并 FCreateGrid(false) 填充全局 grid（同 --grands 路径）。
  * 每行 `<rank>: <obj1>(sign1) <ASP> (sign2)<obj2> | <orb>°<mm>' <app> | <power> |`

@@ -67,6 +67,7 @@ int main(int argc, char* argv[])
 	bool reception = false;      /* --reception：互容/接纳 @0607（P1-R） */
 	bool recAspected = false;    /* --reception-aspected：只判有相位星对（忠实原版） */
 	bool houselord = false;      /* --houselord：宫主星 @0608（P1-H） */
+	bool antiscia = false;       /* --antiscia：映点/反映点/十二分盘 @0609（P2） */
 	bool calendar = false;       /* --calendar：月历（gCalendar=7，原版 CLI 不可达 → oracle） */
 	bool calendarYear = false;   /* --calendar-year：年历 4×3（对齐原版 -K 真金样） */
 	bool ephemeris = false;      /* --ephemeris [N]：星历表（对齐原版 -E/-Ey/-EY<N>） */
@@ -172,6 +173,8 @@ int main(int argc, char* argv[])
 			recAspected = true;  /* 忠实原版：只判存在相位的星对（需先 FCreateGrid） */
 		} else if (a == "--houselord") {
 			houselord = true;    /* opt-in：宫主星 @0608（P1-H，Placidus 默认） */
+		} else if (a == "--antiscia") {
+			antiscia = true;     /* opt-in：映点/反映点/十二分盘 @0609（P2，Placidus） */
 		} else if (a == "--biorhythm") {
 			if (k + 4 >= argc) {
 				fprintf(stderr, "error: --biorhythm requires 4 args: M D Y T\n");
@@ -225,6 +228,7 @@ int main(int argc, char* argv[])
 		printf("               --zodrel-period N (L1 段数) | --zodrel-egyptian (年长 360) | --zodrel-27cap (土星 27)\n");
 		printf("  P1 opt-in: --reception (互容/接纳 @0607，七政全部 21 对) | --reception-aspected (只判有相位对，忠实原版)\n");
 		printf("             --houselord (宫主星 @0608，Placidus)\n");
+		printf("  P2 opt-in: --antiscia (映点/反映点/十二分盘 @0609，Placidus)\n");
 		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
 	printf("  P0 opt-in: --calendar (月历) | --calendar-year (年历 4x3，对齐原版 -K) | --ephemeris [N] (星历表，对齐原版 -E/-Ey/-EY<N>)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
@@ -451,6 +455,19 @@ int main(int argc, char* argv[])
 			if (f) { fputs(hu.c_str(), f); fclose(f); }
 		} else {
 			fputs(hu.c_str(), stdout);
+		}
+	}
+	/* --antiscia（P2 分盘族）：映点 / 反映点 / 十二分盘 @0609 机器文本。
+	 * golden 的 gAnti=52 / gAnti2=53 / g12parts2=51 只由 GUI 菜单置位，
+	 * CLI 不可达 → 无原版金样，此处输出供自产特征测试与人工核对。 */
+	if (antiscia) {
+		std::wstring aw = GetAntisciaMachineText(ci);
+		std::string au = w2u(aw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(au.c_str(), f); fclose(f); }
+		} else {
+			fputs(au.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/
