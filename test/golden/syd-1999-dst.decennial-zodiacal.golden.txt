@@ -1,0 +1,56 @@
+# golden: 澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时 [decennial-zodiacal]
+# mode: decennial-zodiacal
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --decennial-zodiacal
+@0605
+# mode: decennial
+# is_day=1 order=zodiacal start_with=0 birth=1999.03.01
+# seq=Sun,Mer,Jup,Ven,Sat,Moo,Mar
+P 0 planet=Sun date=1999.03.01
+S 1 planet=Mer date=2000.09.21
+S 2 planet=Jup date=2002.05.14
+S 3 planet=Ven date=2003.05.09
+S 4 planet=Sat date=2004.01.04
+S 5 planet=Moo date=2006.06.22
+S 6 planet=Mar date=2008.07.11
+P 7 planet=Mer date=2009.10.04
+S 8 planet=Jup date=2011.04.27
+S 9 planet=Ven date=2012.12.17
+S 10 planet=Sat date=2013.12.12
+S 11 planet=Moo date=2014.08.09
+S 12 planet=Mar date=2017.01.25
+S 13 planet=Sun date=2019.02.14
+P 14 planet=Jup date=2020.05.09
+S 15 planet=Ven date=2021.11.30
+S 16 planet=Sat date=2023.07.23
+S 17 planet=Moo date=2024.07.17
+S 18 planet=Mar date=2025.03.14
+S 19 planet=Sun date=2027.08.31
+S 20 planet=Mer date=2029.09.19
+P 21 planet=Ven date=2030.12.13
+S 22 planet=Sat date=2032.07.05
+S 23 planet=Moo date=2034.02.25
+S 24 planet=Mar date=2035.02.20
+S 25 planet=Sun date=2035.10.18
+S 26 planet=Mer date=2038.04.05
+S 27 planet=Jup date=2040.04.24
+P 28 planet=Sat date=2041.07.18
+S 29 planet=Moo date=2043.02.08
+S 30 planet=Mar date=2044.09.30
+S 31 planet=Sun date=2045.09.25
+S 32 planet=Mer date=2046.05.23
+S 33 planet=Jup date=2048.11.08
+S 34 planet=Ven date=2050.11.28
+P 35 planet=Moo date=2052.02.21
+S 36 planet=Mar date=2053.09.13
+S 37 planet=Sun date=2055.05.06
+S 38 planet=Mer date=2056.04.30
+S 39 planet=Jup date=2056.12.26
+S 40 planet=Ven date=2059.06.14
+S 41 planet=Sat date=2061.07.03
+P 42 planet=Mar date=2062.09.26
+S 43 planet=Sun date=2064.04.18
+S 44 planet=Mer date=2065.12.09
+S 45 planet=Jup date=2066.12.04
+S 46 planet=Ven date=2067.08.01
+S 47 planet=Sat date=2070.01.17
+S 48 planet=Moo date=2072.02.06

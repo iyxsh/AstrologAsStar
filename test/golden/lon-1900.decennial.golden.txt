@@ -1,0 +1,56 @@
+# golden: 英国格林尼治 1900-01-01 00:00 GMT(0) [decennial]
+# mode: decennial
+# cmd: -qb 1 1 1900 0:00 0 0 0:00 51:28 --decennial
+@0605
+# mode: decennial
+# is_day=0 order=chaldean start_with=0 birth=1900.01.01
+# seq=Moo,Sat,Jup,Mar,Sun,Ven,Mer
+P 0 planet=Moo date=1900.01.01
+S 1 planet=Sat date=1902.01.21
+S 2 planet=Jup date=1904.07.09
+S 3 planet=Mar date=1905.07.04
+S 4 planet=Sun date=1906.09.27
+S 5 planet=Ven date=1908.04.19
+S 6 planet=Mer date=1908.12.15
+P 7 planet=Sat date=1910.08.07
+S 8 planet=Jup date=1912.08.26
+S 9 planet=Mar date=1915.02.12
+S 10 planet=Sun date=1916.02.07
+S 11 planet=Ven date=1917.05.02
+S 12 planet=Mer date=1918.11.23
+S 13 planet=Moo date=1919.07.21
+P 14 planet=Jup date=1921.03.12
+S 15 planet=Mar date=1923.04.01
+S 16 planet=Sun date=1925.09.17
+S 17 planet=Ven date=1926.09.12
+S 18 planet=Mer date=1927.12.06
+S 19 planet=Moo date=1929.06.28
+S 20 planet=Sat date=1930.02.23
+P 21 planet=Mar date=1931.10.16
+S 22 planet=Sun date=1933.11.04
+S 23 planet=Ven date=1936.04.22
+S 24 planet=Mer date=1937.04.17
+S 25 planet=Moo date=1938.07.11
+S 26 planet=Sat date=1940.02.01
+S 27 planet=Jup date=1940.09.28
+P 28 planet=Sun date=1942.05.21
+S 29 planet=Ven date=1944.06.09
+S 30 planet=Mer date=1946.11.26
+S 31 planet=Moo date=1947.11.21
+S 32 planet=Sat date=1949.02.13
+S 33 planet=Jup date=1950.09.06
+S 34 planet=Mar date=1951.05.04
+P 35 planet=Ven date=1952.12.24
+S 36 planet=Mer date=1955.01.13
+S 37 planet=Moo date=1957.07.01
+S 38 planet=Sat date=1958.06.26
+S 39 planet=Jup date=1959.09.19
+S 40 planet=Mar date=1961.04.11
+S 41 planet=Sun date=1961.12.07
+P 42 planet=Mer date=1963.07.30
+S 43 planet=Moo date=1965.08.18
+S 44 planet=Sat date=1968.02.04
+S 45 planet=Jup date=1969.01.29
+S 46 planet=Mar date=1970.04.24
+S 47 planet=Sun date=1971.11.15
+S 48 planet=Ven date=1972.07.12

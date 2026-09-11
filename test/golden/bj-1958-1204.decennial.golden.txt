@@ -1,0 +1,56 @@
+# golden: 中国北京 1958-07-04 12:01 CST(+8) [decennial]
+# mode: decennial
+# cmd: -qb 7 4 1958 12:01 0 -8 -116:23 39:54 --decennial
+@0605
+# mode: decennial
+# is_day=1 order=chaldean start_with=0 birth=1958.07.04
+# seq=Sun,Ven,Mer,Moo,Sat,Jup,Mar
+P 0 planet=Sun date=1958.07.04
+S 1 planet=Ven date=1960.01.25
+S 2 planet=Mer date=1960.09.21
+S 3 planet=Moo date=1962.05.14
+S 4 planet=Sat date=1964.06.02
+S 5 planet=Jup date=1966.11.19
+S 6 planet=Mar date=1967.11.14
+P 7 planet=Ven date=1969.02.06
+S 8 planet=Mer date=1970.08.30
+S 9 planet=Moo date=1971.04.27
+S 10 planet=Sat date=1972.12.17
+S 11 planet=Jup date=1975.01.06
+S 12 planet=Mar date=1977.06.24
+S 13 planet=Sun date=1978.06.19
+P 14 planet=Mer date=1979.09.12
+S 15 planet=Moo date=1981.04.04
+S 16 planet=Sat date=1981.11.30
+S 17 planet=Jup date=1983.07.23
+S 18 planet=Mar date=1985.08.11
+S 19 planet=Sun date=1988.01.28
+S 20 planet=Ven date=1989.01.22
+P 21 planet=Moo date=1990.04.17
+S 22 planet=Sat date=1991.11.08
+S 23 planet=Jup date=1992.07.05
+S 24 planet=Mar date=1994.02.25
+S 25 planet=Sun date=1996.03.16
+S 26 planet=Ven date=1998.09.02
+S 27 planet=Mer date=1999.08.28
+P 28 planet=Sat date=2000.11.20
+S 29 planet=Jup date=2002.06.13
+S 30 planet=Mar date=2003.02.08
+S 31 planet=Sun date=2004.09.30
+S 32 planet=Ven date=2006.10.20
+S 33 planet=Mer date=2009.04.07
+S 34 planet=Moo date=2010.04.02
+P 35 planet=Jup date=2011.06.26
+S 36 planet=Mar date=2013.01.16
+S 37 planet=Sun date=2013.09.13
+S 38 planet=Ven date=2015.05.06
+S 39 planet=Mer date=2017.05.25
+S 40 planet=Moo date=2019.11.11
+S 41 planet=Sat date=2020.11.05
+P 42 planet=Mar date=2022.01.29
+S 43 planet=Sun date=2023.08.22
+S 44 planet=Ven date=2024.04.18
+S 45 planet=Mer date=2025.12.09
+S 46 planet=Moo date=2027.12.29
+S 47 planet=Sat date=2030.06.16
+S 48 planet=Jup date=2031.06.11

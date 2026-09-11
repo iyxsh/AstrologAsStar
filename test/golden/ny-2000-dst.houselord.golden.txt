@@ -1,0 +1,18 @@
+# golden: 美国纽约 2000-06-15 12:00 EDT(-4) 夏令时 [houselord]
+# mode: houselord
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --houselord
+@0608
+# mode: houselord
+# hsys=P valid=1 lifelord=Mer lifelord_house=11 lifelord_house_sign=Cnc
+H  1 cusp=Vir lord=Mer lord_house=11 prose=120
+H  2 cusp=Lib lord=Ven lord_house=10 prose=109
+H  3 cusp=Sco lord=Mar lord_house=10 prose=110
+H  4 cusp=Sgr lord=Jup lord_house= 9 prose=99
+H  5 cusp=Cap lord=Sat lord_house= 9 prose=100
+H  6 cusp=Aqr lord=Sat lord_house= 9 prose=101
+H  7 cusp=Psc lord=Jup lord_house= 9 prose=102
+H  8 cusp=Ari lord=Mar lord_house=10 prose=115
+H  9 cusp=Tau lord=Ven lord_house=10 prose=116
+H 10 cusp=Gem lord=Mer lord_house=11 prose=129
+H 11 cusp=Cnc lord=Moon lord_house= 3 prose=34
+H 12 cusp=Leo lord=Sun lord_house=10 prose=119

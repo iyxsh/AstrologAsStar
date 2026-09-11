@@ -1,0 +1,10 @@
+# golden: 美国洛杉矶 1969-07-20 20:17 PDT(-7) 夏令时 (阿波罗11号) [reception-aspected]
+# mode: reception-aspected
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --reception-aspected
+@0607
+# mode: reception
+# require_aspect=1 count=4
+R 0 kind=domicile Moon<-Ven asp=4
+R 1 kind=exaltation Sun<-Jup asp=5
+R 2 kind=exaltation Mer<-Jup asp=5
+R 3 kind=domicile Mar<-Jup asp=5

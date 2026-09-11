@@ -1,0 +1,9 @@
+# golden: 北极圈内 2020-12-21 12:00 CET(+1) 高纬 [reception-aspected]
+# mode: reception-aspected
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --reception-aspected
+@0607
+# mode: reception
+# require_aspect=1 count=3
+R 0 kind=exaltation Sun<-Mar MUTUAL asp=4
+R 1 kind=domicile Moon<-Jup asp=5
+R 2 kind=domicile Jup<-Sat asp=1

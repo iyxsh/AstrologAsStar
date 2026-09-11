@@ -841,7 +841,13 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - 验收：oracle 单测 `unit_decennial.cpp`（ctest 注册）：① 昼夜 sect；② 迦勒底双序（昼 `Sun-Ven-Mer-Moo-Sat-Jup-Mar` / 夜 `Moo-Sat-Jup-Mar-Sun-Ven-Mer`）；③ 49 条结构（7 主 + 42 子，主位于 `i*7`）；④ 主周期步长恒 3870 天；⑤ 子周期长度 = `days[0..5]`；⑥ 子周期行星 = `objorder[(i+j+1)%7]`；⑦ 首主周期 = 出生日 + 日期单调；⑧ 黄道序为 1..7 排列且 `startWith` 生效；⑨ `@0605` 头/seq 行/行数（4 头 + 49）。
 - 构建：重跑 `cmake -S . -B build`（GLOB 拾取新源，铁律⑤）→ ctest **23/23 全通过**（新增 `unit_decennial`；`unit_firdaria` + `golden_diff` 124/124 零回归）。
 - 实测：北京 1958-07-04 12:01（昼生）→ `P0 Sun 1958.07.04`、`S1 Ven 1960.01.25`（+570 天 = 19×30）、`P7 Ven 1969.02.06`（+3870 天 ≈ 10.6 年）。
-- **未进 golden 测试网**：与 P3-D/E 现状一致（`verify_cli.py` 虽有 `firdaria`/`biorhythm` 解析器，但二者同样未生成 fixture），P3-C 正确性由 oracle 单测兜底；后续如统一补 fixture 可一并纳入。
+- **已进 golden 测试网（2026-09-11 补完）**：与 P3-D/E/G + P1-R/H 一并按分支 B 统一补
+  fixture —— 均为 GUI-only 模式（无可利用的原版文本通道），走 Feathers 自产审批基线：
+  `decennial`（+ `decennial-zodiacal` 变体）、`zodrel`（+ `zodrel-egyptian` / `zodrel-27cap`）、
+  `reception`（+ `reception-aspected` 忠实原版口径）、`houselord`，共 **+72 fixture**。
+  `verify_cli.py` 新增四个解析器（结构化严格比对，用 `@060x` 标记区分"合法空结果"与
+  "模式段缺失"）；**golden 196/196 通过**，ctest 26/26（golden_diff 耗时 17s→43s）。
+  注：P3-D 法达与 P3-E 生物节律此前已有基线（旧记"未生成 fixture"已过时）。
 
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 

@@ -1,0 +1,16 @@
+# golden: 美国纽约 2000-06-15 12:00 EDT(-4) 夏令时 [reception]
+# mode: reception
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --reception
+@0607
+# mode: reception
+# require_aspect=0 count=10
+R 0 kind=domicile Sun<-Mer asp=0
+R 1 kind=domicile Mer<-Moon asp=0
+R 2 kind=domicile Ven<-Mer asp=0
+R 3 kind=domicile Mar<-Mer asp=0
+R 4 kind=domicile Moon<-Jup asp=0
+R 5 kind=exaltation Jup<-Moon asp=0
+R 6 kind=exaltation Mer<-Jup asp=0
+R 7 kind=domicile Jup<-Ven asp=0
+R 8 kind=exaltation Sat<-Moon asp=0
+R 9 kind=domicile Sat<-Ven asp=0

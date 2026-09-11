@@ -1,0 +1,18 @@
+# golden: 澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时 [houselord]
+# mode: houselord
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --houselord
+@0608
+# mode: houselord
+# hsys=P valid=1 lifelord=Mar lifelord_house=7 lifelord_house_sign=Lib
+H  1 cusp=Ari lord=Mar lord_house= 7 prose=72
+H  2 cusp=Tau lord=Ven lord_house=12 prose=133
+H  3 cusp=Gem lord=Mer lord_house=12 prose=134
+H  4 cusp=Cnc lord=Moon lord_house= 4 prose=39
+H  5 cusp=Leo lord=Sun lord_house=11 prose=124
+H  6 cusp=Vir lord=Mer lord_house=12 prose=137
+H  7 cusp=Lib lord=Ven lord_house=12 prose=138
+H  8 cusp=Sco lord=Mar lord_house= 7 prose=79
+H  9 cusp=Sgr lord=Jup lord_house=12 prose=140
+H 10 cusp=Cap lord=Sat lord_house= 1 prose=9
+H 11 cusp=Aqr lord=Sat lord_house= 1 prose=10
+H 12 cusp=Psc lord=Jup lord_house=12 prose=143

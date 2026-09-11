@@ -1,0 +1,56 @@
+# golden: 美国纽约 2000-06-15 12:00 EDT(-4) 夏令时 [decennial-zodiacal]
+# mode: decennial-zodiacal
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --decennial-zodiacal
+@0605
+# mode: decennial
+# is_day=1 order=zodiacal start_with=0 birth=2000.06.15
+# seq=Sun,Ven,Mar,Mer,Moo,Sat,Jup
+P 0 planet=Sun date=2000.06.15
+S 1 planet=Ven date=2002.01.06
+S 2 planet=Mar date=2002.09.03
+S 3 planet=Mer date=2003.11.27
+S 4 planet=Moo date=2005.07.19
+S 5 planet=Sat date=2007.08.08
+S 6 planet=Jup date=2010.01.24
+P 7 planet=Ven date=2011.01.19
+S 8 planet=Mar date=2012.08.11
+S 9 planet=Mer date=2013.04.08
+S 10 planet=Moo date=2014.07.02
+S 11 planet=Sat date=2016.02.22
+S 12 planet=Jup date=2018.03.13
+S 13 planet=Sun date=2020.08.29
+P 14 planet=Mar date=2021.08.24
+S 15 planet=Mer date=2023.03.17
+S 16 planet=Moo date=2023.11.12
+S 17 planet=Sat date=2025.02.04
+S 18 planet=Jup date=2026.09.27
+S 19 planet=Sun date=2028.10.16
+S 20 planet=Ven date=2031.04.04
+P 21 planet=Mer date=2032.03.29
+S 22 planet=Moo date=2033.10.20
+S 23 planet=Sat date=2034.06.17
+S 24 planet=Jup date=2035.09.10
+S 25 planet=Sun date=2037.05.02
+S 26 planet=Ven date=2039.05.22
+S 27 planet=Mar date=2041.11.07
+P 28 planet=Moo date=2042.11.02
+S 29 planet=Sat date=2044.05.25
+S 30 planet=Jup date=2045.01.20
+S 31 planet=Sun date=2046.04.15
+S 32 planet=Ven date=2047.12.06
+S 33 planet=Mar date=2049.12.25
+S 34 planet=Mer date=2052.06.12
+P 35 planet=Sat date=2053.06.07
+S 36 planet=Jup date=2054.12.29
+S 37 planet=Sun date=2055.08.26
+S 38 planet=Ven date=2056.11.18
+S 39 planet=Mar date=2058.07.11
+S 40 planet=Mer date=2060.07.30
+S 41 planet=Moo date=2063.01.16
+P 42 planet=Jup date=2064.01.11
+S 43 planet=Sun date=2065.08.03
+S 44 planet=Ven date=2066.03.31
+S 45 planet=Mar date=2067.06.24
+S 46 planet=Mer date=2069.02.13
+S 47 planet=Moo date=2071.03.05
+S 48 planet=Sat date=2073.08.21

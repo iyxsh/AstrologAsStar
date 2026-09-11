@@ -1,0 +1,8 @@
+# golden: 英国格林尼治 1900-01-01 00:00 GMT(0) [reception-aspected]
+# mode: reception-aspected
+# cmd: -qb 1 1 1900 0:00 0 0 0:00 51:28 --reception-aspected
+@0607
+# mode: reception
+# require_aspect=1 count=2
+R 0 kind=exaltation Sun<-Mar asp=1
+R 1 kind=domicile Moon<-Sat asp=1

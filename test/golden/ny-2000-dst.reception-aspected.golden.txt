@@ -1,0 +1,6 @@
+# golden: 美国纽约 2000-06-15 12:00 EDT(-4) 夏令时 [reception-aspected]
+# mode: reception-aspected
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --reception-aspected
+@0607
+# mode: reception
+# require_aspect=1 count=0

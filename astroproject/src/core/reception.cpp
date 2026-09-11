@@ -155,10 +155,10 @@ std::wstring GetReceptionMachineText(const ChartInput& natal, const GridInfo* gr
 		r.requireAspect ? 1 : 0, (int)r.rows.size());
 	for (size_t i = 0; i < r.rows.size(); i++) {
 		const ReceptionRow& w = r.rows[i];
-		AppendFmt(s, L"R %d kind=%hs %hs<-%hs%s%s\n",
+		AppendFmt(s, L"R %d kind=%hs %hs<-%hs%s asp=%d\n",
 			w.rank, ReceptionKindName(w.kind),
 			ObjAbbr(w.received), ObjAbbr(w.receiver),
-			w.mutual ? " MUTUAL" : "", w.aspect ? "" : "");
+			w.mutual ? " MUTUAL" : "", w.aspect);
 	}
 	return s;
 }

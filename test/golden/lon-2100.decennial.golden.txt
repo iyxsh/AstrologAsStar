@@ -1,0 +1,56 @@
+# golden: 英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界) [decennial]
+# mode: decennial
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --decennial
+@0605
+# mode: decennial
+# is_day=1 order=chaldean start_with=0 birth=2100.07.04
+# seq=Sun,Ven,Mer,Moo,Sat,Jup,Mar
+P 0 planet=Sun date=2100.07.04
+S 1 planet=Ven date=2102.01.25
+S 2 planet=Mer date=2102.09.22
+S 3 planet=Moo date=2104.05.14
+S 4 planet=Sat date=2106.06.03
+S 5 planet=Jup date=2108.11.19
+S 6 planet=Mar date=2109.11.14
+P 7 planet=Ven date=2111.02.07
+S 8 planet=Mer date=2112.08.30
+S 9 planet=Moo date=2113.04.27
+S 10 planet=Sat date=2114.12.18
+S 11 planet=Jup date=2117.01.06
+S 12 planet=Mar date=2119.06.25
+S 13 planet=Sun date=2120.06.19
+P 14 planet=Mer date=2121.09.12
+S 15 planet=Moo date=2123.04.05
+S 16 planet=Sat date=2123.12.01
+S 17 planet=Jup date=2125.07.23
+S 18 planet=Mar date=2127.08.12
+S 19 planet=Sun date=2130.01.28
+S 20 planet=Ven date=2131.01.23
+P 21 planet=Moo date=2132.04.17
+S 22 planet=Sat date=2133.11.08
+S 23 planet=Jup date=2134.07.06
+S 24 planet=Mar date=2136.02.26
+S 25 planet=Sun date=2138.03.17
+S 26 planet=Ven date=2140.09.02
+S 27 planet=Mer date=2141.08.28
+P 28 planet=Sat date=2142.11.21
+S 29 planet=Jup date=2144.06.13
+S 30 planet=Mar date=2145.02.08
+S 31 planet=Sun date=2146.10.01
+S 32 planet=Ven date=2148.10.20
+S 33 planet=Mer date=2151.04.08
+S 34 planet=Moo date=2152.04.02
+P 35 planet=Jup date=2153.06.26
+S 36 planet=Mar date=2155.01.17
+S 37 planet=Sun date=2155.09.14
+S 38 planet=Ven date=2157.05.06
+S 39 planet=Mer date=2159.05.26
+S 40 planet=Moo date=2161.11.11
+S 41 planet=Sat date=2162.11.06
+P 42 planet=Mar date=2164.01.30
+S 43 planet=Sun date=2165.08.22
+S 44 planet=Ven date=2166.04.19
+S 45 planet=Mer date=2167.12.10
+S 46 planet=Moo date=2169.12.29
+S 47 planet=Sat date=2172.06.16
+S 48 planet=Jup date=2173.06.11

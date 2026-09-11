@@ -1,0 +1,18 @@
+# golden: 英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界) [houselord]
+# mode: houselord
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --houselord
+@0608
+# mode: houselord
+# hsys=P valid=1 lifelord=Ven lifelord_house=8 lifelord_house_sign=Tau
+H  1 cusp=Lib lord=Ven lord_house= 8 prose=84
+H  2 cusp=Sco lord=Mar lord_house=10 prose=109
+H  3 cusp=Sgr lord=Jup lord_house= 1 prose=2
+H  4 cusp=Cap lord=Sat lord_house= 1 prose=3
+H  5 cusp=Aqr lord=Sat lord_house= 1 prose=4
+H  6 cusp=Psc lord=Jup lord_house= 1 prose=5
+H  7 cusp=Ari lord=Mar lord_house=10 prose=114
+H  8 cusp=Tau lord=Ven lord_house= 8 prose=91
+H  9 cusp=Gem lord=Mer lord_house= 9 prose=104
+H 10 cusp=Cnc lord=Moon lord_house= 9 prose=105
+H 11 cusp=Leo lord=Sun lord_house=10 prose=118
+H 12 cusp=Vir lord=Mer lord_house= 9 prose=107

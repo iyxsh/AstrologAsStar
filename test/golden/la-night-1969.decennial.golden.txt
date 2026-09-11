@@ -1,0 +1,56 @@
+# golden: 美国洛杉矶 1969-07-20 20:17 PDT(-7) 夜生 (阿波罗11号) [decennial]
+# mode: decennial
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --decennial
+@0605
+# mode: decennial
+# is_day=0 order=chaldean start_with=0 birth=1969.07.20
+# seq=Moo,Sat,Jup,Mar,Sun,Ven,Mer
+P 0 planet=Moo date=1969.07.20
+S 1 planet=Sat date=1971.08.09
+S 2 planet=Jup date=1974.01.25
+S 3 planet=Mar date=1975.01.20
+S 4 planet=Sun date=1976.04.14
+S 5 planet=Ven date=1977.11.05
+S 6 planet=Mer date=1978.07.03
+P 7 planet=Sat date=1980.02.23
+S 8 planet=Jup date=1982.03.14
+S 9 planet=Mar date=1984.08.30
+S 10 planet=Sun date=1985.08.25
+S 11 planet=Ven date=1986.11.18
+S 12 planet=Mer date=1988.06.10
+S 13 planet=Moo date=1989.02.05
+P 14 planet=Jup date=1990.09.28
+S 15 planet=Mar date=1992.10.17
+S 16 planet=Sun date=1995.04.05
+S 17 planet=Ven date=1996.03.30
+S 18 planet=Mer date=1997.06.23
+S 19 planet=Moo date=1999.01.14
+S 20 planet=Sat date=1999.09.11
+P 21 planet=Mar date=2001.05.03
+S 22 planet=Sun date=2003.05.23
+S 23 planet=Ven date=2005.11.08
+S 24 planet=Mer date=2006.11.03
+S 25 planet=Moo date=2008.01.27
+S 26 planet=Sat date=2009.08.19
+S 27 planet=Jup date=2010.04.16
+P 28 planet=Sun date=2011.12.07
+S 29 planet=Ven date=2013.12.26
+S 30 planet=Mer date=2016.06.13
+S 31 planet=Moo date=2017.06.08
+S 32 planet=Sat date=2018.09.01
+S 33 planet=Jup date=2020.03.24
+S 34 planet=Mar date=2020.11.19
+P 35 planet=Ven date=2022.07.12
+S 36 planet=Mer date=2024.07.31
+S 37 planet=Moo date=2027.01.17
+S 38 planet=Sat date=2028.01.12
+S 39 planet=Jup date=2029.04.06
+S 40 planet=Mar date=2030.10.28
+S 41 planet=Sun date=2031.06.25
+P 42 planet=Mer date=2033.02.14
+S 43 planet=Moo date=2035.03.06
+S 44 planet=Sat date=2037.08.22
+S 45 planet=Jup date=2038.08.17
+S 46 planet=Mar date=2039.11.10
+S 47 planet=Sun date=2041.06.02
+S 48 planet=Ven date=2042.01.28

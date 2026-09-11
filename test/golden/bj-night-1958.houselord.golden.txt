@@ -1,0 +1,18 @@
+# golden: 中国北京 1958-07-04 23:30 CST(+8) 夜生 [houselord]
+# mode: houselord
+# cmd: -qb 7 4 1958 23:30 0 -8 -116:23 39:54 --houselord
+@0608
+# mode: houselord
+# hsys=P valid=1 lifelord=Mar lifelord_house=1 lifelord_house_sign=Ari
+H  1 cusp=Ari lord=Mar lord_house= 1 prose=0
+H  2 cusp=Tau lord=Ven lord_house= 2 prose=13
+H  3 cusp=Gem lord=Mer lord_house= 5 prose=50
+H  4 cusp=Cnc lord=Moon lord_house=12 prose=135
+H  5 cusp=Cnc lord=Moon lord_house=12 prose=136
+H  6 cusp=Leo lord=Sun lord_house= 4 prose=41
+H  7 cusp=Lib lord=Ven lord_house= 2 prose=18
+H  8 cusp=Sco lord=Mar lord_house= 1 prose=7
+H  9 cusp=Sgr lord=Jup lord_house= 7 prose=80
+H 10 cusp=Cap lord=Sat lord_house= 9 prose=105
+H 11 cusp=Cap lord=Sat lord_house= 9 prose=106
+H 12 cusp=Aqr lord=Sat lord_house= 9 prose=107

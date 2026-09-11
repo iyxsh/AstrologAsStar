@@ -1,0 +1,7 @@
+# golden: 澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时 [reception-aspected]
+# mode: reception-aspected
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --reception-aspected
+@0607
+# mode: reception
+# require_aspect=1 count=1
+R 0 kind=domicile Mer<-Jup asp=1

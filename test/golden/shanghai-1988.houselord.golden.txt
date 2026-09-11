@@ -1,0 +1,18 @@
+# golden: 中国上海 1988-08-08 08:08 CST(+8) [houselord]
+# mode: houselord
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --houselord
+@0608
+# mode: houselord
+# hsys=P valid=1 lifelord=Mer lifelord_house=11 lifelord_house_sign=Cnc
+H  1 cusp=Vir lord=Mer lord_house=11 prose=120
+H  2 cusp=Lib lord=Ven lord_house=10 prose=109
+H  3 cusp=Sco lord=Mar lord_house= 7 prose=74
+H  4 cusp=Sgr lord=Jup lord_house= 9 prose=99
+H  5 cusp=Cap lord=Sat lord_house= 4 prose=40
+H  6 cusp=Aqr lord=Sat lord_house= 4 prose=41
+H  7 cusp=Psc lord=Jup lord_house= 9 prose=102
+H  8 cusp=Ari lord=Mar lord_house= 7 prose=79
+H  9 cusp=Tau lord=Ven lord_house=10 prose=116
+H 10 cusp=Gem lord=Mer lord_house=11 prose=129
+H 11 cusp=Cnc lord=Moon lord_house=10 prose=118
+H 12 cusp=Leo lord=Sun lord_house=11 prose=131

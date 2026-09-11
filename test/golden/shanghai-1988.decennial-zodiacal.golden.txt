@@ -1,0 +1,56 @@
+# golden: 中国上海 1988-08-08 08:08 CST(+8) [decennial-zodiacal]
+# mode: decennial-zodiacal
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --decennial-zodiacal
+@0605
+# mode: decennial
+# is_day=1 order=zodiacal start_with=0 birth=1988.08.08
+# seq=Sun,Mer,Sat,Mar,Jup,Moo,Ven
+P 0 planet=Sun date=1988.08.08
+S 1 planet=Mer date=1990.03.01
+S 2 planet=Sat date=1991.10.22
+S 3 planet=Mar date=1994.04.09
+S 4 planet=Jup date=1995.07.03
+S 5 planet=Moo date=1996.06.27
+S 6 planet=Ven date=1998.07.17
+P 7 planet=Mer date=1999.03.14
+S 8 planet=Sat date=2000.10.04
+S 9 planet=Mar date=2002.05.27
+S 10 planet=Jup date=2004.11.12
+S 11 planet=Moo date=2006.02.05
+S 12 planet=Ven date=2007.01.31
+S 13 planet=Sun date=2009.02.19
+P 14 planet=Sat date=2009.10.17
+S 15 planet=Mar date=2011.05.10
+S 16 planet=Jup date=2012.12.30
+S 17 planet=Moo date=2015.06.18
+S 18 planet=Ven date=2016.09.10
+S 19 planet=Sun date=2017.09.05
+S 20 planet=Mer date=2019.09.25
+P 21 planet=Mar date=2020.05.22
+S 22 planet=Jup date=2021.12.13
+S 23 planet=Moo date=2023.08.05
+S 24 planet=Ven date=2026.01.21
+S 25 planet=Sun date=2027.04.16
+S 26 planet=Mer date=2028.04.10
+S 27 planet=Sat date=2030.04.30
+P 28 planet=Jup date=2030.12.26
+S 29 planet=Moo date=2032.07.18
+S 30 planet=Ven date=2034.03.10
+S 31 planet=Sun date=2036.08.26
+S 32 planet=Mer date=2037.11.19
+S 33 planet=Sat date=2038.11.14
+S 34 planet=Mar date=2040.12.03
+P 35 planet=Moo date=2041.07.31
+S 36 planet=Ven date=2043.02.21
+S 37 planet=Sun date=2044.10.13
+S 38 planet=Mer date=2047.04.01
+S 39 planet=Sat date=2048.06.24
+S 40 planet=Mar date=2049.06.19
+S 41 planet=Jup date=2051.07.09
+P 42 planet=Ven date=2052.03.05
+S 43 planet=Sun date=2053.09.26
+S 44 planet=Mer date=2055.05.19
+S 45 planet=Sat date=2057.11.04
+S 46 planet=Mar date=2059.01.28
+S 47 planet=Jup date=2060.01.23
+S 48 planet=Moo date=2062.02.11

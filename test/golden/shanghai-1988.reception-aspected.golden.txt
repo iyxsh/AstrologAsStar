@@ -1,0 +1,10 @@
+# golden: 中国上海 1988-08-08 08:08 CST(+8) [reception-aspected]
+# mode: reception-aspected
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --reception-aspected
+@0607
+# mode: reception
+# require_aspect=1 count=4
+R 0 kind=domicile Mer<-Sun asp=1
+R 1 kind=domicile Moon<-Mer asp=5
+R 2 kind=domicile Ven<-Moon asp=1
+R 3 kind=exaltation Mar<-Sun asp=4

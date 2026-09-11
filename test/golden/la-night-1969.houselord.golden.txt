@@ -1,0 +1,18 @@
+# golden: 美国洛杉矶 1969-07-20 20:17 PDT(-7) 夜生 (阿波罗11号) [houselord]
+# mode: houselord
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --houselord
+@0608
+# mode: houselord
+# hsys=P valid=1 lifelord=Sat lifelord_house=3 lifelord_house_sign=Ari
+H  1 cusp=Aqr lord=Sat lord_house= 3 prose=24
+H  2 cusp=Psc lord=Jup lord_house= 8 prose=85
+H  3 cusp=Ari lord=Mar lord_house=10 prose=110
+H  4 cusp=Tau lord=Ven lord_house= 4 prose=39
+H  5 cusp=Gem lord=Mer lord_house= 6 prose=64
+H  6 cusp=Cnc lord=Moon lord_house= 8 prose=89
+H  7 cusp=Leo lord=Sun lord_house= 6 prose=66
+H  8 cusp=Vir lord=Mer lord_house= 6 prose=67
+H  9 cusp=Lib lord=Ven lord_house= 4 prose=44
+H 10 cusp=Sco lord=Mar lord_house=10 prose=117
+H 11 cusp=Sgr lord=Jup lord_house= 8 prose=94
+H 12 cusp=Cap lord=Sat lord_house= 3 prose=35

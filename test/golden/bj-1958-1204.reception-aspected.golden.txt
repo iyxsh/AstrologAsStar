@@ -1,0 +1,11 @@
+# golden: 中国北京 1958-07-04 12:01 CST(+8) [reception-aspected]
+# mode: reception-aspected
+# cmd: -qb 7 4 1958 12:01 0 -8 -116:23 39:54 --reception-aspected
+@0607
+# mode: reception
+# require_aspect=1 count=5
+R 0 kind=exaltation Mar<-Sun asp=3
+R 1 kind=exaltation Mer<-Jup asp=3
+R 2 kind=domicile Moon<-Sat asp=5
+R 3 kind=domicile Sat<-Jup asp=5
+R 4 kind=exaltation Jup<-Sat asp=5

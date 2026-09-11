@@ -150,6 +150,30 @@ def main():
         # biorhythm（@0604，目标盘复用本命地点）
         body = norm(slice_from(run(exe, qb + ["--biorhythm"] + bio), "@0604"))
         write(sid, "biorhythm", desc, qb + ["--biorhythm"] + bio, body); n += 1
+        # --- 第二批：decennial / zodrel / reception / houselord ---
+        # 均属 GUI-only 模式（三步法判定，无原版 CLI 通道）→ 同走自产审批基线。
+        body = norm(slice_from(run(exe, qb + ["--decennial"]), "@0605"))
+        write(sid, "decennial", desc, qb + ["--decennial"], body); n += 1
+        # 黄道序变体（与迦勒底序走不同分支）
+        body = norm(slice_from(run(exe, qb + ["--decennial-zodiacal"]), "@0605"))
+        write(sid, "decennial-zodiacal", desc, qb + ["--decennial-zodiacal"], body)
+        n += 1
+        body = norm(slice_from(run(exe, qb + ["--zodrel"]), "@0606"))
+        write(sid, "zodrel", desc, qb + ["--zodrel"], body); n += 1
+        # 埃及年（yearlen 360）与 27cap（planper[9]=27）各覆盖一个分支
+        body = norm(slice_from(run(exe, qb + ["--zodrel-egyptian"]), "@0606"))
+        write(sid, "zodrel-egyptian", desc, qb + ["--zodrel-egyptian"], body)
+        n += 1
+        body = norm(slice_from(run(exe, qb + ["--zodrel-27cap"]), "@0606"))
+        write(sid, "zodrel-27cap", desc, qb + ["--zodrel-27cap"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--reception"]), "@0607"))
+        write(sid, "reception", desc, qb + ["--reception"], body); n += 1
+        # 忠实原版口径（只判有相位星对）
+        body = norm(slice_from(run(exe, qb + ["--reception-aspected"]), "@0607"))
+        write(sid, "reception-aspected", desc, qb + ["--reception-aspected"], body)
+        n += 1
+        body = norm(slice_from(run(exe, qb + ["--houselord"]), "@0608"))
+        write(sid, "houselord", desc, qb + ["--houselord"], body); n += 1
     # 夜生场景：firdaria（Al-Biruni 夜生）+ firdaria-bonatti 两种变体 + biorhythm
     for sid, desc, qb, bio in NIGHT_SCENARIOS:
         body = norm(slice_from(run(exe, qb + ["--firdaria"]), "@0603"))
@@ -158,6 +182,15 @@ def main():
         write(sid, "firdaria-bonatti", desc, qb + ["--firdaria-bonatti"], body); n += 1
         body = norm(slice_from(run(exe, qb + ["--biorhythm"] + bio), "@0604"))
         write(sid, "biorhythm", desc, qb + ["--biorhythm"] + bio, body); n += 1
+        # 第二批四模式（decennial 随昼夜 sect 变起点，夜生场景必覆盖）
+        body = norm(slice_from(run(exe, qb + ["--decennial"]), "@0605"))
+        write(sid, "decennial", desc, qb + ["--decennial"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--zodrel"]), "@0606"))
+        write(sid, "zodrel", desc, qb + ["--zodrel"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--reception"]), "@0607"))
+        write(sid, "reception", desc, qb + ["--reception"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--houselord"]), "@0608"))
+        write(sid, "houselord", desc, qb + ["--houselord"], body); n += 1
     print("done: %d fixtures written to %s" % (n, OUT))
 
 

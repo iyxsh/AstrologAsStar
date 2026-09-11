@@ -1,0 +1,56 @@
+# golden: 北极圈内 2020-12-21 12:00 CET(+1) 高纬 [decennial-zodiacal]
+# mode: decennial-zodiacal
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --decennial-zodiacal
+@0605
+# mode: decennial
+# is_day=0 order=zodiacal start_with=0 birth=2020.12.21
+# seq=Moo,Mar,Ven,Sun,Mer,Jup,Sat
+P 0 planet=Moo date=2020.12.21
+S 1 planet=Mar date=2023.01.10
+S 2 planet=Ven date=2024.04.04
+S 3 planet=Sun date=2024.11.30
+S 4 planet=Mer date=2026.06.23
+S 5 planet=Jup date=2028.02.13
+S 6 planet=Sat date=2029.02.07
+P 7 planet=Mar date=2031.07.27
+S 8 planet=Ven date=2033.08.15
+S 9 planet=Sun date=2034.11.08
+S 10 planet=Mer date=2035.07.06
+S 11 planet=Jup date=2037.01.26
+S 12 planet=Sat date=2038.09.18
+S 13 planet=Moo date=2039.09.13
+P 14 planet=Ven date=2042.03.01
+S 15 planet=Sun date=2044.03.20
+S 16 planet=Mer date=2045.06.13
+S 17 planet=Jup date=2046.02.08
+S 18 planet=Sat date=2047.09.01
+S 19 planet=Moo date=2049.04.23
+S 20 planet=Mar date=2050.04.18
+P 21 planet=Sun date=2052.10.04
+S 22 planet=Mer date=2054.10.24
+S 23 planet=Jup date=2056.01.17
+S 24 planet=Sat date=2056.09.13
+S 25 planet=Moo date=2058.04.06
+S 26 planet=Mar date=2059.11.27
+S 27 planet=Ven date=2060.11.21
+P 28 planet=Mer date=2063.05.10
+S 29 planet=Jup date=2065.05.29
+S 30 planet=Sat date=2066.08.22
+S 31 planet=Moo date=2067.04.19
+S 32 planet=Mar date=2068.11.09
+S 33 planet=Ven date=2070.07.02
+S 34 planet=Sun date=2071.06.27
+P 35 planet=Jup date=2073.12.13
+S 36 planet=Sat date=2076.01.02
+S 37 planet=Moo date=2077.03.27
+S 38 planet=Mar date=2077.11.22
+S 39 planet=Ven date=2079.06.15
+S 40 planet=Sun date=2081.02.04
+S 41 planet=Mer date=2082.01.30
+P 42 planet=Sat date=2084.07.18
+S 43 planet=Moo date=2086.08.07
+S 44 planet=Mar date=2087.10.31
+S 45 planet=Ven date=2088.06.27
+S 46 planet=Sun date=2090.01.18
+S 47 planet=Mer date=2091.09.10
+S 48 planet=Jup date=2092.09.04

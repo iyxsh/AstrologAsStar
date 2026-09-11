@@ -1,0 +1,13 @@
+# golden: 中国上海 1988-08-08 08:08 CST(+8) [reception]
+# mode: reception
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --reception
+@0607
+# mode: reception
+# require_aspect=0 count=7
+R 0 kind=domicile Mer<-Sun asp=0
+R 1 kind=domicile Moon<-Mer asp=0
+R 2 kind=domicile Ven<-Moon asp=0
+R 3 kind=exaltation Mar<-Sun asp=0
+R 4 kind=domicile Jup<-Mer asp=0
+R 5 kind=exaltation Ven<-Jup asp=0
+R 6 kind=domicile Sat<-Jup asp=0

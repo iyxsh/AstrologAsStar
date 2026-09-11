@@ -1,0 +1,16 @@
+# golden: 澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时 [reception]
+# mode: reception
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --reception
+@0607
+# mode: reception
+# require_aspect=0 count=10
+R 0 kind=domicile Moon<-Sun asp=0
+R 1 kind=exaltation Sun<-Ven MUTUAL asp=0
+R 2 kind=exaltation Mer<-Ven asp=0
+R 3 kind=domicile Ven<-Mar asp=0
+R 4 kind=domicile Sun<-Jup asp=0
+R 5 kind=exaltation Jup<-Sun asp=0
+R 6 kind=domicile Mer<-Jup asp=0
+R 7 kind=domicile Jup<-Mar asp=0
+R 8 kind=exaltation Sat<-Sun asp=0
+R 9 kind=domicile Sat<-Mar asp=0

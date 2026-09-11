@@ -71,6 +71,18 @@ FIR_S_RE = re.compile(r"^S\s+(\d+)\s+planet=(\w+)\s+start=(\d+)\.(\d+)\.(\d+)")
 # biorhythm: "-7  +73.4  -12.3  +45.6"  (offset, physical, emotional, intellectual)
 BIO_RE = re.compile(
     r"^([+-]?\d+)\s+([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)\s*$")
+# decennial (@0605): "P 0 planet=Sun date=1958.07.04" / "S 1 planet=Ven date=1960.01.25"
+DEC_RE = re.compile(
+    r"^([PS])\s+(\d+)\s+planet=(\w+)\s+date=(\d+)\.(\d+)\.(\d+)")
+# zodrel (@0606): "Z 0 L1 sign=Ari date=1958.07.04 lb=0"
+ZR_RE = re.compile(
+    r"^Z\s+(\d+)\s+L(\d+)\s+sign=(\w+)\s+date=(\d+)\.(\d+)\.(\d+)\s+lb=(\d+)")
+# reception (@0607): "R 0 kind=domicile Sun<-Moon[ MUTUAL] asp=3"
+REC_RE = re.compile(
+    r"^R\s+(\d+)\s+kind=(\w+)\s+(\w+)<-(\w+)( MUTUAL)?\s+asp=(\d+)")
+# houselord (@0608): "H  1 cusp=Lib lord=Ven lord_house= 9 prose=96"
+HL_RE = re.compile(
+    r"^H\s+(\d+)\s+cusp=(\w+)\s+lord=(\w+)\s+lord_house=\s*(\d+)\s+prose=(-?\d+)")
 
 
 def find_exe(explicit):
@@ -214,6 +226,63 @@ def parse_biorhythm(text):
         if m:
             rows.append((int(m.group(1)), float(m.group(2)),
                          float(m.group(3)), float(m.group(4))))
+    return rows
+
+
+def parse_decennial(text):
+    """@0605 行 → (kind, idx, planet, (y,m,d))。kind ∈ {'P','S'}。"""
+    rows = []
+    for ln in text.splitlines():
+        ln = ln.rstrip()
+        if ln.startswith(_META_MARKERS) or ln.startswith("#"):
+            continue
+        m = DEC_RE.match(ln)
+        if m:
+            rows.append((m.group(1), int(m.group(2)), m.group(3),
+                         (int(m.group(4)), int(m.group(5)), int(m.group(6)))))
+    return rows
+
+
+def parse_zodrel(text):
+    """@0606 行 → (idx, level, sign, (y,m,d), lb)。"""
+    rows = []
+    for ln in text.splitlines():
+        ln = ln.rstrip()
+        if ln.startswith(_META_MARKERS) or ln.startswith("#"):
+            continue
+        m = ZR_RE.match(ln)
+        if m:
+            rows.append((int(m.group(1)), int(m.group(2)), m.group(3),
+                         (int(m.group(4)), int(m.group(5)), int(m.group(6))),
+                         int(m.group(7))))
+    return rows
+
+
+def parse_reception(text):
+    """@0607 行 → (rank, kind, received, receiver, mutual, aspect)。"""
+    rows = []
+    for ln in text.splitlines():
+        ln = ln.rstrip()
+        if ln.startswith(_META_MARKERS) or ln.startswith("#"):
+            continue
+        m = REC_RE.match(ln)
+        if m:
+            rows.append((int(m.group(1)), m.group(2), m.group(3), m.group(4),
+                         bool(m.group(5)), int(m.group(6))))
+    return rows
+
+
+def parse_houselord(text):
+    """@0608 行 → (house, cusp, lord, lord_house, prose)。"""
+    rows = []
+    for ln in text.splitlines():
+        ln = ln.rstrip()
+        if ln.startswith(_META_MARKERS) or ln.startswith("#"):
+            continue
+        m = HL_RE.match(ln)
+        if m:
+            rows.append((int(m.group(1)), m.group(2), m.group(3),
+                         int(m.group(4)), int(m.group(5))))
     return rows
 
 
@@ -426,6 +495,43 @@ def cmp_biorhythm(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+def _cmp_rows(name, parse_fn, gtext, ctext, marker=None):
+    """结构化行模式的通用严格比对（日期/枚举均为离散值，无需容差）。
+
+    marker：该模式的机器文本头（如 "@0607"）。用它区分两种"0 行"——
+      ① 有 marker 但 0 行 = 合法空结果（如某盘本就无互容），两边一致即通过；
+      ② 无 marker = 模式段缺失/格式漂移，必须报错（防假阴性）。
+    """
+    g, c = parse_fn(gtext), parse_fn(ctext)
+    problems = []
+    if marker is not None and marker not in gtext:
+        problems.append("%s: golden 无 %s 段（模式缺失或格式漂移？）" % (name, marker))
+        return False, problems, 0.0, 0
+    if len(g) != len(c):
+        problems.append("%s row count: golden=%d cli=%d" % (name, len(g), len(c)))
+        return False, problems, 0.0, 0
+    for i, (a, b) in enumerate(zip(g, c)):
+        if a != b:
+            problems.append("%s row %d mismatch: golden=%r cli=%r" % (name, i, a, b))
+    return not problems, problems, 0.0, 0
+
+
+def cmp_decennial(gtext, ctext):
+    return _cmp_rows("decennial", parse_decennial, gtext, ctext, "@0605")
+
+
+def cmp_zodrel(gtext, ctext):
+    return _cmp_rows("zodrel", parse_zodrel, gtext, ctext, "@0606")
+
+
+def cmp_reception(gtext, ctext):
+    return _cmp_rows("reception", parse_reception, gtext, ctext, "@0607")
+
+
+def cmp_houselord(gtext, ctext):
+    return _cmp_rows("houselord", parse_houselord, gtext, ctext, "@0608")
+
+
 def cmp_calendar_year(gtext, ctext):
     g, c = parse_calendar_year(gtext), parse_calendar_year(ctext)
     problems = []
@@ -459,6 +565,11 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto,
        "firdaria": cmp_firdaria, "firdaria-bonatti": cmp_firdaria,
        "biorhythm": cmp_biorhythm,
+       "decennial": cmp_decennial, "decennial-zodiacal": cmp_decennial,
+       "zodrel": cmp_zodrel, "zodrel-egyptian": cmp_zodrel,
+       "zodrel-27cap": cmp_zodrel,
+       "reception": cmp_reception, "reception-aspected": cmp_reception,
+       "houselord": cmp_houselord,
        "calendar-year": cmp_calendar_year, "ephemeris": cmp_ephemeris}
 
 # fixture 元数据标记（位于模式段之前），解析时跳过

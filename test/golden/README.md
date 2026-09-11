@@ -74,3 +74,42 @@ astrolog32.exe -qb 7 4 1958 12:01 0 -8 -116:23 39:54 -o0 out.txt
 "输入已含夏令时、引擎先扣 dst"。2026-09-05 已把全部 64 份金样 + 8 份 grands.json 的 cmd
 从旧「东正」写法重生成修正——此前北京样例实际落在 UT≈20:01（非北京正午），现为天文正确的
 时刻。oracle_check.py 的 ut_epoch 已同步此语义。详见 REFACTOR-ALIGN-PLAN A15 段。
+
+---
+
+## 自产审批基线模式（Feathers approval baseline）
+
+除上文的原版 @0203 金样外，本目录还存放一批**拿不到原版金样**的模式的自产基线：
+这些模式在原版里只有 GUI 菜单/对话框入口（三步法判定：flag 唯一置位点在
+`ProcessState()` 的 `switch(wi.nMode)` 内，而 `wi.nMode` 只来自菜单命令 → CLI 不可达），
+故改用 Feathers 特征测试标准做法——**以重构 CLI 当前输出作为已提交审批基线**，
+行为任何漂移都会被 `verify_cli.py` 捕获；正确性另有 `astroproject/test/unit/unit_*.cpp`
+的 oracle 断言兜底。
+
+| 模式 | 机器号 | 基线来源 | 变体 |
+|---|---|---|---|
+| aspects | — | 自产 | — |
+| phours | `@0601` | 自产 | — |
+| profto | `@0602` | 自产 | — |
+| progto | —（@0203 次限盘） | 自产 | — |
+| firdaria | `@0603` | 自产 | `firdaria-bonatti` |
+| biorhythm | `@0604` | 自产 | — |
+| decennial | `@0605` | 自产 | `decennial-zodiacal` |
+| zodrel | `@0606` | 自产 | `zodrel-egyptian` / `zodrel-27cap` |
+| reception | `@0607` | 自产 | `reception-aspected`（忠实原版口径） |
+| houselord | `@0608` | 自产 | — |
+
+重新生成（改了行为后需重跑并提交）：
+
+```bash
+python test/gen_mode_goldens.py            # 自动定位最新 astrolog32-cli
+python test/verify_cli.py astroproject/bin/windows/Debug/astrolog32-cli.exe
+```
+
+**注意**：`gen_mode_goldens.py` 会重写全部模式基线，提交前务必用
+`git status test/golden` 确认**只有预期文件变化**——若旧 fixture 被动到，说明发生了
+行为漂移，必须先查清再提交，不能直接刷新了事。
+
+`verify_cli.py` 对新模式走**结构化严格比对**（行/字段全等，无需浮点容差），
+并用机器号标记（如 `@0607`）区分两种"0 行"：有标记但 0 行 = 合法空结果
+（如某盘本就无互容），无标记 = 模式段缺失/格式漂移 → 报错。

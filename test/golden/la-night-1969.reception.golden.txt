@@ -1,0 +1,17 @@
+# golden: 美国洛杉矶 1969-07-20 20:17 PDT(-7) 夜生 (阿波罗11号) [reception]
+# mode: reception
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --reception
+@0607
+# mode: reception
+# require_aspect=0 count=11
+R 0 kind=domicile Sun<-Moon asp=0
+R 1 kind=domicile Mer<-Moon asp=0
+R 2 kind=domicile Moon<-Ven asp=0
+R 3 kind=domicile Ven<-Mer asp=0
+R 4 kind=exaltation Sun<-Jup asp=0
+R 5 kind=exaltation Mer<-Jup asp=0
+R 6 kind=domicile Jup<-Ven asp=0
+R 7 kind=domicile Mar<-Jup asp=0
+R 8 kind=exaltation Moon<-Sat MUTUAL asp=0
+R 9 kind=domicile Sat<-Ven asp=0
+R 10 kind=exaltation Jup<-Sat asp=0

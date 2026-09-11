@@ -1,0 +1,14 @@
+# golden: 英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界) [reception]
+# mode: reception
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --reception
+@0607
+# mode: reception
+# require_aspect=0 count=8
+R 0 kind=domicile Sun<-Moon asp=0
+R 1 kind=domicile Moon<-Mer asp=0
+R 2 kind=exaltation Ven<-Moon asp=0
+R 3 kind=domicile Mar<-Sun asp=0
+R 4 kind=exaltation Sun<-Jup asp=0
+R 5 kind=domicile Jup<-Ven asp=0
+R 6 kind=domicile Sat<-Ven asp=0
+R 7 kind=exaltation Jup<-Sat asp=0

@@ -1,0 +1,8 @@
+# golden: 英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界) [reception-aspected]
+# mode: reception-aspected
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --reception-aspected
+@0607
+# mode: reception
+# require_aspect=1 count=2
+R 0 kind=exaltation Sun<-Jup asp=3
+R 1 kind=exaltation Jup<-Sat asp=1

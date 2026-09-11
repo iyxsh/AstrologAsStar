@@ -1,0 +1,18 @@
+# golden: 英国格林尼治 1900-01-01 00:00 GMT(0) [houselord]
+# mode: houselord
+# cmd: -qb 1 1 1900 0:00 0 0 0:00 51:28 --houselord
+@0608
+# mode: houselord
+# hsys=P valid=1 lifelord=Ven lifelord_house=4 lifelord_house_sign=Cap
+H  1 cusp=Lib lord=Ven lord_house= 4 prose=36
+H  2 cusp=Sco lord=Mar lord_house= 4 prose=37
+H  3 cusp=Sgr lord=Jup lord_house= 2 prose=14
+H  4 cusp=Cap lord=Sat lord_house= 3 prose=27
+H  5 cusp=Aqr lord=Sat lord_house= 3 prose=28
+H  6 cusp=Psc lord=Jup lord_house= 2 prose=17
+H  7 cusp=Ari lord=Mar lord_house= 4 prose=42
+H  8 cusp=Tau lord=Ven lord_house= 4 prose=43
+H  9 cusp=Gem lord=Mer lord_house= 3 prose=32
+H 10 cusp=Cnc lord=Moon lord_house= 3 prose=33
+H 11 cusp=Leo lord=Sun lord_house= 4 prose=46
+H 12 cusp=Vir lord=Mer lord_house= 3 prose=35
