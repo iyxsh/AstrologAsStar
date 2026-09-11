@@ -366,6 +366,8 @@ add_test(NAME unit_reception COMMAND astrolog32_unit_reception)
 # lordHouse 落宫 + proseIndex 扁平下标 + 命主星一致 + @0608 机器文本；无金样）
 add_executable(astrolog32_unit_houselord test/unit/unit_houselord.cpp)
 target_link_libraries(astrolog32_unit_houselord astrolog32)
+target_compile_definitions(astrolog32_unit_houselord PRIVATE
+    HOUSELORD_PROSE_JSON="${CMAKE_CURRENT_SOURCE_DIR}/data/houselord_prose.json")
 if(WIN32 AND MSVC)
     target_compile_definitions(astrolog32_unit_houselord PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()

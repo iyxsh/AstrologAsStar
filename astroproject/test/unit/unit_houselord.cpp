@@ -118,6 +118,50 @@ int main()
         }
     }
 
+    /* ---- 9) proseIndex 与 144 段文案数据资产的映射一致 ----
+     * 文案不入编译（属 UI/i18n 层），但 proseIndex 是引文案的唯一锚点，
+     * 故用数据文件反向校验公式没漂移。文件缺失只警告不失败（防 CI 路径差异）。 */
+#ifdef HOUSELORD_PROSE_JSON
+    {
+        FILE* fp = fopen(HOUSELORD_PROSE_JSON, "rb");
+        if (!fp) {
+            fprintf(stderr, "warn: 文案资产缺失，跳过映射校验: %s\n", HOUSELORD_PROSE_JSON);
+        } else {
+            std::string s;
+            char buf[4096];
+            size_t n;
+            while ((n = fread(buf, 1, sizeof(buf), fp)) > 0) s.append(buf, n);
+            fclose(fp);
+
+            /* 0..143 全覆盖 */
+            int miss = 0;
+            for (int k = 0; k < 144; k++) {
+                char key[32];
+                snprintf(key, sizeof(key), "\"index\": %d,", k);
+                if (s.find(key) == std::string::npos) miss++;
+            }
+            CHECK(miss == 0);
+
+            /* 真盘 12 行：proseIndex 指向的条目，其 house/lord_in_house 须与本行一致 */
+            for (size_t t = 0; t < r.rows.size(); t++) {
+                const HouseLordRow& w = r.rows[t];
+                if (w.proseIndex < 0) continue;
+                char key[32];
+                snprintf(key, sizeof(key), "\"index\": %d,", w.proseIndex);
+                size_t p = s.find(key);
+                CHECK(p != std::string::npos);
+                if (p == std::string::npos) continue;
+                std::string win = s.substr(p, 256);
+                char hk[32], lk[48];
+                snprintf(hk, sizeof(hk), "\"house\": %d,", w.house);
+                snprintf(lk, sizeof(lk), "\"lord_in_house\": %d,", w.lordHouse);
+                CHECK(win.find(hk) != std::string::npos);
+                CHECK(win.find(lk) != std::string::npos);
+            }
+        }
+    }
+#endif
+
     if (g_fail) { fprintf(stderr, "unit_houselord: FAILED\n"); return 1; }
     printf("unit_houselord: OK\n");
     return 0;

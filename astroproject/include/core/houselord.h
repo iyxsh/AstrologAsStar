@@ -36,6 +36,18 @@
  * 无原版文本金样**，走 Feathers 自产 oracle（unit_houselord）。
  *
  * 对象号 1=Sun .. 7=Saturn；星座 0=Ari .. 11=Psc；宫 1..12。
+ *
+ * ── 144 段中文文案的处置（已决：不入编译）─────────────────────────────
+ * 原版 exprastion[12][12][1024] 存 144 段「第 X 宫宫主星落入第 Y 宫」解释
+ * （~148KB UTF-8 纯文案），属 UI/i18n 层内容，编进库/CLI 无价值 → **不入
+ * 编译**。已提取为数据资产 astroproject/data/houselord_prose.json
+ * （生成器 scripts/gen-houselord-prose.py，按锚点从 golden 源码重跑即可）。
+ *
+ *   映射（已逐条校验，原版无 bug）：
+ *     index = (lord_in_house - 1) * 12 + (house - 1) == HouseLordRow.proseIndex
+ *   数组内存顺序 = 注释书写顺序：外层落宫、内层宫号；原版取值
+ *   exprastion[c-1][i] 与之自洽。
+ * 故 proseIndex 是将来引文案的唯一锚点，勿删改。
  */
 
 #include "../astrolog_lib.h"
