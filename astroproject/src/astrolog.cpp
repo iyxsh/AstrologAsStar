@@ -723,7 +723,11 @@ void PrintSzW(const wchar_t *sz, ...)
 	wchar_t	szInput[3], *pch;
 
 	va_start(args, sz);
-	vswprintf(buffer,sizeof(buffer), sz, args);
+	/* vswprintf 的 maxlen 单位是「宽字符个数」，而 sizeof 是字节数：
+	   必须 /sizeof(wchar_t)（与 src/core/domain.cpp:195 同一写法）。
+	   原写法在 -O2 且 _FORTIFY_SOURCE=2（Ubuntu 22.04 gcc 默认）下会被
+	   glibc 的 __vswprintf_chk 判定越界，直接 __chk_fail() 中止（unit_grands 复现）。 */
+	vswprintf(buffer,sizeof(buffer) / sizeof(wchar_t), sz, args);
 
 	for (pch = buffer; *pch; pch++)
 	{
