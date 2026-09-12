@@ -1,0 +1,110 @@
+# CNB 云原生构建配置 —— AstrologAsStar 重构仓
+# ============================================================
+# 定位：CNB 端做「主线等价验证」，与 GitLab 端 8 平台 × 3 档全矩阵分工——
+#   GitLab  = 全矩阵构建 + 产物发布（.gitlab-ci.yml，gen-gitlab-ci.py 生成）
+#   CNB     = 原生 Linux 单平台构建 + swisseph 子模块 + 金样对拍 + ctest 单测
+# 触发：任意分支 push（含 main / develop）；tag_push 亦可触发（见文末）。
+#
+# 关键差异（相对 GitLab 端）：
+#   1. 不用预构建 builder 镜像 —— 直接 ubuntu:22.04 + apt 装 cmake/make/g++。
+#   2. swisseph 子模块相对 URL `../swisseph.git` 在 CNB 解析为
+#      cnb.cool/iyxsh/swisseph（已在 CNB 建仓并镜像，2026-09-12 闭环）。
+#   3. 金样对拍用仓库自带 test/verify_cli.py（Feathers 自产审批基线 196/196）。
+
+$:
+  push:
+    - name: build-and-verify
+      docker:
+        image: ubuntu:22.04
+      stages:
+        - name: deps
+          script: |
+            set -e
+            # 国内镜像源（避免 runner 拉取超时，对齐 GitLab 端 ci-setup.sh 逻辑）
+            sed -i 's|archive.ubuntu.com|mirrors.ustc.edu.cn|g;
+                    s|security.ubuntu.com|mirrors.ustc.edu.cn|g' /etc/apt/sources.list
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              cmake make g++ python3 git
+            cmake --version
+            python3 --version
+
+        - name: submodule
+          script: |
+            set -e
+            # swisseph 子模块：相对 URL 在 CNB 解析为 cnb.cool/iyxsh/swisseph。
+            # 若解析失败（历史镜像缺失），回退到 atomgit 公开镜像兜底。
+            git submodule update --init --recursive \
+              || {
+                echo ">>> 子模块相对 URL 拉取失败，回退 atomgit 镜像"
+                git config --file .gitmodules submodule.astroproject/swe/swisseph.url \
+                  "https://aohke:${ATOMGIT_TOKEN}@atomgit.com/aohke/swisseph.git" 2>/dev/null \
+                  || git config --file .gitmodules submodule.astroproject/swe/swisseph.url \
+                  "https://atomgit.com/aohke/swisseph.git"
+                git submodule sync
+                git submodule update --init --recursive
+              }
+            echo ">>> swisseph 子模块已就绪："
+            ls astroproject/swe/swisseph/ | head
+
+        - name: build
+          script: |
+            set -e
+            cd astroproject
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+            cmake --build build --parallel "$(nproc 2>/dev/null || echo 2)"
+            echo ">>> 构建产物："
+            find bin -name 'astrolog32-cli*' -o -name 'astrolog32_unit*' 2>/dev/null | head
+
+        - name: golden-verify
+          script: |
+            set -e
+            # 金样对拍：运行 CLI → 与 test/golden/*.golden.txt 逐字段 diff
+            python3 test/verify_cli.py
+
+        - name: unit-test
+          script: |
+            set -e
+            # ctest：golden_diff + 24 个 unit_* oracle 单测
+            cd astroproject/build
+            ctest --output-on-failure
+
+  # tag 触发：打 tag 做完整验证 + 归档产物（供 CNB 制品库下载）
+  tag_push:
+    - name: build-and-verify
+      docker:
+        image: ubuntu:22.04
+      stages:
+        - name: deps
+          script: |
+            set -e
+            sed -i 's|archive.ubuntu.com|mirrors.ustc.edu.cn|g;
+                    s|security.ubuntu.com|mirrors.ustc.edu.cn|g' /etc/apt/sources.list
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              cmake make g++ python3 git
+        - name: submodule
+          script: |
+            set -e
+            git submodule update --init --recursive \
+              || {
+                git config --file .gitmodules submodule.astroproject/swe/swisseph.url \
+                  "https://atomgit.com/aohke/swisseph.git"
+                git submodule sync
+                git submodule update --init --recursive
+              }
+        - name: build
+          script: |
+            set -e
+            cd astroproject
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+            cmake --build build --parallel "$(nproc 2>/dev/null || echo 2)"
+        - name: golden-verify
+          script: |
+            set -e
+            python3 test/verify_cli.py
+        - name: unit-test
+          script: |
+            set -e
+            cd astroproject/build
+            ctest --output-on-failure
