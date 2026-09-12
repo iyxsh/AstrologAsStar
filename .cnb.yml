@@ -257,6 +257,34 @@
       options:
         pattern: astroproject/coverage/lcov.info
 
+  # 仅失败时执行：把失败定位信息与常见处置直接打进日志，省去逐个 stage 翻找
+  failStages:
+    - name: failure-hints
+      script: |
+        echo "[FAIL] 阶段: ${CNB_BUILD_FAILED_STAGE_NAME}"
+        echo "[FAIL] 信息: ${CNB_BUILD_FAILED_MSG}"
+        echo "[INFO] 构建日志: ${CNB_BUILD_WEB_URL}"
+        echo "-------- 常见处置 --------"
+        echo "  submodule      : 网络抖动（已配 retry 2），可直接 rebuild"
+        echo "  build          : 看上方编译错误；生效分档标志见 build stage 开头输出"
+        echo "  verify-package : 制品结构/MANIFEST 未过门禁（平台/档位/静态库/公开头）"
+        echo "  golden-verify  : CLI 输出与 test/golden 不一致（上方有逐字段 diff）"
+        echo "  unit-test      : 看 ctest --output-on-failure 指名的具体 oracle"
+        echo "  coverage       : 仅 test 档；检查 astroproject/coverage/lcov.info 是否生成"
+
+  # 始终执行：把本次构建的关键信息留在日志尾部，便于回溯
+  endStages:
+    - name: build-summary
+      script: |
+        echo "======== 构建摘要 ========"
+        echo "流水线 : ${CNB_PIPELINE_NAME} [${CNB_PIPELINE_KEY}] 状态: ${CNB_PIPELINE_STATUS}"
+        echo "事件   : ${CNB_EVENT}  分支: ${CNB_BRANCH}  提交: ${CNB_COMMIT_SHORT}"
+        echo "档位   : TIER=${TIER} build_type=${CMAKE_BUILD_TYPE} out_dir=${OUT_DIR}"
+        echo "产物   : astroproject-ubuntu-22.04-x86_64-${TIER}.tar.gz"
+        if [ -f astroproject/coverage/lcov.info ]; then
+          echo "覆盖率 : astroproject/coverage/lcov.info"
+        fi
+
 # ---- 各分支 / 事件的流水线实例（同一模板 + 不同分档）----
 .dev-pipeline: &dev-pipeline
   <<: *build-verify
@@ -278,9 +306,19 @@
   <<: *build-verify
   env: *prod-env
 
+# 手动/API 触发的 test 档：仓库没有 test 分支 → test 档与覆盖率平时永不触发，
+# 这里给出按需入口（显式触发必须真跑，故不设 ifModify）。
+.test-pipeline-manual: &test-pipeline-manual
+  <<: *build-verify
+  env: *test-env
+
 # ============================================================
 # 触发编排（对齐 GitLab rules：develop=dev / test=test / main=prod；
 # 其余分支 $ 兜底按 dev；tag_push 按 prod）
+#
+# 注：pull_request 在 CNB 属「不可信事件」（配置与代码取自预合并提交，源分支的
+# .cnb.yml 改动会生效）——本流水线不含任何密钥、不发布产物，且子模块拉取另有
+# atomgit 公开镜像兜底，故可安全用于 PR 门禁。
 # ============================================================
 
 develop:
@@ -312,3 +350,10 @@ $:
   # tag 触发：打 tag 做完整 prod 验证（对齐 GitLab prod 只在 tag/main）
   tag_push:
     prod-verify: *prod-pipeline-tag
+  # test 档按需入口。命令行：
+  #   cnb build start-build --repo <slug> --branch <branch> --event api_trigger_test
+  # 页面按钮：见 .cnb/web_trigger.yml
+  api_trigger_test:
+    test-verify: *test-pipeline-manual
+  web_trigger_test:
+    test-verify: *test-pipeline-manual
