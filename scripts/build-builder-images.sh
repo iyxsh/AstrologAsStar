@@ -49,6 +49,10 @@ DESC[fedora-40]="dnf(aliyun) cmake/make/gcc-c++"
 DESC[windows]="ubuntu22+mingw-w64 交叉"
 DESC[android]="ubuntu22+wget/unzip (NDK 在宿主卷)"
 
+# 注：docker/Dockerfile.builder-cnb 是 CNB 云原生构建专用镜像
+#     （.cnb.yml 以 docker.build 现场构建 + 自动缓存），不推 GitLab Registry，
+#     因此不在上方平台表内，本脚本不构建/推送它。
+
 # ---- 仅单平台时过滤 ----
 if [ "$ONLY" != "ALL" ]; then
   if [ -z "${DF[$ONLY]:-}" ]; then echo "未知平台: $ONLY（可选: ${!DF[*]}）"; exit 1; fi

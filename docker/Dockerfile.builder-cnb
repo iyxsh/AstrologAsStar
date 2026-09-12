@@ -1,0 +1,25 @@
+# 预构建工具链镜像：builder-cnb（CNB 云原生构建专用，2026-09-12 定稿）
+# ============================================================
+# 问题：CNB 端做「主线等价验证」，容器内需完成 cmake/make/g++ 构建 + swisseph 子模块
+#       + test/verify_cli.py 金样对拍(python3) + 制品打包校验(ar/strip)。
+#       若每次流水线现场 apt 安装（ubuntu-22.04 实测 ~400s），既慢又受网络源波动影响。
+# 方案：在 docker/ 目录维护本 Dockerfile，.cnb.yml 用 docker.build 引用，
+#       CNB 自动构建并缓存镜像，仅当本文件变化时重建 —— 运行时零 apt 安装。
+#       （与 GitLab 侧「预构建 builder-* 镜像加速 CI」同思路，只是 GitLab 推私有 Registry，
+#         CNB 无该 Registry 访问权，改用 docker.build 现场构建 + 自动缓存。）
+#
+# 镜像源 sed 与 docker/Dockerfile.builder-ubuntu-22.04、.gitlab-ci.yml before_script 保持同源逻辑
+#   （apt 用 USTC；ubuntu:22.04 为基础镜像 .list 格式，勿单独改一套）。
+#
+# 相比 builder-ubuntu-22.04（仅 cmake/make/g++）额外预装：
+#   - python3          —— CMake 注册 golden_diff/arabic/grands oracle 测试 + verify_cli.py 依赖
+#   - git              —— 容器内 `git submodule update --init` 拉取 swisseph 子模块
+#   - ca-certificates  —— 基础镜像不含；git 走 https 拉子模块必需（apt 装 git 会作为 Recommends 带入，此处显式声明）
+#   - binutils         —— 制品校验用 ar / strip（g++ 已隐式依赖，此处显式声明以保证可预期）
+#   - lcov             —— test 档 --coverage 产出的 .gcda 汇总为 lcov.info 并上报覆盖率
+# ============================================================
+FROM ubuntu:22.04
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list && \
+    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+      cmake make g++ python3 git ca-certificates binutils lcov && \
+    rm -rf /var/lib/apt/lists/*

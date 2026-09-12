@@ -2,109 +2,311 @@
 # ============================================================
 # 定位：CNB 端做「主线等价验证」，与 GitLab 端 8 平台 × 3 档全矩阵分工——
 #   GitLab  = 全矩阵构建 + 产物发布（.gitlab-ci.yml，gen-gitlab-ci.py 生成）
-#   CNB     = 原生 Linux 单平台构建 + swisseph 子模块 + 金样对拍 + ctest 单测
-# 触发：任意分支 push（含 main / develop）；tag_push 亦可触发（见文末）。
+#   CNB     = 原生 Linux 单平台构建 + swisseph 子模块 + 制品打包校验 + 金样对拍 + ctest 单测
 #
-# 关键差异（相对 GitLab 端）：
-#   1. 不用预构建 builder 镜像 —— 直接 ubuntu:22.04 + apt 装 cmake/make/g++。
-#   2. swisseph 子模块相对 URL `../swisseph.git` 在 CNB 解析为
-#      cnb.cool/iyxsh/swisseph（已在 CNB 建仓并镜像，2026-09-12 闭环）。
-#   3. 金样对拍用仓库自带 test/verify_cli.py（Feathers 自产审批基线 196/196）。
+# 本轮「按 .gitlab-ci.yml 适配完善」的改动（对照 .gitlab-ci.yml 逐项落实）：
+#   1. 分档（dev/test/prod）编译/链接参数与 scripts/gen-gitlab-ci.py 的矩阵**逐字对齐**：
+#        dev  = Debug           + -O0 -g3 -fno-omit-frame-pointer
+#        test = RelWithDebInfo  + -O2 -g2 -fno-omit-frame-pointer --coverage（含链接 --coverage）
+#        prod = Release         + -O3 -DNDEBUG + 加固(-ffat-lto-objects -D_FORTIFY_SOURCE=2
+#                                 -fstack-protector-strong -fPIE) + fat-LTO + relro/now + strip
+#      只重写单平台(ubuntu-22.04/x86_64)参数，不复制 8 平台交叉编译矩阵。
+#   2. 触发语义对齐 GitLab .gitlab-ci.yml 的 rules：develop→dev / test→test / main→prod；
+#      其它分支（feature/* 等）走 $ 兜底按 dev 验证；tag_push 走 prod（对齐 prod 只在 tag/main）。
+#   3. 补齐 GitLab「build → verify」制品门禁（.build_template + .verify_template）：
+#      打包 lib+include+MANIFEST，再校验 MANIFEST 平台/档位字段、静态库非空、公开头文件存在。
+#   4. 修复旧版金样 stage 缺陷：test/verify_cli.py 的自动探测只认 Windows .exe，
+#      Linux 下必须显式传入 astrolog32-cli 路径（对齐 GitLab golden_diff job 的写法）。
+#   5. 用 YAML 锚点消除 push / tag_push 两段配置的整段复制（旧版为完全重复）。
+#   6. 工具链改用 docker.build 引用 docker/Dockerfile.builder-cnb 预构建 + 自动缓存，
+#      移除运行期 apt 安装（对齐 GitLab「预构建 builder 镜像加速」思路，见 docker/ 目录）。
+#   7. 对齐 GitLab 的 merge_request rules，补齐 PR 门禁：pull_request 事件（按「目标分支」
+#      匹配顶层 key）develop→dev / test→test / main→prod，其余目标分支走 $ 兜底 dev。
+#   8. test 档补齐覆盖率闭环：build 的 --coverage → lcov 汇总为 coverage/lcov.info →
+#      testing:coverage 上报徽章（与原 GitLab 侧「只开 --coverage 不消费」相比是净增能力）。
+#   9. 子模块 stage 加 retry（网络抖动）；test 档编译标志修正为 -g2（与矩阵逐字一致）。
+#
+# 关键差异（相对 GitLab 端，保持不变）：
+#   1. 工具链由 docker/Dockerfile.builder-cnb（docker.build）现场构建并自动缓存，运行时零 apt；
+#      不复用 GitLab 侧私有 Registry 的 builder-* 镜像（CNB 无该 Registry 访问权）。
+#   2. swisseph 子模块相对 URL `../swisseph.git` 在 CNB 解析为 cnb.cool/iyxsh/swisseph。
+#   3. 金样对拍用仓库自带 test/verify_cli.py（Feathers 自产审批基线）。
+#   4. 不做 Registry 发布 —— 产物打包仅用于「制品等价校验」，发布仍由 GitLab 端负责。
+#   5. CNB 无法表达 GitLab workflow 的「分支已有 MR 时跳过 push 流水线」（push 事件拿不到
+#      PR 上下文）。因此 PR 源分支的 push 会同时跑 push 与 pull_request 两条；二者验证的
+#      提交不同（源提交 vs 预合并结果），并非纯重复，但确实会增加一次构造成本。
+# ============================================================
+
+# ============================================================
+# 可复用片段（`.` 开头的 key 不会被识别为分支名，专作锚点引用源）
+# ============================================================
+
+# 触发构建的源码相关路径 —— 对齐 GitLab workflow.changes（纯文档改动跳过整条流水线）
+.src-paths: &src-paths
+  - astroproject/**
+  - scripts/**
+  - test/**
+  - docker/**
+  - .cnb.yml
+  - .gitlab-ci.yml
+
+# ---- 分档环境（与 gen-gitlab-ci.py 的 dev/test/prod 矩阵逐字对齐）----
+# OUT_DIR = CMake 产物在 bin/linux、lib/linux 下的子目录：
+#   Debug / Release 由 CMakeLists 显式配置（CMAKE_*_OUTPUT_DIRECTORY_<CONFIG>）；
+#   RelWithDebInfo 未单独配置 → 落到 bin/lib 根目录，用 "." 表示。
+.dev-env: &dev-env
+  TIER: dev
+  OUT_DIR: Debug
+  CMAKE_BUILD_TYPE: Debug
+  TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
+  COVERAGE: "no"
+  DO_STRIP: "no"
+
+.test-env: &test-env
+  TIER: test
+  OUT_DIR: "."
+  CMAKE_BUILD_TYPE: RelWithDebInfo
+  TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
+  COVERAGE: "yes"
+  DO_STRIP: "no"
+
+.prod-env: &prod-env
+  TIER: prod
+  OUT_DIR: Release
+  CMAKE_BUILD_TYPE: Release
+  TIER_CFLAGS: "-O3 -DNDEBUG"
+  COVERAGE: "no"
+  DO_STRIP: "yes"
+
+# ---- 构建 + 校验流水线模板（toolchain → submodule → build → package → verify → golden → ctest）----
+.build-verify: &build-verify
+  # 构建环境：docker.build 引用 docker/ 下的 CNB 工具链镜像（与 builder-* 同源），
+  # CNB 自动构建并缓存；by/versionBy 指定本 Dockerfile 变化时才重建（运行时零 apt）。
+  docker:
+    build:
+      dockerfile: docker/Dockerfile.builder-cnb
+      by:
+        - docker/Dockerfile.builder-cnb
+      versionBy:
+        - docker/Dockerfile.builder-cnb
+  stages:
+    - name: toolchain
+      script: |
+        set -e
+        # 工具链已由 docker/Dockerfile.builder-cnb 预装；此处仅做存在性/版本断言，
+        # 等价 GitLab before_script 的「cmake 存在即整段跳过安装」快速自检。
+        cmake --version
+        g++ --version | head -1
+        python3 --version
+        git --version
+        ar --version | head -1
+
+    - name: submodule
+      retry: 2   # 子模块拉取走网络，偶发超时/抖动时重试
+      script: |
+        set -e
+        # swisseph 子模块：相对 URL 在 CNB 解析为 cnb.cool/iyxsh/swisseph。
+        # 若解析失败（历史镜像缺失），回退 atomgit 公开镜像兜底。
+        git submodule update --init --recursive \
+          || {
+            echo ">>> 子模块相对 URL 拉取失败，回退 atomgit 镜像"
+            git config --file .gitmodules submodule.astroproject/swe/swisseph.url \
+              "https://atomgit.com/aohke/swisseph.git"
+            git submodule sync
+            git submodule update --init --recursive
+          }
+        echo ">>> swisseph 子模块已就绪："
+        ls astroproject/swe/swisseph/ | head
+
+    - name: build
+      script: |
+        set -e
+        cd astroproject
+        # 分档编译/链接标志（对齐 .gitlab-ci.yml .build_template 的 EFF_CFLAGS/EFF_LDFLAGS 组装）
+        EFF_CFLAGS="${TIER_CFLAGS}"
+        EFF_LDFLAGS=""
+        if [ "${COVERAGE}" = "yes" ]; then
+          EFF_LDFLAGS="${EFF_LDFLAGS} --coverage"
+        fi
+        if [ "${DO_STRIP}" = "yes" ]; then
+          # 原生 ELF：安全加固 + fat-LTO（避免下游未开 -flto 时链接失败）
+          EFF_CFLAGS="${EFF_CFLAGS} -ffat-lto-objects -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIE"
+          EFF_LDFLAGS="${EFF_LDFLAGS} -ffat-lto-objects -Wl,-z,relro,-z,now"
+        fi
+        echo ">>> [build:${TIER}] build_type=${CMAKE_BUILD_TYPE} out_dir=${OUT_DIR}"
+        echo ">>> 生效编译标志: ${EFF_CFLAGS}"
+        echo ">>> 生效链接标志: ${EFF_LDFLAGS}"
+        cmake -S . -B build \
+          -DCMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}" \
+          -DCMAKE_C_FLAGS="${EFF_CFLAGS}" \
+          -DCMAKE_CXX_FLAGS="${EFF_CFLAGS}" \
+          -DCMAKE_EXE_LINKER_FLAGS="${EFF_LDFLAGS}" \
+          -DCMAKE_SHARED_LINKER_FLAGS="${EFF_LDFLAGS}"
+        cmake --build build --parallel "$(nproc 2>/dev/null || echo 2)"
+        # stage 之间不传递 export 的变量，故把本档生效标志落盘供 package 复用
+        # （用双引号包裹值，避免 source 时含空格的标志被拆成命令，如 -g3 被当作可执行文件）
+        printf 'EFF_CFLAGS="%s"\nEFF_LDFLAGS="%s"\n' "${EFF_CFLAGS}" "${EFF_LDFLAGS}" > .ci-build.env
+        # 显式断言产物存在（不存在即失败，避免后续 stage 才暴露）
+        ls -l "bin/linux/${OUT_DIR}/astrolog32-cli" "lib/linux/${OUT_DIR}/"*.a
+
+    - name: package
+      script: |
+        set -e
+        cd astroproject
+        # 用 ./ 前缀：POSIX sh 对不含斜杠的文件名会走 PATH 查找，.ci-build.env 会找不到
+        . ./.ci-build.env
+        ARTIFACT_NAME="astroproject-ubuntu-22.04-x86_64-${TIER}.tar.gz"
+        rm -rf pkg && mkdir -p pkg/lib pkg/include
+        cp "lib/linux/${OUT_DIR}/"*.a pkg/lib/
+        cp -r include/. pkg/include/
+        if [ "${DO_STRIP}" = "yes" ]; then
+          echo ">>> 剥离调试符号 (strip --strip-debug)"
+          find pkg/lib -name '*.a' -exec strip --strip-debug {} +
+        fi
+        HARDENING=no; [ "${DO_STRIP}" = "yes" ] && HARDENING=yes
+        # MANIFEST：解包即知系统/架构/libc/工具链/档位/优化档/加固/来源（对齐 GitLab MANIFEST 字段）
+        {
+          echo "PROJECT=astroproject"
+          echo "PLATFORM=ubuntu-22.04"
+          echo "OS_NAME=Ubuntu"
+          echo "OS_VERSION=22.04"
+          echo "ARCH=x86_64"
+          echo "LIBC=glibc"
+          echo "TOOLCHAIN=native"
+          echo "CHANNEL=${TIER}"
+          echo "BUILD_TYPE=${CMAKE_BUILD_TYPE}"
+          echo "OPT_FLAGS=${EFF_CFLAGS}"
+          echo "LINK_FLAGS=${EFF_LDFLAGS}"
+          echo "COVERAGE=${COVERAGE}"
+          echo "HARDENING=${HARDENING}"
+          echo "STRIPPED=${DO_STRIP}"
+          echo "GCC=$(gcc --version | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
+          echo "COMMIT=${CNB_COMMIT_SHORT}"
+          echo "REF=${CNB_BRANCH}"
+          echo "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        } > pkg/MANIFEST
+        tar -czf "${ARTIFACT_NAME}" -C pkg lib include MANIFEST
+        ls -l "${ARTIFACT_NAME}"
+        echo "--- MANIFEST ---"
+        tar -xzf "${ARTIFACT_NAME}" -O MANIFEST
+
+    - name: verify-package
+      script: |
+        set -e
+        # 制品门禁（等价 .gitlab-ci.yml .verify_template，质量门禁不允许静默失败）
+        ARTIFACT="astroproject/astroproject-ubuntu-22.04-x86_64-${TIER}.tar.gz"
+        echo "== 校验制品 (ubuntu-22.04 / tier=${TIER}) =="
+        test -f "$ARTIFACT" || { echo "FAIL: 未找到制品 $ARTIFACT"; exit 1; }
+        ls -l "$ARTIFACT"
+        rm -rf _verify && mkdir -p _verify
+        tar -xzf "$ARTIFACT" -C _verify
+        MF=$(find _verify -name MANIFEST | head -1)
+        test -n "$MF" || { echo "FAIL: 制品缺少 MANIFEST"; exit 1; }
+        grep -q "PLATFORM=ubuntu-22.04" "$MF" || { echo "FAIL: MANIFEST 平台标识不符"; cat "$MF"; exit 1; }
+        grep -q "CHANNEL=${TIER}" "$MF" || { echo "FAIL: MANIFEST 档位(CHANNEL)不符，期望 ${TIER}"; cat "$MF"; exit 1; }
+        LIB=$(find _verify -name '*.a' | head -1)
+        test -n "$LIB" || { echo "FAIL: 制品中没有静态库(.a)"; exit 1; }
+        OBJCNT=$(ar t "$LIB" | wc -l | tr -d ' ')
+        echo "静态库: $LIB  目标文件数: $OBJCNT"
+        test "$OBJCNT" -gt 0 || { echo "FAIL: 静态库为空"; exit 1; }
+        HDR=$(find _verify -name 'astrolog_lib.h' | head -1)
+        test -n "$HDR" || { echo "FAIL: 制品缺少公开头文件 astrolog_lib.h"; exit 1; }
+        echo "VERIFY PACKAGE PASSED (ubuntu-22.04 / ${TIER})"
+
+    - name: golden-verify
+      script: |
+        set -e
+        # 金样对拍：运行 CLI → 与 test/golden/*.golden.txt 逐字段 diff。
+        # 必须显式传 CLI 路径：verify_cli.py 的自动探测仅覆盖 Windows .exe（对齐 GitLab golden_diff）。
+        cd astroproject
+        CLI="bin/linux/${OUT_DIR}/astrolog32-cli"
+        [ -x "$CLI" ] || CLI=$(find bin/linux -type f -name astrolog32-cli | head -1)
+        test -x "$CLI" || { echo "FAIL: 未找到 astrolog32-cli"; exit 1; }
+        echo ">>> 使用 CLI: $(pwd)/${CLI}"
+        python3 ../test/verify_cli.py "$(pwd)/${CLI}"
+
+    - name: unit-test
+      script: |
+        set -e
+        # ctest：arabic/grands oracle + 全部 unit_* oracle 单测。
+        # golden_diff 由上面的 golden-verify 专跑，这里排除以免同一次金样对拍重复执行。
+        cd astroproject/build
+        ctest --output-on-failure -E '^golden_diff$'
+
+    - name: coverage
+      # 仅 test 档：dev/prod 未开 --coverage，无 .gcda 可汇总
+      if: '[ "$TIER" = "test" ]'
+      script: |
+        set -e
+        cd astroproject
+        rm -rf coverage && mkdir -p coverage
+        # 汇总 build 下全部 .gcda（已实测 lcov 1.15 + gcc 11 可直接处理）
+        lcov --capture --directory build --output-file coverage/lcov.info
+        # 仅统计本项目代码，排除第三方 swisseph 子模块
+        lcov --remove coverage/lcov.info '*/swe/*' --output-file coverage/lcov.info
+        test -s coverage/lcov.info || { echo "FAIL: coverage/lcov.info 为空"; exit 1; }
+        echo ">>> 覆盖率摘要（本项目代码）："
+        lcov --summary coverage/lcov.info
+
+    - name: coverage-report
+      # 上报覆盖率徽章；不设 lines/diffLines 红线，避免项目尚无基线时阻断流水线
+      if: '[ "$TIER" = "test" ]'
+      type: testing:coverage
+      options:
+        pattern: astroproject/coverage/lcov.info
+
+# ---- 各分支 / 事件的流水线实例（同一模板 + 不同分档）----
+.dev-pipeline: &dev-pipeline
+  <<: *build-verify
+  env: *dev-env
+  ifModify: *src-paths
+
+.test-pipeline: &test-pipeline
+  <<: *build-verify
+  env: *test-env
+  ifModify: *src-paths
+
+.prod-pipeline: &prod-pipeline
+  <<: *build-verify
+  env: *prod-env
+  ifModify: *src-paths
+
+# tag 触发的 prod 校验：打 tag 即完整验证，不因 ifModify 被跳过
+.prod-pipeline-tag: &prod-pipeline-tag
+  <<: *build-verify
+  env: *prod-env
+
+# ============================================================
+# 触发编排（对齐 GitLab rules：develop=dev / test=test / main=prod；
+# 其余分支 $ 兜底按 dev；tag_push 按 prod）
+# ============================================================
+
+develop:
+  push:
+    dev-verify: *dev-pipeline
+  # PR 事件按「目标分支」匹配顶层 key（对齐 GitLab MR rules）
+  pull_request:
+    dev-pr-verify: *dev-pipeline
+
+test:
+  push:
+    test-verify: *test-pipeline
+  pull_request:
+    test-pr-verify: *test-pipeline
+
+main:
+  push:
+    prod-verify: *prod-pipeline
+  pull_request:
+    prod-pr-verify: *prod-pipeline
 
 $:
+  # 其它分支（feature/* 等）按 dev 档做主线等价验证
   push:
-    - name: build-and-verify
-      docker:
-        image: ubuntu:22.04
-      stages:
-        - name: deps
-          script: |
-            set -e
-            # 国内镜像源（避免 runner 拉取超时，对齐 GitLab 端 ci-setup.sh 逻辑）
-            sed -i 's|archive.ubuntu.com|mirrors.ustc.edu.cn|g;
-                    s|security.ubuntu.com|mirrors.ustc.edu.cn|g' /etc/apt/sources.list
-            apt-get update -qq
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-              cmake make g++ python3 git
-            cmake --version
-            python3 --version
-
-        - name: submodule
-          script: |
-            set -e
-            # swisseph 子模块：相对 URL 在 CNB 解析为 cnb.cool/iyxsh/swisseph。
-            # 若解析失败（历史镜像缺失），回退到 atomgit 公开镜像兜底。
-            git submodule update --init --recursive \
-              || {
-                echo ">>> 子模块相对 URL 拉取失败，回退 atomgit 镜像"
-                git config --file .gitmodules submodule.astroproject/swe/swisseph.url \
-                  "https://aohke:${ATOMGIT_TOKEN}@atomgit.com/aohke/swisseph.git" 2>/dev/null \
-                  || git config --file .gitmodules submodule.astroproject/swe/swisseph.url \
-                  "https://atomgit.com/aohke/swisseph.git"
-                git submodule sync
-                git submodule update --init --recursive
-              }
-            echo ">>> swisseph 子模块已就绪："
-            ls astroproject/swe/swisseph/ | head
-
-        - name: build
-          script: |
-            set -e
-            cd astroproject
-            cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-            cmake --build build --parallel "$(nproc 2>/dev/null || echo 2)"
-            echo ">>> 构建产物："
-            find bin -name 'astrolog32-cli*' -o -name 'astrolog32_unit*' 2>/dev/null | head
-
-        - name: golden-verify
-          script: |
-            set -e
-            # 金样对拍：运行 CLI → 与 test/golden/*.golden.txt 逐字段 diff
-            python3 test/verify_cli.py
-
-        - name: unit-test
-          script: |
-            set -e
-            # ctest：golden_diff + 24 个 unit_* oracle 单测
-            cd astroproject/build
-            ctest --output-on-failure
-
-  # tag 触发：打 tag 做完整验证 + 归档产物（供 CNB 制品库下载）
+    dev-verify: *dev-pipeline
+  # 其它目标分支的 PR 也按 dev 档验证
+  pull_request:
+    dev-pr-verify: *dev-pipeline
+  # tag 触发：打 tag 做完整 prod 验证（对齐 GitLab prod 只在 tag/main）
   tag_push:
-    - name: build-and-verify
-      docker:
-        image: ubuntu:22.04
-      stages:
-        - name: deps
-          script: |
-            set -e
-            sed -i 's|archive.ubuntu.com|mirrors.ustc.edu.cn|g;
-                    s|security.ubuntu.com|mirrors.ustc.edu.cn|g' /etc/apt/sources.list
-            apt-get update -qq
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-              cmake make g++ python3 git
-        - name: submodule
-          script: |
-            set -e
-            git submodule update --init --recursive \
-              || {
-                git config --file .gitmodules submodule.astroproject/swe/swisseph.url \
-                  "https://atomgit.com/aohke/swisseph.git"
-                git submodule sync
-                git submodule update --init --recursive
-              }
-        - name: build
-          script: |
-            set -e
-            cd astroproject
-            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-            cmake --build build --parallel "$(nproc 2>/dev/null || echo 2)"
-        - name: golden-verify
-          script: |
-            set -e
-            python3 test/verify_cli.py
-        - name: unit-test
-          script: |
-            set -e
-            cd astroproject/build
-            ctest --output-on-failure
+    prod-verify: *prod-pipeline-tag
