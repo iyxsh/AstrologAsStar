@@ -1,18 +1,36 @@
 # CNB 页面手动触发按钮（配合 .cnb.yml 的 web_trigger_* 事件）
 # ============================================================
-# 为什么需要：仓库没有 test 分支，而 CNB/GitLab 的 test 档（RelWithDebInfo +
-# --coverage + 覆盖率上报）只在 test 分支或 test 目标的 PR 上触发，平时永不执行。
-# 这里给一个按钮，随时对任意分支跑一次 test 档（含覆盖率上报）。
+# 用途：对指定档位按需跑一次「全 8 平台矩阵」（构建 → 打包 → 制品门禁 → 金样/单测 → 覆盖率）。
+#   · test 档入口最常用：仓库没有 test 分支，而 test 档只在 test 分支或 test 目标的 PR 上触发，
+#     平时永远不会跑（覆盖率上报也一并休眠）。
+#   · dev/prod 入口用于「改完 CI、或复核某个历史提交时，重跑一遍全矩阵」。
 #
 # 命令行等价入口：
-#   cnb build start-build --repo iyxsh/AstrologAsStar --branch <branch> --event api_trigger_test
+#   cnb build start-build --repo iyxsh/AstrologAsStar --branch <branch> \
+#     --event api_trigger_dev|api_trigger_test|api_trigger_prod
 #
-# 事件名必须与 .cnb.yml 中的 web_trigger_* key 一致。
+# 注意：event 名必须与 .cnb.yml 中的 web_trigger_* key 完全一致；roles 仅支持
+#       owner / master / developer，且点击者还需具备仓库写权限（页面 permissions 只是
+#       页面层校验，不替代仓库权限）。本文件不支持 include / imports。
 # ============================================================
 branch:
-  - reg: .*                        # 所有分支都显示该按钮
+  - reg: .*                        # 所有分支都显示这组按钮
     buttons:
-      - name: 覆盖率验证 test 档
-        event: web_trigger_test    # 对应 .cnb.yml 的 web_trigger_test 流水线
+      - name: 全矩阵验证 dev 档
+        description: 8 平台 × dev（Debug，不剥离）
+        event: web_trigger_dev
+        groupName: 全矩阵验证
+        permissions:
+          roles: [master, developer]
+      - name: 全矩阵验证 test 档
+        description: 8 平台 × test（RelWithDebInfo + 覆盖率；金样/单测/覆盖率上报只在 ubuntu-22.04）
+        event: web_trigger_test
+        groupName: 全矩阵验证
+        permissions:
+          roles: [master, developer]
+      - name: 全矩阵验证 prod 档
+        description: 8 平台 × prod（Release + 安全加固 + fat-LTO + 剥离）
+        event: web_trigger_prod
+        groupName: 全矩阵验证
         permissions:
           roles: [master, developer]

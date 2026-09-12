@@ -391,11 +391,14 @@
         lcov --summary coverage/lcov.info
 
     - name: coverage-report
-      # 上报覆盖率徽章；不设 lines/diffLines 红线，避免项目尚无基线时阻断流水线
+      # 上报覆盖率徽章，并设全量行覆盖率红线(lines)让覆盖率成为真门禁。
+      # 基线 66.03%（5544/8396，2026-09-12 实测）→ 红线 60%，留 6pp 余量：只防回退，不卡正常波动。
+      # 不设 diffLines：增量覆盖率仅在 PR 事件下计算，而覆盖率只在 test 档（test 分支或手动触发）产出。
       if: '[ "$GOLDEN" = "yes" ] && [ "$TIER" = "test" ]'
       type: testing:coverage
       options:
         pattern: astroproject/coverage/lcov.info
+        lines: 60
 
   # 仅失败时执行：把失败定位信息与常见处置直接打进日志，省去逐个 stage 翻找
   failStages:
@@ -680,8 +683,14 @@ $:
           options:
             tag: $CNB_BRANCH
             description: "AstroProject $CNB_BRANCH — 8 platforms: ubuntu-22.04/24.04, debian-12, alpine-3.20, rockylinux-9, fedora-40, windows(MinGW), android(NDK)"
-  # test 档按需入口（仓库无 test 分支，test 档/覆盖率平时不触发）。
-  # 命令行：cnb build start-build --repo iyxsh/AstrologAsStar --branch main --event api_trigger_test
+  # 手动/API 按需入口：对指定档位跑一次全 8 平台矩阵。
+  # 仓库无 test 分支 → test 档与覆盖率平时不触发，故 test 入口最常用；
+  # dev/prod 入口便于「改完 CI 或复核历史提交时重跑一遍全矩阵」。
+  # 命令行：cnb build start-build --repo iyxsh/AstrologAsStar --branch main --event api_trigger_dev|api_trigger_test|api_trigger_prod
   # 页面按钮：见 .cnb/web_trigger.yml
+  api_trigger_dev: *dev-matrix
   api_trigger_test: *test-matrix
+  api_trigger_prod: *prod-matrix
+  web_trigger_dev: *dev-matrix
   web_trigger_test: *test-matrix
+  web_trigger_prod: *prod-matrix
