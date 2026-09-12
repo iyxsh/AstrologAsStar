@@ -242,8 +242,10 @@
         rm -rf coverage && mkdir -p coverage
         # 汇总 build 下全部 .gcda（已实测 lcov 1.15 + gcc 11 可直接处理）
         lcov --capture --directory build --output-file coverage/lcov.info
-        # 仅统计本项目代码，排除第三方 swisseph 子模块
-        lcov --remove coverage/lcov.info '*/swe/*' --output-file coverage/lcov.info
+        # 仅统计仓库自身代码：排除第三方 swisseph 子模块，以及系统头
+        # （std::string 等模板实例化会把 /usr/include/... 也写进 .gcda，
+        #   留着只会让上报插件刷一屏“不在仓库源代码中，忽略”的 WARN）
+        lcov --remove coverage/lcov.info '*/swe/*' '/usr/*' --output-file coverage/lcov.info
         test -s coverage/lcov.info || { echo "FAIL: coverage/lcov.info 为空"; exit 1; }
         echo ">>> 覆盖率摘要（本项目代码）："
         lcov --summary coverage/lcov.info
