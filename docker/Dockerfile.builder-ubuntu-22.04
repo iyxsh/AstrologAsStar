@@ -12,10 +12,11 @@
 #   - dnf 用 USTC(rocky) / aliyun(fedora)；apk 用 TUNA
 #
 # CNB 复用补充（2026-09-12）：+git（容器内拉 swisseph 子模块）、+ca-certificates（git 走 https
-#   必需，基础镜像不含）、+python3/lcov（CNB 的金样对拍/单测/覆盖率只在本平台跑）。
+#   必需，基础镜像不含）、+python3/lcov（CNB 的金样对拍/单测/覆盖率只在本平台跑）、
+#   +curl/jq（tag_push 时把本平台 prod 制品上传为 CNB Release 附件）。
 #   GitLab 侧同样受益：golden job 检测到 python3 已存在即跳过现场安装。
 # ============================================================
 FROM ubuntu:22.04
 RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list && \
-    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq cmake make g++ git ca-certificates python3 lcov && \
+    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq cmake make g++ git ca-certificates python3 lcov curl jq && \
     rm -rf /var/lib/apt/lists/*

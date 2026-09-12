@@ -10,7 +10,8 @@
 #   · 每个平台流水线：构建 → 打包(lib+include+MANIFEST) → 制品门禁 → 金样/单测(仅 ubuntu-22.04)
 #   · 触发：develop=dev / test=test / main=prod（push + PR 按目标分支），tag_push=prod，
 #           $ 兜底分支按 dev；纯文档改动跳过（对齐 workflow.changes）
-#   · tag_push 额外创建 CNB Release（对齐 GitLab release 阶段的 create_release）
+#   · tag_push 额外创建 CNB Release，并把 8 平台 prod 制品挂为 Release 附件
+#     （对齐 GitLab release 阶段 create_release 的 assets.links 8 条下载链接）
 #
 # 与 GitLab 侧的关键差异（均为 CNB 平台特性所致）：
 #   1. 工具链镜像由 docker.build 现场构建 docker/Dockerfile.builder-<平台> 并自动缓存，
@@ -21,9 +22,12 @@
 #      golden_diff_* 只跑 builder-ubuntu-22.04 一致。
 #   3. 单元测试(ctest)是 CNB 侧净增能力（GitLab 侧从不跑 ctest）。
 #   4. 覆盖率上报：test 档 lcov 汇总 → testing:coverage（GitLab 侧只开 --coverage 不消费）。
-#   5. deploy（Generic Package Registry）与 publish_package_* 不移植；tag 只创建 CNB Release，
-#      产物附件无法挂载（CNB 侧制品不跨流水线持久化，除非另配制品库上传）。prepare 阶段的
-#      gene_mrdesc/add_mr_note 是 GitLab MR API 专用，CNB 无等价能力。
+#   5. deploy（Generic Package Registry）与 publish_package_* 不移植；tag 发布 = 创建 CNB Release
+#      ＋各平台流水线把本平台 prod 制品作为 Release 附件上传（scripts/upload-release-asset.sh，
+#      走 CNB OpenAPI + 运行期 CNB_TOKEN，无需新增密钥）。等价 GitLab create_release 的
+#      assets.links，下载地址形如：
+#        https://cnb.cool/<repo>/-/releases/download/<tag>/astroproject-<平台>-<arch>-prod.tar.gz
+#      prepare 阶段的 gene_mrdesc/add_mr_note 是 GitLab MR API 专用，CNB 无等价能力。
 #   6. CNB 无法表达「分支已有 MR 时跳过 push 流水线」，故 PR 源分支的 push 会同时跑
 #      push 与 pull_request 两条；二者验证的提交不同（源提交 vs 预合并结果）。
 # ============================================================
@@ -400,6 +404,17 @@
         pattern: astroproject/coverage/lcov.info
         lines: 60
 
+    - name: release-asset
+      # tag_push 专属：把本平台 prod 制品上传为 CNB Release 附件
+      # 对齐 GitLab create_release 的 assets.links（release 阶段挂 8 平台产物链接）。
+      # Release 本体由同事件的 create-release 流水线创建，脚本内先做有界轮询等待。
+      # 制品只存在于本流水线 workspace，故必须由产出它的平台自己上传。
+      if: '[ "$CNB_EVENT" = "tag_push" ]'
+      script: |
+        set -e
+        ARTIFACT="astroproject/build/astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz"
+        sh scripts/upload-release-asset.sh "${CNB_BRANCH}" "$ARTIFACT"
+
   # 仅失败时执行：把失败定位信息与常见处置直接打进日志，省去逐个 stage 翻找
   failStages:
     - name: failure-hints
@@ -415,6 +430,7 @@
         echo "  golden-verify  : CLI 输出与 test/golden 不一致（上方有逐字段 diff）"
         echo "  unit-test      : 看 ctest --output-on-failure 指名的具体 oracle"
         echo "  coverage       : 仅 ubuntu-22.04 + test 档；检查 astroproject/coverage/lcov.info"
+        echo "  release-asset  : 仅 tag_push；按脚本输出的第几步排查（取 Release/申请上传地址/PUT/确认）"
 
   # 始终执行：把本次构建的关键信息留在日志尾部，便于回溯
   endStages:
@@ -426,6 +442,9 @@
         echo "平台   : ${PLATFORM} (${OS_NAME} ${OS_VERSION} / ${ARCH} / ${LIBC})"
         echo "档位   : TIER=${TIER} build_type=${CMAKE_BUILD_TYPE} out_dir=${OUT_DIR} cross=${CROSS}"
         echo "产物   : astroproject/build/astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz"
+        if [ "${CNB_EVENT}" = "tag_push" ]; then
+          echo "发布   : CNB Release ${CNB_BRANCH} ← 附件 astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz"
+        fi
         if [ -f astroproject/coverage/lcov.info ]; then
           echo "覆盖率 : astroproject/coverage/lcov.info"
         fi

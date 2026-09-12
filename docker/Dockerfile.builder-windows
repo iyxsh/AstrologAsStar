@@ -3,5 +3,5 @@
 # job script 的 CROSS=mingw 分支 apt-get install mingw-w64 命中缓存秒过
 FROM ubuntu:22.04
 RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list && \
-    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq cmake make g++ mingw-w64 git ca-certificates && \
+    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq cmake make g++ mingw-w64 git ca-certificates curl jq && \
     rm -rf /var/lib/apt/lists/*
