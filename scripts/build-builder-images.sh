@@ -49,9 +49,10 @@ DESC[fedora-40]="dnf(aliyun) cmake/make/gcc-c++"
 DESC[windows]="ubuntu22+mingw-w64 交叉"
 DESC[android]="ubuntu22+wget/unzip (NDK 在宿主卷)"
 
-# 注：docker/Dockerfile.builder-cnb 是 CNB 云原生构建专用镜像
-#     （.cnb.yml 以 docker.build 现场构建 + 自动缓存），不推 GitLab Registry，
-#     因此不在上方平台表内，本脚本不构建/推送它。
+# 注：CNB 侧（.cnb.yml）以 docker.build 直接复用本目录的 Dockerfile.builder-<平台>
+#     （已按 CNB 需要补装 git 等），由 CNB 现场构建 + 自动缓存，不推 GitLab Registry；
+#     其中 android 因 CNB 无宿主卷可挂，改用 docker/Dockerfile.builder-cnb-android
+#     （NDK 打进镜像），该文件不在上方平台表内，本脚本不构建/推送它。
 
 # ---- 仅单平台时过滤 ----
 if [ "$ONLY" != "ALL" ]; then

@@ -1,40 +1,31 @@
 # CNB 云原生构建配置 —— AstrologAsStar 重构仓
 # ============================================================
-# 定位：CNB 端做「主线等价验证」，与 GitLab 端 8 平台 × 3 档全矩阵分工——
-#   GitLab  = 全矩阵构建 + 产物发布（.gitlab-ci.yml，gen-gitlab-ci.py 生成）
-#   CNB     = 原生 Linux 单平台构建 + swisseph 子模块 + 制品打包校验 + 金样对拍 + ctest 单测
+# 本文件按 .gitlab-ci.yml（scripts/gen-gitlab-ci.py 生成）适配，覆盖其全部构建要求：
+#   · 平台矩阵 8 个 × 档位 3 个 = 24 条流水线，逐平台参数与 .build_template 逐字对齐
+#       ubuntu-22.04 / ubuntu-24.04 / debian-12 / alpine-3.20 / rockylinux-9 / fedora-40
+#       windows(MinGW-w64 交叉) / android(NDK r25b 交叉, arm64-v8a)
+#   · 档位：dev  = Debug          + -O0 -g3 -fno-omit-frame-pointer
+#           test = RelWithDebInfo + -O2 -g2 -fno-omit-frame-pointer --coverage
+#           prod = Release        + -O3 -DNDEBUG（原生平台再加加固 + fat-LTO + relro/now + strip）
+#   · 每个平台流水线：构建 → 打包(lib+include+MANIFEST) → 制品门禁 → 金样/单测(仅 ubuntu-22.04)
+#   · 触发：develop=dev / test=test / main=prod（push + PR 按目标分支），tag_push=prod，
+#           $ 兜底分支按 dev；纯文档改动跳过（对齐 workflow.changes）
+#   · tag_push 额外创建 CNB Release（对齐 GitLab release 阶段的 create_release）
 #
-# 本轮「按 .gitlab-ci.yml 适配完善」的改动（对照 .gitlab-ci.yml 逐项落实）：
-#   1. 分档（dev/test/prod）编译/链接参数与 scripts/gen-gitlab-ci.py 的矩阵**逐字对齐**：
-#        dev  = Debug           + -O0 -g3 -fno-omit-frame-pointer
-#        test = RelWithDebInfo  + -O2 -g2 -fno-omit-frame-pointer --coverage（含链接 --coverage）
-#        prod = Release         + -O3 -DNDEBUG + 加固(-ffat-lto-objects -D_FORTIFY_SOURCE=2
-#                                 -fstack-protector-strong -fPIE) + fat-LTO + relro/now + strip
-#      只重写单平台(ubuntu-22.04/x86_64)参数，不复制 8 平台交叉编译矩阵。
-#   2. 触发语义对齐 GitLab .gitlab-ci.yml 的 rules：develop→dev / test→test / main→prod；
-#      其它分支（feature/* 等）走 $ 兜底按 dev 验证；tag_push 走 prod（对齐 prod 只在 tag/main）。
-#   3. 补齐 GitLab「build → verify」制品门禁（.build_template + .verify_template）：
-#      打包 lib+include+MANIFEST，再校验 MANIFEST 平台/档位字段、静态库非空、公开头文件存在。
-#   4. 修复旧版金样 stage 缺陷：test/verify_cli.py 的自动探测只认 Windows .exe，
-#      Linux 下必须显式传入 astrolog32-cli 路径（对齐 GitLab golden_diff job 的写法）。
-#   5. 用 YAML 锚点消除 push / tag_push 两段配置的整段复制（旧版为完全重复）。
-#   6. 工具链改用 docker.build 引用 docker/Dockerfile.builder-cnb 预构建 + 自动缓存，
-#      移除运行期 apt 安装（对齐 GitLab「预构建 builder 镜像加速」思路，见 docker/ 目录）。
-#   7. 对齐 GitLab 的 merge_request rules，补齐 PR 门禁：pull_request 事件（按「目标分支」
-#      匹配顶层 key）develop→dev / test→test / main→prod，其余目标分支走 $ 兜底 dev。
-#   8. test 档补齐覆盖率闭环：build 的 --coverage → lcov 汇总为 coverage/lcov.info →
-#      testing:coverage 上报徽章（与原 GitLab 侧「只开 --coverage 不消费」相比是净增能力）。
-#   9. 子模块 stage 加 retry（网络抖动）；test 档编译标志修正为 -g2（与矩阵逐字一致）。
-#
-# 关键差异（相对 GitLab 端，保持不变）：
-#   1. 工具链由 docker/Dockerfile.builder-cnb（docker.build）现场构建并自动缓存，运行时零 apt；
-#      不复用 GitLab 侧私有 Registry 的 builder-* 镜像（CNB 无该 Registry 访问权）。
-#   2. swisseph 子模块相对 URL `../swisseph.git` 在 CNB 解析为 cnb.cool/iyxsh/swisseph。
-#   3. 金样对拍用仓库自带 test/verify_cli.py（Feathers 自产审批基线）。
-#   4. 不做 Registry 发布 —— 产物打包仅用于「制品等价校验」，发布仍由 GitLab 端负责。
-#   5. CNB 无法表达 GitLab workflow 的「分支已有 MR 时跳过 push 流水线」（push 事件拿不到
-#      PR 上下文）。因此 PR 源分支的 push 会同时跑 push 与 pull_request 两条；二者验证的
-#      提交不同（源提交 vs 预合并结果），并非纯重复，但确实会增加一次构造成本。
+# 与 GitLab 侧的关键差异（均为 CNB 平台特性所致）：
+#   1. 工具链镜像由 docker.build 现场构建 docker/Dockerfile.builder-<平台> 并自动缓存，
+#      运行时零 apt/apk/dnf（GitLab 侧是预构建推私有 Registry，CNB 无该 Registry 访问权）。
+#      android 额外用 docker/Dockerfile.builder-cnb-android（NDK 打进镜像，CNB 无宿主卷可挂）。
+#   2. 金样对拍：GitLab 另起 Debug 构建且只编 astrolog32-cli；这里直接用本档位产物（更严格，
+#      顺带校验该档位二进制），且只在本平台（PLATFORM=ubuntu-22.04）跑，与 GitLab 的
+#      golden_diff_* 只跑 builder-ubuntu-22.04 一致。
+#   3. 单元测试(ctest)是 CNB 侧净增能力（GitLab 侧从不跑 ctest）。
+#   4. 覆盖率上报：test 档 lcov 汇总 → testing:coverage（GitLab 侧只开 --coverage 不消费）。
+#   5. deploy（Generic Package Registry）与 publish_package_* 不移植；tag 只创建 CNB Release，
+#      产物附件无法挂载（CNB 侧制品不跨流水线持久化，除非另配制品库上传）。prepare 阶段的
+#      gene_mrdesc/add_mr_note 是 GitLab MR API 专用，CNB 无等价能力。
+#   6. CNB 无法表达「分支已有 MR 时跳过 push 流水线」，故 PR 源分支的 push 会同时跑
+#      push 与 pull_request 两条；二者验证的提交不同（源提交 vs 预合并结果）。
 # ============================================================
 
 # ============================================================
@@ -54,81 +45,149 @@
   - .gitignore
   - .cnb.yml
 
-# ---- 分档环境（与 gen-gitlab-ci.py 的 dev/test/prod 矩阵逐字对齐）----
-# OUT_DIR = CMake 产物在 bin/linux、lib/linux 下的子目录：
-#   Debug / Release 由 CMakeLists 显式配置（CMAKE_*_OUTPUT_DIRECTORY_<CONFIG>）；
-#   RelWithDebInfo 未单独配置 → 落到 bin/lib 根目录，用 "." 表示。
-# 平台变量：与 .gitlab-ci.yml 每个 build job 的 variables 同名同义（当前只实例化 ubuntu-22.04）。
-# PLATFORM/ARCH 决定制品名 astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz，
-# OS_NAME/OS_VERSION/LIBC/CROSS 直接进 MANIFEST；LIB_DIR = CMake 产物子目录(bin|lib/<LIB_DIR>)。
-.dev-env: &dev-env
+# ---- 档位（与 gen-gitlab-ci.py 的 dev/test/prod 矩阵逐字对齐）----
+# OUT_DIR = CMake 产物在 bin/<LIB_DIR>、lib/<LIB_DIR> 下的子目录：
+#   Debug / Release 由 CMakeLists 显式配置；RelWithDebInfo 未单独配置 → 落到根目录，用 "." 表示。
+.tier-dev: &tier-dev
   TIER: dev
   ENVIRONMENT: development
-  PLATFORM: ubuntu-22.04
-  OS_NAME: Ubuntu
-  OS_VERSION: "22.04"
-  ARCH: x86_64
-  LIBC: glibc
-  LIB_DIR: linux
-  CROSS: ""
   OUT_DIR: Debug
   CMAKE_BUILD_TYPE: Debug
   TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
   COVERAGE: "no"
   DO_STRIP: "no"
 
-.test-env: &test-env
+.tier-test: &tier-test
   TIER: test
   ENVIRONMENT: testing
-  PLATFORM: ubuntu-22.04
-  OS_NAME: Ubuntu
-  OS_VERSION: "22.04"
-  ARCH: x86_64
-  LIBC: glibc
-  LIB_DIR: linux
-  CROSS: ""
   OUT_DIR: "."
   CMAKE_BUILD_TYPE: RelWithDebInfo
   TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
   COVERAGE: "yes"
   DO_STRIP: "no"
 
-.prod-env: &prod-env
+.tier-prod: &tier-prod
   TIER: prod
   ENVIRONMENT: production
-  PLATFORM: ubuntu-22.04
-  OS_NAME: Ubuntu
-  OS_VERSION: "22.04"
-  ARCH: x86_64
-  LIBC: glibc
-  LIB_DIR: linux
-  CROSS: ""
   OUT_DIR: Release
   CMAKE_BUILD_TYPE: Release
   TIER_CFLAGS: "-O3 -DNDEBUG"
   COVERAGE: "no"
   DO_STRIP: "yes"
 
-# ---- 构建 + 校验流水线模板（toolchain → submodule → build → package → verify → golden → ctest）----
+# ---- 平台（与 .gitlab-ci.yml 每个 build job 的 variables 同名同义）----
+# DOCKERFILE 供 docker.build 用（CNB 的 docker.build 子属性支持 ${VAR} 替换，已实测）。
+# GOLDEN=yes 的平台才跑金样对拍/单测/覆盖率 —— 对齐 GitLab：三条 golden_diff 都用 builder-ubuntu-22.04。
+.plat-ubuntu-22-04: &plat-ubuntu-22-04
+  PLATFORM: ubuntu-22.04
+  OS_NAME: Ubuntu
+  OS_VERSION: "22.04"
+  ARCH: x86_64
+  LIB_DIR: linux
+  LIBC: glibc
+  CROSS: ""
+  GOLDEN: "yes"
+  DOCKERFILE: docker/Dockerfile.builder-ubuntu-22.04
+
+.plat-ubuntu-24-04: &plat-ubuntu-24-04
+  PLATFORM: ubuntu-24.04
+  OS_NAME: Ubuntu
+  OS_VERSION: "24.04"
+  ARCH: x86_64
+  LIB_DIR: linux
+  LIBC: glibc
+  CROSS: ""
+  GOLDEN: "no"
+  DOCKERFILE: docker/Dockerfile.builder-ubuntu-24.04
+
+.plat-debian-12: &plat-debian-12
+  PLATFORM: debian-12
+  OS_NAME: Debian
+  OS_VERSION: "12"
+  ARCH: x86_64
+  LIB_DIR: linux
+  LIBC: glibc
+  CROSS: ""
+  GOLDEN: "no"
+  DOCKERFILE: docker/Dockerfile.builder-debian-12
+
+.plat-alpine-3-20: &plat-alpine-3-20
+  PLATFORM: alpine-3.20
+  OS_NAME: Alpine
+  OS_VERSION: "3.20"
+  ARCH: x86_64
+  LIB_DIR: linux
+  LIBC: musl
+  CROSS: ""
+  GOLDEN: "no"
+  DOCKERFILE: docker/Dockerfile.builder-alpine-3.20
+
+.plat-rockylinux-9: &plat-rockylinux-9
+  PLATFORM: rockylinux-9
+  OS_NAME: Rocky Linux
+  OS_VERSION: "9"
+  ARCH: x86_64
+  LIB_DIR: linux
+  LIBC: glibc
+  CROSS: ""
+  GOLDEN: "no"
+  DOCKERFILE: docker/Dockerfile.builder-rockylinux-9
+
+.plat-fedora-40: &plat-fedora-40
+  PLATFORM: fedora-40
+  OS_NAME: Fedora
+  OS_VERSION: "40"
+  ARCH: x86_64
+  LIB_DIR: linux
+  LIBC: glibc
+  CROSS: ""
+  GOLDEN: "no"
+  DOCKERFILE: docker/Dockerfile.builder-fedora-40
+
+.plat-windows: &plat-windows
+  PLATFORM: windows
+  OS_NAME: Windows
+  OS_VERSION: "10"
+  ARCH: x86_64
+  LIB_DIR: windows
+  LIBC: mingw-w64
+  CROSS: mingw
+  GOLDEN: "no"
+  DOCKERFILE: docker/Dockerfile.builder-windows
+
+.plat-android: &plat-android
+  PLATFORM: android
+  OS_NAME: Android
+  OS_VERSION: API24
+  ARCH: aarch64
+  LIB_DIR: android
+  LIBC: bionic
+  CROSS: android
+  ANDROID_NDK_HOME: /opt/android-ndk-r25b
+  GOLDEN: "no"
+  DOCKERFILE: docker/Dockerfile.builder-cnb-android
+
+# ---- 构建 + 校验流水线模板（toolchain → submodule → build → package → verify →
+#      golden → unit-test → coverage → coverage-report）----
 .build-verify: &build-verify
-  # 构建环境：docker.build 引用 docker/ 下的 CNB 工具链镜像（与 builder-* 同源），
-  # CNB 自动构建并缓存；by/versionBy 指定本 Dockerfile 变化时才重建（运行时零 apt）。
   docker:
     build:
-      dockerfile: docker/Dockerfile.builder-cnb
+      dockerfile: ${DOCKERFILE}
       by:
-        - docker/Dockerfile.builder-cnb
+        - ${DOCKERFILE}
       versionBy:
-        - docker/Dockerfile.builder-cnb
+        - ${DOCKERFILE}
+  # 8 平台 × 3 档可能同时起多条流水线，下调单条核数避免资源超卖（默认 8 核/16G）
+  runner:
+    cpus: 2
   stages:
     - name: toolchain
       script: |
         set -e
-        # 工具链已由 docker/Dockerfile.builder-cnb 预装；此处仅做存在性/版本断言，
+        # 工具链已由 docker/Dockerfile.builder-<平台> 预装；此处仅做存在性断言，
         # 等价 GitLab before_script 的「cmake 存在即整段跳过安装」快速自检。
         cmake --version
         g++ --version | head -1
-        python3 --version
         git --version
         ar --version | head -1
 
@@ -136,8 +195,8 @@
       retry: 2   # 子模块拉取走网络，偶发超时/抖动时重试
       script: |
         set -e
-        # swisseph 子模块：相对 URL 在 CNB 解析为 cnb.cool/iyxsh/swisseph。
-        # 若解析失败（历史镜像缺失），回退 atomgit 公开镜像兜底。
+        # swisseph 子模块：相对 URL 在 CNB 解析为 cnb.cool/iyxsh/swisseph（GIT_SUBMODULE_STRATEGY 的等价物）。
+        # 若解析失败（PR 等不可信事件权限受限、历史镜像缺失），回退 atomgit 公开镜像兜底。
         git submodule update --init --recursive \
           || {
             echo ">>> 子模块相对 URL 拉取失败，回退 atomgit 镜像"
@@ -153,39 +212,67 @@
       script: |
         set -e
         cd astroproject
-        # 分档编译/链接标志（对齐 .gitlab-ci.yml .build_template 的 EFF_CFLAGS/EFF_LDFLAGS 组装）
+
+        # ---- 交叉编译工具链（对齐 .gitlab-ci.yml .build_template 的 CROSS 分支）----
+        # 镜像里工具链已就位，这里只负责设 CC/CXX 与注入 cmake 参数
+        EXTRA_CMAKE=""
+        if [ "${CROSS}" = "mingw" ]; then
+          echo ">>> 使用 MinGW-w64 交叉编译工具链 (x86_64-w64-mingw32)"
+          export CC=x86_64-w64-mingw32-gcc
+          export CXX=x86_64-w64-mingw32-g++
+          # 必须显式声明目标系统，否则 CMake 按宿主(Linux)判定 → PLATFORM_DIR=linux
+          EXTRA_CMAKE="-DCMAKE_SYSTEM_NAME=Windows"
+        elif [ "${CROSS}" = "android" ]; then
+          echo ">>> 使用 Android NDK 交叉编译 (arm64-v8a, API24): ${ANDROID_NDK_HOME}"
+          export CC="${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          export CXX="${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++"
+          EXTRA_CMAKE="-DCMAKE_TOOLCHAIN_FILE=${ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24"
+        fi
+
+        # ---- 分档编译/链接标志（对齐 .build_template 的 EFF_CFLAGS/EFF_LDFLAGS 组装）----
         EFF_CFLAGS="${TIER_CFLAGS}"
         EFF_LDFLAGS=""
         if [ "${COVERAGE}" = "yes" ]; then
           EFF_LDFLAGS="${EFF_LDFLAGS} --coverage"
         fi
         if [ "${DO_STRIP}" = "yes" ]; then
-          # 原生 ELF：安全加固 + fat-LTO（避免下游未开 -flto 时链接失败）
-          EFF_CFLAGS="${EFF_CFLAGS} -ffat-lto-objects -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIE"
-          EFF_LDFLAGS="${EFF_LDFLAGS} -ffat-lto-objects -Wl,-z,relro,-z,now"
+          if [ -z "${CROSS}" ]; then
+            # 原生 ELF：安全加固 + fat-LTO（避免下游未开 -flto 时链接失败）
+            EFF_CFLAGS="${EFF_CFLAGS} -ffat-lto-objects -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIE"
+            EFF_LDFLAGS="${EFF_LDFLAGS} -ffat-lto-objects -Wl,-z,relro,-z,now"
+          fi
+          # 交叉编译：仅 -O3(已含)+剥离，避免 LTO 对下游链接造成不确定性
         fi
-        # 日志格式与 .gitlab-ci.yml .build_template 前两行一致
+        HARDENING="no"; [ "${DO_STRIP}" = "yes" ] && [ -z "${CROSS}" ] && HARDENING="yes"
+        SANITIZE="none"; [ "${COVERAGE}" = "yes" ] && SANITIZE="coverage"
+
+        # 日志格式与 .build_template 一致
         echo ">>> [build:${TIER}] platform=${PLATFORM} os=${OS_NAME} ${OS_VERSION} arch=${ARCH} libc=${LIBC} cross=${CROSS}"
         echo ">>> build_type=${CMAKE_BUILD_TYPE} cflags_base='${TIER_CFLAGS}' strip=${DO_STRIP} coverage=${COVERAGE}"
         echo ">>> 生效编译标志: ${EFF_CFLAGS}"
         echo ">>> 生效链接标志: ${EFF_LDFLAGS}"
+
         cmake -S . -B build \
           -DCMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}" \
           -DCMAKE_C_FLAGS="${EFF_CFLAGS}" \
           -DCMAKE_CXX_FLAGS="${EFF_CFLAGS}" \
           -DCMAKE_EXE_LINKER_FLAGS="${EFF_LDFLAGS}" \
-          -DCMAKE_SHARED_LINKER_FLAGS="${EFF_LDFLAGS}"
+          -DCMAKE_SHARED_LINKER_FLAGS="${EFF_LDFLAGS}" \
+          ${EXTRA_CMAKE}
         cmake --build build --parallel "$(nproc 2>/dev/null || echo 2)"
-        # stage 之间不传递 export 的变量，故把本档生效标志落盘供 package 复用
+
+        # stage 之间不传递 export 的变量，故把本档衍生值落盘供后续 stage 复用
         # （用双引号包裹值，避免 source 时含空格的标志被拆成命令，如 -g3 被当作可执行文件）
-        printf 'EFF_CFLAGS="%s"\nEFF_LDFLAGS="%s"\n' "${EFF_CFLAGS}" "${EFF_LDFLAGS}" > build/.ci-build.env
-        # 显式断言产物存在（不存在即失败，避免后续 stage 才暴露）
-        ls -l "bin/${LIB_DIR}/${OUT_DIR}/astrolog32-cli" "lib/${LIB_DIR}/${OUT_DIR}/"*.a
+        printf 'EFF_CFLAGS="%s"\nEFF_LDFLAGS="%s"\nHARDENING="%s"\nSANITIZE="%s"\nCC="%s"\n' \
+          "${EFF_CFLAGS}" "${EFF_LDFLAGS}" "${HARDENING}" "${SANITIZE}" "${CC:-gcc}" > build/.ci-build.env
+        # 显式断言产物存在（CLI 仅原生平台产出且金样平台才需要，故只强校验静态库）
+        ls -l "lib/${LIB_DIR}/${OUT_DIR}/"*.a
+        ls -l "bin/${LIB_DIR}/${OUT_DIR}/"astrolog32-cli* 2>/dev/null || echo "注: 本平台无 CLI 产物（交叉目标仅出库）"
 
     - name: package
       script: |
         set -e
-        # 与 .gitlab-ci.yml .build_template 一致：在 astroproject/build 内打包
+        # 与 .build_template 一致：在 astroproject/build 内打包
         # （GitLab 的 artifacts 路径正是 astroproject/build/astroproject-*.tar.gz）
         cd astroproject/build
         # 用 ./ 前缀：POSIX sh 对不含斜杠的文件名会走 PATH 查找，.ci-build.env 会找不到
@@ -198,10 +285,7 @@
           echo ">>> 剥离调试符号 (strip --strip-debug)"
           find pkg/lib -name '*.a' -exec strip --strip-debug {} +
         fi
-        HARDENING=no; [ "${DO_STRIP}" = "yes" ] && HARDENING=yes
-        SANITIZE=none; [ "${COVERAGE}" = "yes" ] && SANITIZE=coverage
-        # MANIFEST：字段与顺序逐条对齐 .gitlab-ci.yml（解包即知系统/架构/libc/工具链/档位/
-        # 环境/优化档/加固/剥离/来源）
+        # MANIFEST：字段与顺序逐条对齐 .build_template
         {
           echo "PROJECT=astroproject"
           echo "PLATFORM=${PLATFORM}"
@@ -219,7 +303,7 @@
           echo "SANITIZE=${SANITIZE}"
           echo "HARDENING=${HARDENING}"
           echo "STRIPPED=${DO_STRIP}"
-          echo "GCC=$(gcc --version | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
+          echo "GCC=$(${CC:-gcc} --version | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
           echo "COMMIT=${CNB_COMMIT_SHORT}"
           echo "REF=${CNB_BRANCH}"
           echo "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -261,34 +345,37 @@
         test -n "$HDR" || { echo "FAIL: 制品缺少公开头文件 astrolog_lib.h"; exit 1; }
         echo "头文件: $HDR"
         # 4) GitLab 原模板在此处查找并运行 test_astro_lib_coverage（CMakeLists 未定义则跳过）；
-        #    CNB 侧改由后面的 coverage / unit-test stage 承担，覆盖更完整，故此处不再重复
+        #    CNB 侧改由后面的 unit-test / coverage stage 承担，覆盖更完整，故此处不再重复
         echo "VERIFY PACKAGE PASSED (${PLATFORM} / ${TIER})"
 
     - name: golden-verify
+      # 仅金样平台（ubuntu-22.04）：对齐 GitLab golden_diff_* 只跑 builder-ubuntu-22.04
+      if: '[ "$GOLDEN" = "yes" ]'
       script: |
         set -e
-        # 金样对拍：运行 CLI → 与 test/golden/*.golden.txt 逐字段 diff（对齐 GitLab golden_diff_*）。
-        # 差异：GitLab 的三个 golden_diff job 另起一个 Debug 构建(build-golden)且只编 astrolog32-cli；
-        #      这里直接用本档位构建出的 CLI —— 更严格（顺带校验该档位二进制），也省一次构建。
+        # 金样对拍：运行 CLI → 与 test/golden/*.golden.txt 逐字段 diff。
+        # 差异：GitLab 另起 Debug 构建且只编 astrolog32-cli；这里直接用本档位产物 —— 更严格。
         # 必须显式传 CLI 路径：verify_cli.py 的自动探测仅覆盖 Windows .exe。
         cd astroproject
         CLI="bin/${LIB_DIR}/${OUT_DIR}/astrolog32-cli"
-        [ -x "$CLI" ] || CLI=$(find "bin/${LIB_DIR}" -type f -name astrolog32-cli | head -1)
-        test -x "$CLI" || { echo "FAIL: 未找到 astrolog32-cli"; exit 1; }
+        [ -x "$CLI" ] || CLI=$(find "bin/${LIB_DIR}" -type f -name 'astrolog32-cli*' | head -1)
+        test -n "$CLI" || { echo "FAIL: 未找到 astrolog32-cli"; exit 1; }
         echo ">>> 使用 CLI: $(pwd)/${CLI}"
         python3 ../test/verify_cli.py "$(pwd)/${CLI}"
 
     - name: unit-test
+      # 仅金样平台：ctest 需要在同一平台原生运行
+      if: '[ "$GOLDEN" = "yes" ]'
       script: |
         set -e
-        # ctest：arabic/grands oracle + 全部 unit_* oracle 单测。
+        # ctest：arabic/grands oracle + 全部 unit_* oracle 单测（CNB 侧净增，GitLab 从不跑 ctest）。
         # golden_diff 由上面的 golden-verify 专跑，这里排除以免同一次金样对拍重复执行。
         cd astroproject/build
         ctest --output-on-failure -E '^golden_diff$'
 
     - name: coverage
-      # 仅 test 档：dev/prod 未开 --coverage，无 .gcda 可汇总
-      if: '[ "$TIER" = "test" ]'
+      # 仅 test 档 + 金样平台：只有 ubuntu-22.04 镜像装了 lcov，且 dev/prod 未开 --coverage
+      if: '[ "$GOLDEN" = "yes" ] && [ "$TIER" = "test" ]'
       script: |
         set -e
         cd astroproject
@@ -305,7 +392,7 @@
 
     - name: coverage-report
       # 上报覆盖率徽章；不设 lines/diffLines 红线，避免项目尚无基线时阻断流水线
-      if: '[ "$TIER" = "test" ]'
+      if: '[ "$GOLDEN" = "yes" ] && [ "$TIER" = "test" ]'
       type: testing:coverage
       options:
         pattern: astroproject/coverage/lcov.info
@@ -314,6 +401,7 @@
   failStages:
     - name: failure-hints
       script: |
+        echo "[FAIL] 平台/档位: ${PLATFORM} / ${TIER}"
         echo "[FAIL] 阶段: ${CNB_BUILD_FAILED_STAGE_NAME}"
         echo "[FAIL] 信息: ${CNB_BUILD_FAILED_MSG}"
         echo "[INFO] 构建日志: ${CNB_BUILD_WEB_URL}"
@@ -323,7 +411,7 @@
         echo "  verify-package : 制品结构/MANIFEST 未过门禁（平台/档位/静态库/公开头）"
         echo "  golden-verify  : CLI 输出与 test/golden 不一致（上方有逐字段 diff）"
         echo "  unit-test      : 看 ctest --output-on-failure 指名的具体 oracle"
-        echo "  coverage       : 仅 test 档；检查 astroproject/coverage/lcov.info 是否生成"
+        echo "  coverage       : 仅 ubuntu-22.04 + test 档；检查 astroproject/coverage/lcov.info"
 
   # 始终执行：把本次构建的关键信息留在日志尾部，便于回溯
   endStages:
@@ -332,81 +420,268 @@
         echo "======== 构建摘要 ========"
         echo "流水线 : ${CNB_PIPELINE_NAME} [${CNB_PIPELINE_KEY}] 状态: ${CNB_PIPELINE_STATUS}"
         echo "事件   : ${CNB_EVENT}  分支: ${CNB_BRANCH}  提交: ${CNB_COMMIT_SHORT}"
-        echo "档位   : TIER=${TIER} build_type=${CMAKE_BUILD_TYPE} out_dir=${OUT_DIR}"
+        echo "平台   : ${PLATFORM} (${OS_NAME} ${OS_VERSION} / ${ARCH} / ${LIBC})"
+        echo "档位   : TIER=${TIER} build_type=${CMAKE_BUILD_TYPE} out_dir=${OUT_DIR} cross=${CROSS}"
         echo "产物   : astroproject/build/astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz"
         if [ -f astroproject/coverage/lcov.info ]; then
           echo "覆盖率 : astroproject/coverage/lcov.info"
         fi
 
-# ---- 各分支 / 事件的流水线实例（同一模板 + 不同分档）----
-.dev-pipeline: &dev-pipeline
+# ============================================================
+# 平台 × 档位 流水线实例（24 条，不含 ifModify —— 供 PR / tag / 手动触发复用）
+# ============================================================
+.dev-ubuntu-22-04: &dev-ubuntu-22-04
   <<: *build-verify
-  env: *dev-env
-  ifModify: *src-paths
+  env:
+    <<: [*plat-ubuntu-22-04, *tier-dev]
+.dev-ubuntu-24-04: &dev-ubuntu-24-04
+  <<: *build-verify
+  env:
+    <<: [*plat-ubuntu-24-04, *tier-dev]
+.dev-debian-12: &dev-debian-12
+  <<: *build-verify
+  env:
+    <<: [*plat-debian-12, *tier-dev]
+.dev-alpine-3-20: &dev-alpine-3-20
+  <<: *build-verify
+  env:
+    <<: [*plat-alpine-3-20, *tier-dev]
+.dev-rockylinux-9: &dev-rockylinux-9
+  <<: *build-verify
+  env:
+    <<: [*plat-rockylinux-9, *tier-dev]
+.dev-fedora-40: &dev-fedora-40
+  <<: *build-verify
+  env:
+    <<: [*plat-fedora-40, *tier-dev]
+.dev-windows: &dev-windows
+  <<: *build-verify
+  env:
+    <<: [*plat-windows, *tier-dev]
+.dev-android: &dev-android
+  <<: *build-verify
+  env:
+    <<: [*plat-android, *tier-dev]
 
-.test-pipeline: &test-pipeline
+.test-ubuntu-22-04: &test-ubuntu-22-04
   <<: *build-verify
-  env: *test-env
-  ifModify: *src-paths
+  env:
+    <<: [*plat-ubuntu-22-04, *tier-test]
+.test-ubuntu-24-04: &test-ubuntu-24-04
+  <<: *build-verify
+  env:
+    <<: [*plat-ubuntu-24-04, *tier-test]
+.test-debian-12: &test-debian-12
+  <<: *build-verify
+  env:
+    <<: [*plat-debian-12, *tier-test]
+.test-alpine-3-20: &test-alpine-3-20
+  <<: *build-verify
+  env:
+    <<: [*plat-alpine-3-20, *tier-test]
+.test-rockylinux-9: &test-rockylinux-9
+  <<: *build-verify
+  env:
+    <<: [*plat-rockylinux-9, *tier-test]
+.test-fedora-40: &test-fedora-40
+  <<: *build-verify
+  env:
+    <<: [*plat-fedora-40, *tier-test]
+.test-windows: &test-windows
+  <<: *build-verify
+  env:
+    <<: [*plat-windows, *tier-test]
+.test-android: &test-android
+  <<: *build-verify
+  env:
+    <<: [*plat-android, *tier-test]
 
-.prod-pipeline: &prod-pipeline
+.prod-ubuntu-22-04: &prod-ubuntu-22-04
   <<: *build-verify
-  env: *prod-env
-  ifModify: *src-paths
-
-# tag 触发的 prod 校验：打 tag 即完整验证，不因 ifModify 被跳过
-.prod-pipeline-tag: &prod-pipeline-tag
+  env:
+    <<: [*plat-ubuntu-22-04, *tier-prod]
+.prod-ubuntu-24-04: &prod-ubuntu-24-04
   <<: *build-verify
-  env: *prod-env
-
-# 手动/API 触发的 test 档：仓库没有 test 分支 → test 档与覆盖率平时永不触发，
-# 这里给出按需入口（显式触发必须真跑，故不设 ifModify）。
-.test-pipeline-manual: &test-pipeline-manual
+  env:
+    <<: [*plat-ubuntu-24-04, *tier-prod]
+.prod-debian-12: &prod-debian-12
   <<: *build-verify
-  env: *test-env
+  env:
+    <<: [*plat-debian-12, *tier-prod]
+.prod-alpine-3-20: &prod-alpine-3-20
+  <<: *build-verify
+  env:
+    <<: [*plat-alpine-3-20, *tier-prod]
+.prod-rockylinux-9: &prod-rockylinux-9
+  <<: *build-verify
+  env:
+    <<: [*plat-rockylinux-9, *tier-prod]
+.prod-fedora-40: &prod-fedora-40
+  <<: *build-verify
+  env:
+    <<: [*plat-fedora-40, *tier-prod]
+.prod-windows: &prod-windows
+  <<: *build-verify
+  env:
+    <<: [*plat-windows, *tier-prod]
+.prod-android: &prod-android
+  <<: *build-verify
+  env:
+    <<: [*plat-android, *tier-prod]
 
 # ============================================================
-# 触发编排（对齐 GitLab rules：develop=dev / test=test / main=prod；
-# 其余分支 $ 兜底按 dev；tag_push 按 prod）
+# 矩阵：push 版带 ifModify（对齐 GitLab workflow 的 changes 规则：纯文档改动跳过整条流水线）；
+#       PR / tag / 手动版不带 ifModify（对齐 GitLab：merge_request 与 tag 流水线不做 changes 过滤，
+#       且显式触发的必须真跑）
+# ============================================================
+.dev-matrix-push: &dev-matrix-push
+  ubuntu-22.04:
+    <<: *dev-ubuntu-22-04
+    ifModify: *src-paths
+  ubuntu-24.04:
+    <<: *dev-ubuntu-24-04
+    ifModify: *src-paths
+  debian-12:
+    <<: *dev-debian-12
+    ifModify: *src-paths
+  alpine-3.20:
+    <<: *dev-alpine-3-20
+    ifModify: *src-paths
+  rockylinux-9:
+    <<: *dev-rockylinux-9
+    ifModify: *src-paths
+  fedora-40:
+    <<: *dev-fedora-40
+    ifModify: *src-paths
+  windows:
+    <<: *dev-windows
+    ifModify: *src-paths
+  android:
+    <<: *dev-android
+    ifModify: *src-paths
+
+.test-matrix-push: &test-matrix-push
+  ubuntu-22.04:
+    <<: *test-ubuntu-22-04
+    ifModify: *src-paths
+  ubuntu-24.04:
+    <<: *test-ubuntu-24-04
+    ifModify: *src-paths
+  debian-12:
+    <<: *test-debian-12
+    ifModify: *src-paths
+  alpine-3.20:
+    <<: *test-alpine-3-20
+    ifModify: *src-paths
+  rockylinux-9:
+    <<: *test-rockylinux-9
+    ifModify: *src-paths
+  fedora-40:
+    <<: *test-fedora-40
+    ifModify: *src-paths
+  windows:
+    <<: *test-windows
+    ifModify: *src-paths
+  android:
+    <<: *test-android
+    ifModify: *src-paths
+
+.prod-matrix-push: &prod-matrix-push
+  ubuntu-22.04:
+    <<: *prod-ubuntu-22-04
+    ifModify: *src-paths
+  ubuntu-24.04:
+    <<: *prod-ubuntu-24-04
+    ifModify: *src-paths
+  debian-12:
+    <<: *prod-debian-12
+    ifModify: *src-paths
+  alpine-3.20:
+    <<: *prod-alpine-3-20
+    ifModify: *src-paths
+  rockylinux-9:
+    <<: *prod-rockylinux-9
+    ifModify: *src-paths
+  fedora-40:
+    <<: *prod-fedora-40
+    ifModify: *src-paths
+  windows:
+    <<: *prod-windows
+    ifModify: *src-paths
+  android:
+    <<: *prod-android
+    ifModify: *src-paths
+
+.dev-matrix: &dev-matrix
+  ubuntu-22.04: *dev-ubuntu-22-04
+  ubuntu-24.04: *dev-ubuntu-24-04
+  debian-12: *dev-debian-12
+  alpine-3.20: *dev-alpine-3-20
+  rockylinux-9: *dev-rockylinux-9
+  fedora-40: *dev-fedora-40
+  windows: *dev-windows
+  android: *dev-android
+
+.test-matrix: &test-matrix
+  ubuntu-22.04: *test-ubuntu-22-04
+  ubuntu-24.04: *test-ubuntu-24-04
+  debian-12: *test-debian-12
+  alpine-3.20: *test-alpine-3-20
+  rockylinux-9: *test-rockylinux-9
+  fedora-40: *test-fedora-40
+  windows: *test-windows
+  android: *test-android
+
+.prod-matrix: &prod-matrix
+  ubuntu-22.04: *prod-ubuntu-22-04
+  ubuntu-24.04: *prod-ubuntu-24-04
+  debian-12: *prod-debian-12
+  alpine-3.20: *prod-alpine-3-20
+  rockylinux-9: *prod-rockylinux-9
+  fedora-40: *prod-fedora-40
+  windows: *prod-windows
+  android: *prod-android
+
+# ============================================================
+# 触发编排
+#   对齐 GitLab rules：develop→dev / test→test / main→prod；
+#   其它分支 $ 兜底按 dev；tag_push 按 prod（不设 ifModify，打 tag 必跑）；
+#   PR 事件按「目标分支」匹配顶层 key（对齐 GitLab CI_MERGE_REQUEST_TARGET_BRANCH_NAME）。
 #
-# 注：pull_request 在 CNB 属「不可信事件」（配置与代码取自预合并提交，源分支的
-# .cnb.yml 改动会生效）——本流水线不含任何密钥、不发布产物，且子模块拉取另有
-# atomgit 公开镜像兜底，故可安全用于 PR 门禁。
+#   注：pull_request 在 CNB 属「不可信事件」（配置与代码取自预合并提交，源分支的 .cnb.yml
+#   改动会生效）——本流水线不含任何密钥、不发布产物，且子模块拉取另有 atomgit 公开镜像兜底，
+#   故可安全用于 PR 门禁。
 # ============================================================
 
 develop:
-  push:
-    dev-verify: *dev-pipeline
-  # PR 事件按「目标分支」匹配顶层 key（对齐 GitLab MR rules）
-  pull_request:
-    dev-pr-verify: *dev-pipeline
+  push: *dev-matrix-push
+  pull_request: *dev-matrix
 
 test:
-  push:
-    test-verify: *test-pipeline
-  pull_request:
-    test-pr-verify: *test-pipeline
+  push: *test-matrix-push
+  pull_request: *test-matrix
 
 main:
-  push:
-    prod-verify: *prod-pipeline
-  pull_request:
-    prod-pr-verify: *prod-pipeline
+  push: *prod-matrix-push
+  pull_request: *prod-matrix
 
 $:
   # 其它分支（feature/* 等）按 dev 档做主线等价验证
-  push:
-    dev-verify: *dev-pipeline
-  # 其它目标分支的 PR 也按 dev 档验证
-  pull_request:
-    dev-pr-verify: *dev-pipeline
-  # tag 触发：打 tag 做完整 prod 验证（对齐 GitLab prod 只在 tag/main）
+  push: *dev-matrix-push
+  pull_request: *dev-matrix
+  # tag：完整 prod 矩阵 + 创建 CNB Release（对齐 GitLab release 阶段的 create_release）
   tag_push:
-    prod-verify: *prod-pipeline-tag
-  # test 档按需入口。命令行：
-  #   cnb build start-build --repo <slug> --branch <branch> --event api_trigger_test
+    <<: *prod-matrix
+    create-release:
+      name: create-release
+      stages:
+        - name: release
+          type: git:release
+          options:
+            tag: $CNB_BRANCH
+            description: "AstroProject $CNB_BRANCH — 8 platforms: ubuntu-22.04/24.04, debian-12, alpine-3.20, rockylinux-9, fedora-40, windows(MinGW), android(NDK)"
+  # test 档按需入口（仓库无 test 分支，test 档/覆盖率平时不触发）。
+  # 命令行：cnb build start-build --repo iyxsh/AstrologAsStar --branch main --event api_trigger_test
   # 页面按钮：见 .cnb/web_trigger.yml
-  api_trigger_test:
-    test-verify: *test-pipeline-manual
-  web_trigger_test:
-    test-verify: *test-pipeline-manual
+  api_trigger_test: *test-matrix
+  web_trigger_test: *test-matrix
