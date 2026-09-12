@@ -139,7 +139,7 @@ L5  tests                   characterization(golden) + oracle(标准占星事实
 | **P1** | `gZodRel=55` 黄道释放 | Lot of Fortune/Spirit + 4 层 | oracle + 分部特征测试 | ✅ 已完成（2026-09-10，`c38f476`） |
 | **P1** | `gDisposit=8` 互容 / `gHouseLord=57` 宫主 | 本命盘派生 | characterization | ✅ 已完成（2026-09-11，`7ec3823`，@0607/@0608） |
 | **P2** | `gAnti*`(52/53) 映点·反映点 / `g12parts*`(50/51) 十二分盘 | 本命盘派生（纯几何镜像） | oracle（CLI 不可达，见 §6.4） | ✅ 已完成（2026-09-11，`core/antiscia` + @0609 + `unit_antiscia`，ctest 28/28） |
-| **P2** | `gNavamsa=54` 九分盘 | 星座九分变换 | `-9` 开关**可达**原版真金样 | 待做（Antiscia 之后） |
+| **P2** | `gNavamsa=54` 九分盘 | 星座九分变换（`Navamsa()` 换星座、保留星座内度数） | **原版真金样**（`-9` 开关可达） | ✅ 已完成（2026-09-12，`--navamsa` + `-9` 真金样 8 份 + `unit_navamsa`，ctest 29/29） |
 | **P2** | `gJyotish=41` 印度占星 | 分盘 + 27 宿 | oracle | 待做 |
 | **P3** | `gConstel=21` / `gAstroGraph=9` / `gSphere=49` / `gGlobe=12` / `gWorldMap=11` | 图形/资源 | 需先立图形抽象 | 暂缓 |
 | **P3** | `sqlite3` / `dbmanage.h` / `xmlParser` / `cJSON` 数据层 | 数据库 | 需先立数据层抽象 | 暂缓 |
@@ -163,7 +163,7 @@ L5  tests                   characterization(golden) + oracle(标准占星事实
     - oracle：`unit_calendar.cpp`（星期/闰年/世纪年/1582-10 跳日/月历与年历网格）、`unit_ephemtable.cpp`（列集合/行数/值域/太阳单调不逆行/北交全程逆行/整年模式）。
     - **验证**：golden 样本 114 → **124**（+6 日历 +4 星历），**124/124 通过**；ctest 20 → **22/22 全通过**。1582-10 真金样显示 `-- 1 2 3 4 15 16`（跳过 5–14），换历逻辑经原版交叉验证。
 - **Phase 4**：P1（十年主星 + 黄道释放）。**✅ 已完成（2026-09-10~11）**：`cecf353`(P3-C 十年主星) + `c38f476`(P3-G 黄道释放) + `7ec3823`(P1-R 互容接纳 / P1-H 宫主星) + `b7f8a4d`(四模式纳入特征测试网 +72 fixture)。至此 **P0 档 + P3 时间主星族 + P1 全部完成**。
-- **Phase 5**：P2 分盘族；P3 图形/数据层视需要再评估。**🔄 进行中（2026-09-11 起）**：第一片 = 映点/反映点/十二分盘（golden `Antiscia` 类，一次算三类派生位置），CLI 不可达故走 oracle；第二片 = `gNavamsa=54`（`-9` 开关可达，走原版真金样）。
+- **Phase 5**：P2 分盘族；P3 图形/数据层视需要再评估。**🔄 进行中（2026-09-11 起）**：第一片 = 映点/反映点/十二分盘（golden `Antiscia` 类，一次算三类派生位置），CLI 不可达故走 oracle；第二片 = `gNavamsa=54`（`-9` 开关可达，走原版真金样，**已完成**）。
 
 ---
 

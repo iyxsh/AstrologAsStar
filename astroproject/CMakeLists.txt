@@ -383,6 +383,16 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_antiscia COMMAND astrolog32_unit_antiscia)
 
+# P2 分盘族「九分盘 D9 / gNavamsa=54」单测
+# （真金样锚点：原版 --o0 + -9 可达 → 纯函数 Navamsa() 逐位对拍；
+#   另锁 unit 保留 / 值域 / ≠ 经典 12·lon 变体 / 星座起点映射表）
+add_executable(astrolog32_unit_navamsa test/unit/unit_navamsa.cpp)
+target_link_libraries(astrolog32_unit_navamsa astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_navamsa PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_navamsa COMMAND astrolog32_unit_navamsa)
+
 # P0 公历日历 Calendar 单测（oracle：星期/闰年/1582 换历/月历与年历网格）
 add_executable(astrolog32_unit_calendar test/unit/unit_calendar.cpp)
 target_link_libraries(astrolog32_unit_calendar astrolog32)

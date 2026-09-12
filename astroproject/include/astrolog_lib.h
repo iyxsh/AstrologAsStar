@@ -95,6 +95,14 @@ ASTROLOG32_API std::wstring GetProgressedMachineText(const ChartInput& natal,
 	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, double tgtDst, double tgtZon);
 /* P2/A8-1 — 行运盘机器文本（rcTransit 镜像，单盘数值 ≡ 目标时刻普通盘）。 */
 ASTROLOG32_API std::wstring GetTransitMachineText(const ChartInput& target);
+/* P2 分盘族（P2） —— gNavamsa=54 九分盘（D9）机器文本/@0203 与 JSON。
+ * 镜像原版 `-9`（us.fNavamsa）：cp0.longitude[0..cObj] 全量做 Navamsa() 映射后
+ * 重算宫内位置，再走 @0203 单源写行器 → 与 golden `--o0 ... -9` **逐字节一致**。
+ * ★ 语义要点：只映射 longitude[]，不动 cusp_pos[] → IC/5th/6th/Des/8th/9th 六项
+ *   在金样中保持不变（原版 @0203 写行器对第 4..9 宫头读 cusp_pos 的遗留 quirk）。
+ * ★ 与 --progto 同属「图表变换」：**替换**默认盘（不追加块），盘系沿用引擎默认。 */
+ASTROLOG32_API std::wstring GetNavamsaMachineText(const ChartInput& chartInput);
+ASTROLOG32_API std::string  GetNavamsaJSON(const ChartInput& chartInput);
 /* P2/A8-2 — 太阳/月亮弧方向机器文本（mode 1=naive 度/年, 2=太阳弧, 4=月亮弧）。 */
 ASTROLOG32_API std::wstring GetSolarArcMachineText(const ChartInput& natal,
 	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, int mode,

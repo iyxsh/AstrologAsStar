@@ -68,6 +68,7 @@ int main(int argc, char* argv[])
 	bool recAspected = false;    /* --reception-aspected：只判有相位星对（忠实原版） */
 	bool houselord = false;      /* --houselord：宫主星 @0608（P1-H） */
 	bool antiscia = false;       /* --antiscia：映点/反映点/十二分盘 @0609（P2） */
+	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool calendar = false;       /* --calendar：月历（gCalendar=7，原版 CLI 不可达 → oracle） */
 	bool calendarYear = false;   /* --calendar-year：年历 4×3（对齐原版 -K 真金样） */
 	bool ephemeris = false;      /* --ephemeris [N]：星历表（对齐原版 -E/-Ey/-EY<N>） */
@@ -175,6 +176,8 @@ int main(int argc, char* argv[])
 			houselord = true;    /* opt-in：宫主星 @0608（P1-H，Placidus 默认） */
 		} else if (a == "--antiscia") {
 			antiscia = true;     /* opt-in：映点/反映点/十二分盘 @0609（P2，Placidus） */
+		} else if (a == "--navamsa") {
+			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--biorhythm") {
 			if (k + 4 >= argc) {
 				fprintf(stderr, "error: --biorhythm requires 4 args: M D Y T\n");
@@ -229,6 +232,7 @@ int main(int argc, char* argv[])
 		printf("  P1 opt-in: --reception (互容/接纳 @0607，七政全部 21 对) | --reception-aspected (只判有相位对，忠实原版)\n");
 		printf("             --houselord (宫主星 @0608，Placidus)\n");
 		printf("  P2 opt-in: --antiscia (映点/反映点/十二分盘 @0609，Placidus)\n");
+	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
 	printf("  P0 opt-in: --calendar (月历) | --calendar-year (年历 4x3，对齐原版 -K) | --ephemeris [N] (星历表，对齐原版 -E/-Ey/-EY<N>)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
@@ -287,7 +291,8 @@ int main(int argc, char* argv[])
 	wcsncpy(ci.loc, loc.c_str(), 255);
 
 	if (json) {
-		std::string j = GetChartJSON(ci);
+		/* --navamsa 与 --progto 同类：是「图表变换」，替换默认盘而非追加 */
+		std::string j = navamsa ? GetNavamsaJSON(ci) : GetChartJSON(ci);
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "wb");
 			if (f) { fputs(j.c_str(), f); fputc('\n', f); fclose(f); }
@@ -314,11 +319,14 @@ int main(int argc, char* argv[])
 			}
 		}
 	} else {
-		/* A8：--progto 时输出次限推进盘（目标地点沿用本命 dst/zon） */
-		std::wstring w = haveProg
-			? GetProgressedMachineText(ci, atoi(pM), atoi(pD), atoi(pY), pT,
-				ci.dst, ci.zon)
-			: GetChartMachineText(ci);
+		/* A8：--progto 时输出次限推进盘（目标地点沿用本命 dst/zon）。
+		 * P2：--navamsa 时输出九分盘 D9（镜像原版 -9，替换而非追加）。 */
+		std::wstring w = navamsa
+			? GetNavamsaMachineText(ci)
+			: (haveProg
+				? GetProgressedMachineText(ci, atoi(pM), atoi(pD), atoi(pY), pT,
+					ci.dst, ci.zon)
+				: GetChartMachineText(ci));
 		std::string u = w2u(w);
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "wb");

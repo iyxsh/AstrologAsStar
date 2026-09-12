@@ -562,6 +562,7 @@ def cmp_ephemeris(gtext, ctext):
 
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
+       "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
        "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto,
        "firdaria": cmp_firdaria, "firdaria-bonatti": cmp_firdaria,
        "biorhythm": cmp_biorhythm,
@@ -606,7 +607,7 @@ def check_golden(exe, golden_path, verbose):
     ctext = run_cli(exe, cmd_args)
     cmp_fn = CMP[mode]
     ok, problems, max_err, n_skip = cmp_fn(gtext, ctext)
-    if verbose and mode in ("natal", "prog"):
+    if verbose and mode in ("natal", "prog", "navamsa"):
         print("  objects=%d  max_lon_err=%.3e  skip_dist=%d%s" %
               (len(parse_objects(gtext)[1]), max_err, n_skip,
                "  <-- Fortune/cusp distance skipped (engine gap, P1)"

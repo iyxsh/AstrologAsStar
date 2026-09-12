@@ -353,6 +353,22 @@ double CastChart(bool fDate)
 			cp0.latitude[i] = cp0.vel_longitude[i] = 0.0;
 		}
 	}
+	/* P2 分盘族 —— gNavamsa=54（原版 -9 / us.fNavamsa）：镜像 golden CastChart
+	 * 「If -9 navamsa chart switch in effect」块（astrolog.cpp:21016-21024）——
+	 * 对 cp0.longitude[0..cObj] **全量**做 Navamsa() 映射，随后统一重算宫内位置。
+	 *
+	 * ★ 关键语义（实测金样定论，勿"修正"）：
+	 *   只映射 cp0.longitude[]，**不动 cp0.cusp_pos[]**。@0203/JSON 写行器对
+	 *   「cuspLo-1+4 .. cuspLo-1+9」六个对象（实测即 IC / 5th / 6th / Des /
+	 *   8th / 9th）读的是 cp0.cusp_pos[]（原版遗留 quirk），故此六项在金样
+	 *   navamsa 中**保持不变**，其余（Asc/2nd/3rd/Mid/11t/12t + 全部星体）被映射。
+	 *   若把 cusp_pos 一并映射，这六项会与金样不符。
+	 *   映射位置必须在 ComputeInHouses() 之前（本函数末尾），与原版同序。 */
+	if (us.fNavamsa)
+	{
+		for (i = 0; i <= cObj; i++)
+			cp0.longitude[i] = Navamsa(cp0.longitude[i]);
+	}
 	ComputeInHouses();			/* Figure out what house everything falls in. */
 	ciCore = ci;
 	return is.T;

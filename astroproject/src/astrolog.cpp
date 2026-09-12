@@ -5666,6 +5666,41 @@ std::string GetChartJSON(const ChartInput& chartInput)
 	return BuildChartJSON();
 }
 
+/* P2 分盘族 —— gNavamsa=54（九分盘 / D9）。镜像原版 `-9`（us.fNavamsa）：
+ * SetupChartQuiet 后置 us.fNavamsa，CastChart 内的 remap 块（core/chart.cpp）
+ * 对 cp0.longitude[0..cObj] 全量 Navamsa() 映射 → 复用 @0203 单源写行器。
+ *
+ * ★ 与 golden `astrolog32-golden.exe --o0 <f> ... -9` 输出**逐字节一致**，
+ *   故 navamsa 的机器文本沿用 @0203 格式（同一 layout 的 -9 变体），不另立号段。
+ *   golden 见证：Sun 11Can41→11Lib41、Asc 6Lib38→6Sco38、Mid 7Can37→7Vir37，
+ *   而 IC/5th/6th/Des/8th/9th 六项**保持不变**（cusp_pos 未映射，见 chart.cpp 注）。
+ * JSON 同结构（BuildChartJSON 读同一 cp0），亦自动反映映射。
+ *
+ * ★ 坑（勿再踩）：本 API **不设** us.nHouseSystem。它与 swe_houses 的 houseSys 是
+ *   两个域——前者是枚举（houses.h `_housesystem`：hsPlacidus=0..hsSripati=15），
+ *   后者是字符码（'P'/'K'/…）。曾把默认参数 'P'(80) 直接赋给 us.nHouseSystem，
+ *   落入枚举外的未定义分支 → 宫制被当成非 Placidus，cusp_pos 被重算成 Asc+30k，
+ *   污染 @0203 宫位行（真金样里 2nd/3rd/11t/12t 立刻对不上）。navamsa 属图表变换
+ *   （同 --progto / GetChartMachineText），盘系就该沿用引擎默认，无需参数。 */
+
+std::wstring GetNavamsaMachineText(const ChartInput& chartInput)
+{
+	SetupChartQuiet(chartInput);
+	us.fNavamsa = TRUE;    /* CastChart 内的 remap 块（core/chart.cpp）据此映射 */
+	CastChart(1);
+	us.fNavamsa = FALSE;   /* 恢复默认，勿泄漏到后续盘 */
+	return BuildMachineText();
+}
+
+std::string GetNavamsaJSON(const ChartInput& chartInput)
+{
+	SetupChartQuiet(chartInput);
+	us.fNavamsa = TRUE;
+	CastChart(1);
+	us.fNavamsa = FALSE;
+	return BuildChartJSON();
+}
+
 /* P2/A10-1 — 合成盘 JSON（十进制数值通道；unit_composite 与上层集成共用）。 */
 std::string GetCompositeChartJSON(const ChartInput& chartA, const ChartInput& chartB)
 {

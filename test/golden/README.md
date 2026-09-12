@@ -35,6 +35,25 @@ zon 东正西负）；`-os <file>` 落文本（UTF-16LE）；数值走 golden_ma
 | shanghai-1988 | 上海 1988 | 东经代表性 |
 | la-1969-negzone | 洛杉矶 1969 负时区 | zon<0（西八区 PST） |
 
+## 真实金样矩阵（原版 exe 可达，共 204 份）
+
+上表 8 个场景各自展开为多个**通道**（同一命令行加不同原版开关），合计 204 份：
+
+| 后缀 | 原版开关 | 覆盖点 | 份数 |
+|---|---|---|---|
+| （无） | — | `@0203` 基准盘 | 8 |
+| `.U` | `-U` | 扩展对象集（槽位 45/46/47/52… 的 Uranian/Hamburg 等启用，基准盘恒为 `0Ari`） | 8 |
+| `.hs00`…`.hs15` | `-c <n>` | 16 宫位系矩阵（bj / la / syd 三场景 × 16） | 48 |
+| `.navamsa` | `-9` | **九分盘 D9（`gNavamsa=54` / `us.fNavamsa`）**，2026-09-12 新增 | 8 |
+
+> `.navamsa` 与其余模式段的差别：它**不是**独立机器号，而是把 `@0203` 表里的
+> `cp0.longitude[]` 全体换成 `Navamsa()` 结果（`cusp_pos[]` 不动），故对拍复用
+> `cmp_natal`（`verify_cli.py` 的 `# mode: navamsa`）。生成器 =
+> `test/gen_navamsa_goldens.py`（走 golden_main 自有 `--o0` 通道拿 9 位小数，
+> 与 `-os` 的角分精度区分）。原版开关可达性是本模式能拿真金样的根据：
+> `us.fNavamsa` 经 `-9` 置位（见 REFACTOR-ALIGN-PLAN §5.4），而 `fAnti*`/`f12parts*`
+> 只由 GUI 菜单置位 → 那三族只能走 oracle。
+
 ## 对拍用法（P0.4 CI 接线）
 
 `astrolog32-cli`（或原生 CLI 变体）以 `# cmd` 行同输入运行 → 归一化到同一约定 →
