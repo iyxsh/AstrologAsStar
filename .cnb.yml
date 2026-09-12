@@ -41,21 +41,36 @@
 # 可复用片段（`.` 开头的 key 不会被识别为分支名，专作锚点引用源）
 # ============================================================
 
-# 触发构建的源码相关路径 —— 对齐 GitLab workflow.changes（纯文档改动跳过整条流水线）
+# 触发构建的源码相关路径 —— 逐条对齐 .gitlab-ci.yml workflow.rules.changes
+# （GitLab 另列 swisseph / swisseph/**/*，即子模块 astroproject/swe/swisseph，已被 astroproject/** 覆盖）
 .src-paths: &src-paths
   - astroproject/**
   - scripts/**
   - test/**
   - docker/**
-  - .cnb.yml
+  - "**/CMakeLists.txt"
   - .gitlab-ci.yml
+  - .gitattributes
+  - .gitignore
+  - .cnb.yml
 
 # ---- 分档环境（与 gen-gitlab-ci.py 的 dev/test/prod 矩阵逐字对齐）----
 # OUT_DIR = CMake 产物在 bin/linux、lib/linux 下的子目录：
 #   Debug / Release 由 CMakeLists 显式配置（CMAKE_*_OUTPUT_DIRECTORY_<CONFIG>）；
 #   RelWithDebInfo 未单独配置 → 落到 bin/lib 根目录，用 "." 表示。
+# 平台变量：与 .gitlab-ci.yml 每个 build job 的 variables 同名同义（当前只实例化 ubuntu-22.04）。
+# PLATFORM/ARCH 决定制品名 astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz，
+# OS_NAME/OS_VERSION/LIBC/CROSS 直接进 MANIFEST；LIB_DIR = CMake 产物子目录(bin|lib/<LIB_DIR>)。
 .dev-env: &dev-env
   TIER: dev
+  ENVIRONMENT: development
+  PLATFORM: ubuntu-22.04
+  OS_NAME: Ubuntu
+  OS_VERSION: "22.04"
+  ARCH: x86_64
+  LIBC: glibc
+  LIB_DIR: linux
+  CROSS: ""
   OUT_DIR: Debug
   CMAKE_BUILD_TYPE: Debug
   TIER_CFLAGS: "-O0 -g3 -fno-omit-frame-pointer"
@@ -64,6 +79,14 @@
 
 .test-env: &test-env
   TIER: test
+  ENVIRONMENT: testing
+  PLATFORM: ubuntu-22.04
+  OS_NAME: Ubuntu
+  OS_VERSION: "22.04"
+  ARCH: x86_64
+  LIBC: glibc
+  LIB_DIR: linux
+  CROSS: ""
   OUT_DIR: "."
   CMAKE_BUILD_TYPE: RelWithDebInfo
   TIER_CFLAGS: "-O2 -g2 -fno-omit-frame-pointer --coverage"
@@ -72,6 +95,14 @@
 
 .prod-env: &prod-env
   TIER: prod
+  ENVIRONMENT: production
+  PLATFORM: ubuntu-22.04
+  OS_NAME: Ubuntu
+  OS_VERSION: "22.04"
+  ARCH: x86_64
+  LIBC: glibc
+  LIB_DIR: linux
+  CROSS: ""
   OUT_DIR: Release
   CMAKE_BUILD_TYPE: Release
   TIER_CFLAGS: "-O3 -DNDEBUG"
@@ -133,7 +164,9 @@
           EFF_CFLAGS="${EFF_CFLAGS} -ffat-lto-objects -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIE"
           EFF_LDFLAGS="${EFF_LDFLAGS} -ffat-lto-objects -Wl,-z,relro,-z,now"
         fi
-        echo ">>> [build:${TIER}] build_type=${CMAKE_BUILD_TYPE} out_dir=${OUT_DIR}"
+        # 日志格式与 .gitlab-ci.yml .build_template 前两行一致
+        echo ">>> [build:${TIER}] platform=${PLATFORM} os=${OS_NAME} ${OS_VERSION} arch=${ARCH} libc=${LIBC} cross=${CROSS}"
+        echo ">>> build_type=${CMAKE_BUILD_TYPE} cflags_base='${TIER_CFLAGS}' strip=${DO_STRIP} coverage=${COVERAGE}"
         echo ">>> 生效编译标志: ${EFF_CFLAGS}"
         echo ">>> 生效链接标志: ${EFF_LDFLAGS}"
         cmake -S . -B build \
@@ -145,39 +178,45 @@
         cmake --build build --parallel "$(nproc 2>/dev/null || echo 2)"
         # stage 之间不传递 export 的变量，故把本档生效标志落盘供 package 复用
         # （用双引号包裹值，避免 source 时含空格的标志被拆成命令，如 -g3 被当作可执行文件）
-        printf 'EFF_CFLAGS="%s"\nEFF_LDFLAGS="%s"\n' "${EFF_CFLAGS}" "${EFF_LDFLAGS}" > .ci-build.env
+        printf 'EFF_CFLAGS="%s"\nEFF_LDFLAGS="%s"\n' "${EFF_CFLAGS}" "${EFF_LDFLAGS}" > build/.ci-build.env
         # 显式断言产物存在（不存在即失败，避免后续 stage 才暴露）
-        ls -l "bin/linux/${OUT_DIR}/astrolog32-cli" "lib/linux/${OUT_DIR}/"*.a
+        ls -l "bin/${LIB_DIR}/${OUT_DIR}/astrolog32-cli" "lib/${LIB_DIR}/${OUT_DIR}/"*.a
 
     - name: package
       script: |
         set -e
-        cd astroproject
+        # 与 .gitlab-ci.yml .build_template 一致：在 astroproject/build 内打包
+        # （GitLab 的 artifacts 路径正是 astroproject/build/astroproject-*.tar.gz）
+        cd astroproject/build
         # 用 ./ 前缀：POSIX sh 对不含斜杠的文件名会走 PATH 查找，.ci-build.env 会找不到
         . ./.ci-build.env
-        ARTIFACT_NAME="astroproject-ubuntu-22.04-x86_64-${TIER}.tar.gz"
+        ARTIFACT_NAME="astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz"
         rm -rf pkg && mkdir -p pkg/lib pkg/include
-        cp "lib/linux/${OUT_DIR}/"*.a pkg/lib/
-        cp -r include/. pkg/include/
+        cp "../lib/${LIB_DIR}/${OUT_DIR}/"*.a pkg/lib/
+        cp -r ../include/. pkg/include/
         if [ "${DO_STRIP}" = "yes" ]; then
           echo ">>> 剥离调试符号 (strip --strip-debug)"
           find pkg/lib -name '*.a' -exec strip --strip-debug {} +
         fi
         HARDENING=no; [ "${DO_STRIP}" = "yes" ] && HARDENING=yes
-        # MANIFEST：解包即知系统/架构/libc/工具链/档位/优化档/加固/来源（对齐 GitLab MANIFEST 字段）
+        SANITIZE=none; [ "${COVERAGE}" = "yes" ] && SANITIZE=coverage
+        # MANIFEST：字段与顺序逐条对齐 .gitlab-ci.yml（解包即知系统/架构/libc/工具链/档位/
+        # 环境/优化档/加固/剥离/来源）
         {
           echo "PROJECT=astroproject"
-          echo "PLATFORM=ubuntu-22.04"
-          echo "OS_NAME=Ubuntu"
-          echo "OS_VERSION=22.04"
-          echo "ARCH=x86_64"
-          echo "LIBC=glibc"
-          echo "TOOLCHAIN=native"
+          echo "PLATFORM=${PLATFORM}"
+          echo "OS_NAME=${OS_NAME}"
+          echo "OS_VERSION=${OS_VERSION}"
+          echo "ARCH=${ARCH}"
+          echo "LIBC=${LIBC}"
+          echo "TOOLCHAIN=${CROSS:-native}"
           echo "CHANNEL=${TIER}"
+          echo "ENVIRONMENT=${ENVIRONMENT}"
           echo "BUILD_TYPE=${CMAKE_BUILD_TYPE}"
           echo "OPT_FLAGS=${EFF_CFLAGS}"
           echo "LINK_FLAGS=${EFF_LDFLAGS}"
           echo "COVERAGE=${COVERAGE}"
+          echo "SANITIZE=${SANITIZE}"
           echo "HARDENING=${HARDENING}"
           echo "STRIPPED=${DO_STRIP}"
           echo "GCC=$(gcc --version | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
@@ -187,40 +226,54 @@
         } > pkg/MANIFEST
         tar -czf "${ARTIFACT_NAME}" -C pkg lib include MANIFEST
         ls -l "${ARTIFACT_NAME}"
+        # 包内容清单 + MANIFEST 回显（对齐 GitLab 打包日志）
+        echo "打包内容清单(前 20 项):"
+        tar -tzf "${ARTIFACT_NAME}" > /tmp/_pkg_list.txt
+        head -20 /tmp/_pkg_list.txt
+        echo "包内文件总数: $(wc -l < /tmp/_pkg_list.txt)"
         echo "--- MANIFEST ---"
         tar -xzf "${ARTIFACT_NAME}" -O MANIFEST
 
     - name: verify-package
       script: |
         set -e
-        # 制品门禁（等价 .gitlab-ci.yml .verify_template，质量门禁不允许静默失败）
-        ARTIFACT="astroproject/astroproject-ubuntu-22.04-x86_64-${TIER}.tar.gz"
-        echo "== 校验制品 (ubuntu-22.04 / tier=${TIER}) =="
-        test -f "$ARTIFACT" || { echo "FAIL: 未找到制品 $ARTIFACT"; exit 1; }
+        # 制品门禁（逐条等价 .gitlab-ci.yml .verify_template，质量门禁不允许静默失败）
+        ARTIFACT="astroproject/build/astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz"
+        echo "== 校验 build 阶段产出(${PLATFORM} / tier=${TIER}) =="
+        test -f "$ARTIFACT" || { echo "FAIL: 未找到 ${PLATFORM} 平台制品 (期望 astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz)"; exit 1; }
         ls -l "$ARTIFACT"
         rm -rf _verify && mkdir -p _verify
         tar -xzf "$ARTIFACT" -C _verify
+        # 1) MANIFEST 必须存在且平台/档位标识正确
         MF=$(find _verify -name MANIFEST | head -1)
         test -n "$MF" || { echo "FAIL: 制品缺少 MANIFEST"; exit 1; }
-        grep -q "PLATFORM=ubuntu-22.04" "$MF" || { echo "FAIL: MANIFEST 平台标识不符"; cat "$MF"; exit 1; }
+        grep -q "PLATFORM=${PLATFORM}" "$MF" || { echo "FAIL: MANIFEST 平台标识不符"; cat "$MF"; exit 1; }
         grep -q "CHANNEL=${TIER}" "$MF" || { echo "FAIL: MANIFEST 档位(CHANNEL)不符，期望 ${TIER}"; cat "$MF"; exit 1; }
+        echo "MANIFEST: $(cat "$MF" | tr '\n' ';')"
+        # 2) 必须包含静态库，且非空
         LIB=$(find _verify -name '*.a' | head -1)
         test -n "$LIB" || { echo "FAIL: 制品中没有静态库(.a)"; exit 1; }
         OBJCNT=$(ar t "$LIB" | wc -l | tr -d ' ')
         echo "静态库: $LIB  目标文件数: $OBJCNT"
         test "$OBJCNT" -gt 0 || { echo "FAIL: 静态库为空"; exit 1; }
+        # 3) 必须包含公开头文件
         HDR=$(find _verify -name 'astrolog_lib.h' | head -1)
         test -n "$HDR" || { echo "FAIL: 制品缺少公开头文件 astrolog_lib.h"; exit 1; }
-        echo "VERIFY PACKAGE PASSED (ubuntu-22.04 / ${TIER})"
+        echo "头文件: $HDR"
+        # 4) GitLab 原模板在此处查找并运行 test_astro_lib_coverage（CMakeLists 未定义则跳过）；
+        #    CNB 侧改由后面的 coverage / unit-test stage 承担，覆盖更完整，故此处不再重复
+        echo "VERIFY PACKAGE PASSED (${PLATFORM} / ${TIER})"
 
     - name: golden-verify
       script: |
         set -e
-        # 金样对拍：运行 CLI → 与 test/golden/*.golden.txt 逐字段 diff。
-        # 必须显式传 CLI 路径：verify_cli.py 的自动探测仅覆盖 Windows .exe（对齐 GitLab golden_diff）。
+        # 金样对拍：运行 CLI → 与 test/golden/*.golden.txt 逐字段 diff（对齐 GitLab golden_diff_*）。
+        # 差异：GitLab 的三个 golden_diff job 另起一个 Debug 构建(build-golden)且只编 astrolog32-cli；
+        #      这里直接用本档位构建出的 CLI —— 更严格（顺带校验该档位二进制），也省一次构建。
+        # 必须显式传 CLI 路径：verify_cli.py 的自动探测仅覆盖 Windows .exe。
         cd astroproject
-        CLI="bin/linux/${OUT_DIR}/astrolog32-cli"
-        [ -x "$CLI" ] || CLI=$(find bin/linux -type f -name astrolog32-cli | head -1)
+        CLI="bin/${LIB_DIR}/${OUT_DIR}/astrolog32-cli"
+        [ -x "$CLI" ] || CLI=$(find "bin/${LIB_DIR}" -type f -name astrolog32-cli | head -1)
         test -x "$CLI" || { echo "FAIL: 未找到 astrolog32-cli"; exit 1; }
         echo ">>> 使用 CLI: $(pwd)/${CLI}"
         python3 ../test/verify_cli.py "$(pwd)/${CLI}"
@@ -280,7 +333,7 @@
         echo "流水线 : ${CNB_PIPELINE_NAME} [${CNB_PIPELINE_KEY}] 状态: ${CNB_PIPELINE_STATUS}"
         echo "事件   : ${CNB_EVENT}  分支: ${CNB_BRANCH}  提交: ${CNB_COMMIT_SHORT}"
         echo "档位   : TIER=${TIER} build_type=${CMAKE_BUILD_TYPE} out_dir=${OUT_DIR}"
-        echo "产物   : astroproject-ubuntu-22.04-x86_64-${TIER}.tar.gz"
+        echo "产物   : astroproject/build/astroproject-${PLATFORM}-${ARCH}-${TIER}.tar.gz"
         if [ -f astroproject/coverage/lcov.info ]; then
           echo "覆盖率 : astroproject/coverage/lcov.info"
         fi
