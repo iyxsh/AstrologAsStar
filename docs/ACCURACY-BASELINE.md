@@ -210,6 +210,31 @@ DE431 档。natal 族（64 份 = 8 基础 + 8 `-U` + 48 宫位系矩阵）的生
 然后 `git checkout` 任一历史版本的 `test/golden/`。原版工具链的档位由
 `E:/data/astrolog_golden/run/` 下同名文件是否存在决定。
 
+### 6.1 CI 部署陷阱与三道防线（2026-09-15，pipeline #98 事故）
+
+**事故现象**：`golden_diff_prod` 报 **135/383**，248 份金样逐一 FAIL，误差
+1e-5~1e-4 度（月亮纬度差到 3.4e-4）。单看 diff 极易误判为「计算回归」。
+
+**根因**：`ephe_data` 是独立的 `add_custom_target(... ALL ...)`，而 CI 的
+`golden_diff_*` 用 `cmake --build --target astrolog32-cli` —— **显式指定目标时
+ALL 目标不会被执行**，干净构建下 `bin/linux/Debug/ephe/` 从未生成，SWE 静默
+回退 Moshier，与 DE431 金样对不上。本地之所以全绿，是因为本地走默认 `all`。
+
+**这道坑的本质**：数据缺失不会报错，只会让精度掉 ~500 倍 —— 属于**静默降级**，
+必须靠显式断言拦住。已布三道防线：
+
+| # | 防线 | 位置 | 作用 |
+|---|---|---|---|
+| 1 | 构建依赖 | `CMakeLists.txt` 末尾：所有 `EXECUTABLE` 目标 `add_dependencies(<t> ephe_data)` | 任何方式构建任一 exe 都必然带出 `ephe/` |
+| 2 | CI 显式 | `gen-gitlab-ci.py`：`--target ephe_data --target astrolog32-cli` | 与 ① 互为双保险，且在日志中可见 |
+| 3 | 运行哨兵 | `test/verify_cli.py::check_ephe_data()` | 对拍前先断言 `.se1` 可达，缺失立即报可操作错误；`ALLOW_MOSEPH=1` 可显式降级为告警 |
+
+配套：发布制品（`*.tar.gz`）现已包含 `ephe/`（原仅 `lib include MANIFEST`），
+`verify_*` 门禁新增「制品必须含 `*.se1`」校验，MANIFEST 增加 `EPHE=` 字段。
+
+> 教训固化：凡是「静默回退」型依赖（数据文件、时区库、字体），都要在**最接近
+> 失败点**的地方断言，而不是等下游 383 行 diff 来间接暴露。
+
 ---
 
 ## 7. 对账工具用法

@@ -58,18 +58,22 @@ void ComputeArabicParts(double* rPart)
 			else
 				k = (ch - L'0') * 10 + (pch[2] - L'0');
 			ch = pch[0];
+			/* 注：rules[] 与 house_no[] 均为 char 表（原版为省内存），直接作数组
+			 * 下标会触发 -Wchar-subscripts；显式转 unsigned char 消除告警，语义
+			 * 与值域（0..11 / 0..NUMBER_OBJECTS）完全等价。 */
 			if (ch == L'h')                                     /* House cusp */
-				rCur = cp0.cusp_pos[k];
-			else if (ch == L'r')                                /* Ruler of house-cusp sign */
-				rCur = cp0.longitude[rules[Z2Sign(cp0.cusp_pos[k])]];
-			else if (ch == L'j')                                /* 10 degrees of house cusp */
-				rCur = cp0.cusp_pos[k] + 10.0;
-			else if (ch == L'H')                                /* Planet's house cusp */
-				rCur = cp0.cusp_pos[cp0.house_no[k]];
-			else if (ch == L'R')                                /* Ruler of planet's house sign */
-				rCur = cp0.longitude[rules[Z2Sign(cp0.cusp_pos[cp0.house_no[k]])]];
-			else if (ch == L'D')                                /* Dispositor of longitude[k] */
-				rCur = cp0.longitude[rules[Z2Sign(cp0.longitude[k])]];
+			rCur = cp0.cusp_pos[k];
+		else if (ch == L'r')                                /* Ruler of house-cusp sign */
+			rCur = cp0.longitude[(unsigned char)rules[Z2Sign(cp0.cusp_pos[k])]];
+		else if (ch == L'j')                                /* 10 degrees of house cusp */
+			rCur = cp0.cusp_pos[k] + 10.0;
+		else if (ch == L'H')                                /* Planet's house cusp */
+			rCur = cp0.cusp_pos[(unsigned char)cp0.house_no[k]];
+		else if (ch == L'R')                                /* Ruler of planet's house sign */
+			rCur = cp0.longitude[(unsigned char)rules[
+				Z2Sign(cp0.cusp_pos[(unsigned char)cp0.house_no[k]])]];
+		else if (ch == L'D')                                /* Dispositor of longitude[k] */
+			rCur = cp0.longitude[(unsigned char)rules[Z2Sign(cp0.longitude[k])]];
 			else if (ch >= L'0' && ch <= L'3')                  /* Fixed-degree constant */
 				rCur = (double)((ch - L'0') * 100 + k);
 			else

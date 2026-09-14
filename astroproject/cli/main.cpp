@@ -25,6 +25,7 @@
 #include "../include/utils/utils.h"
 #include "../include/utils/TransU.h"
 #include "../include/core/config.h"
+#include "../include/core/ephemeris.h"   /* GetEphemerisSearchPath/IsFileBasedEphemeris（--ephe-info） */
 #include "../include/core/aspects.h"   /* FCreateGrid/DetectGrands/grid（--grands） */
 
 static std::string w2u(const std::wstring& w)
@@ -126,6 +127,15 @@ int main(int argc, char* argv[])
 
 	for (int k = 1; k < argc; k++) {
 		std::string a = argv[k];
+		/* --ephe-info：星历档位自报（2026-09-15，pipeline #98）。
+		 * SWE 缺 .se1 会静默回退 Moshier，输出依然"正常"但精度掉 ~500 倍；
+		 * 该开关在任何排盘之前短路返回，供部署自检与 test/verify_cli.py 的
+		 * 前置哨兵判定实际档位。不参与任何金样输出，故不影响对拍。 */
+		if (a == "--ephe-info") {
+			printf("ephe_mode=%s\n", IsFileBasedEphemeris() ? "DE431_FILE" : "MOSEPH_FALLBACK");
+			printf("ephe_search_path=%s\n", GetEphemerisSearchPath());
+			return 0;
+		}
 		if (a == "-qb") {
 			if (k + 8 >= argc) {
 				fprintf(stderr, "error: -qb requires 8 args: M D Y T dst zon lon lat\n");

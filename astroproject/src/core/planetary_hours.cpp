@@ -69,6 +69,13 @@ static void fmtHMS(double jd, char* out)
 	int ss = (int)((((hh - h) * 60.0) - mn) * 60.0);
 	if (ss >= 60) { ss = 0; mn++; }
 	if (mn >= 60) { mn = 0; h++; }
+	/* 归一化后再格式化：hh 来自浮点分解，理论上可能越界（负/≥24），越界值
+	 * 会让 %02d 最多写出 11 字节，GCC -Wformat-truncation 对 16 字节缓冲
+	 * 告警（pipeline #98 警告）。夹到合法区间：既消除告警，也避免异常输入
+	 * 下写出 "2147483647:-1:-1" 之类的乱码（正常取值不受影响）。 */
+	if (h < 0) h = 0; else if (h > 99) h = 99;
+	if (mn < 0) mn = 0; else if (mn > 59) mn = 59;
+	if (ss < 0) ss = 0; else if (ss > 59) ss = 59;
 	snprintf(out, 16, "%02d:%02d:%02d", h, mn, ss);
 }
 

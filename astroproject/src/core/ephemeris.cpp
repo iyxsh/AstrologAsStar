@@ -75,9 +75,11 @@ static int GetExecutableDirectory(char* out, size_t n)
 /* 随包数据文件子目录名（构建时由 CMake 从 data/ephe 拷到 exe 目录旁） */
 #define EPHE_SUBDIR  "ephe"
 
+/* 最近一次下发给 Swiss Ephemeris 的搜索路径（供自诊断/排障回显）。 */
+static char g_ephePath[6 * MAX_FILE_NAME + 32] = "";
+
 void SetEphemerisPath(void)
 {
-	char path[6 * MAX_FILE_NAME + 32];
 	char exe[MAX_FILE_NAME + 1];
 
 	/* ★ 优先级 1：环境变量 SE_EPHE_PATH —— CI 或自定义部署可直接覆盖整条
@@ -85,7 +87,8 @@ void SetEphemerisPath(void)
 	const char* env = getenv("SE_EPHE_PATH");
 	if (env && env[0] != chNull)
 	{
-		swe_set_ephe_path(env);
+		snprintf(g_ephePath, sizeof(g_ephePath), "%s", env);
+		swe_set_ephe_path(g_ephePath);
 		return;
 	}
 
@@ -95,18 +98,53 @@ void SetEphemerisPath(void)
 		GetExecutableDirectory(exe, sizeof(exe)))
 		snprintf(dirs.executable.dir, sizeof(dirs.executable.dir), "%s", exe);
 
-	snprintf(path, sizeof(path), "." ";" "%s/" EPHE_SUBDIR ";" "%s" ";" "%s",
+	snprintf(g_ephePath, sizeof(g_ephePath),
+		"." ";" "%s/" EPHE_SUBDIR ";" "%s" ";" "%s",
 		dirs.executable.dir, dirs.executable.dir, dirs.ephemeris.dir);
 
 	// now set the directory
-	swe_set_ephe_path(path);
+	swe_set_ephe_path(g_ephePath);
+}
+
+/* ------------------------------------------------------------------------
+ * 星历档位自诊断（2026-09-15）
+ *
+ * SWE 找不到 .se1 时**静默**回退内置 Moshier 解析理论：结果依然"算得出来"，
+ * 但精度掉约 500 倍（外行星 ~2"、月亮 ~1"）。这类静默降级无法从输出值本身
+ * 判断，必须由引擎自报（pipeline #98 的 248/383 对拍失败即由此伪装而成）。
+ *
+ * 判据：同一时刻分别用「默认档 SEFLG_SWIEPH（缺文件即回退）」与「强制
+ * SEFLG_MOSEPH」计算太阳黄经 —— 两者一致 ⇒ 当前实际就在 Moshier 档。
+ * 参考量级：DE431 vs Moshier 太阳约 0.035"（≈1e-5 度），而同档双算的
+ * 数值噪声 < 1e-11 度，阈值 1e-9 有 4 个数量级余量。
+ * ------------------------------------------------------------------------ */
+const char* GetEphemerisSearchPath(void)
+{
+	if (g_ephePath[0] == chNull) SetEphemerisPath();
+	return g_ephePath;
+}
+
+bool IsFileBasedEphemeris(void)
+{
+	char err[256];
+	double xDefault[6], xMoshier[6];
+
+	SetEphemerisPath();
+	int rc1 = swe_calc(rJD2000, SE_SUN, SEFLG_SWIEPH, xDefault, err);
+	int rc2 = swe_calc(rJD2000, SE_SUN, SEFLG_MOSEPH, xMoshier, err);
+	if (rc1 < 0 || rc2 < 0) return false;
+	return fabs(xDefault[0] - xMoshier[0]) > 1e-9;
 }
 
 /* 数据文件（sefstars.txt 等）统一解析：CWD → CWD/ephe → exe 目录 →
  * exe 目录/ephe → 调用方传入目录。返回 true 时 path_found 填入命中路径。 */
 bool ResolveDataFile(const char* szFile, const char* szDir, char* path_found)
 {
-	char cand[2 * MAX_FILE_NAME + 16];
+	/* cand 需容纳最坏路径：exe 目录(MAX_FILE_NAME) + "/ephe" + "/" + 文件名
+	 * (MAX_FILE_NAME) + NUL。按 composed[] 的声明上限估算即
+	 * (2*MAX_FILE_NAME+16) + 1 + MAX_FILE_NAME + 1，故取 3*MAX_FILE_NAME+32；
+	 * 早先的 2*MAX_FILE_NAME+16 触发 GCC -Wformat-truncation（pipeline #98 警告）。 */
+	char cand[3 * MAX_FILE_NAME + 32];
 	FILE* file = NULL;
 	char exe[MAX_FILE_NAME + 1];
 

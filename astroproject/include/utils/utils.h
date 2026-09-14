@@ -172,9 +172,11 @@ extern const byte ignore7[];
 #define cRay       7
 
 extern byte ignore1[];
-#define FIgnore(i)  (ignore1[i] || (i) == us.objCenter || (i) == oLil && us.objCenter != oEar)
-#define FIgnore2(i) (ignore2[i] || (i) == us.objCenter || (i) == oLil && us.objCenter != oEar)
-#define FIgnore3(i) (ignore3[i] || (i) == us.objCenter || (i) == oLil && us.objCenter != oEar)
+/* 注：宏内 `||` 与 `&&` 混用 —— 按 C/C++ 优先级 `&&` 先结合，语义本就正确，
+ * 但 GCC -Wparentheses 会告警且对人眼不友好，故显式加括号（2026-09-15）。 */
+#define FIgnore(i)  (ignore1[i] || (i) == us.objCenter || ((i) == oLil && us.objCenter != oEar))
+#define FIgnore2(i) (ignore2[i] || (i) == us.objCenter || ((i) == oLil && us.objCenter != oEar))
+#define FIgnore3(i) (ignore3[i] || (i) == us.objCenter || ((i) == oLil && us.objCenter != oEar))
 // Return the minimum great circle distance between two sets of spherical
 // coordinates. This is like MinDistance() but takes latitude into account.
 #define RAcosD(r) DFromR(RAcos(r))

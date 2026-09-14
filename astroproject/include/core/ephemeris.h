@@ -78,6 +78,13 @@ extern global_directories_t dirs;
 // 函数声明
 void SetEphemerisPath(void);
 
+/* 星历档位自诊断（2026-09-15）：SWE 缺 .se1 时会静默回退内置 Moshier，
+ * 精度掉 ~500 倍却无任何报错。这两个函数让**引擎自己**报告当前档位，
+ * 供 CLI `--ephe-info` 与 test/verify_cli.py 的前置哨兵使用（详见
+ * docs/ACCURACY-BASELINE.md §6.1）。 */
+const char* GetEphemerisSearchPath(void);
+bool IsFileBasedEphemeris(void);
+
 /* 数据文件统一解析：CWD → CWD/ephe → exe 目录 → exe 目录/ephe → szDir。
  * 供 FileFind() 等查找 sefstars.txt / seorbel.txt 等随包数据文件使用。 */
 bool ResolveDataFile(const char* szFile, const char* szDir, char* path_found);

@@ -159,8 +159,8 @@ double ProcessInput(bool fDate)
 	double Off;
 	double x[6], jd, eph_time, ayanamsa;
 	char serr[AS_MAXCH];
-
-	int gregflag = SE_GREG_CAL;
+	/* gregflag 已于 2026-09-15 移除：本函数内该变量只被赋值、从未被读取
+	 * （见下方历法判定处的注释），属原版遗留死代码。 */
 	ciCore.tim = RSgn(ciCore.tim) * floor(fabs(ciCore.tim)) + RFract(fabs(ciCore.tim)) * 100.0 / 60.0 + DegMin2DecDeg(ciCore.zon) - DegMin2DecDeg(ciCore.dst);
 	ciCore.lon = DegMin2DecDeg(ciCore.lon);
 	ciCore.lat = Min(ciCore.lat, 89.9999);		/* Make sure the chart isn't being cast */
@@ -188,10 +188,15 @@ double ProcessInput(bool fDate)
 
 	jd = JulianDayFromTime(is.T);
 
-	if ((long)ciCore.yea * 10000L + (long)ciCore.mon * 100L + (long)ciCore.day < 15821015L)
-		gregflag = false;
-	else
-		gregflag = true;
+	/* 原版遗留：这里的历法判定结果（gregflag）在本函数中**从未被消费** ——
+	 * JD 由 JulianDayFromTime(is.T) 得出，swe_* 调用也各自显式传 flag。
+	 * 过去它触发 -Wunused-but-set-variable 却无人察觉，容易让人误以为历法
+	 * 判定生效。判定条件原样保留为注释，供后续需要区分儒略/格里历时取用。 */
+	/* 原版遗留的历法判定，结果（gregflag）在本函数中从未被消费，已整体停用：
+	 *   if (日期 < 1582-10-15) gregflag = false;   // 儒略历
+	 *   else                   gregflag = true;    // 格里历
+	 * 触发 -Wunused-but-set-variable 却无人察觉，极易被误读为"历法判定生效"。
+	 * 需要区分儒略/格里历时应在此处接上真正的消费点。 */
 
 	//jut = ciCorejhour + jmin / 60.0 + jsec / 3600.0;
 

@@ -486,3 +486,22 @@ install(TARGETS astrolog32
     LIBRARY DESTINATION lib/${PLATFORM_DIR}
 )
 install(DIRECTORY include/ DESTINATION include)
+
+# ============================================================
+# 星历数据必须与可执行文件同生共死（2026-09-15 修复）
+# ------------------------------------------------------------
+# ephe_data 是独立的 ALL 目标，因此 `cmake --build --target <某个 exe>`
+# **不会**顺带构建它 —— CI 的 golden_diff_* 正是这么调的，结果干净构建下
+# bin/<platform>/<Config>/ephe/ 从未生成，SWE 静默回退内置 Moshier 档，
+# 而 383 份金样已是 DE431 档 ⇒ 248 项对拍失败（pipeline #98）。
+# 给每个可执行目标挂上依赖后，无论以何种方式构建任一 exe，数据必然到位。
+if(TARGET ephe_data)
+    get_property(_all_targets DIRECTORY . PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_t IN LISTS _all_targets)
+        get_target_property(_type ${_t} TYPE)
+        if(_type STREQUAL "EXECUTABLE")
+            add_dependencies(${_t} ephe_data)
+        endif()
+    endforeach()
+    unset(_all_targets)
+endif()

@@ -897,6 +897,91 @@ def check_golden(exe, golden_path, verbose):
     return ok, problems, max_err, n_skip, mode
 
 
+EPHE_HINT = """星历数据文件(.se1)不可达 —— Swiss Ephemeris 会**静默**回退内置
+Moshier 解析理论，而 383 份金样是 DE431 文件制档（2026-09-15 全量重生成），
+两者必然对不上（pipeline #98 即此坑：248/383 失败，根因淹没在 diff 里）。
+
+已查找位置：
+  %s
+
+处置：
+  1. 构建时确保 CMake 的 ephe_data 目标已执行 —— 数据应落在
+     <exe 目录>/ephe/（本仓 data/ephe/*.se1，构建时自动拷贝）；
+  2. 或设置 SE_EPHE_PATH 指向含 .se1 的目录（优先级最高）；
+  3. 确需在 Moshier 档下自检时设 ALLOW_MOSEPH=1（仅告警，不阻断）。"""
+
+
+def probe_ephe_mode(exe):
+    """向 CLI 询问当前星历档位（`--ephe-info`）。
+
+    返回 (mode, path)；CLI 为旧构建（不认识该开关）时返回 None。
+    ★ 不采用"猜目录"式探测：猜测路径表一旦与引擎的搜索链不同步，就会出现
+    假阴性（数据确实在别处、但运行时根本用不到），比没有哨兵更危险。
+    """
+    try:
+        p = subprocess.run([exe, "--ephe-info"], stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, timeout=60)
+    except Exception:      # noqa: BLE001 — 旧 CLI / 超时 / 权限问题
+        return None
+    if p.returncode != 0:
+        return None
+    txt = p.stdout.decode("utf-8", "replace")
+    mode = path = None
+    for line in txt.splitlines():
+        if line.startswith("ephe_mode="):
+            mode = line.split("=", 1)[1].strip()
+        elif line.startswith("ephe_search_path="):
+            path = line.split("=", 1)[1].strip()
+    if mode is None:
+        return None
+    return mode, path
+
+
+def check_ephe_data(exe):
+    """★ 星历档位前置哨兵（2026-09-15，pipeline #98 教训）。
+
+    数据缺失不会让 CLI 报错，只会让精度掉 ~500 倍 —— 对拍结果因此变成
+    数百行难以归因的 diff。这里在做任何对拍之前先让引擎自报档位。
+    """
+    probed = probe_ephe_mode(exe)
+    if probed is not None:
+        mode, path = probed
+        if mode == "DE431_FILE":
+            print("ephemeris: DE431 file-based  (search path: %s)\n" % path)
+            return True
+        msg = EPHE_HINT % (
+            "CLI 自报档位 = %s（数据文件未生效，已回退 Moshier）\n  "
+            "引擎搜索链: %s" % (mode, path))
+        if os.environ.get("ALLOW_MOSEPH") == "1":
+            print("WARNING: " + msg + "\n")
+            return True
+        print("FAIL: " + msg + "\n")
+        return False
+
+    # 旧构建没有 --ephe-info：退化为路径探测，且严格对齐 SetEphemerisPath()
+    # 的搜索链（CWD → exe 目录/ephe → exe 目录 → ../ephemeris），不扩大范围。
+    exe_dir = os.path.dirname(os.path.abspath(exe))
+    cands = [os.getcwd(), os.path.join(os.getcwd(), "ephe"),
+             os.path.join(exe_dir, "ephe"), exe_dir]
+    env_path = os.environ.get("SE_EPHE_PATH")
+    if env_path:
+        cands.insert(0, env_path)
+    for d in cands:
+        try:
+            if os.path.isdir(d) and glob.glob(os.path.join(d, "*.se1")):
+                print("ephemeris: found .se1 in %s (legacy probe)\n" % d)
+                return True
+        except OSError:
+            pass
+    msg = (EPHE_HINT % ("\n  ".join(cands)) +
+           "\n\n注：本 CLI 不支持 --ephe-info，已退化为路径探测；重建后可得精确判定。")
+    if os.environ.get("ALLOW_MOSEPH") == "1":
+        print("WARNING: " + msg + "\n")
+        return True
+    print("FAIL: " + msg + "\n")
+    return False
+
+
 def main():
     exe = find_exe(sys.argv[1] if len(sys.argv) > 1 else None)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -907,6 +992,8 @@ def main():
     verbose = os.environ.get("VERBOSE") != "0"
 
     print("CLI: %s" % exe)
+    if not check_ephe_data(exe):
+        return 1
     print("golden samples: %d\n" % len(goldens))
     npass = 0
     by_mode = {}

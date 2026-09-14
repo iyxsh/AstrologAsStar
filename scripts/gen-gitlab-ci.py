@@ -192,12 +192,18 @@ def gen_verify_jobs():
 
 
 def gen_golden_diff_jobs():
-    """P0.4 —— 金样数值对拍（CLI 输出 vs test/golden 8 份 @0203 金样）。
+    """P0.4 —— 金样数值对拍（CLI 输出 vs test/golden 383 份金样）。
 
     与 build 制品解耦（needs: []），独立从源码构建 astrolog32-cli（原生 Linux，
-    ubuntu-22.04 builder 镜像）后跑 test/verify_cli.py。CLI 自带 Swiss
-    Moshier 回退（无需 .se1 星历文件，实测 8/8 一致），python3 由 job 内安装
+    ubuntu-22.04 builder 镜像）后跑 test/verify_cli.py。python3 由 job 内安装
     （builder 镜像仅预装 cmake/make/g++）。
+
+    ★ 2026-09-15：383 份金样已全部重生成到 **DE431 文件制** 档（见
+    docs/ACCURACY-BASELINE.md）。无 .se1 时 SWE 会**静默**回退内置 Moshier，
+    与金样必然对不上（pipeline #98 教训：248/383 失败，且失败原因淹没在
+    diff 里）。故这里必须显式构建 ephe_data 目标把数据铺到 exe 旁；
+    CMake 侧也已让所有 exe 依赖该目标（双保险），verify_cli.py 另有前置
+    哨兵，数据缺失会立即报可操作错误而不是让 383 行对拍空转。
     """
     out = []
     for env in ENVS:
@@ -218,7 +224,7 @@ def gen_golden_diff_jobs():
       fi
       cd astroproject
       cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug >/dev/null
-      cmake --build build-golden --target astrolog32-cli -- -j"$(nproc)" >/dev/null
+      cmake --build build-golden --target ephe_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
       python3 ../test/verify_cli.py "$(pwd)/bin/linux/Debug/astrolog32-cli"
 """)
     return "\n".join(out)
@@ -638,9 +644,18 @@ default:
         Debug) OUT_SUBDIR=Debug ;;
         *)     OUT_SUBDIR=Release ;;
       esac
-      mkdir -p pkg/lib pkg/include
+      mkdir -p pkg/lib pkg/include pkg/ephe
       cp ../lib/${LIB_DIR}/${OUT_SUBDIR}/*.a pkg/lib/
       cp -r ../include/. pkg/include/
+      # ★ 星历数据随包发布（DE431 文件制，2.1MB / 覆盖 1800-2399 CE）
+      #   库本身内置 Moshier 回退，但精度差 ~500 倍（外行星 ~2"）。集成方取
+      #   包内 ephe/ 交给 swe_set_ephe_path() 即可达业界标杆 0.001"。
+      if [ -d ../data/ephe ]; then
+        cp -r ../data/ephe/. pkg/ephe/
+        echo "星历数据: $(ls pkg/ephe | wc -l) 个文件 / $(du -sh pkg/ephe | cut -f1)"
+      else
+        echo "警告: 源码树缺少 data/ephe，制品将不含星历数据（运行时回退 Moshier 档）"
+      fi
 
       # prod：剥离调试符号（保留符号表，供链接用），减小体积
       if [ "${DO_STRIP}" = "yes" ]; then
@@ -669,12 +684,13 @@ default:
         echo "SANITIZE=${SANITIZE}"
         echo "HARDENING=${HARDENING}"
         echo "STRIPPED=${DO_STRIP}"
+        echo "EPHE=$(ls pkg/ephe 2>/dev/null | tr '\n' ' ')"
         echo "GCC=$(${CC:-gcc} --version | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
         echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
         echo "REF=${CI_COMMIT_REF_NAME}"
         echo "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       } > pkg/MANIFEST
-      tar -czvf ${ARTIFACT_NAME} -C pkg lib include MANIFEST
+      tar -czvf ${ARTIFACT_NAME} -C pkg lib include ephe MANIFEST
       ls -l ${ARTIFACT_NAME}
       # 清单(先写文件再 head，避免 tar|head 的 SIGPIPE 被 pipefail 判失败)
       echo "打包内容清单(前 20 项):"
@@ -724,6 +740,12 @@ default:
       HDR=$(find _verify -name 'astrolog_lib.h' | head -1)
       test -n "$HDR" || { echo "FAIL: 制品缺少公开头文件 astrolog_lib.h"; exit 1; }
       echo "头文件: $HDR"
+
+      # 3b) 必须包含星历数据（.se1）——缺失时 SWE 会静默回退 Moshier 档，
+      #     精度从 0.001" 掉到外行星 ~2"（2026-09-15 起金样与默认档均为 DE431）
+      SE1=$(find _verify -name '*.se1' | head -1)
+      test -n "$SE1" || { echo "FAIL: 制品缺少星历数据文件(*.se1)"; exit 1; }
+      echo "星历: $(find _verify -name '*.se1' | wc -l) 个 .se1，示例 $(basename "$SE1")"
 
       # 4) 覆盖率/单测：CMakeLists 未定义则跳过（非错误）
       COVBIN=$(find _verify -name 'test_astro_lib_coverage' | head -1)

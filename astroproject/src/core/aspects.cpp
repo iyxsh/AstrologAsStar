@@ -147,8 +147,10 @@ bool FAcceptAspect(int obj1, int asp, int obj2)
 		// This test is not foolproof, because if the user enables biquintiles
 		// but disables semiquintiles, for example, he will miss one aspect.
 
-		if (obj1 == oNoNode && obj2 == oSoNode || 
-			((obj1 == oSoNode || obj2 == oSoNode) && 
+		/* 显式括号：`&&` 优先级虽高于 `||`，但混用会触发 -Wparentheses
+		 * 且易读性差（2026-09-15 清理；语义未变）。 */
+		if ((obj1 == oNoNode && obj2 == oSoNode) ||
+			((obj1 == oSoNode || obj2 == oSoNode) &&
 			(asp >= aCon && asp <= aSQn && asp != aQui)))
 			return false;
 	}

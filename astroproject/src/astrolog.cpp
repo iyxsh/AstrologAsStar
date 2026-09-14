@@ -752,7 +752,10 @@ void PrintSzW(const wchar_t *sz, ...)
 		is.S = stdout;
 		if (is.S == stdout)
 		{
-			if ((*pch > 127 || *pch < 0) /*&& *pch!=-24*/)
+			/* 非 ASCII 字节判定：char 的符号性由平台决定（x86 有符号 / ARM 默认
+			 * 无符号），原写法在两个平台上各有一半是死比较（GCC
+			 * -Wtype-limits）。统一转为 unsigned char 后跨平台语义一致。 */
+			if ((*(unsigned char*)pch > 127) /*&& *pch!=-24*/)
 			{
 				szInput[0] = *pch;
 				szInput[1] = chNull;
@@ -850,7 +853,10 @@ void PrintSz(const char *sz, ...)
 
 		if (is.S == stdout)
 		{
-			if ((*pch > 127 || *pch < 0) /*&& *pch!=-24*/)
+			/* 非 ASCII 字节判定：char 的符号性由平台决定（x86 有符号 / ARM 默认
+			 * 无符号），原写法在两个平台上各有一半是死比较（GCC
+			 * -Wtype-limits）。统一转为 unsigned char 后跨平台语义一致。 */
+			if ((*(unsigned char*)pch > 127) /*&& *pch!=-24*/)
 			{
 				szInput[0] = *pch;
 				szInput[1] = *(pch + 1);
