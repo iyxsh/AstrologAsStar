@@ -109,6 +109,11 @@ ASTROLOG32_API std::wstring GetSolarArcMachineText(const ChartInput& natal,
 	double tgtDst, double tgtZon);
 /* P2/A9 — 太阳返照盘机器文本（引擎空间解算 civil 时刻后 cast；地点/时区沿用本命）。 */
 ASTROLOG32_API std::wstring GetSolarReturnMachineText(const ChartInput& natal, int year);
+/* P2/A9-1 — 月亮返照盘机器文本（复用 core/returns.cpp 的 LunarReturnJulians 解算，
+ * 与太阳返照同机制 JD→civil cast；地点/时区沿用本命）。返回目标**月**首次月亮
+ * 返照盘（月内 1~2 次 → 双月返走 LunarReturnJulians 数组，此处取首个；完整枚举
+ * 直接调 LunarReturnJulians）。 */
+ASTROLOG32_API std::wstring GetLunarReturnMachineText(const ChartInput& natal, int year, int month);
 /* P2/A10-1 — 合成盘（Composite）机器文本/@0203 与 JSON。
  * 双 ChartInput（a=盘1, b=盘2）经 SetChartData 同款 ciTwin 通道注入后镜像原版
  * CastRelation rcComposite 分支（astrolog.cpp:3765-3800）：全体 longitude/latitude/

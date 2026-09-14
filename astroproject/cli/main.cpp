@@ -69,6 +69,8 @@ int main(int argc, char* argv[])
 	bool houselord = false;      /* --houselord：宫主星 @0608（P1-H） */
 	bool antiscia = false;       /* --antiscia：映点/反映点/十二分盘 @0609（P2） */
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
+	bool haveLunar = false;      /* --lunarto Y M：月亮返照盘（A9-1） */
+	const char* lY = nullptr, * lM = nullptr;
 	bool calendar = false;       /* --calendar：月历（gCalendar=7，原版 CLI 不可达 → oracle） */
 	bool calendarYear = false;   /* --calendar-year：年历 4×3（对齐原版 -K 真金样） */
 	bool ephemeris = false;      /* --ephemeris [N]：星历表（对齐原版 -E/-Ey/-EY<N>） */
@@ -178,6 +180,14 @@ int main(int argc, char* argv[])
 			antiscia = true;     /* opt-in：映点/反映点/十二分盘 @0609（P2，Placidus） */
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
+		} else if (a == "--lunarto") {
+			if (k + 2 >= argc) {
+				fprintf(stderr, "error: --lunarto requires 2 args: Y M\n");
+				return 2;
+			}
+			lY = argv[k + 1]; lM = argv[k + 2];
+			k += 2;
+			haveLunar = true;  /* opt-in：月亮返照盘 @0203 机器文本（A9-1） */
 		} else if (a == "--biorhythm") {
 			if (k + 4 >= argc) {
 				fprintf(stderr, "error: --biorhythm requires 4 args: M D Y T\n");
@@ -233,6 +243,7 @@ int main(int argc, char* argv[])
 		printf("             --houselord (宫主星 @0608，Placidus)\n");
 		printf("  P2 opt-in: --antiscia (映点/反映点/十二分盘 @0609，Placidus)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
+	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
 		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
 	printf("  P0 opt-in: --calendar (月历) | --calendar-year (年历 4x3，对齐原版 -K) | --ephemeris [N] (星历表，对齐原版 -E/-Ey/-EY<N>)\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
@@ -326,7 +337,9 @@ int main(int argc, char* argv[])
 			: (haveProg
 				? GetProgressedMachineText(ci, atoi(pM), atoi(pD), atoi(pY), pT,
 					ci.dst, ci.zon)
-				: GetChartMachineText(ci));
+				: (haveLunar
+					? GetLunarReturnMachineText(ci, atoi(lY), atoi(lM))
+					: GetChartMachineText(ci)));
 		std::string u = w2u(w);
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "wb");

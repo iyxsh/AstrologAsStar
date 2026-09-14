@@ -458,7 +458,7 @@ console 端口后方可继续切片②。CLI 侧已顺带修复：透传改为�
 
 - [ ] relation.cpp：CastRelation 全分支正式化；`ChartType` API 参数（行运/次限/  
   太阳弧/月亮弧/合盘/组合盘/中点/映点/移置）。
-- [ ] returns.cpp：日月返（含双月返 IsDoubleReturn 逻辑）。
+- [x] returns.cpp：日月返（含双月返 IsDoubleReturn 逻辑）— 2026-09-05 落地（`core/returns.cpp`：`SolarReturnJulian`/`SunEclipticLon`/`MoonEclipticLon`/`LunarReturnJulians` 全部实现并被 `unit_returns` 锁定）。
 
 #### A9 日月返侦察结论（2026-09-05，定界）
 
@@ -483,23 +483,29 @@ console 端口后方可继续切片②。CLI 侧已顺带修复：透传改为�
 - 边界：本模块只解时刻（UT JD），返照盘 cast（ChartInput civil 装配 + golden 分段插值  
   粒度语义）留 A9-1（月亮返照/双月返同批）。
 
-**A9-1 月亮返照 + 双月返 2026-09-05 落地**（同模块扩展）：
+**A9-1 月亮返照 + 双月返 2026-09-05 落地**（同模块扩展，2026-09-14 校正状态）：
 
-- [ ] `MoonEclipticLon(jd)`（swe SE_MOON 同路径）+ `LunarReturnJulians(natalMoonLon,y,m,out,max)`  
+- [x] `MoonEclipticLon(jd)`（swe SE_MOON 同路径）+ `LunarReturnJulians(natalMoonLon,y,m,out,max)`  
   —— 目标日历月内全部月亮返照时刻（0.25d 扫描 unwrapped 穿越 + 二分；月内 1~2 次）。
-- [ ] 双月返 = 月内返回 2 个（golden IsDoubleReturn 场景，无需另存 ciLunarReturn0）。
-- [ ] unit_returns：2026 逐月身份恒等全过（Moon==本命 ≤1e-6）；全年 total=13 次、  
-  7 月双返 1 例；ctest 11/11。
-- [ ] **A9 civil cast 收口 2026-09-05**：`GetSolarReturnMachineText(natal, year)`（astrolog.cpp）  
+- [x] 双月返 = 月内返回 2 个（golden IsDoubleReturn 场景，无需另存 ciLunarReturn0）。
+- [x] unit_returns：2026 逐月身份恒等全过（Moon==本命 ≤1e-6）；全年 total=13 次、  
+  7 月双返 1 例。
+- [x] **A9-0 civil cast 收口 2026-09-05**：`GetSolarReturnMachineText(natal, year)`（astrolog.cpp）  
   ——**引擎空间解算**：以引擎自身 cast 的 Sun 黄经为被解函数，目标年逐日正午找跨越  
   （unwrap 含 360 回卷），日内连续时间二分求 civil 时刻并直接出盘（地点/时区沿用本命），  
   规避 JD→civil 时区语义推导。unit_returns 端到端：返照盘 Sun==本命 Sun **4.7e-4°**  
   （bj 2026-07-03 22:26 本地）。排掉三个签名坑：MdyToJulian(mon,day,yea)、  
   JulianToMdy(mon,day,yea)、swe_revjul(year,mon,day,hour[0-24])。
-- [ ] 边界：golden 经 ChartTransitSearch 分段插值取返照（本地无该内核）；本实现按天文定义
-  - 引擎空间高精度解算（civil 分钟级），语义一致、精度更高，文档已声明。
+- [x] **A9-1 月亮返照 civil cast 收口 2026-09-14**：`GetLunarReturnMachineText(natal, year, month)`  
+  （astrolog.cpp）— 复用 `LunarReturnJulians` 解算当月首次月亮返照 UT JD，**再折算为本地民  
+  用时**后 cast（关键坑：mo[0] 是 swe_julday 的纯 UT JD，引擎把 `ci.tim` 当作本地钟面时间并按  
+  `zon/dst` 折算回 UT → 必须先 `localJd = jd - zon/24 + dst/24` 否则被时区再偏移 ~|zon| 小时、  
+  Moon 错 ~4°）。CLI `--lunarto Y M`（镜像 `--progto` 口径，替换默认盘）。unit_returns §5  
+  端到端：返照盘 Moon==本命 Moon **1.4e-3°**（bj 2026-07 双月返月 / 2026-03 单月返均过）。
+- [x] 边界：golden 经 ChartTransitSearch 分段插值取返照（本地无该内核）；本实现按天文定义
+  引擎空间高精度解算（civil 分钟级），语义一致、精度更高，文档已声明。
 - [x] A15 日月食表入口（2026-09-05 落地，commit 见 git log）。
-- [ ] 验收：与金样一致（覆盖代表日期 ±100 年）。
+- [ ] 验收：与金样一致（覆盖代表日期 ±100 年）— 动态盘 golden 路线已关（FInputData 文法不可复现），改走独立 SwissEph 交叉 + 身份/对称断言。
 
 **A15 日月食表 2026-09-05 落地**（`core/eclipses.cpp`，golden `PrintSolarEclipse/
 PrintLunarEclipse` → `solar_eclipse()/lunar_eclipse()` 对齐）：

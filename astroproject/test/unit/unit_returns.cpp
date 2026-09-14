@@ -115,6 +115,27 @@ int main(void)
     fprintf(stderr, "  solar-return-chart Sun=%.6f natal=%.6f diff=%.6f deg\n",
         srSun, natalSun, circ2);
 
+    /* 5) 月亮返照盘端到端（A9-1 civil cast）：返照盘 Moon == 本命 Moon（≤0.01°）。
+     * 复用与太阳返照同机制 JD→civil cast，Moon 由 LunarReturnJulians 解算保证恒等。 */
+    std::wstring lr = GetLunarReturnMachineText(nat, 2026, 7);  /* 2026-07（双月返月） */
+    CHECK(!lr.empty());
+    double lrMoon = lon_of(lr, L"/YF Moo ");
+    CHECK(lrMoon > -1e8);
+    double circ3 = fmod(fabs(lrMoon - natalMoon), 360.0);
+    if (circ3 > 180.0) circ3 = 360.0 - circ3;
+    CHECK(circ3 < 0.01);
+    CHECK(lr != text);                          /* 返照盘 ≠ 本命盘 */
+    /* 单月返（2026-03 仅 1 次）同样恒等 */
+    std::wstring lr2 = GetLunarReturnMachineText(nat, 2026, 3);
+    CHECK(!lr2.empty());
+    double lr2Moon = lon_of(lr2, L"/YF Moo ");
+    CHECK(lr2Moon > -1e8);
+    double circ4 = fmod(fabs(lr2Moon - natalMoon), 360.0);
+    if (circ4 > 180.0) circ4 = 360.0 - circ4;
+    CHECK(circ4 < 0.01);
+    fprintf(stderr, "  lunar-return-chart(Jul) Moon=%.6f natal=%.6f diff=%.6f deg\n",
+        lrMoon, natalMoon, circ3);
+
     if (g_fail) {
         fprintf(stderr, "FAIL unit_returns\n");
         return 1;

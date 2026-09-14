@@ -52,6 +52,7 @@ https://passion-astrologue.com/regle-30-degres-astuce-interpretation/
 
 #include "astrolog.h"
 #include "../../include/core/chart.h"   /* CastChart / gSolarArc（P2/A8-2） */
+#include "../../include/core/returns.h" /* LunarReturnJulians（P2/A9-1 月亮返照） */
 #include "../../swe/swisseph/swephexp.h" /* swe_revjul（P2/A9 太阳返照 civil 解算） */
 
 #define _CRT_SECURE_NO_DEPRECATE
@@ -5572,6 +5573,36 @@ std::wstring GetSolarReturnMachineText(const ChartInput& natal, int year)
 		SetupChartQuiet(rc);
 		CastChart(1);
 	}
+	return BuildMachineText();
+}
+
+/* P2/A9-1：月亮返照盘机器文本（复用 returns.cpp LunarReturnJulians 解算，与太阳
+ * 返照同机制 JD→civil cast；地点/时区沿用本命）。返回目标月首次月亮返照盘——
+ * 月内 1~2 次（双月返）取首个；完整枚举见 LunarReturnJulians(natalMoon,y,m,out,2)。 */
+std::wstring GetLunarReturnMachineText(const ChartInput& natal, int year, int month)
+{
+	SetupChartQuiet(natal);
+	CastChart(1);
+	double natalMoon = cp0.longitude[oMoo];      /* 本命 Moon（度） */
+	double mo[2];
+	int n = LunarReturnJulians(natalMoon, year, month, mo, 2);
+	if (n < 1)
+		return L"";
+	double jd = mo[0];                            /* 当月首次（UT JD） */
+	int yy, mm, dd; double fd;
+	/* mo[0] 是 swe_julday 的纯 UT JD；引擎把 ci.tim 当作**本地钟面时间**并按
+	 * zon/dst 折算回 UT（UT = local + zon - dst），故须先把 UT JD 折回本地民用时
+	 * 再 revjul→cast（否则被时区再偏移 ~|zon| 小时 → Moon 错 ~4°）。 */
+	double localJd = jd - natal.zon / 24.0 + natal.dst / 24.0;
+	swe_revjul(localJd, localJd >= 2299171.0, &yy, &mm, &dd, &fd);
+	double hours = fd;   /* swe_revjul 输出已是小时(0-24) */
+	int h = (int)hours;
+	int mn = (int)((hours - h) * 60.0);
+	ChartInput rc = natal;
+	rc.yea = yy; rc.mon = mm; rc.day = dd;
+	rc.tim = h + (double)mn / 100.0;   /* 本地民用时（引擎再折算回 UT） */
+	SetupChartQuiet(rc);
+	CastChart(1);
 	return BuildMachineText();
 }
 
