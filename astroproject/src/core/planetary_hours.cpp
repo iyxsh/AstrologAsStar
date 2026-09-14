@@ -101,12 +101,14 @@ PlanetaryHoursResult ComputePlanetaryHours(const ChartInput& chart)
 	double tjd = swe_julday(yea, mon, day, 0, gregflag) - lonDec / 360.0;
 
 	double yrisetime, risetime, settime, ysettime, trisetime, tsettime;
-	swe_rise_trans(tjd,     SE_SUN, "", whicheph, SE_CALC_RISE | SE_BIT_HINDU_RISING,                        geopos, datm[0], datm[1], &risetime,  serr);
-	swe_rise_trans(tjd,     SE_SUN, "", whicheph, SE_CALC_SET  | SE_BIT_DISC_CENTER | SE_BIT_NO_REFRACTION,  geopos, datm[0], datm[1], &settime,   serr);
-	swe_rise_trans(tjd - 1, SE_SUN, "", whicheph, SE_CALC_RISE | SE_BIT_HINDU_RISING,                        geopos, datm[0], datm[1], &yrisetime, serr);
-	swe_rise_trans(tjd - 1, SE_SUN, "", whicheph, SE_CALC_SET  | SE_BIT_DISC_CENTER | SE_BIT_NO_REFRACTION,  geopos, datm[0], datm[1], &ysettime,  serr);
-	swe_rise_trans(tjd + 1, SE_SUN, "", whicheph, SE_CALC_RISE | SE_BIT_HINDU_RISING,                        geopos, datm[0], datm[1], &trisetime, serr);
-	swe_rise_trans(tjd + 1, SE_SUN, "", whicheph, SE_CALC_SET  | SE_BIT_DISC_CENTER | SE_BIT_NO_REFRACTION,  geopos, datm[0], datm[1], &tsettime,  serr);
+	char phStar[1] = "";   /* swe_rise_trans 的 starname 对行星(ipl!=SE_FIXSTAR)被忽略；
+	                       * 用非 const 缓冲规避 -Wwrite-strings（原版传 "" 字面量）。 */
+	swe_rise_trans(tjd,     SE_SUN, phStar, whicheph, SE_CALC_RISE | SE_BIT_HINDU_RISING,                        geopos, datm[0], datm[1], &risetime,  serr);
+	swe_rise_trans(tjd,     SE_SUN, phStar, whicheph, SE_CALC_SET  | SE_BIT_DISC_CENTER | SE_BIT_NO_REFRACTION,  geopos, datm[0], datm[1], &settime,   serr);
+	swe_rise_trans(tjd - 1, SE_SUN, phStar, whicheph, SE_CALC_RISE | SE_BIT_HINDU_RISING,                        geopos, datm[0], datm[1], &yrisetime, serr);
+	swe_rise_trans(tjd - 1, SE_SUN, phStar, whicheph, SE_CALC_SET  | SE_BIT_DISC_CENTER | SE_BIT_NO_REFRACTION,  geopos, datm[0], datm[1], &ysettime,  serr);
+	swe_rise_trans(tjd + 1, SE_SUN, phStar, whicheph, SE_CALC_RISE | SE_BIT_HINDU_RISING,                        geopos, datm[0], datm[1], &trisetime, serr);
+	swe_rise_trans(tjd + 1, SE_SUN, phStar, whicheph, SE_CALC_SET  | SE_BIT_DISC_CENTER | SE_BIT_NO_REFRACTION,  geopos, datm[0], datm[1], &tsettime,  serr);
 
 	/* 时区校正：UT→本地时（引擎 zon 西正，UT=local+zon-dst）。 */
 	yrisetime -= zonDec / 24.0;
