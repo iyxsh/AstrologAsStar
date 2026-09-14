@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
-"""绝对精度对账（absolute accuracy reconciliation）。
+"""星历档位对账 / 绝对精度（absolute accuracy reconciliation）。
 
 与 test/verify_cli.py 的分工
 ----------------------------
 * ``verify_cli.py`` —— **相对契约**：本仓输出 vs 原版 golden 3.51 exe，
   回答「重构是否忠实于原版」。这是字节级契约，但不保证「原版=业界真值」。
-* ``verify_abs.py`` —— **绝对精度**：同一份本仓二进制在两种数据档位下自比，
-  回答「本仓/原版这一系离业界标杆有多远」。
+* ``verify_abs.py`` —— **档位对账**：同一份本仓二进制在「强制 Moshier 内置档」
+  与「部署档（data/ephe → DE431 文件制）」两档下自比，回答：
+    (a) 随包星历数据文件**是否真的生效**（两档必须可观测地不同，否则判 FAIL）；
+    (b) 差值量级是否符合 Moshier→DE431 的已知差异（即本仓相对 Moshier 的
+        精度提升幅度）。
 
 为什么这样设计
 --------------
@@ -15,8 +18,12 @@
 Astrodienst 官方口径（astro.com/swisseph/swephinfo_g.htm）：
   * Swiss Ephemeris 文件制：与 JPL DE431 一致到 **0.001 角秒**；
   * 内置 Moshier（无数据文件时自动回退）：行星优于 **0.1 角秒**、月亮约 **3 角秒**。
-本仓仓库内默认不含任何 .se1，运行时 SwissEph 自动回退 Moshier —— 因此
-「本仓 == 原版 golden」只证明忠实，不证明精确。本脚本量化这之间的差距。
+
+★ 2026-09-15 起数据文件随 exe 部署（`data/ephe` → 各输出目录旁的 `ephe/`），
+  本仓**默认就是 DE431 档**。因此本工具的核心用途转为**「部署生效性哨兵」**：
+  一旦 ephe/ 缺失或被 `SE_EPHE_PATH` 污染，两档会完全相同 → 本脚本必须判
+  **FAIL** 而不是像从前那样静默 PASS。A 档的 Moshier 由 `SE_EPHE_PATH`
+  指向空目录强制得到（**仅靠切换 CWD 已无效**——数据文件改由 exe 目录加载）。
 
 用法
 ----
@@ -36,8 +43,10 @@ Astrodienst 官方口径（astro.com/swisseph/swephinfo_g.htm）：
 """
 import argparse
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_EXE = os.path.normpath(
@@ -128,10 +137,10 @@ def diff_arcsec(a, b):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default=DEFAULT_EXE)
-    ap.add_argument("--dir-a", default=r"E:/data/_ephnone",
-                    help="运行目录（A 档）")
-    ap.add_argument("--dir-b", default=r"E:/data/_ephtmp",
-                    help="运行目录（B 档，含 .se1 亦可）")
+    ap.add_argument("--dir-a", default=None,
+                    help="A 档运行目录（默认：自动创建的临时目录）")
+    ap.add_argument("--dir-b", default=None,
+                    help="B 档运行目录（默认：自动创建的临时目录）")
     ap.add_argument("--ephe-a",
                     default=os.path.join(os.path.dirname(
                         os.path.dirname(os.path.abspath(__file__))),
@@ -142,11 +151,29 @@ def main():
     if not os.path.exists(args.exe):
         print("ERROR: CLI 不存在: %s" % args.exe)
         return 2
+    # 运行目录：未指定则自动建真实（非 MSYS 虚拟）临时目录，用完清理
+    tmp = []
+    if not args.dir_a:
+        args.dir_a = tempfile.mkdtemp(prefix="absA_")
+        tmp.append(args.dir_a)
+    if not args.dir_b:
+        args.dir_b = tempfile.mkdtemp(prefix="absB_")
+        tmp.append(args.dir_b)
+    if not os.path.isdir(args.ephe_a):
+        print("ERROR: 空星历目录不存在（用于强制 Moshier 档）: %s" % args.ephe_a)
+        return 2
     for d in (args.dir_a, args.dir_b):
         if not os.path.isdir(d):
             print("ERROR: 目录不存在: %s" % d)
             return 2
+    try:
+        return _run(args)
+    finally:
+        for d in tmp:
+            shutil.rmtree(d, ignore_errors=True)
 
+
+def _run(args):
     print("=" * 80)
     print("星历档位对账：A=Moshier 内置档(SE_EPHE_PATH=%s)  B=部署档(data/ephe → DE431)"
           % args.ephe_a)
