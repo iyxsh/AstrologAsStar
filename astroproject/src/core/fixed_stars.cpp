@@ -17,15 +17,28 @@ extern int starname[];
 extern double Longit;
 extern double Latit;
 
-// 恒星名称数组
+// 恒星名称数组（Swiss Ephemeris swe_fixstar 查询用名）
+// ★ 必须严格 75 项且与 rStarData[]/szStarConName[] 同序对应：
+//   rStarData 第 i 颗星的赤经赤纬、szStarConName[i] 的拜耳编号（alEri→Achernar 等）
+//   均以本表第 i 项为准。此前本表误填为另一套 41 项名称（以 Algenib 起始），
+//   既与坐标表错位，又因 [75] 只初始化 41 项导致 st[41..74] 为 NULL —— 一旦
+//   用户提供 sefstars.txt（HaveStarFile=true）走 swe_fixstar 路径，i>=42 时
+//   strcpy(iobj, st[i-1]) 即 NULL 解引用 SIGSEGV（业界标配数据文件下必崩）。
+//   现按原版 golden astrolog.cpp:19946 char st[75][20] 逐项镜像还原。
 const char* st[75] = {
-"Algenib", "Alpheratz", "Algol", "Miras", "Betelgeuse", "Rigel", 
-"Capella", "Bellatrix", "Alnilam", "Alnitak", "Saiph", "Castor", 
-"Pollux", "Alhena", "Sirius", "Canopus", "Castor", "Procyon", 
-"Alphard", "Regulus", "Graffias", "Dschubba", "Antares", "Arcturus", 
-"Alkaid", "Cor Caroli", "Vindemiatrix", "Spica", "Algorab", "Rasalhague", 
-"Scheat", "Algedi", "Deneb", "Alderamin", "Alnair", "Fomalhaut", 
-"Peacock", "Markab", "Gal. Center", "Apex", "Sadalmelik"
+"Achernar", "Polaris", "ZetaRetic", "Alcyone", "Aldebaran", "Capella",
+"Rigel", "Bellatrix", "Elnath", "Alnilam", "Betelgeuse", "Menkalinan",
+"Mirzam", "Canopus", "Alhena", "Sirius", "Adhara", "Wezen",
+"Castor", "Procyon", "Pollux", "Suhail", "Avior", "Miaplacidus",
+"Alphard", "Regulus", "Dubhe", "Acrux", "Gacrux", "Mimosa",
+"Alioth", "Spica", "Alkaid", "Agena", "Arcturus", "Toliman",
+"Antares", "Shaula", "Sargas", "Kaus", "Vega", "Altair",
+"Peacock", "Deneb", "Alnair", "Fomalhaut", "Andromeda", "Alpheratz",
+"Algenib", "Schedar", "Mirach", "Alrischa", "Almac", "Algol",
+"Mintaka", "Wasat", "Acubens", "Merak", "Vindemiatrix", "Mizar",
+"Kochab", "Zubenelgenubi", "Zubeneshamali", "Alphecca", "Unukalhai", "Rasalhague",
+"Albireo", "Alderamin", "Nashira", "Skat", "Scheat", "Markab",
+"Gal. Center", "Apex", "Sadalmelik"
 };
 const char *szStarConName[cStar + 1] = { "",
 	"alEri\0   ", "alUMi\0   ", "zeRet\0   ", "etTau\0   ", "alTau\0   ","alAur\0   ",
@@ -141,6 +154,13 @@ bool CalculateStarSE(int ind, double jd, double* longitude, double* latitude)
 	//sprintf(iobj, "%i", ind);
 	flag = SEFLG_SWIEPH;
 	jde = jd + swe_deltat(jd);
+
+	/* 防御：st[] 必须与 cStar(=75) 等长且逐项非空，否则 swe_fixstar 前即为
+	 * NULL 解引用（历史上因只初始化 41 项，在提供 sefstars.txt 时必崩）。
+	 * 任一项缺失即按「该星无星历数据」处理，退化到内置 rStarData 坐标，
+	 * 绝不崩溃。 */
+	if (ind < 1 || ind > cStar || st[ind - 1] == NULL || st[ind - 1][0] == '\0')
+		return false;
 	strcpy(iobj, st[ind - 1]);
 
 	if (swe_fixstar(iobj, jde, flag, SE_coordinates, serr) >= 0)
@@ -149,16 +169,23 @@ bool CalculateStarSE(int ind, double jd, double* longitude, double* latitude)
 		*latitude = SE_coordinates[1];
 		rStarBright[ind] = SE_coordinates[2];
 		nomname = (char*)MEM_CCPY(namebuf, iobj, ',', SE_MAX_STNAME + 1);
-		pos = nomname - namebuf;
+		/* 防御：新版本 sefstars.txt 的返回名可能不含 ',' 分隔符，此时
+		 * MEM_CCPY 返回 NULL，pos 为负，原逻辑 namebuf[pos-1] 越界写。 */
+		if (nomname == NULL)
+			pos = 0;
+		else
+			pos = (int)(nomname - namebuf);
 		if (pos > starMaxName)
 			namebuf[starMaxName] = chNull;
-		else
+		else if (pos > 0)
 			namebuf[pos - 1] = chNull;
 		//szObjName[ind + starLo - 1] = STR_DUP(namebuf);
 		//Lang.SetTableItem(tObjName, ind + starLo - 1, char_to_wchar(namebuf).c_str());
 		strcpy(namebuf, iobj);
-		namebuf[pos + starMaxNName] = chNull;
-		szStarConName[ind] = STR_DUP(nomname);
+		if (pos + starMaxNName >= 0 && pos + starMaxNName < (int)sizeof(namebuf))
+			namebuf[pos + starMaxNName] = chNull;
+		if (nomname != NULL)
+			szStarConName[ind] = STR_DUP(nomname);
 
 		return true;
 	}

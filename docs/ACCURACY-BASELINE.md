@@ -1,0 +1,192 @@
+# 绝对精度基准与业界对账（ACCURACY BASELINE）
+
+> 定位：本文档回答 **「本仓算得准不准」**，`docs/REFACTOR-ALIGN-PLAN.md` 回答
+> **「本仓跟原版 3.51 像不像」**。两者是**两条独立的防线**，不能互相替代。
+
+---
+
+## 1. 为什么需要这份文档
+
+既有回归网（`test/verify_cli.py`，383 份金样，`ctest` 31 项）全部是**相对契约**：
+本仓输出 vs 原版 `astrolog32-golden.exe` 输出，逐字节比对。
+
+这证明了「重构忠实于原版」，但**没有证明「原版=业界真值」**。事实上：
+
+* 原版 golden 在本机生成金样时，工作目录下**没有任何 `.se1` 星历文件**；
+* Swiss Ephemeris 此时自动回退内置的 **Moshier** 解析近似理论；
+* 因此 **383 份金样锁定的全部是 Moshier 档的输出**。
+
+换言之，本仓目前「与原版逐位一致」与「与 astro.com 一致」是**两回事**。
+本文档量化这之间的差距，并给出判定阈值与修复路径。
+
+---
+
+## 2. 业界基准（联网查证，含来源）
+
+| 档位 | 提供方 | 精度（官方口径） | 数据文件 | 来源 |
+|---|---|---|---|---|
+| **JPL DE431 原始** | NASA JPL | 最高（亚毫角秒） | 2.8 GB | astro.com/swisseph |
+| **Swiss Ephemeris 文件制** | Astrodienst（DE431 压缩） | **0.001″**（1 毫角秒） | 97 MB（.se1） | `astro.com/swisseph/swephinfo_g.htm` |
+| **Moshier（内置回退）** | Steve Moshier 解析理论 | 行星 **优于 0.1″**、月亮约 **3″** | 无 | 同上 |
+| 商业产品实质 | astro.com / Solar Fire / Kepler / Astro-Seek / Kerykeion | = 其所用 SWE 档位 | — | 均基于 Swiss Ephemeris |
+
+权威原文（Astrodienst）：
+
+> "The compressed ephemeris reproduces the JPL data with **0.001 arcseconds** precision."
+> "Even without any stored ephemeris files, using the Moshier model, planetary positions
+> with better than **0.1 seconds of arc** precision are available (**3 arcsec for the Moon**)."
+
+**结论：业界事实标准 = DE431 文件制，0.001″。Moshier 是「没有数据文件时的降级档」。**
+
+同业能力面（用于功能对账）：
+
+| 能力 | 商业产品 | 本仓 |
+|---|---|---|
+| 星历档位 | DE431 文件制（默认） | **Moshier（仓库无 .se1）** |
+| 宫位系 | 22–23 种（Astro-Seek / Kerykeion；astro.com 更多） | 12 种 |
+| Ayanamsa | 48 种（Kerykeion） | SWE 全量（走 `swe_set_sid_mode`） |
+| 历史时区 | **IANA tzdata 完整历史规则** | **无**（需手输 `zon`/`dst`） |
+| 城市 Atlas | 内置数十万条 | **无**（目录定义存在，数据/解析均未移植） |
+| 固定星 | 带**自行**修正的星表 | 仅岁差（50″/yr 统一率），无自行 |
+
+---
+
+## 3. 本仓计算口径清单（实测确认）
+
+| 项 | 现状 | 评价 |
+|---|---|---|
+| 星历 | SWE 2.10.03 源码内置；`eepp=-1` → 无 EPHMASK → SWE 自动选档；仓库无 `.se1` ⇒ **Moshier** | ⚠️ 降级档 |
+| 搜索路径 | `SetEphemerisPath()` → `".;<exe_dir>;../ephemeris"`（相对 **CWD**） | ⚠️ 不认 exe 所在目录 |
+| Delta T | `swe_deltat()`（官方实现） | ✅ |
+| 宫位 | `swe_houses()` / `SwissHouse()`（官方 + 自研并存） | ⚠️ 双实现需一致性守卫 |
+| 月节点 / 莉莉丝 | `SE_TRUE_NODE`/`SE_MEAN_NODE`/`SE_MEAN_APOG`/`SE_OSCU_APOG` | ✅ 业界标准 |
+| 恒星年 | `swe_set_sid_mode()` + `swe_get_ayanamsa()` | ✅ 官方 |
+| 时区 | `UT = local + zon − dst`（`zon` 西正），已收口为唯一入口 | ✅ 口径正确，但**无历史库** |
+| 小行星 / 假想体 | 需 `seas_18.se1` / `seorbel.txt`，**仓库均无** | ❌ 缺失 |
+
+---
+
+## 4. 实测误差表（本仓现状 vs 业界标杆）
+
+工具：`python test/verify_abs.py`（两档自比：无 `.se1` 目录 vs 含 `.se1` 目录）。
+场景：`test/golden/` 的 8 个主场景。单位：**角秒**。
+
+| 场景 | 最大偏差对象 | 偏差 |
+|---|---|---|
+| arctic-2020 | Moon | +0.518″ |
+| bj-1958-1204 | Pluto | +0.541″ |
+| la-1969-negzone | Pluto | +0.336″ |
+| lon-1900 | Pluto | −0.398″ |
+| **lon-2100** | **Neptune −2.255″ / Pluto +1.708″** | ⚠️ 超阈值 |
+| ny-2000-dst | Moon | +0.586″ |
+| shanghai-1988 | Moon | +0.725″ |
+| **syd-1999-dst** | **Moon −1.108″** | ⚠️ 超阈值 |
+
+逐对象最大偏差（跨 8 场景）：
+
+```
+Nep  2.255"   Plu  1.708"   Moo  1.108"   Jup  0.401"   Ura  0.370"
+Sat  0.219"   Mar  0.217"   Mer  0.064"   Ven  0.054"   Sun  0.035"
+```
+
+**判读**：
+
+1. 1900–2020 常态：内行星 ≤0.06″、外行星 0.2–0.55″、月亮 0.5–1.1″。
+   对绝大多数占星用途（含返照、次限）**不可感知**，但对标 astro.com 会有可见差异。
+2. **远离 J2000 的日期误差放大 4–5 倍**（2100 年 Neptune 2.26″），
+   因为 Moshier 基于 DE404 且外行星解析理论随历元距离退化。
+3. 与业界标杆（0.001″）相比，外行星相差约 **500 倍**，月亮相差约 **1000 倍**。
+
+判定阈值（写入 `verify_abs.py`）：
+
+| 档 | 阈值 | 含义 |
+|---|---|---|
+| PASS | ≤ 0.01″ | 已达 DE431 档 |
+| WARN | 0.01″–1.0″ | Moshier 常态，可用但非标杆 |
+| FAIL | > 1.0″ | 必须部署 `.se1` |
+
+---
+
+## 5. 问题清单与状态
+
+| # | 级别 | 问题 | 影响 | 状态 |
+|---|---|---|---|---|
+| A1 | **P0** | 仓库不含 `sepl_18.se1` / `semo_18.se1` ⇒ 恒走 Moshier | 外行星 0.5″、2100 年海王星 2.26″ | 🔶 方案待批（见 §6） |
+| A2 | **P0** | `st[75]` 只初始化 **41 项**，且**星名与坐标表不同套** | 用户提供 `sefstars.txt` 时 `strcpy(NULL)` **必崩 SIGSEGV**；恒星名与 `rStarData` 错位 | ✅ **已修复** |
+| A3 | **P1** | 无 `seas_18.se1` | Chiron/Ceres/Pallas/Juno/Vesta 缺失（金样 `RESTRICT_GAP` 跳过） | 🔶 随 A1 一并解决 |
+| A4 | **P1** | 无 `seorbel.txt` | Proserpina 等假想体 `rc=-1`（`no elements for fictitious body`） | 🔶 随 A1 一并解决 |
+| A5 | **P1** | 无 `sefstars.txt` | 恒星**无自行修正**，仅 50″/yr 统一岁差 | 🔶 随 A1 一并解决 |
+| A6 | **P1** | 无历史时区库 | 历史日期（如 1949 前中国五时区）需人工折算，易错 | ⛏ 未启动 |
+| A7 | **P2** | 无城市 Atlas | 必须手输经纬度 | ⛏ 未启动（原版亦无数据文件） |
+| A8 | **P2** | 宫位系 12 种 vs 业界 22+ | 功能面偏窄 | ⛏ 未启动 |
+| A9 | **P2** | `FileFind` 星历/星表只按 CWD 查找 | 不认 exe 目录，部署不便 | ⛏ 未启动 |
+
+### A2 详解（本轮已修）
+
+* 现象：把业界标配 `sefstars.txt` 放到工作目录后，任何 `-U` / `-R1` 调用 **SIGSEGV**；
+  原版 golden 同条件 **不崩** ⇒ 判定为重构引入缺陷。
+* 根因（`src/core/fixed_stars.cpp`）：
+  * 原版声明 `char st[75][20]`（**75 项全填**）；本仓移植为 `const char* st[75]`
+    却只填了 **41 项**（以 `Algenib` 起始），`st[41..74]` 静默为 `NULL`；
+  * `ComputeStars()` 循环 `i=1..cStar(75)`，命中 `sefstars.txt` 后调用
+    `CalculateStarSE(i,...)` → `strcpy(iobj, st[ind-1])` ⇒ `i≥42` 时 **NULL 解引用**。
+  * 且这 41 项**并非原版那套**：`szStarConName[1]="alEri"` 对应 **Achernar（α Eri）**，
+    而本仓 `st[0]="Algenib"` —— 星名与 `rStarData[]` 赤经赤纬**整体错位**。
+  * 无 `sefstars.txt` 时 `HaveStarFile=false`，该表根本不被使用 ⇒ **缺陷被 383 金样完全掩盖**。
+* 修复：按原版 `astrolog.cpp:19946` 逐项镜像还原 **75 项**；并在 `CalculateStarSE`
+  入口加 `ind` 越界 / `NULL` / 空串防御，对 `MEM_CCPY` 无逗号返回加 `pos<=0` 保护。
+* 验证：修复后含 `sefstars.txt` 环境 `-U` 退出码 0；383 金样 **383/383 无回归**。
+
+### 关键可行性结论（支撑 A1/A3/A4/A5 一并解决）
+
+在**完整数据文件环境**（`sepl_18.se1` + `semo_18.se1` + `seas_18.se1`
++ `sefstars.txt` + `seorbel.txt` + `seleapsec.txt`）下实测本仓 vs 原版 golden：
+
+| 形态 | 修复前 max 偏差 | 修复后 max 偏差 |
+|---|---|---|
+| `base`（40 行） | 8.5e-10 deg | 8.5e-10 deg |
+| `-U` | 8.5e-10 deg | 8.5e-10 deg |
+| **`-R1`（117 行全对象）** | **1.788e+02 deg**（≈170°） | **2.0e-09 deg** |
+
+即：**一旦补齐数据文件，小行星族与 Proserpina 从「完全错误」变为「与原版逐位一致」**，
+`verify_cli.py` 里的 `RESTRICT_GAP`（Chi/Cer/Pal/Jun/Ves/Pro 跳过数值）可随之**清空**。
+且 `base`/`-U` 在两档星历下**同样逐位一致**，说明切换档位**不破坏 golden 契约**。
+
+---
+
+## 6. 待决策：是否部署 `.se1` 数据文件
+
+| 方案 | 内容 | 收益 | 代价 |
+|---|---|---|---|
+| **A（推荐）** 入库 + 双轨 | `sepl_18`+`semo_18`+`seas_18`+`sefstars.txt`+`seorbel.txt` 入 `astroproject/data/ephe/`（≈2.2 MB，覆盖 1800–2399 CE）；修正 `FileFind`/`SetEphemerisPath` 定位 exe 相对目录；**重生成全部 383 金样**（DE431 档） | 精度达业界标杆 0.001″；`RESTRICT_GAP` 清零；小行星/假想体/恒星自行全部可用 | 2.2 MB 二进制入库（AGPL 数据）；383 金样需重生成；默认档位改变 |
+| **B** 仅修 bug + 文档 | 保留 Moshier 默认，把 `verify_abs.py` 作为可选项 | 零风险 | 精度停留在 Moshier |
+| **C** 折衷 | 数据文件入库但不改默认（需显式开关/环境变量启用） | 兼容两者 | 用户默认仍不精确，心智负担 |
+
+**注**：数据文件在本机已具备（`E:/data/astrolog_golden/run/ephemeris/`、
+`E:/data/gitCode/sweph/src/`、SWE 源码树），**无需联网下载**。
+
+---
+
+## 7. 对账工具用法
+
+```bash
+# 相对契约（本仓 vs 原版 golden）—— 383 份
+python test/verify_cli.py astroproject/bin/windows/Debug/astrolog32-cli.exe
+
+# 绝对精度（本仓 Moshier 档 vs DE431 档）
+python test/verify_abs.py --dir-a <空目录> --dir-b <含 .se1 目录>
+```
+
+两档目录必须是**真实 Windows 路径**（Git Bash 的 `/tmp` 是 MSYS 虚拟路径，
+原生 exe 无法识别，会静默写不出文件）。
+
+---
+
+## 8. 引用
+
+* Astrodienst, *Swiss Ephemeris — for 8000 years and more*：
+  <https://www.astro.com/swisseph/swephinfo_g.htm>
+* Astrodienst, *Swiss Ephemeris Programming Documentation*（`swisseph.htm`，档位与精度）
+* NASA JPL Horizons API：<https://ssd.jpl.nasa.gov/api/horizons.api>（本沙箱网络不可达，未采用）
+* Kerykeion, *Astrology Software Development: Architecture and Key Decisions*
+  （宫位系/ayanamsa/tzdata 同业基线）
