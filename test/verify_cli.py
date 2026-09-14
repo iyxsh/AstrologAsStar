@@ -425,7 +425,13 @@ def parse_synastry(text):
 # ---------------------------------------------------------------------------
 # Comparators — return (ok, problems_list, max_err_deg, skip_dist_count)
 # ---------------------------------------------------------------------------
-def cmp_natal(gtext, ctext):
+def cmp_natal(gtext, ctext, lon_tol=None, lat_tol=None, spd_tol=None,
+              dist_tol=None):
+    # 允许按模式覆盖容差（如泛音盘 lon'=Mod(lon×N) 会把基础盘残差线性放大 N 倍）
+    lon_tol = LON_TOL if lon_tol is None else lon_tol
+    lat_tol = LAT_TOL if lat_tol is None else lat_tol
+    spd_tol = SPEED_TOL if spd_tol is None else spd_tol
+    dist_tol = DIST_TOL if dist_tol is None else dist_tol
     g_head, gobjs = parse_objects(gtext)
     c_head, cobjs = parse_objects(ctext)
     problems = []
@@ -448,15 +454,15 @@ def cmp_natal(gtext, ctext):
     for (gn, glon, glat, gspd, gdst), (cn, clon, clat, cspd, cdst) in \
             zip(gobjs, cobjs):
         max_err = max(max_err, abs(glon - clon))
-        if abs(glon - clon) > LON_TOL:
+        if abs(glon - clon) > lon_tol:
             problems.append("%s longitude: golden=%.9f cli=%.9f" % (gn, glon, clon))
-        if abs(glat - clat) > LAT_TOL:
+        if abs(glat - clat) > lat_tol:
             problems.append("%s latitude: golden=%.9f cli=%.9f" % (gn, glat, clat))
-        if abs(gspd - cspd) > SPEED_TOL:
+        if abs(gspd - cspd) > spd_tol:
             problems.append("%s speed: golden=%.9f cli=%.9f" % (gn, gspd, cspd))
         if gn in SKIP_DIST:
             n_skip += 1
-        elif abs(gdst - cdst) > DIST_TOL:
+        elif abs(gdst - cdst) > dist_tol:
             problems.append("%s distance: golden=%.9f cli=%.9f" % (gn, gdst, cdst))
     return not problems, problems, max_err, n_skip
 
@@ -778,6 +784,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "transit": cmp_natal, "solararc": cmp_natal,
        "solarto": cmp_natal, "lunarto": cmp_natal,
        "composite": cmp_natal, "midpoint": cmp_natal,
+       # A11 泛音盘：@0203 同构，容差按 N 缩放（见 check_golden 特判）
+       "harmonic": cmp_natal,
        # A15 食表 / antiscia 映点 / A10-3 关系网格：专用表比对
        "eclipse": cmp_eclipse, "eclipse-lunar": cmp_eclipse,
        "antiscia": cmp_antiscia, "synastry": cmp_synastry,
@@ -813,11 +821,27 @@ def check_golden(exe, golden_path, verbose):
             cmd_args = raw.split("# cmd:", 1)[1].strip().split()
     if not cmd_args:
         raise ValueError("no '# cmd:' line in " + golden_path)
-    if declared and declared not in CMP and not declared.startswith("json"):
+    if declared and declared not in CMP and not declared.startswith("json") \
+            and not declared.startswith("harmonic"):
         raise ValueError("unknown # mode: %r in %s" % (declared, golden_path))
     mode = detect_mode(gtext, declared)
     ctext = run_cli(exe, cmd_args, text=not mode.startswith("json"))
-    cmp_fn = CMP.get(mode, cmp_json)
+    if mode.startswith("harmonic"):
+        # A11 泛音盘 lon' = Mod(lon×N)：本引擎基础盘 lon 与金样有 ~5e-8 残差
+        # （宫头系实现差异），×N 后线性放大 → 容差须按 N 缩放（LON_TOL×N），
+        # 否则 N≥2 起宫头项 1e-7 级残差会被误判为 FAIL。N 从命令行取。
+        hn = 1.0
+        if "--harmonic" in cmd_args:
+            i = cmd_args.index("--harmonic")
+            if i + 1 < len(cmd_args):
+                try:
+                    hn = max(1.0, abs(float(cmd_args[i + 1])))
+                except ValueError:
+                    hn = 1.0
+        cmp_fn = (lambda g, c, _n=hn: cmp_natal(
+            g, c, lon_tol=LON_TOL * _n, lat_tol=LAT_TOL * _n))
+    else:
+        cmp_fn = CMP.get(mode, cmp_json)
     ok, problems, max_err, n_skip = cmp_fn(gtext, ctext)
     if verbose and mode in ("natal", "prog", "navamsa"):
         print("  objects=%d  max_lon_err=%.3e  skip_dist=%d%s" %

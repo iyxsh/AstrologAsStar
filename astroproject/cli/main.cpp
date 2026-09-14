@@ -81,6 +81,8 @@ int main(int argc, char* argv[])
 	bool houselord = false;      /* --houselord：宫主星 @0608（P1-H） */
 	bool antiscia = false;       /* --antiscia：映点/反映点/十二分盘 @0609（P2） */
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
+	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
+	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
 	bool haveLunar = false;      /* --lunarto Y M：月亮返照盘（A9-1） */
 	const char* lY = nullptr, * lM = nullptr;
 	bool haveSolar = false;      /* --solarto Y：太阳返照盘（A9-0） */
@@ -228,6 +230,14 @@ int main(int argc, char* argv[])
 			antiscia = true;     /* opt-in：映点/反映点/十二分盘 @0609（P2，Placidus） */
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
+		} else if (a == "--harmonic") {
+			if (k + 1 >= argc) {
+				fprintf(stderr, "error: --harmonic requires 1 arg: N (1..30000)\n");
+				return 2;
+			}
+			hN = argv[k + 1];
+			k += 1;
+			haveHarmonic = true; /* opt-in：泛音盘（原版 -x N，A11，替换默认盘） */
 		} else if (a == "--lunarto") {
 			if (k + 2 >= argc) {
 				fprintf(stderr, "error: --lunarto requires 2 args: Y M\n");
@@ -337,6 +347,7 @@ int main(int argc, char* argv[])
 		printf("             --houselord (宫主星 @0608，Placidus)\n");
 		printf("  P2 opt-in: --antiscia (映点/反映点/十二分盘 @0609，Placidus)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
+	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
 		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
 	printf("  P0 opt-in: --calendar (月历) | --calendar-year (年历 4x3，对齐原版 -K) | --ephemeris [N] (星历表，对齐原版 -E/-Ey/-EY<N>)\n");
@@ -423,12 +434,14 @@ int main(int argc, char* argv[])
 	 * 优先级取首个（关系盘为双盘族，优先于单盘族；单盘族保持旧口径
 	 * navamsa > prog > lunar，追加返照/行运/弧）。 */
 	enum TfKind { TF_DEFAULT, TF_NAVAMSA, TF_PROG, TF_LUNAR, TF_SOLAR,
-		TF_TRANSIT, TF_SOLARARC, TF_COMPOSITE, TF_MIDPOINT, TF_SYNASTRY };
+		TF_TRANSIT, TF_SOLARARC, TF_COMPOSITE, TF_MIDPOINT, TF_SYNASTRY,
+		TF_HARMONIC };
 	TfKind tf = TF_DEFAULT;
 	if (composite)         tf = TF_COMPOSITE;
 	else if (midpoint)     tf = TF_MIDPOINT;
 	else if (synastry)     tf = TF_SYNASTRY;
 	else if (navamsa)      tf = TF_NAVAMSA;
+	else if (haveHarmonic) tf = TF_HARMONIC;
 	else if (haveProg)     tf = TF_PROG;
 	else if (haveLunar)    tf = TF_LUNAR;
 	else if (haveSolar)    tf = TF_SOLAR;
@@ -448,6 +461,7 @@ int main(int argc, char* argv[])
 		std::string j;
 		switch (tf) {
 		case TF_NAVAMSA:  j = GetNavamsaJSON(ci); break;
+		case TF_HARMONIC: j = GetHarmonicJSON(ci, atof(hN)); break;
 		case TF_PROG:     j = GetProgressedJSON(ci, atoi(pM), atoi(pD), atoi(pY),
 			pT, ci.dst, ci.zon); break;
 		case TF_LUNAR:    j = GetLunarReturnJSON(ci, atoi(lY), atoi(lM)); break;
@@ -526,6 +540,7 @@ int main(int argc, char* argv[])
 		std::wstring w;
 		switch (tf) {
 		case TF_NAVAMSA:  w = GetNavamsaMachineText(ci); break;
+		case TF_HARMONIC: w = GetHarmonicMachineText(ci, atof(hN)); break;
 		case TF_PROG:     w = GetProgressedMachineText(ci, atoi(pM), atoi(pD),
 			atoi(pY), pT, ci.dst, ci.zon); break;
 		case TF_LUNAR:    w = GetLunarReturnMachineText(ci, atoi(lY), atoi(lM)); break;

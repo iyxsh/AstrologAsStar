@@ -4932,6 +4932,7 @@ void initEnv()
 	if (!g_fSilent) wprintf(szWindowName);
 
 	int i;
+	us.nHarmonic = 1.0;   /* A11 泛音默认恒等（原版 US 静态初值 1；本仓聚合初始化未显式覆盖该字段） */
 	memcpy(&ignoreSO,&ignore1,NUMBER_OBJECTS);
 	for (i = starLo; i <= starHi; i++)
 		ignore1[i]=1;
@@ -5874,6 +5875,28 @@ std::string GetNavamsaJSON(const ChartInput& chartInput)
 	us.fNavamsa = TRUE;
 	CastChart(1);
 	us.fNavamsa = FALSE;
+	return BuildChartJSON();
+}
+
+/* P2/A11 泛音盘（Harmonic chart）机器文本 —— 原版 `-x N`（us.nHarmonic）。
+ * 置 us.nHarmonic=N 后 CastChart 内的变换块（core/chart.cpp）对
+ * cp0.longitude[0..cObj] 全量做 Mod(lon×N)；N==1 恒等。变换后恢复默认 1.0，
+ * 勿泄漏到后续盘。正确性由**真金样**逐字节对拍锁定（原版 `-x N` CLI 可达）。 */
+std::wstring GetHarmonicMachineText(const ChartInput& chartInput, double harmonic)
+{
+	SetupChartQuiet(chartInput);
+	us.nHarmonic = harmonic;
+	CastChart(1);
+	us.nHarmonic = 1.0;
+	return BuildMachineText();
+}
+
+std::string GetHarmonicJSON(const ChartInput& chartInput, double harmonic)
+{
+	SetupChartQuiet(chartInput);
+	us.nHarmonic = harmonic;
+	CastChart(1);
+	us.nHarmonic = 1.0;
 	return BuildChartJSON();
 }
 

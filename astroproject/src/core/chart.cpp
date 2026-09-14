@@ -345,6 +345,23 @@ double CastChart(bool fDate)
 		for (i = 1; i <= NUMBER_OF_SIGNS; i++)
 			cp0.cusp_pos[i] = Mod(cp0.cusp_pos[i] + rDir);
 	}
+	/* P2/A11 泛音盘（Harmonic chart）—— 原版 `-x N` / us.nHarmonic，镜像 golden
+	 * CastChart 的 "Are we doing a -x harmonic chart?" 块（astrolog.cpp:20955）：
+	 *   for i=0..cObj: cp0.longitude[i] = Mod(cp0.longitude[i] * N)
+	 * 即对 cp0.longitude[] **全量**乘以 N 后取模 360，**不动 cp0.cusp_pos[]**。
+	 *
+	 * ★ 关键语义（实测真金样定论，勿"修正"）：@0203 写行器对「cuspLo-1+4 ..
+	 *   cuspLo-1+9」六个对象（实测即 IC / 5th / 6th / Des / 8th / 9th）读的是
+	 *   cp0.cusp_pos[]（原版遗留 quirk，见 src/astrolog.cpp BuildMachineText），
+	 *   故这六项在泛音金样中**保持不变**；其余全部（全部星体 + Asc / 2nd / 3rd /
+	 *   Mid / 11t / 12t）被乘以 N 后 Mod 360。若把 cusp_pos 一并变换，这六项会
+	 *   与金样不符。位置须在 ComputeInHouses() 之前、太阳弧块之后（与原版 20955
+	 *   同序）。N==1 恒等（默认），不触发任何改动。 */
+	if (us.nHarmonic != 1.0)
+	{
+		for (i = 0; i <= cObj; i++)
+			cp0.longitude[i] = Mod(cp0.longitude[i] * us.nHarmonic);
+	}
 	for (i = 0; i <= cObj; i++)
 	{
 		if (force[i] != 0.0)

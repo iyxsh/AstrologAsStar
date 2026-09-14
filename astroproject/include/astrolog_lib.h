@@ -106,6 +106,16 @@ ASTROLOG32_API std::string  GetTransitJSON(const ChartInput& target);
  * ★ 与 --progto 同属「图表变换」：**替换**默认盘（不追加块），盘系沿用引擎默认。 */
 ASTROLOG32_API std::wstring GetNavamsaMachineText(const ChartInput& chartInput);
 ASTROLOG32_API std::string  GetNavamsaJSON(const ChartInput& chartInput);
+/* P2/A11 —— 泛音盘（Harmonic chart，原版 `-x N` / us.nHarmonic）机器文本与 JSON。
+ * 变换 = 对 cp0.longitude[0..cObj] **全量**做 Mod(lon × N)（N≥1，默认 1=恒等），
+ * **不动 cp0.cusp_pos[]**。N 为经典泛音数（2..30000，如 5=五分盘、7=七分盘、9=九分盘，
+ * 与 D9 的 --navamsa 是不同技法：泛音是经度×N 取模，Navamsa 是星座内细分的非线性映射）。
+ * ★ 语义要点：@0203 写行器对第 4..9 宫头（IC/5th/6th/Des/8th/9th）读 cp0.cusp_pos[]，
+ *   故这六项在泛音盘中**保持不变**（原版遗留 quirk，非缺陷，真金样实证）。
+ * ★ 与 --navamsa/--progto 同属「图表变换」：**替换**默认盘（不追加块）。
+ * 正确性由**真金样**（原版 `-x N` CLI 直接可达）逐字节对拍锁定。 */
+ASTROLOG32_API std::wstring GetHarmonicMachineText(const ChartInput& chartInput, double harmonic);
+ASTROLOG32_API std::string  GetHarmonicJSON(const ChartInput& chartInput, double harmonic);
 /* P2/A8-2 — 太阳/月亮弧方向机器文本（mode 1=naive 度/年, 2=太阳弧, 4=月亮弧）。 */
 ASTROLOG32_API std::wstring GetSolarArcMachineText(const ChartInput& natal,
 	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, int mode,

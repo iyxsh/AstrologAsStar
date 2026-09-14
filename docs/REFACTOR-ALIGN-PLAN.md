@@ -146,7 +146,7 @@ GetChartAspectRelation / GetChartResult`。
 | A8  | 行运/次限/太阳弧                                        | Action/CastChart 标志真算法  | **假桩**（=本命重算）                                                                               | 极高            | P2 重写（ProcessInput 已有 fProgressUS 骨架）                   |
 | A9  | 日月返                                              | DoReturn                | ❌                                                                                           | 极高            | P2 移植                                                   |
 | A10 | 合盘/组合盘/中点                                        | 多关系盘                    | ✅ 三分片 API+单测落地（09-05）；CLI `--composite/--midpoint/--synastry` + `-qb2` 接入（09-14）          | 高             | P2 接 CastRelation 全分支 + API 参数（已毕）                     |
-| A11 | 映点/反映点/十二分/九分                                    | 有                       | 真算法残存但无开关                                                                                   | 中             | P2/P3 接线                                                |
+| A11 | 映点/反映点/十二分/九分/**泛音** | 有 | 映点/反映点/十二分（`--antiscia`）+ 九分盘（`--navamsa`）+ **泛音盘（`--harmonic N`）均已接**（2026-09-14） | 完成 | 接线已毕；泛音为**真金样**（原版 `-x N` CLI 可达） |
 | A12 | 法达/Profection/Decennial/ZodRel/行星时段/日历月历星历表/生物节律 | 有                       | ❌（Firdaria 仅标题）                                                                             | 高             | P3 移植                                                   |
 | A13 | PD 主限方向（黄道/宫位/入世全矩阵）                             | ~1.3 万行                 | ❌                                                                                           | 极高            | **P4 可选大项**（成本最高，见决策点）                                  |
 | A14 | AstroGraph 世界地图                                  | 有                       | ❌                                                                                           | 高（量小但依赖地图坐标）  | P4 可选                                                   |
@@ -919,6 +919,45 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - **验证**：`verify_cli` **281/281 PASS**（+23）；**负向验证**（篡改 phours `weekday` 4→5 →
   精确报出 `doc1.planetary_hours.weekday: golden=5 cli=4`；篡改 synastry 键 `chartA`→`chartX` →
   精确报出 `doc0 keys: golden=[…'chartX'] cli=[…'chartA'…]`）；ctest **29/29**。
+
+**A11 泛音盘 Harmonic（原版 `-x N`）— 全量对账中发现的真缺口（2026-09-14）**
+
+- **★ 发现路径**：一次「原版开关面 ↔ 本仓 API/CLI 面」全量对账（此前各阶段只对照 §3 差距矩阵
+  A1–A24，而矩阵**从未枚举**原版的一批「次级盘型开关」）→ 找到 **`-x N` 泛音盘**：原版
+  `FProcessSwitchesMain` 的 `case 'x'` 直接置 `us.nHarmonic`，`CastChart` 内做
+  `for i=0..cObj: cp0.longitude[i] = Mod(cp0.longitude[i] * N)`（`astrolog.cpp:20955`）；
+  本仓只有一处注释残留（`astrolog.cpp:3524` 的 `usnHarmonic`），**从未实现**。
+- **★ 可达性（决定性定论）**：`-x` 是**命令行可达**的开关 → 与 P2 分盘族 navamsa 同属
+  **真金样**一类（实测 `astrolog32-golden --o0 … -x 3` 直接产出 9 位小数 @0203，
+  `11Can40.934822` × 3 = `305.046741°` = `5Aqu2.804467` **与金样逐位吻合**）。
+  这是继 navamsa 之后第二个「变换类」真金样特性。
+- **★ 宫头 quirk（真金样实证，勿「修正」）**：`-x` 只乘 `cp0.longitude[]`，**不动
+  `cp0.cusp_pos[]`**；而 @0203/JSON 写行器对对象索引 25..30（**IC/5th/6th/Des/8th/9th**）
+  读的是 `cp0.cusp_pos[]`（原版 `FOutputData` 第 114 行 `FBetween(i, cuspLo+3, cuspLo+8)`
+  三元遗留）→ 这六项在泛音盘中**保持不变**，其余（星体 + Asc/2nd/3rd/Mid/11t/12t）被 ×N。
+  本仓 `BuildMachineText`/`BuildChartJSON` **早已复刻**该 quirk（同一三元），故无需改写出器。
+- **实现**：
+  - `core/chart.cpp` CastChart：太阳弧块之后、force 之前加 `if (us.nHarmonic != 1.0)` 变换块
+    （与原版 20955 同序）。
+  - `astrolog.cpp`：`initEnv()` 补 `us.nHarmonic = 1.0` 默认（原版 US 静态初值 1，本仓聚合
+    初始化未覆盖该字段 → 不补则 `!=1.0` 恒真、全场 ×0 崩盘）；新增
+    `GetHarmonicMachineText(ci, N)` / `GetHarmonicJSON(ci, N)`（置 N → cast → 恢复 1.0，防泄漏）。
+  - `astrolog_lib.h`：两 API 声明；`cli/main.cpp`：`--harmonic N`（1..30000）+ TF_HARMONIC
+    （并入 TfKind 变换族，替换默认盘）。
+- **回归网（真金样）**：新增 `test/gen_harmonic_goldens.py`（原版 `--o0 + -x N` 真金样）；
+  **+14 fixture**（bj 主样本 N∈{2,3,5,7,9,12,36} + 7 场景各取一阶）。
+  `verify_cli.py`：CMP 注册 `harmonic-*` → 复用 `cmp_natal`，并**按 N 缩放容差**
+  （`LON_TOL×N`——泛音把本引擎基础盘 ~5e-8 残差线性放大，固定 1e-7 会被 N≥2 误判 FAIL）；
+  `verify_cli` **281→295/295 PASS**（harmonic 14 项 max_lon_err 3e-10~3e-8）。
+- **单测**：`unit_harmonic.cpp`（ctest 注册）——① N==1 恒等（与 `GetChartJSON` 逐字节）；
+  ② `lon' == Mod(lon×N)` 逐对象；③ 宫头 quirk 六项不变（1e-9）；④ 真金样锚点 N=3（Sun/Moo/Asc/Mid/IC）
+  与 N=36（Sun）；⑤ 值域 [0,360)；⑥ 调用后不泄漏（后续普通盘仍逐字节等于基准）。
+- **★ 仍未实现的原版次级盘型（本轮对账一次性枚举，供后续决策，均**不在** §3 矩阵内）**：
+  轮 `-w`（fWheel）/ 格 `-g`（fGrid）/ 速度 `-v`（fVelocity）→ **图形或列装饰，属 GUI/输出形态域，
+  按 §1「GUI/图形层不对齐」排除**；**地平盘 `-Z`（ChartHorizon，方位/高度表）/ 中点列表 `-m`
+  （ChartMidpoints）/ 影响盘 `-j`（ChartInfluence）/ 本地空间 `-l`（ChartSector）/ 轨道 `-S`
+  （ChartOrbit）/ 黄纬交叉 `-L`** → 属**计算型**次级盘型，原版以文本表渲染，可作 P4 之外的
+  候选增量（各自需先做一次 CLI 可达性侦察：`-Z/-m/-j` 疑似可达，`-l/-S/-L` 疑为 GUI-only）。
 
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 

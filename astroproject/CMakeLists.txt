@@ -402,6 +402,15 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_navamsa COMMAND astrolog32_unit_navamsa)
 
+# P2/A11 泛音盘 Harmonic 单测（真金样：原版 `-x N` 可达 → lon'=Mod(lon×N) +
+#   宫头 quirk IC/5th/6th/Des/8th/9th 不变 + N==1 恒等 + 真金样锚点 N=3/36）
+add_executable(astrolog32_unit_harmonic test/unit/unit_harmonic.cpp)
+target_link_libraries(astrolog32_unit_harmonic astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_harmonic PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_harmonic COMMAND astrolog32_unit_harmonic)
+
 # P0 公历日历 Calendar 单测（oracle：星期/闰年/1582 换历/月历与年历网格）
 add_executable(astrolog32_unit_calendar test/unit/unit_calendar.cpp)
 target_link_libraries(astrolog32_unit_calendar astrolog32)
