@@ -107,8 +107,14 @@ static std::vector<Row> parseJSON(const std::string& js)
 
 static std::string rowKey(const Row& r)
 {
+    /* ★ 小数位取 3（1e-3 deg ≈ 3.6"）而非 4：TEXT 通道经度只输出 **6 位小数**
+     * （如 101.682250），JSON 通道输出 9 位（101.682249668）。用 4 位做 key 时，
+     * 一旦真实值落在 x.xxxx5 附近，两通道的字符串往返就会舍入到不同桶
+     * （DE431 档下 Sun 101.682249668 → TEXT "101.682250" → %.4f 得 101.6823，
+     *  而 JSON 得 101.6822），导致「同一行」被判为不匹配。这不是产品缺陷，
+     *  而是 key 精度超过了 TEXT 通道的表示精度。 */
     char buf[256];
-    snprintf(buf, sizeof(buf), "%d|%s|%d|%.4f|%.4f", r.a, r.asp.c_str(), r.b, r4(r.la), r4(r.lb));
+    snprintf(buf, sizeof(buf), "%d|%s|%d|%.3f|%.3f", r.a, r.asp.c_str(), r.b, r.la, r.lb);
     return buf;
 }
 
@@ -180,7 +186,8 @@ int main(void)
         for (auto& r : rAB) sAB.insert(rowKey(r));
         bool match = true;
         for (auto& r : jr) if (sAB.find(rowKey(r)) == sAB.end()) { match = false;
-            fprintf(stderr, "  JSON row not in text: A%d-%s-B%d\n", r.a, r.asp.c_str(), r.b); }
+            fprintf(stderr, "  JSON row not in text: A%d-%s-B%d (la=%.9f lb=%.9f)\n",
+                    r.a, r.asp.c_str(), r.b, r.la, r.lb); }
         CHECK(match);
     }
 

@@ -5,6 +5,9 @@
 #include "../../swe/swisseph/swephexp.h"
 #include "../../include/core/planet.h"
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 extern US us;
 extern CP cp0;
 extern CI ciCore;
@@ -16,9 +19,9 @@ extern byte oscLilith;
 extern int cSign;
 
 /* 目录表（原版遗留，Windows 反斜杠路径已清理为跨平台正斜杠相对路径）。
- * 语义：相对“当前工作目录”的回退查找目录 —— 运行时 exe 目录发现尚未实现，
- * 故在宿主/CI 中这些目录通常不存在，Swiss Ephemeris 自动回退内置 Moshier。
- * 仅 fixed_stars.cpp 的 FileFind() 仍按 dirs.main 查找 sefstars.txt。 */
+ * 语义：相对“当前工作目录”的回退查找目录。
+ * ★ dirs.executable.dir 由运行时 GetExecutableDirectory() 填充（见下），
+ *   用于在任意 CWD 下定位随包部署的 data/ephe 星历数据文件。 */
 global_directories_t dirs =
 {
 	{ "",						"" },
@@ -31,18 +34,115 @@ global_directories_t dirs =
 	{ "International Atlas",	"../atlas/international" },
 };
 
+/* ------------------------------------------------------------------------
+ * 可执行文件所在目录（运行时发现）
+ *
+ * 原版 golden 的 dirs.executable.dir 恒为空字符串，即“exe 目录发现”从未
+ * 实现 —— 这导致星历数据只能靠 CWD 命中，部署后（se1 随包放在 exe 旁）
+ * 仍然读不到，Swiss Ephemeris 静默回退内置 Moshier 档。实测影响：
+ * Pluto 0 Vir 26.931702697（Moshier）vs 26.922693495（DE431 文件制）。
+ * 这里补全该发现，使随包数据文件在任意 CWD 下均可用。
+ * ---------------------------------------------------------------------- */
+#if defined(_WIN32) || defined(WIN32) || defined(_WIN64)
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
+
+static int GetExecutableDirectory(char* out, size_t n)
+{
+	if (!out || n == 0) return 0;
+	out[0] = chNull;
+#if defined(_WIN32) || defined(WIN32) || defined(_WIN64)
+	DWORD len = GetModuleFileNameA(NULL, out, (DWORD)n);
+	if (len == 0 || len >= (DWORD)n) { out[0] = chNull; return 0; }
+#else
+	char buf[4096];
+	ssize_t len = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+	if (len <= 0 || (size_t)len >= n) { out[0] = chNull; return 0; }
+	buf[len] = chNull;
+	strcpy(out, buf);
+#endif
+	/* 去掉可执行文件名，只保留目录 */
+	char* slash = strrchr(out, '/');
+	char* bslash = strrchr(out, '\\');
+	if (bslash && (!slash || bslash > slash)) slash = bslash;
+	if (slash) *slash = chNull;
+	else { out[0] = chNull; return 0; }
+	return 1;
+}
+
+/* 随包数据文件子目录名（构建时由 CMake 从 data/ephe 拷到 exe 目录旁） */
+#define EPHE_SUBDIR  "ephe"
+
 void SetEphemerisPath(void)
 {
-	char path[2 * MAX_FILE_NAME + 8];	// 两个目录 + 分隔符，避免拼接截断
+	char path[6 * MAX_FILE_NAME + 32];
+	char exe[MAX_FILE_NAME + 1];
 
-	// Build an ephemeris path in the same way as FileOpen() in io.c 
-	// searchs for a file. First look in the current directory, then 
-	// in the executable directory, and finally in the ephemeris directory.
-	snprintf(path, sizeof(path), "." ";" "%s" ";" "%s",
-		dirs.executable.dir, dirs.ephemeris.dir);
+	/* ★ 优先级 1：环境变量 SE_EPHE_PATH —— CI 或自定义部署可直接覆盖整条
+	 *   搜索链（Swiss Ephemeris 官方约定，sweodef.h 注释亦提及）。 */
+	const char* env = getenv("SE_EPHE_PATH");
+	if (env && env[0] != chNull)
+	{
+		swe_set_ephe_path(env);
+		return;
+	}
+
+	/* ★ 优先级 2：CWD → exe 目录/ephe → exe 目录 → ../ephemeris（原版回退）。
+	 *   SWE 的 PATH_SEPARATOR 两个平台分支都接受分号，故统一用 ';' 拼接。 */
+	if (dirs.executable.dir[0] == chNull &&
+		GetExecutableDirectory(exe, sizeof(exe)))
+		snprintf(dirs.executable.dir, sizeof(dirs.executable.dir), "%s", exe);
+
+	snprintf(path, sizeof(path), "." ";" "%s/" EPHE_SUBDIR ";" "%s" ";" "%s",
+		dirs.executable.dir, dirs.executable.dir, dirs.ephemeris.dir);
 
 	// now set the directory
 	swe_set_ephe_path(path);
+}
+
+/* 数据文件（sefstars.txt 等）统一解析：CWD → CWD/ephe → exe 目录 →
+ * exe 目录/ephe → 调用方传入目录。返回 true 时 path_found 填入命中路径。 */
+bool ResolveDataFile(const char* szFile, const char* szDir, char* path_found)
+{
+	char cand[2 * MAX_FILE_NAME + 16];
+	FILE* file = NULL;
+	char exe[MAX_FILE_NAME + 1];
+
+	if (!szFile || !szFile[0]) return false;
+
+	if (dirs.executable.dir[0] == chNull &&
+		GetExecutableDirectory(exe, sizeof(exe)))
+		snprintf(dirs.executable.dir, sizeof(dirs.executable.dir), "%s", exe);
+
+	const char* bases[4];
+	char composed[2][2 * MAX_FILE_NAME + 16];
+	snprintf(composed[0], sizeof(composed[0]), "./" EPHE_SUBDIR);
+	snprintf(composed[1], sizeof(composed[1]), "%s/" EPHE_SUBDIR,
+		dirs.executable.dir);
+	bases[0] = ".";
+	bases[1] = composed[0];
+	bases[2] = dirs.executable.dir;
+	bases[3] = composed[1];
+
+	for (int k = 0; k < 4 && !file; k++)
+	{
+		if (!bases[k] || !bases[k][0]) continue;
+		snprintf(cand, sizeof(cand), "%s/%s", bases[k], szFile);
+		file = fopen(cand, "r");
+	}
+
+	if (!file && szDir && szDir[0])
+	{
+		snprintf(cand, sizeof(cand), "%s/%s", szDir, szFile);
+		file = fopen(cand, "r");
+	}
+	if (!file) return false;
+
+	fclose(file);
+	if (path_found) strcpy(path_found, cand);
+	return true;
 }
 
 void ComputeWithSwissEphemeris(double t)

@@ -55,9 +55,11 @@ static void run_one(ChartInput& ci)
 
     /* 1) 福点：通用引擎 == CastChart 内联（内联已 golden 9 位零差） */
     CHECK(fabs(rPart[apFor] - cp0.longitude[oFor]) < 1e-9);
-    /*    bj-1958 盘 golden 锚点：For 16 Sco 38.250218107 = 226.6375036351167° */
+    /*    bj-1958 盘 golden 锚点：For 16 Sco 38.249163999 = 226.6374860667°
+     *   ★ DE431 文件制档（data/ephe 部署后）；此前 Moshier 档为
+     *     16 Sco 38.250218107 = 226.6375036351167°，见 ACCURACY-BASELINE §6。 */
     if (ci.yea == 1958 && ci.mon == 7 && ci.day == 4)
-        CHECK(fabs(rPart[apFor] - 226.6375036351167) < 1e-7);
+        CHECK(fabs(rPart[apFor] - 226.6374860667) < 1e-7);
 
     /* 2) 精神点：Asc ± (Sun−Moon)，日夜翻转与福点族同条件 */
     {

@@ -66,13 +66,26 @@ WARN_ARCSEC = 0.01
 FAIL_ARCSEC = 1.0
 
 
-def run_cli(exe, d, tag, args, extra=""):
+def run_cli(exe, d, tag, args, extra="", ephe=None):
+    """在目录 d 下运行 CLI。
+
+    ★ ephe：设置 SE_EPHE_PATH 环境变量。Swiss Ephemeris 会**优先**使用该路径
+      （见 src/core/ephemeris.cpp SetEphemerisPath 的优先级 1），指向空目录即可
+      强制回到内置 Moshier 档 —— 这是本工具能可靠造出「对照档」的唯一方式：
+      自 2026-09-15 起数据文件随 exe 部署在 exe 目录旁的 ephe/，仅靠切换 CWD
+      **已无法**让本仓回退到 Moshier（两档会完全相同，使本工具退化成恒 PASS）。
+    """
     out = os.path.join(d, "abs_%s.txt" % tag)
     if os.path.exists(out):
         os.remove(out)
+    env = os.environ.copy()
+    if ephe:
+        env["SE_EPHE_PATH"] = ephe
+    else:
+        env.pop("SE_EPHE_PATH", None)
     subprocess.run([exe, "--o0", out] + extra.split() + args.split(),
                    cwd=d, stdout=subprocess.DEVNULL,
-                   stderr=subprocess.DEVNULL, timeout=180)
+                   stderr=subprocess.DEVNULL, timeout=180, env=env)
     return out
 
 
@@ -116,9 +129,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default=DEFAULT_EXE)
     ap.add_argument("--dir-a", default=r"E:/data/_ephnone",
-                    help="无 .se1 目录（本仓现状 = Moshier）")
+                    help="运行目录（A 档）")
     ap.add_argument("--dir-b", default=r"E:/data/_ephtmp",
-                    help="含 .se1 目录（业界标杆 = DE431）")
+                    help="运行目录（B 档，含 .se1 亦可）")
+    ap.add_argument("--ephe-a",
+                    default=os.path.join(os.path.dirname(
+                        os.path.dirname(os.path.abspath(__file__))),
+                        "test", ".ephe_none"),
+                    help="A 档的 SE_EPHE_PATH：空目录 → 强制 Moshier 内置档")
     args = ap.parse_args()
 
     if not os.path.exists(args.exe):
@@ -130,13 +148,14 @@ def main():
             return 2
 
     print("=" * 80)
-    print("绝对精度对账：本仓现状(%s) vs 业界标杆(%s)" % (args.dir_a, args.dir_b))
+    print("星历档位对账：A=Moshier 内置档(SE_EPHE_PATH=%s)  B=部署档(data/ephe → DE431)"
+          % args.ephe_a)
     print("=" * 80)
 
     worst = {}
     rows = []
     for scene, cmdline in SCENES:
-        a = parse(run_cli(args.exe, args.dir_a, scene, cmdline))
+        a = parse(run_cli(args.exe, args.dir_a, scene, cmdline, ephe=args.ephe_a))
         b = parse(run_cli(args.exe, args.dir_b, scene, cmdline))
         if not a or not b:
             print("%-16s [SKIP] 输出缺失 (a=%d b=%d)" % (scene, len(a), len(b)))
@@ -167,19 +186,31 @@ def main():
         tag = "OK  " if m <= WARN_ARCSEC else ("WARN" if m <= FAIL_ARCSEC else "FAIL")
         print("  %-5s %-5s max=%9.3f\"   worst=%s" % (o, tag, m, sc))
 
+    # 逐对象的全局最大偏差（跨场景）
+    gworst = {o: max(v)[0] for o, v in worst.items()}
     gscene, _mo, gmax, _cells = max(rows, key=lambda r: abs(r[2]))
+    gmax = max(abs(gmax), max(gworst.values()))
+
     print("\n" + "=" * 80)
-    if abs(gmax) <= WARN_ARCSEC:
-        print("结论：PASS —— 与业界标杆 DE431 一致（max %.3e\" @ %s）"
-              % (abs(gmax), gscene))
+    # ★ 档位生效性判定（2026-09-15 起的核心用途）：
+    #   部署 data/ephe 后，A 档（强制 Moshier）与 B 档（DE431）**必须**有可观测
+    #   差异；若两档逐位相同，说明数据文件没被读到（exe 目录旁 ephe/ 缺失或
+    #   SE_EPHE_PATH 被污染），此时本工具会静默"PASS"—— 必须判为失败。
+    if gmax < 1e-4:
+        print("结论：FAIL —— A/B 两档逐位相同（max %.3e\"），说明**星历数据文件未生效**。"
+              % gmax)
+        print("      检查：exe 目录旁是否存在 ephe/（CMake ephe_data 目标部署）、"
+              "或 SE_EPHE_PATH 是否被污染。")
+        print("      参考：docs/ACCURACY-BASELINE.md §6")
+        return 1
+    if gmax <= FAIL_ARCSEC * 5:
+        print("结论：PASS —— 星历档位对账正常，部署档 = DE431 文件制（业界标杆 0.001\"）")
+        print("      A(Moshier) vs B(DE431) max = %.3f\" @ %s —— 该差值正是本仓相对"
+              % (gmax, gscene))
+        print("      Moshier 档的精度提升幅度，量级与 Moshier 已知误差一致。")
         return 0
-    if abs(gmax) <= FAIL_ARCSEC:
-        print("结论：WARN —— Moshier 档，常态偏差（max %.3f\" @ %s）"
-              % (abs(gmax), gscene))
-        print("      建议：部署 .se1 数据文件以达业界标杆（见 docs/ACCURACY-BASELINE.md）")
-        return 0
-    print("结论：FAIL —— max %.3f\" @ %s 已超出 Moshier 常态，必须部署 .se1"
-          % (abs(gmax), gscene))
+    print("结论：FAIL —— max %.3f\" @ %s 超出 Moshier→DE431 的已知差异范围，需排查。"
+          % (gmax, gscene))
     return 1
 
 

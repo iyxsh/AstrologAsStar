@@ -10,19 +10,34 @@
 - 主体是机器可读 **@0203 position table（9 位小数）**，优于文本 listing 的角分精度，
   且不携带文本排版头（规避 PrintHeader 宽字符 cosmetic 截断）。
 
-## 金样锁定的是 Moshier 档（重要）
+## 金样档位：DE431 文件制（2026-09-15 起）
 
-本目录 383 份金样由原版 `astrolog32-golden.exe` 生成，生成时工作目录**没有任何
-`.se1` 星历文件**，Swiss Ephemeris 自动回退内置 **Moshier** 解析理论。因此：
+本目录 383 份金样由原版 `astrolog32-golden.exe` 生成。自 2026-09-15 起，原版
+工具链工作目录与本仓 `astroproject/data/ephe/` 部署了同一套星历数据文件，因此
+金样锁定的是 **DE431 文件制档（业界标杆 0.001″）**，而非早期无数据文件时静默
+回退的 Moshier 档。
 
-* 金样是**相对契约**：证明「重构 == 原版 3.51」，**不**证明「== 业界标杆（DE431 0.001″）」；
-* 本仓现状与业界标杆的实测差距见 **`docs/ACCURACY-BASELINE.md`**
-  （外行星 0.2–0.55″，2100 年 Neptune 达 2.26″）；
-* 绝对精度单独由 **`test/verify_abs.py`** 把关（两档自比，阈值 PASS/WARN/FAIL）。
+* 金样仍属**相对契约**：证明「重构 == 原版 3.51」；
+* **绝对精度**由 `test/verify_abs.py` 单独把关（与 DE431 业界标杆对账，现为 PASS）；
+* 数据文件清单、部署/搜索链、回滚方式见 **`docs/ACCURACY-BASELINE.md` §6**。
 
-原版本身也是「有 `.se1` 就自动用、没有就 Moshier」（`astrolog.cpp:10155-10182`
-`_access()` 探测），故补齐数据文件后本仓与原版**仍逐位一致**——已在完整数据文件
-环境实测：`-R1` 117 行 max 偏差 **2.0e-09 deg**。是否入库见 ACCURACY-BASELINE §6。
+### 重生成（档位变化或原版行为变化后）
+
+```bash
+python test/gen_natal_goldens.py                    # natal 族 64 份（基础/-U/宫位系矩阵）
+python test/gen_navamsa_goldens.py
+python test/gen_harmonic_goldens.py
+python test/gen_orig_calendar_goldens.py
+python test/gen_restrict_goldens.py
+python test/gen_mode_goldens.py <cli.exe>           # 其余模式 + 全部 json-* 基线
+```
+
+★ **两端必须同档**：原版 exe 的档位由 `E:/data/astrolog_golden/run/` 下是否存在
+数据文件决定；本仓 exe 由 exe 目录旁的 `ephe/`（CMake 自动部署）决定。
+
+★ **自校验**（确认重建逻辑未失真）：把原版工作目录的数据文件移走即回到 Moshier
+档，此时重跑 `gen_natal_goldens.py` 应与仓库中旧金样**逐字节一致**（`git diff`
+为空），确认无误后再在 DE431 档正式写入。
 
 ## 来源与复现（宿主，不入仓库）
 

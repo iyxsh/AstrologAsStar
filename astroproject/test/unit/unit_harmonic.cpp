@@ -90,22 +90,25 @@ int main(void)
     }
 
     /* ---- 4) 真金样锚点（bj-1958-1204 `--o0 + -x 3`，9 位小数）---- */
-    /* golden：Sun 5Aqu2.804467417 / Moo 22Sco20.285487911 /
-     *         Asc 19Lib54.350075720 / Mid 22Cap51.699551382 */
-    CHECK(std::fabs(jsonLon(h3, "Sun") - (300.0 + 5.0 + 2.804467417 / 60.0)) < 1e-6);
-    CHECK(std::fabs(jsonLon(h3, "Moo") - (210.0 + 22.0 + 20.285487911 / 60.0)) < 1e-6);
+    /* golden（DE431 文件制档，data/ephe 部署后）：
+     *   Sun 5Aqu2.804940294 / Moo 22Sco20.282163769 /
+     *   Asc 19Lib54.350075720 / Mid 22Cap51.699551382
+     * ★ Moshier 档旧值 Sun 2.804467417 / Moo 20.285487911（见 ACCURACY-BASELINE §6）；
+     *   Asc/Mid/IC 由恒星时决定，与行星星历无关，故两档不变。 */
+    CHECK(std::fabs(jsonLon(h3, "Sun") - (300.0 + 5.0 + 2.804940294 / 60.0)) < 1e-6);
+    CHECK(std::fabs(jsonLon(h3, "Moo") - (210.0 + 22.0 + 20.282163769 / 60.0)) < 1e-6);
     CHECK(std::fabs(jsonLon(h3, "Asc") - (180.0 + 19.0 + 54.350075720 / 60.0)) < 1e-6);
     CHECK(std::fabs(jsonLon(h3, "Mid") - (270.0 + 22.0 + 51.699551382 / 60.0)) < 1e-6);
     /* IC（quirk 槽）golden 与基准盘同值：7Cap37.233183794 */
     CHECK(std::fabs(jsonLon(h3, "IC ") - (270.0 + 7.0 + 37.233183794 / 60.0)) < 1e-6);
 
-    /* ---- 5) 高阶 N 值域 + 高阶真金样锚点（N=36：Sun 0Gem33.653609007）---- */
+    /* ---- 5) 高阶 N 值域 + 高阶真金样锚点（N=36：Sun 0Gem33.659283525）---- */
     std::string h36 = GetHarmonicJSON(nat, 36.0);
     for (unsigned k = 0; k < sizeof(tr) / sizeof(tr[0]); k++) {
         double h = jsonLon(h36, tr[k]);
         CHECK(h >= 0.0 && h < 360.0);
     }
-    CHECK(std::fabs(jsonLon(h36, "Sun") - (60.0 + 0.0 + 33.653609007 / 60.0)) < 1e-5);
+    CHECK(std::fabs(jsonLon(h36, "Sun") - (60.0 + 0.0 + 33.659283525 / 60.0)) < 1e-5);
 
     /* ---- 6) 不泄漏：泛音调用后普通盘仍与本命基准逐字节一致 ---- */
     CHECK(GetChartJSON(nat) == base);

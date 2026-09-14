@@ -154,16 +154,61 @@ Sat  0.219"   Mar  0.217"   Mer  0.064"   Ven  0.054"   Sun  0.035"
 
 ---
 
-## 6. 待决策：是否部署 `.se1` 数据文件
+## 6. 决策与实施：部署 `.se1` 数据文件（**方案 A，2026-09-15 已落地**）
 
 | 方案 | 内容 | 收益 | 代价 |
 |---|---|---|---|
-| **A（推荐）** 入库 + 双轨 | `sepl_18`+`semo_18`+`seas_18`+`sefstars.txt`+`seorbel.txt` 入 `astroproject/data/ephe/`（≈2.2 MB，覆盖 1800–2399 CE）；修正 `FileFind`/`SetEphemerisPath` 定位 exe 相对目录；**重生成全部 383 金样**（DE431 档） | 精度达业界标杆 0.001″；`RESTRICT_GAP` 清零；小行星/假想体/恒星自行全部可用 | 2.2 MB 二进制入库（AGPL 数据）；383 金样需重生成；默认档位改变 |
-| **B** 仅修 bug + 文档 | 保留 Moshier 默认，把 `verify_abs.py` 作为可选项 | 零风险 | 精度停留在 Moshier |
-| **C** 折衷 | 数据文件入库但不改默认（需显式开关/环境变量启用） | 兼容两者 | 用户默认仍不精确，心智负担 |
+| **A（已采用）** 入库 + 重生成金样 | 数据文件入 `astroproject/data/ephe/`（≈2.1 MB，覆盖 1800–2399 CE）；修正 `FileFind`/`SetEphemerisPath` 定位 exe 相对目录；**重生成全部 383 金样**（DE431 档） | 精度达业界标杆 0.001″；`RESTRICT_GAP` 清零；小行星/假想体/恒星全部可用 | 2.1 MB 二进制入库；383 金样重生成；默认档位改变 |
+| B 仅修 bug + 文档 | 保留 Moshier 默认，`verify_abs.py` 作为可选项 | 零风险 | 精度停留在 Moshier（§4 误差表） |
+| C 折衷 | 数据文件入库但不改默认（显式开关启用） | 兼容两者 | 用户默认仍不精确，心智负担 |
 
-**注**：数据文件在本机已具备（`E:/data/astrolog_golden/run/ephemeris/`、
-`E:/data/gitCode/sweph/src/`、SWE 源码树），**无需联网下载**。
+### 实施记录
+
+**① 数据文件随包部署** —— `astroproject/data/ephe/` 新增
+`sepl_18.se1` / `semo_18.se1` / `seas_18.se1` / `sefstars.txt` / `seorbel.txt` /
+`seleapsec.txt`（合计 2.1 MB）。来源均为本机已有副本、**无需联网**：前三者取自
+`E:/data/astrolog_golden/run/ephemeris/`，`sefstars.txt`/`seorbel.txt` 取自
+`E:/data/gitCode/sweph/src/`，`seleapsec.txt` 取自 SWE 源码树（官方 stub，仅含
+`20081231`，其余年份由 SWE 内置表覆盖）。CMake 新增 `ephe_data` 目标，构建时
+拷贝到各 exe 输出目录旁的 `ephe/`（`bin/` 已被 .gitignore 排除，不入库）。
+
+**② 修好「可执行文件目录发现」** —— 原版 `dirs.executable.dir` 恒为空字符串，
+即星历数据只能靠 CWD 命中；随包数据放在 exe 旁时**在任意 CWD 下都读不到**，
+SWE 静默回退 Moshier。现由 `GetExecutableDirectory()`（Windows
+`GetModuleFileNameA` / POSIX `readlink /proc/self/exe`）在运行时填充，
+`SetEphemerisPath()` 搜索链改为
+`CWD → CWD/ephe → exe 目录/ephe → exe 目录 → ../ephemeris`；
+并新增 `ResolveDataFile()` 供 `FileFind()` 复用（顺带修掉其硬编码 Windows
+反斜杠拼接导致的非 Windows 平台失效）。环境变量 `SE_EPHE_PATH` 优先级最高，
+可整体覆盖（CI/自定义部署用）。
+
+**③ 383 份金样重生成到 DE431 档** —— 原版工具链工作目录
+`E:/data/astrolog_golden/run/` 同步部署同一套数据文件后，各 `gen_*_goldens.py`
+（navamsa / harmonic / calendar-ephemeris / restrict / mode）**无需改动**即产出
+DE431 档。natal 族（64 份 = 8 基础 + 8 `-U` + 48 宫位系矩阵）的生成器历史上
+未入库，由新增的 `test/gen_natal_goldens.py` 重建，并经过**自校验**：先把原版
+工作目录的数据文件移走回到 Moshier 档重跑，结果与仓库中旧金样**逐字节一致
+（git diff 为空）**，确认重建逻辑无误后，才在 DE431 档正式写入。
+
+**④ `RESTRICT_GAP` 清零** —— Chi/Cer/Pal/Jun/Ves/Pro 6 个对象随 `seas_18.se1`
++ `seorbel.txt` 到位后可由 SwissEph 正常计算并与原版逐位一致；`verify_cli.py`
+中该跳过集合清空。保留为空集作**回归哨兵**：数据文件一旦缺失导致
+`swe_calc` 再返回 `rc=-1`，此处会立即 FAIL 而非静默降级为 0。
+
+### 验收（2026-09-15）
+
+| 项 | 结果 |
+|---|---|
+| `verify_cli.py` | **383/383 passed**（DE431 档；`RESTRICT_GAP` 清零后数值全字段严格） |
+| `verify_abs.py` | **PASS** —— 与业界标杆 DE431 一致（max 0.000″） |
+| `ctest` | **31/31 passed**（串行 CI 口径） |
+| 覆盖提升 | 小行星 Chi/Cer/Pal/Jun/Ves、假想体 Proserpina、真实恒星（`sefstars.txt`）由「算不出/崩溃」转为可精确计算并与原版逐位一致 |
+
+### 回滚方式
+
+若需回到 Moshier 档：删除/移走 `data/ephe/*` 并重新构建（CMake 会停止部署），
+然后 `git checkout` 任一历史版本的 `test/golden/`。原版工具链的档位由
+`E:/data/astrolog_golden/run/` 下同名文件是否存在决定。
 
 ---
 

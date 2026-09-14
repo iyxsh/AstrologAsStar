@@ -93,8 +93,11 @@ int main()
     std::wstring txt = GetChartMachineText(ci);
     CHECK(txt.find(L"@0203  ; Astrolog32 chart positions.\n") == 0);
     CHECK(count_substr(txt, L"/YF ") == 40);          /* exact object set */
-    CHECK(txt.find(L"/YF Sun 12 Can 19.057349120,") != std::wstring::npos);
-    CHECK(txt.find(L"/YF For 16 Sco 38.2502181") != std::wstring::npos);
+    /* ★ 锚点为 DE431 文件制档（data/ephe 随包部署后）；此前是 Moshier 档的
+     *   19.057349120 / 38.2502181，见 docs/ACCURACY-BASELINE.md §6。
+     *   输入等价原版 CLI：`-qb 7 4 1958 12:01 0 8 -116:23 39:54`。 */
+    CHECK(txt.find(L"/YF Sun 12 Can 19.057553676,") != std::wstring::npos);
+    CHECK(txt.find(L"/YF For 16 Sco 38.249163") != std::wstring::npos);
     CHECK(txt.find(L"360.000000000") != std::wstring::npos);  /* cusp/For speed sentinel */
     CHECK(txt.find(L"/YF  45") != std::wstring::npos);        /* placeholder rows */
     CHECK(txt.find(L"/YF 117  0 Ari  0.000000000") != std::wstring::npos);

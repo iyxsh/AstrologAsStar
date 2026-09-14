@@ -23,7 +23,7 @@
  20: Mars|Sex|North Node |  3°40' - |      3.99 |
  21: Sun|Tri|Mars |  6°56' - |      3.35 |
  22: Part Fortune|Con|Midheaven |  4°57' + |      3.00 |
- 23: Moon|Sex|Saturn |  6°17' - |      2.89 |
+ 23: Moon|Sex|Saturn |  6°18' - |      2.83 |
  24: Uranus|Tri|Part Fortune |  1°34' + |      2.60 |
  25: Saturn|Con|Pluto |  6°36' + |      2.46 |
  26: Moon|Sex|Jupiter |  6°15' - |      2.12 |

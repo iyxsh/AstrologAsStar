@@ -102,41 +102,11 @@ double  rStarBright[cStar + 1] = { 0,
 /* index list based on what order the stars are supposed to be printed in.	*/
 bool FileFind(const char* szFile, char* szDir, char* path_found)
 {
-	char file_name[2 * MAX_FILE_NAME + 8];	// 目录+文件名拼接，避免截断
-	const char* mode = "r";
-	FILE* file;
-
-
-	// First look for file in the current directory
-	strcpy(file_name, szFile);
-	file = fopen(file_name, mode);
-
-	if (!file)
-	{
-		// Next look in the executable directory
-		snprintf(file_name, sizeof(file_name), "%s\\%s", dirs.executable.dir, szFile);
-		file = fopen(file_name, mode);
-
-		if (!file)
-		{
-			// Finally look in the directory passed as parameter
-			snprintf(file_name, sizeof(file_name), "%s\\%s", szDir, szFile);
-			file = fopen(file_name, mode);
-
-			if (!file)
-			{
-				return false; // no luck finding file
-			}
-		}
-	}
-
-	fclose(file);
-	if (path_found)
-	{
-		strcpy(path_found, file_name);
-	}
-
-	return true;
+	/* 统一走 ResolveDataFile()：CWD → CWD/ephe → exe 目录 → exe 目录/ephe
+	 * → 调用方目录。此前本函数硬编码 Windows 反斜杠拼接且 exe 目录恒为空，
+	 * 导致随包部署的 sefstars.txt 在任意 CWD 下都找不到（且非 Windows 平台
+	 * 路径拼接本身即失效）。 */
+	return ResolveDataFile(szFile, szDir, path_found);
 }
 
 // 5.41G used SE of 02/12/1998

@@ -28,9 +28,9 @@ Comparison policy（已文档化的引擎缺口容忍，其余严格）：
   * profto：@0602 段 natal/prof asc-mc 4 浮点 |err|<=1e-6；C 12 宫头 9 位小数
     严格；M 12 月 (度数|星座|守护星) 守护星/星座严格、度数 |err|<=1e-6。
   * restrict：-R/-R0/-R1/-RC/-Ru/-RU/-RT/对象名/数字索引 → @0203 同构表。
-    对象集合/次序/header 严格；数值同 natal 口径，**唯一例外** = RESTRICT_GAP
-    （Chi/Cer/Pal/Jun/Ves/Pro）仅跳过数值（本引擎缺小行星+扩展虚构体星历数据，
-    原版 exe 数据内置不可复现，详见 RESTRICT_GAP 注释）。
+    对象集合/次序/header 严格；**数值全字段严格、无例外**
+    （含 Chi/Cer/Pal/Jun/Ves/Pro —— 2026-09-15 随包部署 seas_18.se1 +
+    seorbel.txt 后已可精确计算，RESTRICT_GAP 清零，详见其注释）。
 
 Usage:
     python test/verify_cli.py [path/to/astrolog32-cli.exe]
@@ -61,21 +61,23 @@ SIGNOFF = {"Ari":0, "Tau":30, "Gem":60, "Can":90, "Leo":120, "Vir":150,
 #   （≤5e-10 AU），故 SKIP_DIST 清空、该列转为**严格比对**。
 SKIP_DIST = set()
 
-# -R 对象可见性族（mode=restrict）：本引擎**缺小行星/扩展虚构体星历数据**
-#  → 5 小行星 Chi/Cer/Pal/Jun/Ves 需 seas_18.se1（实测 swe_calc 无该文件即
-#     rc=-1，"SwissEph file 'seas_18.se1' not found"；Moshier 亦然），
-#     Proserpina 需虚构体 #17 元素（rc=-1，"no elements for fictitious body"）
-#  → 显式可见时本引擎恒输出 0Ari/0/0/0。
-# 金样由原版 golden exe 的**内置**数据产出：实测该 exe 在任意空目录（C:/E: 盘、
-#  无任何 .se1/seorbel.txt）仍给出 Chi=21 Aqu 35.499652528（≠ 外部 seas_18.se1
-#  的 22 Aqu 1.442050873），且**位置无关** → 数据编译进 exe，本仓无法复现。
-# ★ 不可用「把 seas_18.se1 放进搜索路径」来补齐：实测一旦引擎读到该文件，
-#  行星值会从 Moshier 切到文件制（Mercury 31.332532886 → 31.332520462），
-#  与既有 300+ 份行星金样（Moshier 口径）全面冲突。
-# 因此该 6 对象的**数值**在本 mode 下跳过；**对象集合/次序仍严格**（故 -R 解析
-#  文法与 ignore 驱动的 @0203 写出器仍被完整守卫）。与 SKIP_DIST（已清空）同属已文档化
-#  的引擎缺口容忍，P4/后续跟踪。
-RESTRICT_GAP = {"Chi","Cer","Pal","Jun","Ves","Pro"}
+# -R 对象可见性族（mode=restrict）的**历史**数值缺口，2026-09-15 已清零。
+#
+# 原缺口：Chi/Cer/Pal/Jun/Ves 需 seas_18.se1、Proserpina 需虚构体轨道元素
+#   seorbel.txt；缺文件时 swe_calc 返回 rc=-1（"SwissEph file 'seas_18.se1'
+#   not found" / "no elements for fictitious body no 17"），本引擎只能输出 0，
+#   而原版 golden exe 把这些体**编译进 exe**（任意空目录仍给出正确值）→ 不可复现。
+#   当时若强行把 seas_18.se1 放进搜索路径，会把行星从 Moshier 切到文件制
+#   （Mercury 31.332532886 → 31.332520462），与既有 300+ 份 Moshier 档金样冲突。
+#
+# ★ 解法（而非绕过）：随包部署 data/ephe/{sepl,semo,seas}_18.se1 +
+#   sefstars.txt + seorbel.txt + seleapsec.txt（≈2.1MB，覆盖 1800–2399 CE），
+#   并把**全部 383 份金样重生成到 DE431 档**（见 docs/ACCURACY-BASELINE.md §5）。
+#   至此 6 个对象可由 SwissEph 正常计算并与原版逐位一致，缺口归零。
+#
+# 保留空集作为**回归哨兵**：一旦数据文件缺失/未被部署导致 swe_calc 再返回
+#   rc=-1，此处会立即 FAIL，而不是像从前那样静默降级为 0。
+RESTRICT_GAP = set()
 
 LON_TOL   = 1e-7   # deg — 9-decimal alignment
 LAT_TOL   = 1e-6   # deg
@@ -813,7 +815,7 @@ def cmp_json(gtext, ctext):
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
-       # -R 对象可见性族：@0203 同构表，跳过缺失星历的 6 个对象（见 RESTRICT_GAP）
+       # -R 对象可见性族：@0203 同构表，数值严格无例外（见 RESTRICT_GAP）
        "restrict": cmp_restrict,
        "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto,
        "firdaria": cmp_firdaria, "firdaria-bonatti": cmp_firdaria,

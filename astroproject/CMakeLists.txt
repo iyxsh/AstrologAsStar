@@ -80,6 +80,24 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${EXEC_OUTPUT_DIR})
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG ${EXEC_OUTPUT_DIR}/Debug)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE ${EXEC_OUTPUT_DIR}/Release)
 
+# ============================================================
+# 星历数据文件随包部署（data/ephe → 各 exe 输出目录旁的 ephe/）
+# ------------------------------------------------------------
+# 无这些数据文件时 Swiss Ephemeris 会静默回退内置 Moshier 档（行星优于
+# 0.1"、月亮约 3"）；部署 DE431 文件制后达业界标杆 0.001"。
+# 运行时由 SetEphemerisPath()/ResolveDataFile() 按
+# "CWD → CWD/ephe → exe 目录 → exe 目录/ephe" 顺序定位，故任意 CWD 可用。
+# 详见 docs/ACCURACY-BASELINE.md。
+set(EPHE_DATA_SRC "${CMAKE_CURRENT_SOURCE_DIR}/data/ephe")
+if(EXISTS "${EPHE_DATA_SRC}")
+  add_custom_target(ephe_data ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${EPHE_DATA_SRC}" "${EXEC_OUTPUT_DIR}/ephe"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${EPHE_DATA_SRC}" "${EXEC_OUTPUT_DIR}/Debug/ephe"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${EPHE_DATA_SRC}" "${EXEC_OUTPUT_DIR}/Release/ephe"
+    COMMENT "Deploying Swiss Ephemeris data files (.se1 / sefstars.txt)")
+  install(DIRECTORY "${EPHE_DATA_SRC}/" DESTINATION ephe)
+endif()
+
 # 设置DLL文件输出目录
 set(DLL_OUTPUT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/bin/${PLATFORM_DIR})
 set(DLL_OUTPUT_DIR_DEBUG ${DLL_OUTPUT_DIR}/Debug)

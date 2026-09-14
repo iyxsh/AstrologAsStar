@@ -77,5 +77,10 @@ extern global_directories_t dirs;
 
 // 函数声明
 void SetEphemerisPath(void);
+
+/* 数据文件统一解析：CWD → CWD/ephe → exe 目录 → exe 目录/ephe → szDir。
+ * 供 FileFind() 等查找 sefstars.txt / seorbel.txt 等随包数据文件使用。 */
+bool ResolveDataFile(const char* szFile, const char* szDir, char* path_found);
+
 void ComputeWithSwissEphemeris(double t);
 #endif // EPHEMERIS_H

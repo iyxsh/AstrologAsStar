@@ -5,7 +5,7 @@
   2: Sun|Con|Venus |  1°09' + |     32.03 |
   3: Moon|Con|Pluto |  0°15' + |     20.81 |
   4: Jupiter|Con|Saturn |  1°54' + |     19.06 |
-  5: Moon|Opp|Midheaven |  0°50' - |     18.52 |
+  5: Moon|Opp|Midheaven |  0°51' - |     18.48 |
   6: Pluto|Opp|Midheaven |  0°35' - |     15.44 |
   7: Sun|Con|Mars |  4°35' + |     15.00 |
   8: Venus|Con|Mars |  3°25' + |     14.62 |
