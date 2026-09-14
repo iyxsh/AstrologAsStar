@@ -878,6 +878,27 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   "模式段缺失"）；**golden 196/196 通过**，ctest 26/26（golden_diff 耗时 17s→43s）。
   注：P3-D 法达与 P3-E 生物节律此前已有基线（旧记"未生成 fixture"已过时）。
 
+**A8/A9/A10/A15 + antiscia 补审批基线（2026-09-14，分支 B 收尾）**
+
+- **缺口**：A8-1 行运 / A8-2 太阳弧 / A9-0 太阳返照 / A9-1 月亮返照 / A15 食表 / A10 三分片 /
+  antiscia 这 9 个特性此前**只有 oracle 单测、无 golden 回归网**（`verify_cli.py` 的 CMP 表未注册，
+  输出文本漂移不可捕获）——「API + CLI 双闭合」的最后一环。
+- **验收路线**：关系盘金样路线已关（golden_main 关系 SEGV）；单盘动态盘同属无原版文本通道
+  → 一律走 **Feathers 自产审批基线**（分支 B 纪律，与 P3-D/E/G、P1-R/H 同）。
+- **落地**：
+  - `gen_mode_goldens.py`：单盘循环加 transit/solararc/solarto/lunarto/eclipse/eclipse-lunar/
+    antiscia；新增 `REL_PAIRS`（异半球/异年代/夏令时盘对）生成 composite/midpoint/synastry。
+    **+54 fixture**（6 有 target 场景×7 + 2 无 target 场景×3 + 2 盘对×3）。
+  - `verify_cli.py`：加 `ECL_RE`(@0503/@0504) / `AS_ROW_RE`(@0609) / `SYN_ROW_RE`(@0403) +
+    `parse/cmp_eclipse|antiscia|synastry`（日期/type 严格、浮点 1e-6~1e-4 跨平台容差）；
+    transit/solararc/solarto/lunarto/composite/midpoint 复用 `cmp_natal`（@0203 同构）；CMP 注册 9 项。
+  - **★ 修复 `find_exe` 既有 bug**：第二 pattern `build/**/astrolog32-cli*` 缺 `.exe` 后缀**且无
+    `isfile` 过滤** → 全量构建后 mtime 最新的 `CMakeFiles/astrolog32-cli.dir` **目录**会被误选
+    （`subprocess` → WinError 5 拒绝访问）。已补 `.exe` + `isfile`。
+- **验证**：生成 176 fixtures（**+54 新增、0 既有 fixture 漂移**）；`verify_cli` **258/258 PASS**；
+  **负向验证**（篡改 eclipse 日期 → 精确报出 `eclipse date/type: golden=(1958,4,20,…) cli=(1958,4,19,…)`）；
+  ctest **29/29**（golden_diff 82.8s）。`.gitignore` 补 `__pycache__/` + `*.pyc`。
+
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 
 - **★ 可达性侦察（三步法结论，2026-09-10）**：与 P3-C **同构不可达**。
