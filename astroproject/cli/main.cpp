@@ -71,6 +71,15 @@ int main(int argc, char* argv[])
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool haveLunar = false;      /* --lunarto Y M：月亮返照盘（A9-1） */
 	const char* lY = nullptr, * lM = nullptr;
+	bool haveSolar = false;      /* --solarto Y：太阳返照盘（A9-0） */
+	const char* sY = nullptr;
+	bool haveTransit = false;    /* --transit M D Y T：行运盘（A8-1，地点沿用本命） */
+	const char* rM = nullptr, * rD = nullptr, * rY = nullptr, * rT = nullptr;
+	bool haveSolarArc = false;   /* --solararc M D Y T [mode]：太阳/月亮弧盘（A8-2） */
+	const char* aM = nullptr, * aD = nullptr, * aY = nullptr, * aT = nullptr;
+	int  saMode = 2;             /* 弧方向：1=naive 度/年 2=太阳弧（默认） 4=月亮弧 */
+	bool eclipse = false;        /* --eclipse [lunar]：日月食表 @0503/@0504（A15） */
+	bool eclipseLunar = false;   /* --eclipse lunar：输出月食表 */
 	bool calendar = false;       /* --calendar：月历（gCalendar=7，原版 CLI 不可达 → oracle） */
 	bool calendarYear = false;   /* --calendar-year：年历 4×3（对齐原版 -K 真金样） */
 	bool ephemeris = false;      /* --ephemeris [N]：星历表（对齐原版 -E/-Ey/-EY<N>） */
@@ -188,6 +197,40 @@ int main(int argc, char* argv[])
 			lY = argv[k + 1]; lM = argv[k + 2];
 			k += 2;
 			haveLunar = true;  /* opt-in：月亮返照盘 @0203 机器文本（A9-1） */
+		} else if (a == "--solarto") {
+			if (k + 1 >= argc) {
+				fprintf(stderr, "error: --solarto requires 1 arg: Y\n");
+				return 2;
+			}
+			sY = argv[k + 1];
+			k += 1;
+			haveSolar = true;  /* opt-in：太阳返照盘 @0203 机器文本（A9-0） */
+		} else if (a == "--transit") {
+			if (k + 4 >= argc) {
+				fprintf(stderr, "error: --transit requires 4 args: M D Y T\n");
+				return 2;
+			}
+			rM = argv[k + 1]; rD = argv[k + 2]; rY = argv[k + 3]; rT = argv[k + 4];
+			k += 4;
+			haveTransit = true; /* opt-in：行运盘 @0203 机器文本（A8-1） */
+		} else if (a == "--solararc") {
+			if (k + 4 >= argc) {
+				fprintf(stderr, "error: --solararc requires 4 args: M D Y T [mode]\n");
+				return 2;
+			}
+			aM = argv[k + 1]; aD = argv[k + 2]; aY = argv[k + 3]; aT = argv[k + 4];
+			k += 4;
+			if (k + 1 < argc && argv[k + 1][0] >= '0' && argv[k + 1][0] <= '9') {
+				saMode = atoi(argv[k + 1]);
+				k += 1;
+			}
+			haveSolarArc = true; /* opt-in：太阳/月亮弧盘 @0203（A8-2，默认太阳弧） */
+		} else if (a == "--eclipse") {
+			eclipse = true;      /* opt-in：日月食表 @0503/@0504（A15） */
+			if (k + 1 < argc && strcmp(argv[k + 1], "lunar") == 0) {
+				eclipseLunar = true;
+				k += 1;
+			}
 		} else if (a == "--biorhythm") {
 			if (k + 4 >= argc) {
 				fprintf(stderr, "error: --biorhythm requires 4 args: M D Y T\n");
@@ -233,6 +276,9 @@ int main(int argc, char* argv[])
 				printf("    -h <center> -P <n>|-Pz|-Pn|-Pf|-P0 -Yn -YL -Yc -Yd -Yt -YC -YH\n");
 				printf("    -RA/-RE <asp>.. -Ao/-Am/-Aa/-Ad <idx> <val> -U[znblp]\n");
 				printf("  A7/A8/AX3 opt-in: --grands | --aspects | --progto M D Y T (次限)\n");
+			printf("  A8-1/A8-2 opt-in: --transit M D Y T (行运) | --solararc M D Y T [1|2|4] (太阳/月亮弧)\n");
+			printf("  A9 opt-in: --solarto Y (太阳返照) | --lunarto Y M (月亮返照)\n");
+			printf("  A15 opt-in: --eclipse [lunar] (日/月食表 @0503/@0504)\n");
 			printf("  P3 opt-in: --phours (行星时段 @0601) | --profto M D Y T (小限 @0602)\n");
 			printf("  P3-D opt-in: --firdaria (法达 @0603，自动昼夜) | --firdaria-bonatti (夜生 Bonatti 变体)\n");
 		printf("  P3-C opt-in: --decennial (十年主星 @0605，迦勒底序) | --decennial-zodiacal (黄道序)\n");
@@ -301,17 +347,40 @@ int main(int argc, char* argv[])
 	wcsncpy(ci.nam, name.c_str(), 255);
 	wcsncpy(ci.loc, loc.c_str(), 255);
 
+	/* 「图表变换」类开关：均**替换**默认盘（非追加）。多者同时给出时按固定
+	 * 优先级取首个（保持旧三元口径 navamsa > prog > lunar，追加返照/行运/弧）。 */
+	enum TfKind { TF_DEFAULT, TF_NAVAMSA, TF_PROG, TF_LUNAR, TF_SOLAR,
+		TF_TRANSIT, TF_SOLARARC };
+	TfKind tf = TF_DEFAULT;
+	if (navamsa)           tf = TF_NAVAMSA;
+	else if (haveProg)     tf = TF_PROG;
+	else if (haveLunar)    tf = TF_LUNAR;
+	else if (haveSolar)    tf = TF_SOLAR;
+	else if (haveTransit)  tf = TF_TRANSIT;
+	else if (haveSolarArc) tf = TF_SOLARARC;
+
+	/* 行运盘：目标时刻 + 本命地点（observer 固定，沿用 ci 的 dst/zon/lon/lat）。 */
+	ChartInput tcTransit = ci;
+	if (haveTransit) {
+		tcTransit.mon = atoi(rM); tcTransit.day = atoi(rD); tcTransit.yea = atoi(rY);
+		tcTransit.tim = RParseSz(rT, pmTim);
+	}
+
 	if (json) {
-		/* --navamsa / --progto / --lunarto 与 TEXT 侧同源：是「图表变换」，
-		 * 替换默认盘而非追加；此处走 JSON 通道（与 Get*MachineText 同 cast）。 */
-		std::string j = navamsa
-			? GetNavamsaJSON(ci)
-			: (haveProg
-				? GetProgressedJSON(ci, atoi(pM), atoi(pD), atoi(pY), pT,
-					ci.dst, ci.zon)
-				: (haveLunar
-					? GetLunarReturnJSON(ci, atoi(lY), atoi(lM))
-					: GetChartJSON(ci)));
+		/* 「图表变换」类（--navamsa/--progto/--lunarto/--solarto/--transit/
+		 * --solararc）与 TEXT 侧同源：替换默认盘而非追加；此处走 JSON 通道。 */
+		std::string j;
+		switch (tf) {
+		case TF_NAVAMSA:  j = GetNavamsaJSON(ci); break;
+		case TF_PROG:     j = GetProgressedJSON(ci, atoi(pM), atoi(pD), atoi(pY),
+			pT, ci.dst, ci.zon); break;
+		case TF_LUNAR:    j = GetLunarReturnJSON(ci, atoi(lY), atoi(lM)); break;
+		case TF_SOLAR:    j = GetSolarReturnJSON(ci, atoi(sY)); break;
+		case TF_TRANSIT:  j = GetTransitJSON(tcTransit); break;
+		case TF_SOLARARC: j = GetSolarArcJSON(ci, atoi(aM), atoi(aD), atoi(aY),
+			aT, saMode, ci.dst, ci.zon); break;
+		default:          j = GetChartJSON(ci); break;
+		}
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "wb");
 			if (f) { fputs(j.c_str(), f); fputc('\n', f); fclose(f); }
@@ -338,16 +407,19 @@ int main(int argc, char* argv[])
 			}
 		}
 	} else {
-		/* A8：--progto 时输出次限推进盘（目标地点沿用本命 dst/zon）。
-		 * P2：--navamsa 时输出九分盘 D9（镜像原版 -9，替换而非追加）。 */
-		std::wstring w = navamsa
-			? GetNavamsaMachineText(ci)
-			: (haveProg
-				? GetProgressedMachineText(ci, atoi(pM), atoi(pD), atoi(pY), pT,
-					ci.dst, ci.zon)
-				: (haveLunar
-					? GetLunarReturnMachineText(ci, atoi(lY), atoi(lM))
-					: GetChartMachineText(ci)));
+		/* TEXT 侧同源分派（目标地点一律沿用本命 dst/zon，同 --progto 口径）。 */
+		std::wstring w;
+		switch (tf) {
+		case TF_NAVAMSA:  w = GetNavamsaMachineText(ci); break;
+		case TF_PROG:     w = GetProgressedMachineText(ci, atoi(pM), atoi(pD),
+			atoi(pY), pT, ci.dst, ci.zon); break;
+		case TF_LUNAR:    w = GetLunarReturnMachineText(ci, atoi(lY), atoi(lM)); break;
+		case TF_SOLAR:    w = GetSolarReturnMachineText(ci, atoi(sY)); break;
+		case TF_TRANSIT:  w = GetTransitMachineText(tcTransit); break;
+		case TF_SOLARARC: w = GetSolarArcMachineText(ci, atoi(aM), atoi(aD),
+			atoi(aY), aT, saMode, ci.dst, ci.zon); break;
+		default:          w = GetChartMachineText(ci); break;
+		}
 		std::string u = w2u(w);
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "wb");
@@ -543,6 +615,21 @@ int main(int argc, char* argv[])
 	 * `-EY<N>` 输出 → 可走**真·原版金样**。 */
 	if (ephemeris) {
 		std::wstring ew = GetEphemerisText(ci, ephemYears);
+		std::string eu = w2u(ew);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(eu.c_str(), f); fclose(f); }
+		} else {
+			fputs(eu.c_str(), stdout);
+		}
+	}
+	/* --eclipse（A15）：日/月食表 @0503（日食，默认）/ @0504（月食，--eclipse lunar）。
+	 * 以盘年份为窗口（Jan 1 00:00 UT 起循环至越年，≤10 条）；时刻按盘时区本地化。
+	 * 机读性由 unit_eclipse（2026 已知食锚定 + 极大时刻即距角极值自洽）锁定。
+	 * 与 --phours/--calendar 同款，复用 outFile 追加落盘（若存在）。 */
+	if (eclipse) {
+		std::wstring ew = eclipseLunar ? GetLunarEclipseTableText(ci)
+			: GetSolarEclipseTableText(ci);
 		std::string eu = w2u(ew);
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "ab");
