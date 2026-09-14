@@ -93,8 +93,11 @@ ASTROLOG32_API std::string GetChartJSON(const ChartInput& chartInput);
  * rcProgress 一致（is.T = natal_UT + (JDp-natal_UT)/rProgDay，rProgDay=365.24219）。 */
 ASTROLOG32_API std::wstring GetProgressedMachineText(const ChartInput& natal,
 	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, double tgtDst, double tgtZon);
+ASTROLOG32_API std::string  GetProgressedJSON(const ChartInput& natal,
+	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, double tgtDst, double tgtZon);
 /* P2/A8-1 — 行运盘机器文本（rcTransit 镜像，单盘数值 ≡ 目标时刻普通盘）。 */
 ASTROLOG32_API std::wstring GetTransitMachineText(const ChartInput& target);
+ASTROLOG32_API std::string  GetTransitJSON(const ChartInput& target);
 /* P2 分盘族（P2） —— gNavamsa=54 九分盘（D9）机器文本/@0203 与 JSON。
  * 镜像原版 `-9`（us.fNavamsa）：cp0.longitude[0..cObj] 全量做 Navamsa() 映射后
  * 重算宫内位置，再走 @0203 单源写行器 → 与 golden `--o0 ... -9` **逐字节一致**。
@@ -107,13 +110,18 @@ ASTROLOG32_API std::string  GetNavamsaJSON(const ChartInput& chartInput);
 ASTROLOG32_API std::wstring GetSolarArcMachineText(const ChartInput& natal,
 	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, int mode,
 	double tgtDst, double tgtZon);
+ASTROLOG32_API std::string  GetSolarArcJSON(const ChartInput& natal,
+	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, int mode,
+	double tgtDst, double tgtZon);
 /* P2/A9 — 太阳返照盘机器文本（引擎空间解算 civil 时刻后 cast；地点/时区沿用本命）。 */
 ASTROLOG32_API std::wstring GetSolarReturnMachineText(const ChartInput& natal, int year);
+ASTROLOG32_API std::string  GetSolarReturnJSON(const ChartInput& natal, int year);
 /* P2/A9-1 — 月亮返照盘机器文本（复用 core/returns.cpp 的 LunarReturnJulians 解算，
  * 与太阳返照同机制 JD→civil cast；地点/时区沿用本命）。返回目标**月**首次月亮
  * 返照盘（月内 1~2 次 → 双月返走 LunarReturnJulians 数组，此处取首个；完整枚举
  * 直接调 LunarReturnJulians）。 */
 ASTROLOG32_API std::wstring GetLunarReturnMachineText(const ChartInput& natal, int year, int month);
+ASTROLOG32_API std::string  GetLunarReturnJSON(const ChartInput& natal, int year, int month);
 /* P2/A10-1 — 合成盘（Composite）机器文本/@0203 与 JSON。
  * 双 ChartInput（a=盘1, b=盘2）经 SetChartData 同款 ciTwin 通道注入后镜像原版
  * CastRelation rcComposite 分支（astrolog.cpp:3765-3800）：全体 longitude/latitude/

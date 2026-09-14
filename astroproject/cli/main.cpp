@@ -302,8 +302,16 @@ int main(int argc, char* argv[])
 	wcsncpy(ci.loc, loc.c_str(), 255);
 
 	if (json) {
-		/* --navamsa 与 --progto 同类：是「图表变换」，替换默认盘而非追加 */
-		std::string j = navamsa ? GetNavamsaJSON(ci) : GetChartJSON(ci);
+		/* --navamsa / --progto / --lunarto 与 TEXT 侧同源：是「图表变换」，
+		 * 替换默认盘而非追加；此处走 JSON 通道（与 Get*MachineText 同 cast）。 */
+		std::string j = navamsa
+			? GetNavamsaJSON(ci)
+			: (haveProg
+				? GetProgressedJSON(ci, atoi(pM), atoi(pD), atoi(pY), pT,
+					ci.dst, ci.zon)
+				: (haveLunar
+					? GetLunarReturnJSON(ci, atoi(lY), atoi(lM))
+					: GetChartJSON(ci)));
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "wb");
 			if (f) { fputs(j.c_str(), f); fputc('\n', f); fclose(f); }

@@ -335,6 +335,15 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_biorhythm COMMAND astrolog32_unit_biorhythm)
 
+# P2/A8-A9 动态盘 JSON 通道单测（envelope + 身份恒等：次限/行运/太阳弧 delta=0、
+# 太阳返照/月亮返照关键体回本命；补齐此前仅 @0203 文本缺 JSON 变体的 5 个 API）
+add_executable(astrolog32_unit_dynamic_json test/unit/unit_dynamic_json.cpp)
+target_link_libraries(astrolog32_unit_dynamic_json astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_dynamic_json PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_dynamic_json COMMAND astrolog32_unit_dynamic_json)
+
 # P3-C 十年主星 Decennial 单测（oracle：迦勒底/黄道序 + 3870 天主周期步长
 # + 子周期长度与行星序 + 49 条结构 + @0605 机器文本；原版无 CLI 开关→无金样）
 add_executable(astrolog32_unit_decennial test/unit/unit_decennial.cpp)

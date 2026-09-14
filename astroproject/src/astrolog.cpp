@@ -5447,6 +5447,21 @@ std::wstring GetProgressedMachineText(const ChartInput& natal,
 	return BuildMachineText();
 }
 
+/* P2/A8 — 次限推进盘 JSON（与 GetProgressedMachineText 同 cast，仅输出通道不同）。 */
+static std::string BuildChartJSON();   /* 前置声明：定义见下方 Machine-JSON writer */
+std::string GetProgressedJSON(const ChartInput& natal,
+	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, double tgtDst, double tgtZon)
+{
+	SetupChartQuiet(natal);
+	us.fProgressUS = TRUE;
+	us.rProgDay = 365.24219;
+	is.JDp = MdytszToJulian(tgtMon, tgtDay, tgtYea, RParseSz(tgtTim, pmTim),
+		tgtDst, tgtZon);
+	CastChart(1);
+	us.fProgressUS = FALSE;
+	return BuildChartJSON();
+}
+
 /* P2/A8-1（2026-09-05）：行运盘机器文本——镜像 rcTransit 分支：目标时刻盘
  * cast（ignore1=ignore2 行运选择集，行星位照常计算）。单盘行运数值 ≡ 目标
  * 时刻普通盘（宫位 ignore 不影响 cp0 位置），故其正确性由既有金样继承；
@@ -5461,6 +5476,19 @@ std::wstring GetTransitMachineText(const ChartInput& target)
 	CastChart(1);
 	memcpy(ignore1, igT, sizeof(igT));
 	return BuildMachineText();
+}
+
+/* P2/A8-1 — 行运盘 JSON（与 GetTransitMachineText 同 cast）。 */
+std::string GetTransitJSON(const ChartInput& target)
+{
+	byte igT[NUMBER_OBJECTS];
+	SetupChartQuiet(target);
+	memcpy(igT, ignore1, sizeof(igT));
+	for (int i = 0; i <= cObj; i++)
+		ignore1[i] = ignore2[i];
+	CastChart(1);
+	memcpy(ignore1, igT, sizeof(igT));
+	return BuildChartJSON();
 }
 
 /* P2/A8-2：太阳/月亮弧方向盘机器文本。mode=1 naive 度/年、2 太阳弧、4 月亮弧。
@@ -5480,6 +5508,23 @@ std::wstring GetSolarArcMachineText(const ChartInput& natal,
 	gSolarArc = 0;
 	us.fProgressUS = FALSE;
 	return BuildMachineText();
+}
+
+/* P2/A8-2 — 太阳/月亮弧方向 JSON（与 GetSolarArcMachineText 同 cast）。 */
+std::string GetSolarArcJSON(const ChartInput& natal,
+	int tgtMon, int tgtDay, int tgtYea, const char* tgtTim, int mode,
+	double tgtDst, double tgtZon)
+{
+	SetupChartQuiet(natal);
+	us.fProgressUS = TRUE;
+	us.rProgDay = 365.24219;
+	gSolarArc = mode;
+	is.JDp = MdytszToJulian(tgtMon, tgtDay, tgtYea, RParseSz(tgtTim, pmTim),
+		tgtDst, tgtZon);
+	CastChart(1);
+	gSolarArc = 0;
+	us.fProgressUS = FALSE;
+	return BuildChartJSON();
 }
 
 /* P2/A9-0：太阳返照盘机器文本（引擎空间解算，避免 JD→civil 时区语义坑）。
@@ -5576,6 +5621,78 @@ std::wstring GetSolarReturnMachineText(const ChartInput& natal, int year)
 	return BuildMachineText();
 }
 
+/* P2/A9-0 — 太阳返照盘 JSON（与 GetSolarReturnMachineText 同引擎空间解算 + 同 cast）。 */
+std::string GetSolarReturnJSON(const ChartInput& natal, int year)
+{
+	SetupChartQuiet(natal);
+	CastChart(1);
+	double target = cp0.longitude[oSun];
+	int yy, mm, dd;
+	double fd;
+	auto dayNumOf = [](int y, int m, int d) { return (long)MdyToJulian(m, d, y); };
+	auto wrap = [](double dlt) -> double {
+		if (dlt > 180.0) dlt -= 360.0;
+		if (dlt < -180.0) dlt += 360.0;
+		return dlt;
+	};
+	auto sunAtCivil = [&](long D, double timPseudo) -> double {
+		ChartInput t = natal;
+		JulianToMdy((double)D, &mm, &dd, &yy);
+		t.yea = yy; t.mon = mm; t.day = dd; t.tim = timPseudo;
+		SetupChartQuiet(t);
+		CastChart(1);
+		return cp0.longitude[oSun];
+	};
+	long D0 = dayNumOf(year, 1, 1);
+	long curD = D0;
+	double rawLo = sunAtCivil(curD, 12.0);
+	if (isnan(rawLo)) return "{}";
+	double U0 = rawLo;
+	int M = (int)floor((rawLo - target) / 360.0);
+	double kTarget = 360.0 * (double)(M + 1);
+	int found = 0;
+	for (int i = 0; i <= 368 && !found; i++)
+	{
+		long Dn = curD + 1;
+		JulianToMdy((double)Dn, &mm, &dd, &yy);
+		if (yy > year) break;
+		double rawN = sunAtCivil(Dn, 12.0);
+		if (isnan(rawN)) return "{}";
+		double U1 = U0 + wrap(rawN - rawLo);
+		if (U1 >= target + kTarget) { found = 1; break; }
+		curD = Dn; rawLo = rawN; U0 = U1;
+	}
+	if (!found) return "{}";
+	auto evalU = [&](double tau) -> double {
+		double jd = (double)curD + tau;
+		swe_revjul(jd, jd >= 2299171.0, &yy, &mm, &dd, &fd);
+		double hours = fd;
+		int h = (int)hours;
+		int mn = (int)((hours - h) * 60.0);
+		double s = sunAtCivil(dayNumOf(yy, mm, dd), h + (double)mn / 100.0);
+		return U0 + wrap(s - rawLo);
+	};
+	double lo = 0.0, hi = 1.0;
+	for (int it = 0; it < 55; it++)
+	{
+		double mid = (lo + hi) / 2.0;
+		if (evalU(mid) >= target + kTarget) hi = mid; else lo = mid;
+	}
+	{
+		double jd = (double)curD + (lo + hi) / 2.0;
+		swe_revjul(jd, jd >= 2299171.0, &yy, &mm, &dd, &fd);
+		double hours = fd;
+		int h = (int)hours;
+		int mn = (int)((hours - h) * 60.0);
+		ChartInput rc = natal;
+		rc.yea = yy; rc.mon = mm; rc.day = dd;
+		rc.tim = h + (double)mn / 100.0;
+		SetupChartQuiet(rc);
+		CastChart(1);
+	}
+	return BuildChartJSON();
+}
+
 /* P2/A9-1：月亮返照盘机器文本（复用 returns.cpp LunarReturnJulians 解算，与太阳
  * 返照同机制 JD→civil cast；地点/时区沿用本命）。返回目标月首次月亮返照盘——
  * 月内 1~2 次（双月返）取首个；完整枚举见 LunarReturnJulians(natalMoon,y,m,out,2)。 */
@@ -5604,6 +5721,30 @@ std::wstring GetLunarReturnMachineText(const ChartInput& natal, int year, int mo
 	SetupChartQuiet(rc);
 	CastChart(1);
 	return BuildMachineText();
+}
+
+/* P2/A9-1 — 月亮返照盘 JSON（与 GetLunarReturnMachineText 同解算 + 同 cast）。 */
+std::string GetLunarReturnJSON(const ChartInput& natal, int year, int month)
+{
+	SetupChartQuiet(natal);
+	CastChart(1);
+	double natalMoon = cp0.longitude[oMoo];
+	double mo[2];
+	int n = LunarReturnJulians(natalMoon, year, month, mo, 2);
+	if (n < 1) return "{}";
+	double jd = mo[0];
+	int yy, mm, dd; double fd;
+	double localJd = jd - natal.zon / 24.0 + natal.dst / 24.0;
+	swe_revjul(localJd, localJd >= 2299171.0, &yy, &mm, &dd, &fd);
+	double hours = fd;
+	int h = (int)hours;
+	int mn = (int)((hours - h) * 60.0);
+	ChartInput rc = natal;
+	rc.yea = yy; rc.mon = mm; rc.day = dd;
+	rc.tim = h + (double)mn / 100.0;
+	SetupChartQuiet(rc);
+	CastChart(1);
+	return BuildChartJSON();
 }
 
 /* P2/A10-1 合成盘装配核心：双 ChartInput 经 ciTwin 通道注入后镜像原版 CastRelation
