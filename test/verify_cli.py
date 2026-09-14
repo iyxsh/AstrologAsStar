@@ -14,6 +14,7 @@ Phase 2 扩展：从"单一 @0203"扩为"模式 × 参数矩阵"。每个 fixtur
   aspects — --aspects 相位表（重构 CLI 自产审批基线）
   phours  — --phours @0601 行星时段（重构 CLI 自产审批基线）
   profto  — --profto @0602 小限（重构 CLI 自产审批基线）
+  json*   — --json 纯 JSON 流（通用结构比对；json / json-<块> 前缀自动分派 cmp_json）
 
 原生 mode 缺省按内容推断（向后兼容 144 份 @0203 金样）。
 
@@ -32,6 +33,7 @@ Usage:
 Returns exit code 0 only when every golden sample passes.
 """
 import glob
+import json
 import os
 import re
 import subprocess
@@ -692,6 +694,74 @@ def cmp_synastry(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+# ---------------------------------------------------------------------------
+# JSON 通道比对（--json）：把 stdout 解析为「拼接的 JSON 文档流」，逐文档深比。
+# 用途：锁定 JSON 结构/键集/枚举/文档数漂移（数值正确性由 unit_* oracle 兜底）。
+# ---------------------------------------------------------------------------
+JSON_NUM_TOL = 1e-4     # 数值绝对容差：容忍跨平台浮点噪声，仍能捕获结构性漂移
+
+
+def _json_stream(text):
+    """解析「连续拼接」的 JSON 文档流（CLI --json 每块输出一个文档，换行分隔）。
+
+    先剥掉 fixture 头部的 `# golden:/# mode:/# cmd:` 元数据行（JSON 内不会出现
+    行首 `#`），再用 raw_decode 逐个取出顶层文档。"""
+    body = "\n".join(ln for ln in text.splitlines() if not ln.startswith("#"))
+    dec = json.JSONDecoder()
+    out, i, n = [], 0, len(body)
+    while i < n:
+        while i < n and body[i] in " \t\r\n":
+            i += 1
+        if i >= n:
+            break
+        obj, i = dec.raw_decode(body, i)
+        out.append(obj)
+    return out
+
+
+def _json_diff(g, c, path, problems):
+    if isinstance(g, dict) and isinstance(c, dict):
+        if set(g) != set(c):
+            problems.append("%s keys: golden=%s cli=%s" %
+                            (path, sorted(g), sorted(c)))
+            return
+        for k in g:
+            _json_diff(g[k], c[k], "%s.%s" % (path, k), problems)
+    elif isinstance(g, list) and isinstance(c, list):
+        if len(g) != len(c):
+            problems.append("%s len: golden=%d cli=%d" % (path, len(g), len(c)))
+            return
+        for i, (x, y) in enumerate(zip(g, c)):
+            _json_diff(x, y, "%s[%d]" % (path, i), problems)
+    elif isinstance(g, bool) or isinstance(c, bool):
+        if g is not c:
+            problems.append("%s: golden=%r cli=%r" % (path, g, c))
+    elif isinstance(g, (int, float)) and isinstance(c, (int, float)):
+        if abs(float(g) - float(c)) > JSON_NUM_TOL:
+            problems.append("%s: golden=%s cli=%s" % (path, g, c))
+    else:
+        if g != c:
+            problems.append("%s: golden=%r cli=%r" % (path, g, c))
+
+
+def cmp_json(gtext, ctext):
+    problems = []
+    try:
+        g = _json_stream(gtext)
+    except Exception as e:      # noqa: BLE001
+        return False, ["golden JSON 解析失败: %r" % e], 0.0, 0
+    try:
+        c = _json_stream(ctext)
+    except Exception as e:      # noqa: BLE001
+        return False, ["cli JSON 解析失败: %r" % e], 0.0, 0
+    if len(g) != len(c):
+        problems.append("json 文档数: golden=%d cli=%d" % (len(g), len(c)))
+        return False, problems, 0.0, 0
+    for i, (a, b) in enumerate(zip(g, c)):
+        _json_diff(a, b, "doc%d" % i, problems)
+    return not problems, problems, 0.0, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
@@ -710,7 +780,9 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "composite": cmp_natal, "midpoint": cmp_natal,
        # A15 食表 / antiscia 映点 / A10-3 关系网格：专用表比对
        "eclipse": cmp_eclipse, "eclipse-lunar": cmp_eclipse,
-       "antiscia": cmp_antiscia, "synastry": cmp_synastry}
+       "antiscia": cmp_antiscia, "synastry": cmp_synastry,
+       # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
+       "json": cmp_json}
 
 # fixture 元数据标记（位于模式段之前），解析时跳过
 _META_MARKERS = ("# golden:", "# mode:", "# cmd:")
@@ -719,9 +791,10 @@ _META_MARKERS = ("# golden:", "# mode:", "# cmd:")
 # ---------------------------------------------------------------------------
 # Driver
 # ---------------------------------------------------------------------------
-def run_cli(exe, cmd_args):
-    proc = subprocess.run([exe] + cmd_args + ["--text"], capture_output=True,
-                          timeout=120)
+def run_cli(exe, cmd_args, text=True):
+    # 默认补 --text 强制文本通道；JSON fixture 传 text=False（cmd 已含 --json）
+    proc = subprocess.run([exe] + cmd_args + (["--text"] if text else []),
+                          capture_output=True, timeout=120)
     if proc.returncode != 0:
         raise RuntimeError("CLI exited %d: %s" %
                            (proc.returncode, proc.stderr.decode("utf-8", "replace")))
@@ -740,11 +813,11 @@ def check_golden(exe, golden_path, verbose):
             cmd_args = raw.split("# cmd:", 1)[1].strip().split()
     if not cmd_args:
         raise ValueError("no '# cmd:' line in " + golden_path)
-    if declared and declared not in CMP:
+    if declared and declared not in CMP and not declared.startswith("json"):
         raise ValueError("unknown # mode: %r in %s" % (declared, golden_path))
     mode = detect_mode(gtext, declared)
-    ctext = run_cli(exe, cmd_args)
-    cmp_fn = CMP[mode]
+    ctext = run_cli(exe, cmd_args, text=not mode.startswith("json"))
+    cmp_fn = CMP.get(mode, cmp_json)
     ok, problems, max_err, n_skip = cmp_fn(gtext, ctext)
     if verbose and mode in ("natal", "prog", "navamsa"):
         print("  objects=%d  max_lon_err=%.3e  skip_dist=%d%s" %

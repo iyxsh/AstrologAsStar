@@ -17,6 +17,7 @@
 
 fixture 命名：<scenario>.<mode>.golden.txt，例 bj-1958-1204.aspects.golden.txt。
 每个文件 = `# golden:` + `# mode:` + `# cmd:` + 模式段主体（已剔除非确定性行）。
+--json 通道同走此基线（mode 前缀 json-），由 verify_cli.py 的 cmp_json 做结构/键集比对。
 """
 import glob
 import os
@@ -81,6 +82,24 @@ REL_PAIRS = [
      ["-qb", "6", "15", "2000", "12:00", "1", "+5", "74:00", "40:45"],
      ["-qb2", "3", "1", "1999", "10:00", "1", "-10", "-151:13", "-33:52"]),
 ]
+
+
+# --json 通道：单张标准盘覆盖全部 JSON 块（mode 前缀 json- → verify_cli cmp_json）
+JSON_CHART = ("bj-1958-1204", "中国北京 1958-07-04 12:01 CST(+8)",
+              ["-qb", "7", "4", "1958", "12:01", "0", "-8", "-116:23", "39:54"],
+              ["7", "4", "1988", "12:01"], ["7", "4", "1988", "12:01"])
+JSON_REL = ("rel-bj-ny", "北京1958 x 纽约1985（异半球/异年代/异时区）",
+            ["-qb", "7", "4", "1958", "12:01", "0", "-8", "-116:23", "39:54"],
+            ["-qb2", "1", "15", "1985", "9:30", "0", "+5", "74:00", "40:43"])
+
+
+def run_json(exe, args):
+    proc = subprocess.run([exe] + args + ["--json"], capture_output=True,
+                          timeout=120)
+    if proc.returncode != 0:
+        raise RuntimeError("CLI exited %d: %s" %
+                           (proc.returncode, proc.stderr.decode("utf-8", "replace")))
+    return proc.stdout.decode("utf-8-sig", "replace")
 
 
 def find_exe(explicit):
@@ -230,6 +249,41 @@ def main():
         write(sid, "midpoint", desc, qbA + qbB + ["--midpoint"], body); n += 1
         body = norm(slice_from(run(exe, qbA + qbB + ["--synastry"]), "@0403"))
         write(sid, "synastry", desc, qbA + qbB + ["--synastry"], body); n += 1
+    # --json 纯 JSON 流通道：主盘 + 变换盘（TfKind） + 全部追加块 + 关系盘。
+    # mode 前缀 json- 交由 verify_cli.cmp_json 做结构/键集比对。
+    sid, desc, qb, target, bio = JSON_CHART
+    ty, tm = target[2], target[0]
+    json_cases = [
+        ("json", []),
+        ("json-navamsa", ["--navamsa"]),
+        ("json-progto", ["--progto"] + target),
+        ("json-transit", ["--transit"] + target),
+        ("json-solararc", ["--solararc"] + target),
+        ("json-solarto", ["--solarto", ty]),
+        ("json-lunarto", ["--lunarto", ty, tm]),
+        ("json-phours", ["--phours"]),
+        ("json-profto", ["--profto"] + target),
+        ("json-firdaria", ["--firdaria"]),
+        ("json-decennial", ["--decennial"]),
+        ("json-zodrel", ["--zodrel"]),
+        ("json-reception", ["--reception"]),
+        ("json-houselord", ["--houselord"]),
+        ("json-antiscia", ["--antiscia"]),
+        ("json-biorhythm", ["--biorhythm"] + bio),
+        ("json-eclipse", ["--eclipse"]),
+        ("json-eclipse-lunar", ["--eclipse", "lunar"]),
+        ("json-calendar-year", ["--calendar-year"]),
+        ("json-ephemeris", ["--ephemeris"]),
+    ]
+    for mode, args in json_cases:
+        body = norm(run_json(exe, qb + args))
+        write(sid, mode, desc, qb + args + ["--json"], body); n += 1
+    rsid, rdesc, qbA, qbB = JSON_REL
+    for mode, rel in (("json-composite", "--composite"),
+                      ("json-midpoint", "--midpoint"),
+                      ("json-synastry", "--synastry")):
+        body = norm(run_json(exe, qbA + qbB + [rel]))
+        write(rsid, mode, rdesc, qbA + qbB + [rel, "--json"], body); n += 1
     print("done: %d fixtures written to %s" % (n, OUT))
 
 

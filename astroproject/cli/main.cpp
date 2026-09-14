@@ -45,6 +45,18 @@ static std::string w2u(const std::wstring& w)
 	return out;
 }
 
+/* 追加落盘辅助：outFile 非空则 append，否则写 stdout。
+ * 供 JSON 侧「追加块」族（phours/profto/.../eclipse）与 TEXT 侧同源使用。 */
+static void emitStr(const std::string& s, const std::string& outFile)
+{
+	if (!outFile.empty()) {
+		FILE* f = fopen(outFile.c_str(), "ab");
+		if (f) { fputs(s.c_str(), f); fclose(f); }
+	} else {
+		fputs(s.c_str(), stdout);
+	}
+}
+
 int main(int argc, char* argv[])
 {
 	bool json = false;
@@ -328,6 +340,8 @@ int main(int argc, char* argv[])
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
 		printf("  P0 opt-in: --biorhythm M D Y T (生物节律 @0604，目标复用本命地点)\n");
 	printf("  P0 opt-in: --calendar (月历) | --calendar-year (年历 4x3，对齐原版 -K) | --ephemeris [N] (星历表，对齐原版 -E/-Ey/-EY<N>)\n");
+				printf("  --json: 纯 JSON 流（主盘/变换盘 JSON + 每个请求的追加块各出一个 JSON 文档）；\n");
+				printf("          --text（默认）：@0203 机器文本流。两通道互斥、逐块一一对称。\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
 				return 0;
 			}
@@ -471,6 +485,42 @@ int main(int argc, char* argv[])
 				fputs(ej.c_str(), stdout); fputc('\n', stdout);
 			}
 		}
+		/* 追加块族 JSON（与 TEXT 侧一一同源）：此前 --json 只覆盖主盘 +
+		 * 日历 + 星历，10 类追加块（phours/profto/firdaria/decennial/zodrel/
+		 * reception/houselord/antiscia/biorhythm/eclipse）会**静默丢失**。
+		 * 各块 JSON API 早已实现并有单测，此处仅补齐 CLI 暴露。 */
+		if (phours)
+			emitStr(GetPlanetaryHoursJSON(ci) + "\n", outFile);
+		if (haveProf)
+			emitStr(GetProfectionJSON(ci, atoi(fM), atoi(fD), atoi(fY), fT,
+				ci.dst, ci.zon) + "\n", outFile);
+		if (firdaria)
+			emitStr(GetFirdariaJSON(ci, 0 /* FD_AUTO */) + "\n", outFile);
+		if (firdariaBon)
+			emitStr(GetFirdariaJSON(ci, 3 /* FD_BONATTI */) + "\n", outFile);
+		if (decennial)
+			emitStr(GetDecennialJSON(ci, decOrder, decStartWith) + "\n", outFile);
+		if (zodrel)
+			emitStr(GetZodRelJSON(ci, zrSign, zrPeriod, zrEgyptian, zrCap27)
+				+ "\n", outFile);
+		if (reception) {
+			if (recAspected) FCreateGrid(false);
+			emitStr(GetReceptionJSON(ci, recAspected ? grid : nullptr) + "\n",
+				outFile);
+		}
+		if (houselord)
+			emitStr(GetHouseLordJSON(ci) + "\n", outFile);
+		if (antiscia)
+			emitStr(GetAntisciaJSON(ci) + "\n", outFile);
+		if (biorhythm) {
+			ChartInput tc = ci;
+			tc.mon = atoi(pM); tc.day = atoi(pD); tc.yea = atoi(pY);
+			tc.tim = RParseSz(pT, pmTim);
+			emitStr(GetBiorhythmJSON(ci, tc) + "\n", outFile);
+		}
+		if (eclipse)
+			emitStr((eclipseLunar ? GetLunarEclipseTableJSON(ci)
+				: GetSolarEclipseTableJSON(ci)) + "\n", outFile);
 	} else {
 		/* TEXT 侧同源分派（目标地点一律沿用本命 dst/zon，同 --progto 口径）。 */
 		std::wstring w;
@@ -496,6 +546,11 @@ int main(int argc, char* argv[])
 			fputs(u.c_str(), stdout);
 		}
 	}
+
+	/* ── 追加块（TEXT 通道）────────────────────────────────────────────
+	 * 仅在 --text/默认模式输出；--json 模式下改由上方 JSON 分支输出纯
+	 * JSON 流（避免「JSON + 文本」混排的双发）。 */
+	if (!json) {
 
 	/* --aspects（轴3）：原版 -a 相位表机器行。前置与 --grands 一致需
 	 * FCreateGrid(false)（golden 同路径），随后 GetChartAspectMachineText 输出
@@ -706,5 +761,8 @@ int main(int argc, char* argv[])
 			fputs(eu.c_str(), stdout);
 		}
 	}
+
+	} /* !json：追加块 TEXT 通道结束 */
+
 	return 0;
 }

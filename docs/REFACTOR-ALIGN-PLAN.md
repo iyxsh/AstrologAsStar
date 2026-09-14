@@ -899,6 +899,27 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   **负向验证**（篡改 eclipse 日期 → 精确报出 `eclipse date/type: golden=(1958,4,20,…) cli=(1958,4,19,…)`）；
   ctest **29/29**（golden_diff 82.8s）。`.gitignore` 补 `__pycache__/` + `*.pyc`。
 
+**--json 纯 JSON 流通道收口（2026-09-14）**
+
+- **缺口**：`--json` 此前只覆盖主盘/变换盘 + 日历 + 星历；**10 类追加块**（phours/profto/firdaria/
+  decennial/zodrel/reception/houselord/antiscia/biorhythm/eclipse）虽**均有 JSON API（已实现 + 单测）**
+  却未接 CLI。根因：追加块 TEXT 代码位于 `if (json) / else` **之外**（顶层），故 `--json` 下实测是
+  **「主盘 JSON + 块 TEXT」混排**（`--calendar-year --json` 甚至 JSON + TEXT **双发**）。
+- **落地**：
+  - `cli/main.cpp`：JSON 分支补齐 11 个块 JSON 发射（新增 `emitStr` 追加辅助）；把追加块 TEXT 段
+    整体包进 `if (!json)` → **`--json` 成为纯 JSON 流**（每块一个文档、换行分隔；两通道互斥且
+    逐块一一对称）。帮助文本同步说明。
+  - **★ 修复 `BuildSynastryGridJSON` 既有 bug**（`astrolog.cpp:6047`）：`s += "]}"` **少一个闭合
+    花括号** → 输出不是合法 JSON（严格解析器在 EOF 报错；`unit_synastry` 用结构无关正则故未捕获）。
+    同时把 `aspects` 提升为**根级键**（与 composite/midpoint 的根级数据一致）：
+    `{"app","chartA","chartB","aspects":[…]}`。
+- **回归网**：`gen_mode_goldens.py` 新增 **23 个 `json-*` fixture**（单盘 20 + 关系盘 3）；
+  `verify_cli.py` 新增通用 **`cmp_json`**（把 stdout 解析为「拼接的 JSON 文档流」→ 递归深比
+  键集/结构/枚举/文档数，数值走 1e-4 绝对容差），`run_cli` 不再对 json 模式强加 `--text`。
+- **验证**：`verify_cli` **281/281 PASS**（+23）；**负向验证**（篡改 phours `weekday` 4→5 →
+  精确报出 `doc1.planetary_hours.weekday: golden=5 cli=4`；篡改 synastry 键 `chartA`→`chartX` →
+  精确报出 `doc0 keys: golden=[…'chartX'] cli=[…'chartA'…]`）；ctest **29/29**。
+
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 
 - **★ 可达性侦察（三步法结论，2026-09-10）**：与 P3-C **同构不可达**。

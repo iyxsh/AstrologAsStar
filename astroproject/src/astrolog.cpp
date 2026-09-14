@@ -6024,7 +6024,7 @@ static std::string BuildSynastryGridJSON()
 	s += s_w2u(g_synNameB.c_str());
 	s += "\",\"loc\":\"";
 	s += s_w2u(g_synLocB.c_str());
-	s += "\",\"aspects\":[";
+	s += "\"},\"aspects\":[";
 	bool first = true;
 	for (int i = 0; i <= cObj; i++)
 	{
