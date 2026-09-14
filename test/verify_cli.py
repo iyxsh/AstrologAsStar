@@ -21,11 +21,16 @@ Phase 2 扩展：从"单一 @0203"扩为"模式 × 参数矩阵"。每个 fixtur
 Comparison policy（已文档化的引擎缺口容忍，其余严格）：
   * natal/prog：header 严格；40 行对象集合/次序严格；
     lon 严格(|err|<=1e-7)、lat(|err|<=1e-6)、speed(|err|<=1e-3)；
-    Fortune+12 宫头 distance 跳过（引擎缺口，P1 跟踪）。
+    **speed/distance 全 40 行严格**（Fortune/Vertex/EastPoint/12 宫头的
+    360 哨兵 + 残留距离已于 2026-09-14 复刻，见 SKIP_DIST 注释）。
   * aspects：每行 (主体|相位|客体) 严格，orb 角分严格，强度 |err|<=0.01。
   * phours：@0601 段所有注释头 + 24 行星时行 (ruler/起/止/D-N) 严格。
   * profto：@0602 段 natal/prof asc-mc 4 浮点 |err|<=1e-6；C 12 宫头 9 位小数
     严格；M 12 月 (度数|星座|守护星) 守护星/星座严格、度数 |err|<=1e-6。
+  * restrict：-R/-R0/-R1/-RC/-Ru/-RU/-RT/对象名/数字索引 → @0203 同构表。
+    对象集合/次序/header 严格；数值同 natal 口径，**唯一例外** = RESTRICT_GAP
+    （Chi/Cer/Pal/Jun/Ves/Pro）仅跳过数值（本引擎缺小行星+扩展虚构体星历数据，
+    原版 exe 数据内置不可复现，详见 RESTRICT_GAP 注释）。
 
 Usage:
     python test/verify_cli.py [path/to/astrolog32-cli.exe]
@@ -42,9 +47,35 @@ import sys
 SIGNOFF = {"Ari":0, "Tau":30, "Gem":60, "Can":90, "Leo":120, "Vir":150,
            "Lib":180, "Sco":210, "Sag":240, "Cap":270, "Aqu":300, "Pis":330}
 
-# Fortune + house cusps: distance intentionally not compared (engine gap).
-SKIP_DIST = {"For","Asc","2nd","3rd","IC","5th","6th","Des","8th","9th",
-             "Mid","11t","12t"}
+# ★ 2026-09-14 缺口已关闭：Fortune / Vertex / EastPoint / 12 宫头的 distance
+#   过去被整体跳过（"引擎缺口"）。根因已闭环 —— 原版主链是**两遍**：
+#     ① ComputePlanets()（legacy 开普勒 + rgoe 表）首循环只覆盖
+#        {Sun,Mer..Plu,uranLo..uranHi}，其余槽位 spacex 保持 0；
+#        末段第二循环对 [0,cLastMoving] 全体做 spacex[i] -= spacex[oEar]
+#        ⇒ 未覆盖槽位的 |spacex| ≡ |spacex[oEar]| = legacy 地球-日距离。
+#     ② ComputeWithSwissEphemeris() 只覆盖它算得出的对象，对 [oFor,cuspHi]
+#        直接 continue，且 CalculatePlanetSE 对 oSoNode 恒失败。
+#   ⇒ 残留集 = {oSoNode} ∪ [oFor,cuspHi]，distance 恒 = legacy 地球-日距离。
+#   本仓补 `LegacySunDistance()`（core/planet.cpp）+ 写出器单一事实源
+#   `MachineSpeedDist()`（astrolog.cpp）后，8 场景 × -R 族与真金样逐位吻合
+#   （≤5e-10 AU），故 SKIP_DIST 清空、该列转为**严格比对**。
+SKIP_DIST = set()
+
+# -R 对象可见性族（mode=restrict）：本引擎**缺小行星/扩展虚构体星历数据**
+#  → 5 小行星 Chi/Cer/Pal/Jun/Ves 需 seas_18.se1（实测 swe_calc 无该文件即
+#     rc=-1，"SwissEph file 'seas_18.se1' not found"；Moshier 亦然），
+#     Proserpina 需虚构体 #17 元素（rc=-1，"no elements for fictitious body"）
+#  → 显式可见时本引擎恒输出 0Ari/0/0/0。
+# 金样由原版 golden exe 的**内置**数据产出：实测该 exe 在任意空目录（C:/E: 盘、
+#  无任何 .se1/seorbel.txt）仍给出 Chi=21 Aqu 35.499652528（≠ 外部 seas_18.se1
+#  的 22 Aqu 1.442050873），且**位置无关** → 数据编译进 exe，本仓无法复现。
+# ★ 不可用「把 seas_18.se1 放进搜索路径」来补齐：实测一旦引擎读到该文件，
+#  行星值会从 Moshier 切到文件制（Mercury 31.332532886 → 31.332520462），
+#  与既有 300+ 份行星金样（Moshier 口径）全面冲突。
+# 因此该 6 对象的**数值**在本 mode 下跳过；**对象集合/次序仍严格**（故 -R 解析
+#  文法与 ignore 驱动的 @0203 写出器仍被完整守卫）。与 SKIP_DIST（已清空）同属已文档化
+#  的引擎缺口容忍，P4/后续跟踪。
+RESTRICT_GAP = {"Chi","Cer","Pal","Jun","Ves","Pro"}
 
 LON_TOL   = 1e-7   # deg — 9-decimal alignment
 LAT_TOL   = 1e-6   # deg
@@ -426,12 +457,14 @@ def parse_synastry(text):
 # Comparators — return (ok, problems_list, max_err_deg, skip_dist_count)
 # ---------------------------------------------------------------------------
 def cmp_natal(gtext, ctext, lon_tol=None, lat_tol=None, spd_tol=None,
-              dist_tol=None):
+              dist_tol=None, skip_values=None):
     # 允许按模式覆盖容差（如泛音盘 lon'=Mod(lon×N) 会把基础盘残差线性放大 N 倍）
     lon_tol = LON_TOL if lon_tol is None else lon_tol
     lat_tol = LAT_TOL if lat_tol is None else lat_tol
     spd_tol = SPEED_TOL if spd_tol is None else spd_tol
     dist_tol = DIST_TOL if dist_tol is None else dist_tol
+    # skip_values：已文档化的引擎缺口对象（仅跳过数值；集合/次序仍严格）
+    skip_values = skip_values or set()
     g_head, gobjs = parse_objects(gtext)
     c_head, cobjs = parse_objects(ctext)
     problems = []
@@ -453,6 +486,9 @@ def cmp_natal(gtext, ctext, lon_tol=None, lat_tol=None, spd_tol=None,
     n_skip = 0
     for (gn, glon, glat, gspd, gdst), (cn, clon, clat, cspd, cdst) in \
             zip(gobjs, cobjs):
+        if gn in skip_values:      # 引擎缺口对象：存在性与次序已严格，数值跳过
+            n_skip += 1
+            continue
         max_err = max(max_err, abs(glon - clon))
         if abs(glon - clon) > lon_tol:
             problems.append("%s longitude: golden=%.9f cli=%.9f" % (gn, glon, clon))
@@ -465,6 +501,12 @@ def cmp_natal(gtext, ctext, lon_tol=None, lat_tol=None, spd_tol=None,
         elif abs(gdst - cdst) > dist_tol:
             problems.append("%s distance: golden=%.9f cli=%.9f" % (gn, gdst, cdst))
     return not problems, problems, max_err, n_skip
+
+
+def cmp_restrict(gtext, ctext):
+    """-R 对象可见性族：@0203 同构表，仅跳过 RESTRICT_GAP 的数值（小行星/
+    Proserpina 星历数据缺失，见 RESTRICT_GAP 注释）。"""
+    return cmp_natal(gtext, ctext, skip_values=RESTRICT_GAP)
 
 
 def cmp_aspects(gtext, ctext):
@@ -771,6 +813,8 @@ def cmp_json(gtext, ctext):
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
+       # -R 对象可见性族：@0203 同构表，跳过缺失星历的 6 个对象（见 RESTRICT_GAP）
+       "restrict": cmp_restrict,
        "aspects": cmp_aspects, "phours": cmp_phours, "profto": cmp_profto,
        "firdaria": cmp_firdaria, "firdaria-bonatti": cmp_firdaria,
        "biorhythm": cmp_biorhythm,

@@ -1039,6 +1039,53 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - 实测（同盘，Placidus）：命主星 **Ven**（1 宫头 Lib）落 9 宫（宫头 Gem）；
   12 宫逐一给出 cusp/lord/lord_house，与真星历一致。
 
+#### P1.8 / -R 对象可见性族 验收档案（2026-09-14 完成）
+
+**面**：原版 `-R` 全部形态（`-R` / `-R0` / `-R1` / `-RC` / `-Ru` / `-RU` / `-RT` +
+对象名 / 数字索引 / 多对象），作用于 `ignore1[]`（`-RT` 作用于 `ignore2[]`），
+经 `@0203` 写出器的 `if (!ignore1[i] || FCusp(i))` 行选择体现。
+
+- **原版文法（穷尽探测定论）**：见 `core/config.cpp` `case 'R'`。
+  子开关只认 `ch1 ∈ {0,1,C,u,U}`（`-R11` 因 `ch1='1'` ≡ `-R1` 全显）；
+  无子开关时先看**下一参数能否经 `NParseSz(pmObjectEn)` 解析为对象**：
+  能 → 只翻该对象；不能/无参数 → 先做裸 `-R` 默认翻转（`oChi..oVesta` + `oLil..oEP`），
+  再消费可解析的对象序列。
+- **`NParseSz(pmObjectEn)` 忠实复刻** = `AstroParseObjectName()`（`astrolog.cpp`）：
+  去首尾空白 → **大小写敏感**的 `IC` 特判补空格成 `"IC "` → 若 `cch≥3` 按序
+  `0..cObj` 与 `szObjShortNameEnglish[]` 做**大小写不敏感、至多 3 字符**匹配
+  （`fSstringsMatch` 的**前缀语义**：任一串先到 NUL 即算命中）→ 否则 `atoi` 回退
+  （这就是 2 位数字 `"11"` 绕过名称表落到 11 的原因）。
+- **★ 修复的两个硬缺陷（均为"名称表 43 项 vs 原版 118 项"引起）**：
+  ① `s_szObjShortNameEnglish[]` 原只到 `oProserpina=42`，而原版是
+  `[NUMBER_OBJECTS]`（118 项，43..117 为恒星槽）→ `AstroParseObjectName` 走全表时
+  越界读 **SIGSEGV**。现已逐项镜像原版 118 项（脚本比对 0 处不一致）。
+  ② 恒星名由此可解析：`-R Ach` → `starLo=43` 可见（原版实测 40 → 41 行），
+  已加真金样形态 `Rstar`（8 场景）锁定。
+- **★ speed/distance 两列哨兵与残留（本轮一并闭环，`MachineSpeedDist()` 单源）**：
+  - **speed**：原版 `astrolog.cpp:20768` `for (i = oFor; i <= cuspHi; i++)
+    cp0.vel_longitude[i] = Deg2Rad(360.0);` → `For`/`Vtx`/`EaP`/12 宫头恒
+    `360.000000000`。原实现写成 `i == oFor || FCusp(i)`，漏掉 `oVtx(20)`/`oEP(21)`
+    （默认不可见、只有 `-R` 族把它们显式可见时才暴露）。
+  - **distance（残留值）**：原版主链是**两遍** —— ① `ComputePlanets()`（legacy
+    开普勒 + `rgoe` 表）首循环只覆盖 `{Sun,Mer..Plu,uranLo..uranHi}`，其余槽位
+    `spacex` 保持 0，末段第二循环对 `[0,cLastMoving]` 全体做
+    `spacex[i] -= spacex[oEar]`（仅跳过 `oMoo`/中心体）⇒ 未覆盖槽位
+    `|spacex| ≡ |spacex[oEar]|` = **legacy 地球-日距离**；② `ComputeWithSwissEphemeris()`
+    只覆盖它算得出的对象，对 `[oFor,cuspHi]` 直接 `continue`，且
+    `CalculatePlanetSE` 对 `oSoNode` 恒失败 ⇒ **残留集 = {oSoNode} ∪ [oFor,cuspHi]**。
+    本仓主链不跑 legacy `ComputePlanets()`（runtime 不可达），该列此前恒 0，
+    只能整体跳过比对。现补 `LegacySunDistance()`（`core/planet.cpp`，`rgoe[0]`
+    开普勒解算，`T = (JD_UT-2415020.0)/36525`，因原版
+    `#define JulianDayFromTime(t) ((t)*36525.0+2415020.0)`）→ **8 场景逐位吻合 ≤5e-10 AU**，
+    故 `verify_cli.py` 的 `SKIP_DIST` **清空**，40 行 speed/distance 转为**严格比对**。
+- **交付**：`core/config.cpp` `case 'R'` 重写 + `AstroParseObjectName`（`astrolog_lib.h`
+  导出）；`src/core/planet.cpp` `LegacySunDistance()`；`src/astrolog.cpp`
+  `MachineSpeedDist()` 单源（`BuildMachineText` 与 `BuildChartJSON` 共用）。
+- **验收**：真金样 `test/golden/*.R*.golden.txt` **88 份**（8 场景 × 11 形态，
+  `mode=restrict`，原版 `--o0` 生成）；`unit_restrict` 3 组断言
+  （文法 20+ 例 / `AstroParseObjectName` / `LegacySunDistance` 8 金样锚点）；
+  `verify_cli.py` **383/383 passed**；`ctest` **31/31 passed**。
+
 #### 开放决策点（待用户拍板）
 
 - **P1-H 的 144 段中文解释文案是否要入仓？** —— **已决（A + B 折中，2026-09-11）**：

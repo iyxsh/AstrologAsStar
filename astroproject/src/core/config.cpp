@@ -4,6 +4,7 @@
 #include "../../include/core/aspects.h"   /* cAspect/ignoreA/UpdateAspectCount (A6) */
 #include "../../include/models/settings.h"
 #include "../../include/utils/utils.h"
+#include "../../include/astrolog_lib.h"  /* AstroParseObjectName（-R 对象名/数字解析） */
 #include "../../swe/swisseph/swephexp.h"
 
 #include <ctype.h>
@@ -231,23 +232,65 @@ int ConfigProcessTokens(const char* const* argv, int argc,
 			break;
 		}
 
-		/* ---- -RA/-RE 相位屏蔽（A6，镜像原版 -RA/-RE 语义）：
-		 *    -RA <asp>…  屏蔽（ignoreA=1）；-RE <asp>…  启用（ignoreA=0）；
-		 *    随后按启动公式重算 us.nAsp。数字外 token 停止消费。 ---- */
+		/* ---- -R 族（忠实镜像原版 astrolog.cpp:22769-22853）：
+		 *    -RA/-RE <asp>…   相位屏蔽 / 启用（A6）；
+		 *    -R0 / -R1        全隐 / 全显对象（-R1 兼 us.fAllStar，原版 us.nStar=TRUE）；
+		 *    -RC / -Ru / -RU  翻转 宫头 / 天王星族 / 恒星 可见性；
+		 *    -RT              作用于 ignore2[]（行运选择集），并可续子开关；
+		 *    -R（裸 / 无紧随对象） 翻转 小行星 oChi..oVesta + oLil..oEP；
+		 *    -R <obj>…        翻转指定对象（对象名或数字索引，经 AstroParseObjectName）。
+		 * ★关键文法（原版语义，2026-09-14 实测修正）：
+		 *   ① 子开关只认 ch1∈{0,1,C,u,U}（注意 `-R11` 因 ch1='1' ≡ -R1 全显，非"对象11"）；
+		 *   ② 无上述子开关时，先看**下一个参数能否解析为对象**（NParseSz(pmObjectEn)）：
+		 *      能 → 只翻转列出的对象；不能/无参数 → 先做裸 -R 默认翻转，再消费可解析对象。
+		 *   ③ 数字索引走 atoi 回退（"11"→11），对象名走前三字符匹配（"Sun"/"Cup"/"IC"…）。
+		 * 可见性写入 ignore1[]/ignore2[]，由 @0203 写出器（ignore 驱动）消费。 ---- */
 		case 'R': {
-			int fRestrict;
-			if (ch2 == 'A')      fRestrict = 1;
-			else if (ch2 == 'E') fRestrict = 0;
-			else break;                          /* 其余 -R 子开关未实现：安全 no-op */
-			while (i + 1 < argc) {
-				const char* a = argv[i + 1];
-				if (!a || !isdigit((unsigned char)a[0])) break;
-				int asp = atoi(a);
-				if (asp < 1 || asp > cAspect) { SetErr(errtxt, errsz, NULL, ch2 == 'A' ? "RA" : "RE", a); return 0; }
-				ignoreA[asp] = fRestrict ? 1 : 0;
-				i++;
+			if (ch2 == 'A' || ch2 == 'E') {
+				int fRestrict = (ch2 == 'A') ? 1 : 0;
+				while (i + 1 < argc) {
+					const char* a = argv[i + 1];
+					if (!a || !isdigit((unsigned char)a[0])) break;
+					int asp = atoi(a);
+					if (asp < 1 || asp > cAspect) { SetErr(errtxt, errsz, NULL, ch2 == 'A' ? "RA" : "RE", a); return 0; }
+					ignoreA[asp] = fRestrict;
+					i++;
+				}
+				UpdateAspectCount();
+				break;
 			}
-			UpdateAspectCount();
+			byte* pch = ignore1;
+			char sub = ch2;
+			if (sub == 'T') {            /* -RT：改作用 ignore2[]（原版 pch=(char*)ignore2） */
+				pch = ignore2;
+				sub = tok[3];
+			}
+			if (sub == '0') {
+				for (int j = 1; j <= cObj; j++) pch[j] = 1;
+			} else if (sub == '1') {
+				for (int j = 1; j <= cObj; j++) pch[j] = 0;
+				us.fAllStar = 1;         /* 原版：us.nStar = TRUE */
+			} else if (sub == 'C') {
+				for (int j = cuspLo; j <= oCusp12th; j++) SwitchF(pch[j]);
+			} else if (sub == 'u') {
+				for (int j = uranLo; j <= uranHi; j++) SwitchF(pch[j]);
+			} else if (sub == 'U') {
+				for (int j = starLo; j <= starHi; j++) SwitchF(pch[j]);
+			} else {
+				/* 无特殊子开关：原版先判「下一参数可否解析为对象」决定是否做裸 -R 默认翻转 */
+				int nx = (i + 1 < argc) ? AstroParseObjectName(argv[i + 1]) : 0;
+				if (i + 1 >= argc || nx == 0) {
+					for (int j = oChi; j <= oVesta; j++) SwitchF(pch[j]);
+					for (int j = oLil; j <= oEP;  j++) SwitchF(pch[j]);
+				}
+				while (i + 1 < argc) {             /* 消费可解析对象（对象名或数字索引） */
+					int obj = AstroParseObjectName(argv[i + 1]);
+					if (obj == 0) break;
+					if (obj < 1 || obj > cObj) { SetErr(errtxt, errsz, NULL, "R", argv[i + 1]); return 0; }
+					SwitchF(pch[obj]);
+					i++;
+				}
+			}
 			break;
 		}
 

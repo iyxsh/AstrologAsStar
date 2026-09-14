@@ -550,6 +550,54 @@ void ComputePlanets()
 	spacex[ind] = spacey[ind] = spacez[ind] = 0.0;
 }
 
+/* ============================================================================
+ * LegacySunDistance() — 原版两阶段算盘「残留距离」的唯一事实源。
+ *
+ * 背景（2026-09-14 -R 族收尾时闭环）：原版 @0203 写出器的 distance 取
+ *   rT = i > cLastMoving ? 999.0 : sqrt(spacex[i]²+spacey[i]²+spacez[i]²)
+ * 而原版主链是 **两遍**：
+ *   ① ComputePlanets()（本文件，legacy 开普勒 + rgoe 表）
+ *      首循环只覆盖 {oSun, oMer..oPlu, uranLo..uranHi}；其余槽位 spacex 保持 0。
+ *      末段 spacex[oEar] = spacex[oSun]，然后**第二循环对 [0,cLastMoving] 全体**
+ *      执行 spacex[i] -= spacex[oEar]（仅跳过 oMoo / 中心体）。
+ *      ⇒ 凡 ① 未覆盖的槽位，其 |spacex| ≡ |spacex[oEar]| = legacy 地球-日距离。
+ *   ② ComputeWithSwissEphemeris()（core/ephemeris.cpp）再覆盖它算得出的对象
+ *      （行星/小行星/Uranians/Lilith/NoNode…），但对 [oFor, cuspHi] 直接
+ *      `continue`（原版 astrolog.cpp:20528 的 FBetween(i,oFor,cuspHi)），
+ *      且 CalculatePlanetSE 对 oSoNode 恒失败。
+ *   ⇒ **最终残留集 = {oSoNode} ∪ [oFor, cuspHi]**（Fortune/Vertex/EastPoint/12 宫头），
+ *      其 distance 恒 = 该 legacy 地球-日距离。
+ *
+ * 本仓主链不调用 legacy ComputePlanets（见上方横幅：runtime 不可达），
+ * 故残留缺失、distance 被判 0。此函数把缺失的那一项显式补回。
+ *
+ * 算法 = ComputePlanets 中 ind=oSun 分支（rgoe[0] Earth/Sun）逐行等价：
+ *   EA=M=ModRad(ReadThree(ma)); E=Rad2Deg(ReadThree(ec)); 5×EA=M+E·sin(EA);
+ *   X=AU·(cos(EA)−E); Y=AU·sin(EA)·√(1−E²); 再 RecToSph2(AP,AN,INu)
+ * 注意 *两处* 原版实现细节：
+ *   (a) E = Rad2Deg(ReadThree(ec…))：ReadThree 内部已 Deg2Rad，
+ *       Rad2Deg 再抵消 ⇒ E 即 rgoe[0].ec0 原值（偏心率），**不是**角度。
+ *   (b) Earth/Sun 的 AN=INu=0，RecToSph2 退化为绕 AP 的纯平面旋转，
+ *       模长不变 ⇒ 直接 hypot(X,Y) 即 |spacex[oEar]|。
+ * T 取全局 is.T（与行星/宫位同源：is.T=(JD_UT−2415020.0)/36525，
+ * 因原版 #define JulianDayFromTime(t) ((t)*36525.0+2415020.0)）。
+ *
+ * 实测（test/golden 8 场景 × -R 族）：与金样逐位吻合至 ≤5e-10 AU。
+ * ==========================================================================*/
+double LegacySunDistance()
+{
+	const OE* poe = &rgoe[0];		/* rgoe[0] = Earth/Sun orbit */
+	double EA, M, E, X, Y;
+
+	EA = M = ModRad(ReadThree(poe->ma0, poe->ma1, poe->ma2));
+	E = Rad2Deg(ReadThree(poe->ec0, poe->ec1, poe->ec2));	/* 抵消后即原始偏心率 */
+	for (int i = 1; i <= 5; i++)
+		EA = M + E * sin(EA);		/* Solve Kepler's equation */
+	X = poe->sma * (cos(EA) - E);
+	Y = poe->sma * sin(EA) * pow(1.0 - E * E, 0.5);
+	return sqrt(X * X + Y * Y);
+}
+
 char rules[NUMBER_OF_SIGNS + 1] = { 0, 5, 4, 3, 2, 1, 3, 4, 5,  6, 7, 7, 6 };
 /* The inherent strength of each house - */
 double rHouseInf[NUMBER_OF_SIGNS + 3] = { 0,20, 0, 0, 10, 0, 0, 5, 0, 0, 15, 0, 0,15, 5};

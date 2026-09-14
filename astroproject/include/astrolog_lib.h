@@ -66,6 +66,15 @@ ASTROLOG32_API void initEnv();
 ASTROLOG32_API double RParseSz(const char* szEntry, int pm);
 
 /**
+ * 对象名解析，等价于原版 NParseSz(sz, pmObjectEn)（astrolog.cpp:49418）。
+ * 文法：去首尾空白 → "IC" 特判补空格 → 若长度≥3 按序 0..cObj 与英文短名做
+ * 前三字符大小写不敏感匹配（命中返回该对象序号）→ 否则数字回退 atoi（"11"→11）。
+ * 返回 0 = 无法解析（原版同语义，0 槽为 Earth 且被视作假值）。
+ * 供 CLI/配置层 -R 等对象可见性开关复用。
+ */
+ASTROLOG32_API int AstroParseObjectName(const char* szEntry);
+
+/**
  * 设置星盘数据
  * @param chartInput - 星盘输入数据
  * @param useInput - 是否使用输入数据，默认为true

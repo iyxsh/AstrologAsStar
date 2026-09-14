@@ -4752,11 +4752,16 @@ std::wstring GetChartAspectMachineText()
 	PlanetPPower(wi.chs);
 	ComputeInfluence();
 
+	/* 对象范围镜像原版（astrolog.cpp:48909 `is.nObj=42`）：相位列表只遍历
+	 * 0..cLastMoving，不含恒星（43..117）。原版恒星仅在 -U 显式启用时才参与；
+	 * 本仓恒星可见性由 ignore1[] 表达，故此处须与原版同界，否则恒星会污染
+	 * 相位列表（golden 无任何恒星相位行）。 */
+	is.nObj = cLastMoving;
 	for (;;)
 	{
 		savepower = -1e10;
 		saveorb = 0x7FFF;
-		for (i = 0; i <= cObj; i++)
+		for (i = 0; i <= is.nObj; i++)
 		{
 			if (!FIgnore(i))
 			{
@@ -4934,8 +4939,11 @@ void initEnv()
 	int i;
 	us.nHarmonic = 1.0;   /* A11 泛音默认恒等（原版 US 静态初值 1；本仓聚合初始化未显式覆盖该字段） */
 	memcpy(&ignoreSO,&ignore1,NUMBER_OBJECTS);
-	for (i = starLo; i <= starHi; i++)
-		ignore1[i]=1;
+	/* 注：此处**不再**强制隐藏恒星（starLo..starHi）。原版无 initEnv，其 ignore[]
+	 * 默认即"43/44 隐藏、45/46/47 可见"（planet.cpp:27 逐字节同原版）；恒星的真实
+	 * 计算由 us.fAllStar/-U 门控（chart.cpp ComputeStars），与可见性解耦。
+	 * 曾经的 `for(i=starLo..starHi) ignore1[i]=1;` 是重构期偏差，会让 @0203
+	 * 写出器（现为 ignore 驱动的原版镜像）漏掉 16 个恒星占位行。 */
 	/* A3: 还原 eepp=-1 原版语义（golden 的 initEnv 从不强制 eepp）。
 	 * flag 不带星历掩码时 swe 默认 SWIEPH，缺表自动回退 Moshier；
 	 * 有 .se1 时自动用表。实测本地 fallback 与显式 MOSEPH 数值相同，
@@ -5242,7 +5250,13 @@ static const wchar_t* s_szSignAbbrevEnglish[13] = {
 /* First 43 entries (indices 0..cLastMoving) are the printable object names;
  * the @0203 writer only ever reads indices <= cLastMoving via the first 3
  * characters, so the trailing entries are irrelevant and omitted. */
-static const wchar_t* s_szObjShortNameEnglish[] = {
+/* 原版 szObjShortNameEnglish[NUMBER_OBJECTS]（astrolog.cpp:2112）的逐项镜像。
+ * ★ 必须保持 **118 项**：NParseSz 的 pmObjectEn 分支是 `for (i = 0; i <= cObj; i++)`
+ *   按此表逐项比对，缺项即越界读（本表曾只到 oProserpina=42，
+ *   导致 `-R 117` 之类走完全表时 SIGSEGV，2026-09-14 修复）。
+ * 43..117 = 恒星槽（原版用 "Name\0" 内嵌 NUL 补足，便于固定星目录覆盖；
+ *   本项目恒星行按 %3d 输出数值名，不依赖这些字符串，但比对需完全一致）。 */
+static const wchar_t* s_szObjShortNameEnglish[NUMBER_OBJECTS] = {
 	L"Earth", L"Sun ", L"Moon", L"Mercury", L"Venus", L"Mars",
 	L"Jupiter", L"Saturn", L"Uranus", L"Neptune", L"Pluto",
 	L"Chiron", L"Ceres", L"Pallas", L"Juno", L"Vesta",
@@ -5251,8 +5265,80 @@ static const wchar_t* s_szObjShortNameEnglish[] = {
 	L"5th Cusp", L"6th Cusp", L"Descendant", L"8th Cusp",
 	L"9th Cusp", L"Midheaven", L"11th Cusp", L"12th Cusp",
 	L"Cupido", L"Hades", L"Zeus", L"Kronos",
-	L"Apollon", L"Admetos", L"Vulkanus", L"Poseidon", L"Proserpina"
+	L"Apollon", L"Admetos", L"Vulkanus", L"Poseidon", L"Proserpina",
+	/* ---- 恒星槽 43..117 ---- */
+	L"Achernar\0    ", L"Polaris\0     ", L"Zeta Retic.\0 ", L"Alcyone\0     ",
+	L"Aldebaran\0   ", L"Capella\0     ", L"Rigel\0       ", L"Bellatrix\0   ",
+	L"Elnath\0      ", L"Alnilam\0     ", L"Betelgeuse\0  ", L"Menkalinan\0  ",
+	L"Mirzam\0      ", L"Canopus\0     ", L"Alhena\0      ", L"Sirius\0      ",
+	L"Adhara\0      ", L"Wezen\0       ", L"Castor\0      ", L"Procyon\0     ",
+	L"Pollux\0      ", L"Suhail\0      ", L"Avior\0       ", L"Miaplacidus\0 ",
+	L"Alphard\0     ", L"Regulus\0     ", L"Dubhe\0       ", L"Acrux\0       ",
+	L"Gacrux\0      ", L"Mimosa\0      ", L"Alioth\0      ", L"Spica\0       ",
+	L"Alkaid\0      ", L"Agena\0       ", L"Arcturus\0    ", L"Toliman\0     ",
+	L"Antares\0     ", L"Shaula\0      ", L"Sargas\0      ", L"Kaus Austr.\0 ",
+	L"Vega\0        ", L"Altair\0      ", L"Peacock\0     ", L"Deneb\0       ",
+	L"Alnair\0      ", L"Fomalhaut\0   ", L"Andromeda\0   ", L"Alpheratz\0   ",
+	L"Algenib\0     ", L"Schedar\0     ", L"Mirach\0      ", L"Alrischa\0    ",
+	L"Almac\0       ", L"Algol\0       ", L"Mintaka\0     ", L"Wasat\0       ",
+	L"Acubens\0     ", L"Merak\0       ", L"Vindemiatrix\0", L"Mizar\0       ",
+	L"Kochab\0      ", L"Zuben Elgen.\0", L"Zuben Escha.\0", L"Alphecca\0    ",
+	L"Unuk Alhai\0  ", L"Ras Alhague\0 ", L"Albireo\0     ", L"Alderamin\0   ",
+	L"Nashira\0     ", L"Skat\0        ", L"Scheat\0      ", L"Markab\0      ",
+	L"Gal.Center\0  ", L"Apex\0        ", L"Sadalmelik\0  "
 };
+
+/* 原版 fSstringsMatch(s1, s2, 3)（astrolog.cpp:45325）的逐行等价：
+ * 大小写不敏感、最多比 3 个字符，**任一串先到 NUL 即视为匹配成功**（前缀语义）。
+ * 该前缀语义是原版真实行为（例：短名槽 L"4"/L"7"/L"10" 会被 "400" 之类的
+ * 3 字符前缀命中），不做"必须足 3 字符"的收紧。 */
+static bool fSstringsMatchW3(const wchar_t* s1, const wchar_t* s2)
+{
+	int n = 3;
+	for (; *s1 && *s2; s1++, s2++)
+	{
+		char a = (char)(*s1 & 0xFF), b = (char)(*s2 & 0xFF);
+		if (a >= 'A' && a <= 'Z') a = (char)(a + 32);
+		if (b >= 'A' && b <= 'Z') b = (char)(b + 32);
+		if (a != b) return false;
+		if (--n == 0) break;
+	}
+	return true;
+}
+
+/* ---------------------------------------------------------------------------
+ * AstroParseObjectName — 等价于原版 NParseSz(sz, pmObjectEn)（astrolog.cpp:49418）
+ *   ① 去首尾空白；"IC" 特判：补空格成 "IC "（cch 3）；
+ *   ② 若长度 ≥3：按序 0..cObj 与英文短名做**前三字符**大小写不敏感匹配
+ *      （对应原版 fSstringsMatch(sz, name, 3)），命中即返回该对象序号；
+ *   ③ 否则数字回退：_wtoi(sz) —— 关键：2 位数字如 "11" 因 cch<3 绕过名称表，
+ *      由数字回退落到 11（这正是 `-R 11` 与原版一致的原因）。
+ *   返回 0 = 无法解析（0 槽为 Earth，原版 while(i=NParseSz()) 亦视 0 为假值停止）。
+ * ------------------------------------------------------------------------- */
+int AstroParseObjectName(const char* szEntry)
+{
+	if (!szEntry) return 0;
+	char buf[512];
+	int cch = 0;
+	for (; szEntry[cch] && cch < 511; cch++) buf[cch] = szEntry[cch];
+	buf[cch] = '\0';
+	while (cch && (unsigned char)buf[cch - 1] <= ' ') buf[--cch] = '\0';
+	char* sz = buf;
+	while (*sz && (unsigned char)(*sz) <= ' ') { sz++; cch--; }
+	/* IC 特判（原版 NParseSz 同款） */
+	if (sz[0] == 'I' && sz[1] == 'C') { sz[2] = ' '; sz[3] = '\0'; cch++; }
+
+	if (cch >= 3) {
+		wchar_t wz[512];
+		int k = 0;
+		for (; sz[k] && k < 511; k++) wz[k] = (wchar_t)(unsigned char)sz[k];
+		wz[k] = 0;
+		for (int i = 0; i <= cObj; i++) {
+			if (fSstringsMatchW3(wz, s_szObjShortNameEnglish[i])) return i;
+		}
+	}
+	return atoi(sz);   /* 数字回退（同 _wtoi：无前导数字则 0） */
+}
 
 static std::string s_w2u(const wchar_t* w)
 {
@@ -5320,26 +5406,10 @@ static void SetupChartQuiet(const ChartInput& chartInput)
 	us.fEuroDate = 1;
 }
 
-/* The exact, non-contiguous set of object indices emitted by the original
- * @0203 writer (observed identically in all 8 golden samples): the 10
- * planets (1..10), True Node (16), Fortune (19), the 12 house cusps
- * (22..33) and 16 "placeholder" star slots (45,46,47,52,57,67,74,79,81,82,
- * 91,93,99,104,114,117) that the original prints as constant default rows
- * (the refactor engine ignores those stars by default, so we reproduce the
- * original's constant values instead of omitting the rows). */
-static const int s_goldenIdx[] = {
-	1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 19,
-	22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,
-	45, 46, 47, 52, 57, 67, 74, 79, 81, 82, 91, 93, 99, 104, 114, 117
-};
-static const int s_goldenIdxN = (int)(sizeof(s_goldenIdx) / sizeof(s_goldenIdx[0]));
-
-static bool s_isPlaceholder(int i)
-{
-	return i == 45 || i == 46 || i == 47 || i == 52 || i == 57 || i == 67 ||
-		i == 74 || i == 79 || i == 81 || i == 82 || i == 91 || i == 93 ||
-		i == 99 || i == 104 || i == 114 || i == 117;
-}
+/* 对象可见性表 = 原版 ignore[]（本仓名 ignore1[]，定义见 core/planet.cpp:27，
+ * 默认值与原版逐字节一致）。@0203 写出器按 `!ignore1[i] || FCusp(i)` 选行。 */
+extern byte ignore1[];
+extern byte ignore2[];
 
 /* Emit one @0203 "/YF" row with the original's exact field layout:
  * "/YF <name3><%3d deg> <sign><%13.9f min>,<%4d latdeg><%13.9f latmin>,
@@ -5360,6 +5430,35 @@ static void EmitMachineRow(std::wstring& out, const wchar_t* name3,
 	out += sz;
 }
 
+/* @0203 speed / distance 字段的唯一事实源（BuildMachineText 与 BuildChartJSON 共用，
+ * 防双份漂移）。这两列是原版「算得出多少就写多少」的忠实镜像，两条哨兵规则：
+ *
+ * 【speed】原版 astrolog.cpp:20768 显式赋值
+ *     for (i = oFor; i <= cuspHi; i++) cp0.vel_longitude[i] = Deg2Rad(360.0);
+ *   ⇒ **Fortune / Vertex / EastPoint / 12 宫头** 的 DAILY MOTION 恒 360.000000000。
+ *   注意区间起点是 oFor(19) 而**不是** cuspLo(22)：单独的 `i == oFor || FCusp(i)`
+ *   会漏掉 oVtx(20)/oEP(21)（-R 族把这两个对象显式可见时立刻暴露）。
+ *   oNoNode(16)/oSoNode(17) 不在该区间 —— 它们是真实速度（节点逆行 ≈ −0.053°/day）。
+ *
+ * 【distance】残留机制见 LegacySunDistance()（core/planet.cpp）长注释：
+ *   ① legacy 开普勒解算未覆盖 且 ② Swiss Ephemeris 未覆盖 的槽位
+ *   （= {oSoNode} ∪ [oFor, cuspHi]）在原版中保留 |spacex| = legacy 地球-日距离。
+ *   仅地心盘成立：原版 ComputePlanets 在 us.objCenter == oSun 时提前 return，
+ *   第二循环（做 spacex[i] -= spacex[oEar] 的整体平移）根本不执行 → 残留为 0。 */
+static void MachineSpeedDist(int i, double* pSpeed, double* pDist)
+{
+	if (i > cLastMoving) {				/* 恒星/占位槽 */
+		*pSpeed = us.fAllStar ? Rad2Deg(cp0.vel_longitude[i]) : 57.295779513;
+		*pDist = 999.0;
+		return;
+	}
+	*pSpeed = FBetween(i, oFor, cuspHi) ? 360.0 : Rad2Deg(cp0.vel_longitude[i]);
+	if (us.objCenter == oEar && (FBetween(i, oFor, cuspHi) || i == oSoNode))
+		*pDist = LegacySunDistance();
+	else
+		*pDist = sqrt(spacex[i] * spacex[i] + spacey[i] * spacey[i] + spacez[i] * spacez[i]);
+}
+
 /* Machine-writer core（A8 提取单源）：读当前 cp0/is/us 输出 @0203 行。
  * GetChartMachineText / GetProgressedMachineText 共用，防双份漂移。 */
 static std::wstring BuildMachineText()
@@ -5372,26 +5471,27 @@ static std::wstring BuildMachineText()
 	swprintf(sz, 512, L"/zi \"%ls\" \"%ls\"\n", ciMain.nam, ciMain.loc);
 	out += sz;
 
-	for (int k = 0; k < s_goldenIdxN; k++)
+	/* 行选择忠实镜像原版 FOutputData（astrolog.cpp:49309）：
+	 *   for (i = 1; i <= cObj; i++) if (!ignore1[i] || FCusp(i)) emit;
+	 * ignore1[] 的默认值与原版 ignore[] 逐字节一致（core/planet.cpp:27），
+	 * 故默认输出与既有 40 行快照完全相同；-R 族开关（config.cpp case 'R'）
+	 * 据此改变可见对象集。cObj=117；cusp 恒输出（FCusp）。 */
+	for (int i = 1; i <= cObj; i++)
 	{
-		int i = s_goldenIdx[k];
+		if (ignore1[i] && !FCusp(i))
+			continue;
 
-		if (s_isPlaceholder(i)) {
+		if (i > cLastMoving) {   /* 恒星/占位槽：原版写 %3d 数值名 */
 			wchar_t nm3[8];
 			swprintf(nm3, 8, L"%3d", i);
-			if (us.fAllStar) {
-				/* A4: -U 启用时输出 ComputeStars 计算的真实恒星位置
-				 * (golden -U 同样填这些槽位: speed=恒星固有进动速度, dist=999)。 */
-				double rT = cp0.longitude[i];
-				double lat = cp0.latitude[i];
-				double speed = Rad2Deg(cp0.vel_longitude[i]);
-				EmitMachineRow(out, nm3, rT, lat, speed, 999.0);
-			} else {
-				/* Constant default row for an ignored star slot (original
-				 * behaviour: longitude 0, speed 1 rad/day in degrees,
-				 * distance 999). */
-				EmitMachineRow(out, nm3, 0.0, 0.0, 57.295779513, 999.0);
-			}
+			double speed, dist;
+			MachineSpeedDist(i, &speed, &dist);
+			/* A4: -U 启用时输出 ComputeStars 计算的真实恒星位置
+			 * (golden -U 同样填这些槽位: speed=恒星固有进动速度, dist=999)；
+			 * 否则为原版的常量占位行（lon=0/speed=1rad·day⁻¹→57.295779513）。 */
+			double rT = us.fAllStar ? cp0.longitude[i] : 0.0;
+			double lat = us.fAllStar ? cp0.latitude[i] : 0.0;
+			EmitMachineRow(out, nm3, rT, lat, speed, dist);
 			continue;
 		}
 
@@ -5406,15 +5506,10 @@ static std::wstring BuildMachineText()
 			: cp0.longitude[i];
 		double lat = cp0.latitude[i];
 
-		/* The original engine stores a full 2*pi rad/day velocity
-		 * (i.e. 360 deg/day) for Fortune and the house cusps; the
-		 * refactor engine leaves it 0, so we reproduce the sentinel. */
-		double speed = (i == oFor || FCusp(i))
-			? 360.0
-			: Rad2Deg(cp0.vel_longitude[i]);
-		double dist = (i > cLastMoving)
-			? 999.0
-			: sqrt(spacex[i] * spacex[i] + spacey[i] * spacey[i] + spacez[i] * spacez[i]);
+		/* speed / distance = 原版哨兵与残留（单一事实源 MachineSpeedDist()，
+		 * 含 oVtx/oEP 的 360 哨兵与 legacy 地球-日距离残留，见其注释）。 */
+		double speed, dist;
+		MachineSpeedDist(i, &speed, &dist);
 
 		EmitMachineRow(out, nm3, rT, lat, speed, dist);
 	}
@@ -5795,15 +5890,19 @@ static std::string BuildChartJSON()
 	s += s_w2u(szAppNameW);
 	s += "\",\"objects\":[";
 	bool first = true;
-	for (int k = 0; k < s_goldenIdxN; k++)
+	/* 与 BuildMachineText 同源：ignore 驱动的行选择（见该函数注）。 */
+	for (int i = 1; i <= cObj; i++)
 	{
-		int i = s_goldenIdx[k];
+		if (ignore1[i] && !FCusp(i))
+			continue;
 		std::string nm;
 		double rT, lat, speed, dist;
 
-		if (s_isPlaceholder(i)) {
+		if (i > cLastMoving) {
 			char b[12]; snprintf(b, sizeof(b), "%d", i); nm = b;
-			rT = 0.0; lat = 0.0; speed = 57.295779513; dist = 999.0;
+			MachineSpeedDist(i, &speed, &dist);
+			rT = us.fAllStar ? cp0.longitude[i] : 0.0;
+			lat = us.fAllStar ? cp0.latitude[i] : 0.0;
 		} else {
 			const wchar_t* w = s_szObjShortNameEnglish[i];
 			char b3[4] = { (char)w[0], (char)w[1], (char)w[2], 0 };
@@ -5811,9 +5910,7 @@ static std::string BuildChartJSON()
 			rT = FBetween(i, cuspLo - 1 + 4, cuspLo - 1 + 9)
 				? cp0.cusp_pos[i - (cuspLo - 1)] : cp0.longitude[i];
 			lat = cp0.latitude[i];
-			speed = (i == oFor || FCusp(i)) ? 360.0 : Rad2Deg(cp0.vel_longitude[i]);
-			dist = (i > cLastMoving) ? 999.0
-				: sqrt(spacex[i]*spacex[i] + spacey[i]*spacey[i] + spacez[i]*spacez[i]);
+			MachineSpeedDist(i, &speed, &dist);
 		}
 		if (!first) s += ",";
 		first = false;
@@ -6016,9 +6113,9 @@ static std::wstring BuildSynastryGridText()
 	swprintf(sz, 512, L"# objA asp objB lonA lonB orb exact\n");
 	out += sz;
 
-	for (int i = 0; i <= cObj; i++)          /* i = cp2 = 盘B */
+	for (int i = 0; i <= cLastMoving; i++)   /* i = cp2 = 盘B；界同原版 is.nObj=42（排除恒星） */
 	{
-		for (int j = 0; j <= cObj; j++)      /* j = cp1 = 盘A */
+		for (int j = 0; j <= cLastMoving; j++)      /* j = cp1 = 盘A */
 		{
 			int k = grid->n[i][j];
 			if (k == 0) continue;
@@ -6049,9 +6146,9 @@ static std::string BuildSynastryGridJSON()
 	s += s_w2u(g_synLocB.c_str());
 	s += "\"},\"aspects\":[";
 	bool first = true;
-	for (int i = 0; i <= cObj; i++)
+	for (int i = 0; i <= cLastMoving; i++)
 	{
-		for (int j = 0; j <= cObj; j++)
+		for (int j = 0; j <= cLastMoving; j++)
 		{
 			int k = grid->n[i][j];
 			if (k == 0) continue;

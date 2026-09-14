@@ -112,6 +112,8 @@ bool CalculatePlanetSE(int ind, double jde, bool heliocentric, double SE_coordin
 void ProcessPlanet(int ind, double aber);
 void SphToRec(double r, double azi, double alt, double* rx, double* ry, double* rz);
 void ComputePlanets();
+/* 原版两阶段算盘的「残留距离」= legacy 地球-日距离（实现/来龙去脉见 planet.cpp） */
+double LegacySunDistance();
 void PolToRec(double A, double R, double* X, double* Y);
 int RulerPlanet(int i);
 void PlanetPPower(bool chs);

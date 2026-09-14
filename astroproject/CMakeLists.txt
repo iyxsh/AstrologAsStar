@@ -402,6 +402,20 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_navamsa COMMAND astrolog32_unit_navamsa)
 
+# -R 对象可见性族（-R/-R0/-R1/-RC/-Ru/-RU/-RT + 对象名/数字索引/多对象）单测
+#  ① AstroParseObjectName：原版 NParseSz(pmObjectEn) 文法（去空白 / "IC" 补空格 /
+#     长度≥3 走名表前三字符匹配 / 否则 atoi 回退）
+#  ② ConfigProcessTokens 的 case 'R'：子开关只认 {0,1,C,u,U}；无子开关时按
+#     「下一参数能否解析为对象」决定是否先做裸 -R 默认翻转（oChi..oVesta +
+#     oLil..oEP）再消费对象序列；-RT 改作用 ignore2；越界对象报错。
+#  （真金样锚点见 test/golden/*.R*.golden.txt，mode=restrict）
+add_executable(astrolog32_unit_restrict test/unit/unit_restrict.cpp)
+target_link_libraries(astrolog32_unit_restrict astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_restrict PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_restrict COMMAND astrolog32_unit_restrict)
+
 # P2/A11 泛音盘 Harmonic 单测（真金样：原版 `-x N` 可达 → lon'=Mod(lon×N) +
 #   宫头 quirk IC/5th/6th/Des/8th/9th 不变 + N==1 恒等 + 真金样锚点 N=3/36）
 add_executable(astrolog32_unit_harmonic test/unit/unit_harmonic.cpp)

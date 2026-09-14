@@ -54,6 +54,30 @@ zon 东正西负）；`-os <file>` 落文本（UTF-16LE）；数值走 golden_ma
 > `us.fNavamsa` 经 `-9` 置位（见 REFACTOR-ALIGN-PLAN §5.4），而 `fAnti*`/`f12parts*`
 > 只由 GUI 菜单置位 → 那三族只能走 oracle。
 
+## -R 对象可见性族（真金样，共 88 份，2026-09-14 新增）
+
+上表 8 个场景各再展开 11 个 `-R` 形态，命名 `<scenario>.R*.golden.txt`，
+`# mode: restrict`（对拍复用 `cmp_natal`，见 `verify_cli.py` 的 `cmp_restrict`）。
+生成器 = `test/gen_restrict_goldens.py`（走原版 `--o0` 通道拿 9 位小数）。
+
+| 后缀 | 原版开关 | 覆盖点 |
+|---|---|---|
+| `.R` | `-R` | 裸翻转：`oChi..oVesta` + `oLil..oEP` |
+| `.R0` / `.R1` | `-R0` / `-R1` | 全隐 / 全显（后者兼启用 `us.fAllStar`） |
+| `.RC` | `-RC` | 翻转 12 宫头可见性 |
+| `.Rur` | `-Ru` | 翻转天王星族 34..42 |
+| `.Rst` | `-RU` | 翻转恒星 43..117 |
+| `.RT` | `-RT` | 作用 `ignore2[]`（不扰动 `@0203`，故与基准盘同表） |
+| `.R11` | `-R 11` | 数字索引（`atoi` 回退 → `oChi`） |
+| `.RSun` | `-R Sun` | 对象名（前三字符匹配） |
+| `.R1112` | `-R 11 12` | 多对象消费 |
+| `.Rstar` | `-R Ach` | **恒星名** → `starLo=43` 可见（40 → 41 行） |
+
+> ★ **Windows 文件名大小写不敏感**：`-Ru`/`-RU` 若直接用 `Ru`/`RU` 作后缀会落到
+> 同一文件（后者覆盖前者），故后缀必须**大小写不敏感唯一** → 用 `Rur`/`Rst`。
+> ★ `.Rstar` 专门锁定「`szObjShortNameEnglish[]` 必须与原版一样是 118 项」——
+> 该表若截断到 `oProserpina=42`，`NParseSz(pmObjectEn)` 走全表即越界读（SIGSEGV）。
+
 ## 对拍用法（P0.4 CI 接线）
 
 `astrolog32-cli`（或原生 CLI 变体）以 `# cmd` 行同输入运行 → 归一化到同一约定 →
