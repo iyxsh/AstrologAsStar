@@ -1,0 +1,22 @@
+# golden: 美国纽约 2000-06-15 12:00 EDT(-4) 夏令时 [antiscia]
+# mode: antiscia
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --antiscia
+@0609
+# mode: antiscia
+# hsys=P valid=1 obl=23.437935
+# slot name anti contra dodec ra decl
+A  0 Sun      anti=95.161514 contra=275.161514 dodec=358.061827 ra=95.622830 decl=23.337308
+A  1 Moon     anti=289.102333 contra=109.102333 dodec=10.772007 ra=290.144102 decl=-18.491071
+A  2 Mercury  anti=72.264944 contra=252.264944 dodec=302.820676 ra=70.760326 decl=22.419219
+A  3 Venus    anti=94.005903 contra=274.005903 dodec=11.929165 ra=94.373665 decl=23.645029
+A  4 Mars     anti=90.573913 contra=270.573913 dodec=53.113046 ra=90.629168 decl=24.202974
+A  5 Jupiter  anti=123.166362 contra=303.166362 dodec=352.003654 ra=125.258384 decl=18.631124
+A  6 Saturn   anti=125.077743 contra=305.077743 dodec=329.067080 ra=126.923479 decl=17.052662
+A  7 Uranus   anti=219.356909 contra=39.356909 dodec=187.717096 ra=216.724563 decl=-15.289497
+A  8 Neptune  anti=233.799191 contra=53.799191 dodec=14.409703 ra=231.476384 decl=-18.511129
+A  9 Pluto    anti=288.831990 contra=108.831990 dodec=14.016125 ra=288.809155 decl=-10.937793
+A 10 NoNode   anti=63.759011 contra=243.759011 dodec=44.891870 ra=61.751746 decl=20.901575
+A 11 SoNode   anti=243.759011 contra=63.759011 dodec=224.891870 ra=241.751746 decl=-20.901575
+A 12 Fortune  anti=209.599659 contra=29.599659 dodec=334.804095 ra=207.528547 decl=-11.330376
+A 13 Asc      anti=15.658840 contra=195.658840 dodec=322.093915 ra=14.422995 decl=6.163021
+A 14 Mc       anti=108.243484 contra=288.243484 dodec=201.078195 ra=109.761691 decl=22.195134

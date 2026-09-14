@@ -1,0 +1,7 @@
+# golden: 中国上海 1988-08-08 08:08 CST(+8) [eclipse-lunar]
+# mode: eclipse-lunar
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --eclipse lunar
+@0504
+# lunar count=2
+1988 3 4 0 12 Penumbral 2447224.17558 0.0000 0.0000 0.0000
+1988 8 27 19 4 Partial 2447400.96148 0.2920 0.0000 0.0000

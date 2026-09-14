@@ -1,0 +1,22 @@
+# golden: 中国上海 1988-08-08 08:08 CST(+8) [antiscia]
+# mode: antiscia
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --antiscia
+@0609
+# mode: antiscia
+# hsys=P valid=1 obl=23.443186
+# slot name anti contra dodec ra decl
+A  0 Sun      anti=44.329713 contra=224.329713 dodec=308.043449 ra=41.867818 decl=16.141248
+A  1 Moon     anti=95.110214 contra=275.110214 dodec=358.677429 ra=95.792244 decl=28.472429
+A  2 Mercury  anti=39.106722 contra=219.106722 dodec=10.719337 ra=36.132059 decl=16.195480
+A  3 Venus    anti=89.158819 contra=269.158819 dodec=100.094168 ra=89.111039 decl=19.302212
+A  4 Mars     anti=170.867929 contra=350.867929 dodec=109.584851 ra=169.704496 decl=-0.836991
+A  5 Jupiter  anti=117.361892 contra=297.361892 dodec=91.657293 ra=119.229531 decl=19.763410
+A  6 Saturn   anti=273.673414 contra=93.673414 dodec=195.919034 ra=273.971743 decl=-22.355349
+A  7 Uranus   anti=272.627147 contra=92.627147 dodec=208.474240 ra=272.867824 decl=-23.633049
+A  8 Neptune  anti=262.136510 contra=82.136510 dodec=4.361880 ra=261.501860 decl=-22.230134
+A  9 Pluto    anti=320.139382 contra=140.139382 dodec=328.327413 ra=317.569233 decl=0.392540
+A 10 NoNode   anti=194.481195 contra=14.481195 dodec=156.225654 ra=193.330318 decl=-5.709495
+A 11 SoNode   anti=14.481195 contra=194.481195 dodec=336.225654 ra=13.330318 decl=5.709495
+A 12 Fortune  anti=59.240953 contra=239.240953 dodec=129.108564 ra=57.028603 decl=19.991072
+A 13 Asc      anti=8.460451 contra=188.460451 dodec=48.474585 ra=7.770992 decl=3.355601
+A 14 Mc       anti=99.012862 contra=279.012862 dodec=311.845657 ra=99.808645 decl=23.136779

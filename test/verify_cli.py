@@ -83,6 +83,17 @@ REC_RE = re.compile(
 # houselord (@0608): "H  1 cusp=Lib lord=Ven lord_house= 9 prose=96"
 HL_RE = re.compile(
     r"^H\s+(\d+)\s+cusp=(\w+)\s+lord=(\w+)\s+lord_house=\s*(\d+)\s+prose=(-?\d+)")
+# eclipse (@0503/@0504): "1958 4 19 11 26 Annular 2436312.64356 0.9706 123.5575 26.4803"
+ECL_RE = re.compile(
+    r"^(\d{4})\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\w+)\s+"
+    r"([\d.]+)\s+([\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$")
+# antiscia (@0609): "A  0 Sun      anti=78.318111 contra=258.318111 dodec=230.182671 ra=77.299896 decl=22.928774"
+AS_ROW_RE = re.compile(
+    r"^A\s+(\d+)\s+(\w+)\s+anti=(-?[\d.]+)\s+contra=(-?[\d.]+)\s+"
+    r"dodec=(-?[\d.]+)\s+ra=(-?[\d.]+)\s+decl=(-?[\d.]+)\s*$")
+# synastry grid (@0403): "3 Opp 1 118.522209 295.397060 -3.116667 180.000000"
+SYN_ROW_RE = re.compile(
+    r"^(\d+)\s+(\w+)\s+(\d+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$")
 
 
 def find_exe(explicit):
@@ -337,6 +348,8 @@ def parse_ephemeris(text):
 def detect_mode(text, declared):
     if declared:
         return declared
+    if "@0609" in text:
+        return "antiscia"
     if "@0604" in text:
         return "biorhythm"
     if "@0603" in text:
@@ -345,9 +358,66 @@ def detect_mode(text, declared):
         return "profto"
     if "@0601" in text:
         return "phours"
+    if "@0503" in text or "@0504" in text:
+        return "eclipse"
+    if "@0403" in text:
+        return "synastry"
     if ASP_RE.search(text):
         return "aspects"
     return "natal"
+
+
+# ---------------------------------------------------------------------------
+def parse_eclipse(text):
+    """@0503/@0504 食表：返回 (marker, header_lines, [row_tuple])。"""
+    marker, hdr, rows = None, [], []
+    for ln in text.splitlines():
+        if ln.startswith(_META_MARKERS):
+            continue
+        if ln.startswith("@050"):
+            marker = ln.strip()
+            continue
+        if ln.startswith("#"):
+            hdr.append(ln)
+            continue
+        m = ECL_RE.match(ln.rstrip())
+        if m:
+            rows.append((int(m.group(1)), int(m.group(2)), int(m.group(3)),
+                         int(m.group(4)), int(m.group(5)), m.group(6),
+                         m.group(7), m.group(8), m.group(9), m.group(10)))
+    return marker, hdr, rows
+
+
+def parse_antiscia(text):
+    """@0609 映点/反映点/十二分盘：返回 (header_lines, [row_tuple])。"""
+    hdr, rows = [], []
+    for ln in text.splitlines():
+        if ln.startswith(_META_MARKERS):
+            continue
+        if ln.startswith("@0609") or ln.startswith("#"):
+            hdr.append(ln)
+            continue
+        m = AS_ROW_RE.match(ln.rstrip())
+        if m:
+            rows.append((int(m.group(1)), m.group(2), m.group(3), m.group(4),
+                         m.group(5), m.group(6), m.group(7)))
+    return hdr, rows
+
+
+def parse_synastry(text):
+    """@0403 关系网格：返回 (header_lines, [row_tuple])。"""
+    hdr, rows = [], []
+    for ln in text.splitlines():
+        if ln.startswith(_META_MARKERS):
+            continue
+        if ln.startswith("@0403") or ln.startswith("/z") or ln.startswith("#"):
+            hdr.append(ln)
+            continue
+        m = SYN_ROW_RE.match(ln.rstrip())
+        if m:
+            rows.append((int(m.group(1)), m.group(2), int(m.group(3)),
+                         m.group(4), m.group(5), m.group(6), m.group(7)))
+    return hdr, rows
 
 
 # ---------------------------------------------------------------------------
@@ -560,6 +630,68 @@ def cmp_ephemeris(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+def cmp_eclipse(gtext, ctext):
+    """@0503/@0504 食表：年月日时分+type 严格，jd/mag/lon/lat 走容差（跨平台浮点）。"""
+    gm, gh, gr = parse_eclipse(gtext)
+    cm, ch, cr = parse_eclipse(ctext)
+    problems = []
+    if gm != cm:
+        problems.append("eclipse marker: golden=%r cli=%r" % (gm, cm))
+    if gh != ch:
+        problems.append("eclipse header: golden=%r cli=%r" % (gh, ch))
+    if len(gr) != len(cr):
+        problems.append("eclipse row count: golden=%d cli=%d" % (len(gr), len(cr)))
+        return False, problems, 0.0, 0
+    for g, c in zip(gr, cr):
+        if g[:6] != c[:6]:
+            problems.append("eclipse date/type: golden=%r cli=%r" % (g[:6], c[:6]))
+            continue
+        for i, tol in ((6, 1e-4), (7, 1e-3), (8, 1e-3), (9, 1e-3)):
+            if abs(float(g[i]) - float(c[i])) > tol:
+                problems.append("eclipse col%d: golden=%s cli=%s" % (i, g[i], c[i]))
+    return not problems, problems, 0.0, 0
+
+
+def cmp_antiscia(gtext, ctext):
+    """@0609 映点表：slot/name 严格，anti/contra/dodec/ra/decl 走 1e-6 容差。"""
+    gh, gr = parse_antiscia(gtext)
+    ch, cr = parse_antiscia(ctext)
+    problems = []
+    if gh != ch:
+        problems.append("antiscia header: golden=%r cli=%r" % (gh, ch))
+    if len(gr) != len(cr):
+        problems.append("antiscia row count: golden=%d cli=%d" % (len(gr), len(cr)))
+        return False, problems, 0.0, 0
+    for g, c in zip(gr, cr):
+        if g[:2] != c[:2]:
+            problems.append("antiscia slot/name: golden=%r cli=%r" % (g[:2], c[:2]))
+            continue
+        for i in range(2, 7):
+            if abs(float(g[i]) - float(c[i])) > 1e-6:
+                problems.append("antiscia col%d: golden=%s cli=%s" % (i, g[i], c[i]))
+    return not problems, problems, 0.0, 0
+
+
+def cmp_synastry(gtext, ctext):
+    """@0403 关系网格：objA/asp/objB 严格，lonA/lonB/orb/exact 走 1e-6 容差。"""
+    gh, gr = parse_synastry(gtext)
+    ch, cr = parse_synastry(ctext)
+    problems = []
+    if gh != ch:
+        problems.append("synastry header: golden=%r cli=%r" % (gh, ch))
+    if len(gr) != len(cr):
+        problems.append("synastry row count: golden=%d cli=%d" % (len(gr), len(cr)))
+        return False, problems, 0.0, 0
+    for g, c in zip(gr, cr):
+        if g[:3] != c[:3]:
+            problems.append("synastry objA/asp/objB: golden=%r cli=%r" % (g[:3], c[:3]))
+            continue
+        for i in range(3, 7):
+            if abs(float(g[i]) - float(c[i])) > 1e-6:
+                problems.append("synastry col%d: golden=%s cli=%s" % (i, g[i], c[i]))
+    return not problems, problems, 0.0, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
@@ -571,7 +703,14 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "zodrel-27cap": cmp_zodrel,
        "reception": cmp_reception, "reception-aspected": cmp_reception,
        "houselord": cmp_houselord,
-       "calendar-year": cmp_calendar_year, "ephemeris": cmp_ephemeris}
+       "calendar-year": cmp_calendar_year, "ephemeris": cmp_ephemeris,
+       # A8/A9/A10 动态盘与关系盘：@0203 盘复用 cmp_natal（同 progto 口径）
+       "transit": cmp_natal, "solararc": cmp_natal,
+       "solarto": cmp_natal, "lunarto": cmp_natal,
+       "composite": cmp_natal, "midpoint": cmp_natal,
+       # A15 食表 / antiscia 映点 / A10-3 关系网格：专用表比对
+       "eclipse": cmp_eclipse, "eclipse-lunar": cmp_eclipse,
+       "antiscia": cmp_antiscia, "synastry": cmp_synastry}
 
 # fixture 元数据标记（位于模式段之前），解析时跳过
 _META_MARKERS = ("# golden:", "# mode:", "# cmd:")

@@ -70,6 +70,18 @@ NIGHT_SCENARIOS = [
      ["7", "20", "1999", "20:17"]),
 ]
 
+# A10 关系盘（双盘）场景：id, 说明, 盘A(-qb 8 参), 盘B(-qb2 8 参)。
+# 异半球/异年代/异时区组合，使中点跨 0° 边界、交叉相位分布广。
+# 生成 composite / midpoint（@0203 全盘）+ synastry（@0403 网格表）。
+REL_PAIRS = [
+    ("rel-bj-ny", "北京1958 x 纽约1985（异半球/异年代/异时区）",
+     ["-qb", "7", "4", "1958", "12:01", "0", "-8", "-116:23", "39:54"],
+     ["-qb2", "1", "15", "1985", "9:30", "0", "+5", "74:00", "40:43"]),
+    ("rel-ny-syd", "纽约2000(EDT) x 悉尼1999(AEDT)（异半球/夏令时）",
+     ["-qb", "6", "15", "2000", "12:00", "1", "+5", "74:00", "40:45"],
+     ["-qb2", "3", "1", "1999", "10:00", "1", "-10", "-151:13", "-33:52"]),
+]
+
 
 def find_exe(explicit):
     if explicit:
@@ -78,9 +90,10 @@ def find_exe(explicit):
     for pat in (os.path.join(ROOT, "astroproject", "bin", "windows", "*",
                              "astrolog32-cli.exe"),
                 os.path.join(ROOT, "astroproject", "build", "**",
-                             "astrolog32-cli*")):
+                             "astrolog32-cli*.exe")):
         for p in glob.glob(pat, recursive=True):
-            cands.append(p)
+            if os.path.isfile(p):      # ★ 必需：否则会误选 CMakeFiles/astrolog32-cli.dir 目录
+                cands.append(p)
     cands = sorted(set(cands))
     if not cands:
         sys.exit("error: astrolog32-cli binary not found; pass its path")
@@ -142,8 +155,26 @@ def main():
             write(sid, "profto", desc, qb + ["--profto"] + target, body); n += 1
             body = norm(slice_prog(run(exe, qb + ["--progto"] + target)))
             write(sid, "progto", desc, qb + ["--progto"] + target, body); n += 1
+            # A8/A9 动态盘族（@0203 全盘，直比对；目标日期沿用 profto 口径）
+            body = norm(slice_prog(run(exe, qb + ["--transit"] + target)))
+            write(sid, "transit", desc, qb + ["--transit"] + target, body); n += 1
+            body = norm(slice_prog(run(exe, qb + ["--solararc"] + target)))
+            write(sid, "solararc", desc, qb + ["--solararc"] + target, body); n += 1
+            ty, tm = target[2], target[0]     # 目标年 / 目标月
+            body = norm(slice_prog(run(exe, qb + ["--solarto", ty])))
+            write(sid, "solarto", desc, qb + ["--solarto", ty], body); n += 1
+            body = norm(slice_prog(run(exe, qb + ["--lunarto", ty, tm])))
+            write(sid, "lunarto", desc, qb + ["--lunarto", ty, tm], body); n += 1
         else:
-            print("  (skip profto/progto for %s — epoch boundary)" % sid)
+            print("  (skip profto/progto/dyn for %s — epoch boundary)" % sid)
+        # A15 食表（@0503 日食 / @0504 月食；窗口 = 盘年份）
+        body = norm(slice_from(run(exe, qb + ["--eclipse"]), "@0503"))
+        write(sid, "eclipse", desc, qb + ["--eclipse"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--eclipse", "lunar"]), "@0504"))
+        write(sid, "eclipse-lunar", desc, qb + ["--eclipse", "lunar"], body); n += 1
+        # antiscia 映点/反映点/十二分盘（@0609）
+        body = norm(slice_from(run(exe, qb + ["--antiscia"]), "@0609"))
+        write(sid, "antiscia", desc, qb + ["--antiscia"], body); n += 1
         # firdaria（自动昼夜，昼夜 sect 由出生时刻决定）
         body = norm(slice_from(run(exe, qb + ["--firdaria"]), "@0603"))
         write(sid, "firdaria", desc, qb + ["--firdaria"], body); n += 1
@@ -191,6 +222,14 @@ def main():
         write(sid, "reception", desc, qb + ["--reception"], body); n += 1
         body = norm(slice_from(run(exe, qb + ["--houselord"]), "@0608"))
         write(sid, "houselord", desc, qb + ["--houselord"], body); n += 1
+    # A10 关系盘（双盘）：composite/midpoint（@0203 全盘）+ synastry（@0403 网格）
+    for sid, desc, qbA, qbB in REL_PAIRS:
+        body = norm(slice_prog(run(exe, qbA + qbB + ["--composite"])))
+        write(sid, "composite", desc, qbA + qbB + ["--composite"], body); n += 1
+        body = norm(slice_prog(run(exe, qbA + qbB + ["--midpoint"])))
+        write(sid, "midpoint", desc, qbA + qbB + ["--midpoint"], body); n += 1
+        body = norm(slice_from(run(exe, qbA + qbB + ["--synastry"]), "@0403"))
+        write(sid, "synastry", desc, qbA + qbB + ["--synastry"], body); n += 1
     print("done: %d fixtures written to %s" % (n, OUT))
 
 

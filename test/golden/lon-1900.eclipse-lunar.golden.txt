@@ -1,0 +1,7 @@
+# golden: 英国格林尼治 1900-01-01 00:00 GMT(0) [eclipse-lunar]
+# mode: eclipse-lunar
+# cmd: -qb 1 1 1900 0:00 0 0 0:00 51:28 --eclipse lunar
+@0504
+# lunar count=2
+1900 6 13 3 27 Penumbral 2415183.64427 0.0000 0.0000 0.0000
+1900 12 6 10 26 Penumbral 2415359.93499 0.0000 0.0000 0.0000

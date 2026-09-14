@@ -1,0 +1,22 @@
+# golden: 北极圈内 2020-12-21 12:00 CET(+1) 高纬 [antiscia]
+# mode: antiscia
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --antiscia
+@0609
+# mode: antiscia
+# hsys=P valid=1 obl=23.436910
+# slot name anti contra dodec ra decl
+A  0 Sun      anti=269.960030 contra=89.960030 dodec=270.479643 ra=269.956436 decl=-23.437125
+A  1 Moon     anti=185.856747 contra=5.856747 dodec=259.719041 ra=183.275289 decl=-7.163626
+A  2 Mercury  anti=269.216857 contra=89.216857 dodec=279.397720 ra=269.136282 decl=-24.989696
+A  3 Venus    anti=292.781178 contra=112.781178 dodec=326.625862 ra=294.406271 decl=-20.457059
+A  4 Mars     anti=156.902738 contra=336.902738 dodec=277.167148 ra=158.867775 decl=9.564821
+A  5 Jupiter  anti=239.581386 contra=59.581386 dodec=305.023373 ra=237.273784 decl=-20.527976
+A  6 Saturn   anti=239.547055 contra=59.547055 dodec=305.435345 ra=237.261363 decl=-20.421190
+A  7 Uranus   anti=143.034683 contra=323.034683 dodec=113.583798 ra=145.221093 decl=13.407240
+A  8 Neptune  anti=191.692333 contra=11.692333 dodec=189.692001 ra=190.324816 decl=-5.622692
+A  9 Pluto    anti=246.147805 contra=66.147805 dodec=196.226344 ra=244.049811 decl=-22.495706
+A 10 NoNode   anti=100.583638 contra=280.583638 dodec=292.996339 ra=101.510923 decl=23.015033
+A 11 SoNode   anti=280.583638 contra=100.583638 dodec=112.996339 ra=281.510923 decl=-23.015033
+A 12 Fortune  anti=264.600381 contra=84.600381 dodec=334.795427 ra=264.118113 decl=-23.326740
+A 13 Asc      anti=180.497098 contra=0.497098 dodec=324.034826 ra=180.456088 decl=-0.197713
+A 14 Mc       anti=269.564991 contra=89.564991 dodec=275.220108 ra=269.525877 decl=-23.436194

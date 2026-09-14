@@ -9,3 +9,6 @@ astroproject/lib/**/*.a
 astroproject/lib/**/CMakeFiles/
 # 构建输出目录（bin/ 下为 cmake 生成的 exe/pdb/dll；历史跟踪的 windows 二进制已 git rm --cached）
 astroproject/bin/
+# Python 测试脚本编译缓存（py_compile / 运行 test/*.py 时生成）
+__pycache__/
+*.pyc

@@ -1,0 +1,7 @@
+# golden: 英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界) [eclipse-lunar]
+# mode: eclipse-lunar
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --eclipse lunar
+@0504
+# lunar count=2
+2100 2 24 15 3 Penumbral 2488124.12757 0.0000 0.0000 0.0000
+2100 8 19 21 43 Penumbral 2488300.40510 0.0000 0.0000 0.0000

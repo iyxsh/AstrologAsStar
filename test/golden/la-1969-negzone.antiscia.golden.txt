@@ -1,0 +1,22 @@
+# golden: 美国洛杉矶 1969-07-20 20:17 PDT(-7) 夏令时 (阿波罗11号) [antiscia]
+# mode: antiscia
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --antiscia
+@0609
+# mode: antiscia
+# hsys=P valid=1 obl=23.445702
+# slot name anti contra dodec ra decl
+A  0 Sun      anti=61.811243 contra=241.811243 dodec=68.265089 ra=59.707681 decl=20.529413
+A  1 Moon     anti=348.406399 contra=168.406399 dodec=319.123216 ra=350.001840 decl=-6.133471
+A  2 Mercury  anti=63.535651 contra=243.535651 dodec=47.572193 ra=61.211024 decl=22.323798
+A  3 Venus    anti=104.641862 contra=284.641862 dodec=244.297657 ra=105.611915 decl=20.212765
+A  4 Mars     anti=297.177486 contra=117.177486 dodec=273.870173 ra=299.954775 decl=-24.056532
+A  5 Jupiter  anti=359.211143 contra=179.211143 dodec=189.466290 ra=358.791541 decl=0.803887
+A  6 Saturn   anti=141.886666 contra=321.886666 dodec=127.360005 ra=143.455484 decl=11.915398
+A  7 Uranus   anti=359.299414 contra=179.299414 dodec=188.407034 ra=359.074574 decl=0.373108
+A  8 Neptune  anti=303.979758 contra=123.979758 dodec=162.242899 ra=305.875475 decl=-17.583426
+A  9 Pluto    anti=6.985756 contra=186.985756 dodec=66.170925 ra=0.155857 decl=16.788009
+A 10 NoNode   anti=186.036468 contra=6.036468 dodec=257.562388 ra=185.541322 decl=-2.398048
+A 11 SoNode   anti=6.036468 contra=186.036468 dodec=77.562388 ra=5.541322 decl=2.398048
+A 12 Fortune  anti=309.715151 contra=129.715151 dodec=93.418185 ra=312.158201 decl=-17.822028
+A 13 Asc      anti=236.310307 contra=56.310307 dodec=344.276312 ra=233.995920 decl=-19.332972
+A 14 Mc       anti=307.865808 contra=127.865808 dodec=115.610300 ra=310.281002 decl=-18.306878
