@@ -145,7 +145,7 @@ GetChartAspectRelation / GetChartResult`。
 | A7  | 格局识别                                             | ac 码 + 搜索               | `DetectGrands` API + `DisplayGrands` 单一实现 + 标签修复 + 真实盘 golden `-g0` 计数对拍 8/8 均毕（2026-09-05） | 低             | 格局检测 API 已接 + 合成单测 8/8 + CI `grands_oracle`             |
 | A8  | 行运/次限/太阳弧                                        | Action/CastChart 标志真算法  | **假桩**（=本命重算）                                                                               | 极高            | P2 重写（ProcessInput 已有 fProgressUS 骨架）                   |
 | A9  | 日月返                                              | DoReturn                | ❌                                                                                           | 极高            | P2 移植                                                   |
-| A10 | 合盘/组合盘/中点                                        | 多关系盘                    | 仅"落宫+相位表"；composite/midpoint 分支无入口                                                          | 高             | P2 接 CastRelation 全分支 + API 参数                          |
+| A10 | 合盘/组合盘/中点                                        | 多关系盘                    | ✅ 三分片 API+单测落地（09-05）；CLI `--composite/--midpoint/--synastry` + `-qb2` 接入（09-14）          | 高             | P2 接 CastRelation 全分支 + API 参数（已毕）                     |
 | A11 | 映点/反映点/十二分/九分                                    | 有                       | 真算法残存但无开关                                                                                   | 中             | P2/P3 接线                                                |
 | A12 | 法达/Profection/Decennial/ZodRel/行星时段/日历月历星历表/生物节律 | 有                       | ❌（Firdaria 仅标题）                                                                             | 高             | P3 移植                                                   |
 | A13 | PD 主限方向（黄道/宫位/入世全矩阵）                             | ~1.3 万行                 | ❌                                                                                           | 极高            | **P4 可选大项**（成本最高，见决策点）                                  |
@@ -725,6 +725,14 @@ ignore 不影响 cp0 位置），故正确性由既有 64 金样直接继承；`
   B=纽约1985 实测 22 条交叉相位。
 - 验证模式：网格正确性由「对称 + 角度自洽 + asp 合法 + JSON 一致」四重锁定（金样路线对关系盘已关）。
 - **A10 全分片完成**（A10-1 Composite / A10-2 Midpoint / A10-3 Synastry grid 均落地，三端已推）。
+- **A10 CLI 接入收尾（2026-09-14）**：三分片此前属「计算已落地、CLI 未暴露」——旧判曾以为阻塞在
+  「双 chart 文件 FInputData 文法」，实为误判：A10 API 直吃双 `ChartInput`，不涉文件文法；真正
+  缺口只是 CLI 仅解析单套 `-qb`。本次新增**第二盘输入 `-qb2 M D Y T dst zon lon lat`**（语法与
+  `-qb` 同构）+ 三开关 `--composite`/`--midpoint`/`--synastry`（并入 `TfKind` 枚举，替换默认盘；
+  关系盘为双盘族优先于单盘族，缺 `-qb2` 直接报错防静默退化）。TEXT/JSON 双侧同源分派。实测：
+  `composite(A,A)` 与 `chart(A)` **逐字节恒等**（复现 unit_composite T1 自反断言）、
+  `composite(A,B)≠chart(A)`、`--synastry` 出 24 条 @0403 交叉相位（A=北京1958 / B=纽约1985）、
+  JSON 双通道封套正常。**至此 P0–P3 计算 + CLI 双闭合**。
 - **CI 触发记录（2026-09-05）**：三端推送 `cdf10b6..9ac9846` 后，GitLab 自动建流水线 **#46**  
   （A10-2 源码，sha `cdf10b6`）与 **#47**（A10-3，sha `9ac9846`），证明 `workflow:rules` 新增的  
   `changes` 过滤**未误杀源码推送**（纯文档提交才 `when: never`）。runner `concurrent=1`，  

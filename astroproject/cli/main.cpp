@@ -80,6 +80,9 @@ int main(int argc, char* argv[])
 	int  saMode = 2;             /* 弧方向：1=naive 度/年 2=太阳弧（默认） 4=月亮弧 */
 	bool eclipse = false;        /* --eclipse [lunar]：日月食表 @0503/@0504（A15） */
 	bool eclipseLunar = false;   /* --eclipse lunar：输出月食表 */
+	bool composite = false;      /* --composite：合成盘（A10-1，需 -qb2 第二盘） */
+	bool midpoint = false;       /* --midpoint：时空中点盘（A10-2，需 -qb2） */
+	bool synastry = false;       /* --synastry：关系网格 @0403（A10-3，需 -qb2） */
 	bool calendar = false;       /* --calendar：月历（gCalendar=7，原版 CLI 不可达 → oracle） */
 	bool calendarYear = false;   /* --calendar-year：年历 4×3（对齐原版 -K 真金样） */
 	bool ephemeris = false;      /* --ephemeris [N]：星历表（对齐原版 -E/-Ey/-EY<N>） */
@@ -98,6 +101,14 @@ int main(int argc, char* argv[])
 	const char* qbZon = nullptr;
 	const char* qbLon = nullptr;
 	const char* qbLat = nullptr;
+	/* 第二盘（A10 关系盘输入）：-qb2 M D Y T dst zon lon lat，语法与 -qb 同构。 */
+	bool haveQb2 = false;
+	int qb2Mon = 0, qb2Day = 0, qb2Yea = 0;
+	const char* qb2Tim = nullptr;
+	const char* qb2Dst = nullptr;
+	const char* qb2Zon = nullptr;
+	const char* qb2Lon = nullptr;
+	const char* qb2Lat = nullptr;
 
 	for (int k = 1; k < argc; k++) {
 		std::string a = argv[k];
@@ -116,6 +127,22 @@ int main(int argc, char* argv[])
 			qbLat = argv[k + 8];
 			k += 8;
 			haveQb = true;
+		} else if (a == "-qb2") {
+			/* 第二盘（A10 关系盘输入），语法与 -qb 完全同构。 */
+			if (k + 8 >= argc) {
+				fprintf(stderr, "error: -qb2 requires 8 args: M D Y T dst zon lon lat\n");
+				return 2;
+			}
+			qb2Mon = atoi(argv[k + 1]);
+			qb2Day = atoi(argv[k + 2]);
+			qb2Yea = atoi(argv[k + 3]);
+			qb2Tim = argv[k + 4];
+			qb2Dst = argv[k + 5];
+			qb2Zon = argv[k + 6];
+			qb2Lon = argv[k + 7];
+			qb2Lat = argv[k + 8];
+			k += 8;
+			haveQb2 = true;
 		} else if (a == "--json") {
 			json = true;
 		} else if (a == "--grands") {
@@ -231,6 +258,12 @@ int main(int argc, char* argv[])
 				eclipseLunar = true;
 				k += 1;
 			}
+		} else if (a == "--composite") {
+			composite = true;    /* opt-in：合成盘 @0203（A10-1，需 -qb2 第二盘） */
+		} else if (a == "--midpoint") {
+			midpoint = true;     /* opt-in：时空中点盘 @0203（A10-2，需 -qb2） */
+		} else if (a == "--synastry") {
+			synastry = true;     /* opt-in：关系网格 @0403（A10-3，需 -qb2） */
 		} else if (a == "--biorhythm") {
 			if (k + 4 >= argc) {
 				fprintf(stderr, "error: --biorhythm requires 4 args: M D Y T\n");
@@ -279,6 +312,9 @@ int main(int argc, char* argv[])
 			printf("  A8-1/A8-2 opt-in: --transit M D Y T (行运) | --solararc M D Y T [1|2|4] (太阳/月亮弧)\n");
 			printf("  A9 opt-in: --solarto Y (太阳返照) | --lunarto Y M (月亮返照)\n");
 			printf("  A15 opt-in: --eclipse [lunar] (日/月食表 @0503/@0504)\n");
+			printf("  A10 opt-in (需第二盘 -qb2 M D Y T dst zon lon lat):\n");
+			printf("             --composite (合成盘 @0203) | --midpoint (时空中点 @0203)\n");
+			printf("             --synastry (关系网格 @0403，盘A x 盘B 交叉相位)\n");
 			printf("  P3 opt-in: --phours (行星时段 @0601) | --profto M D Y T (小限 @0602)\n");
 			printf("  P3-D opt-in: --firdaria (法达 @0603，自动昼夜) | --firdaria-bonatti (夜生 Bonatti 变体)\n");
 		printf("  P3-C opt-in: --decennial (十年主星 @0605，迦勒底序) | --decennial-zodiacal (黄道序)\n");
@@ -347,12 +383,38 @@ int main(int argc, char* argv[])
 	wcsncpy(ci.nam, name.c_str(), 255);
 	wcsncpy(ci.loc, loc.c_str(), 255);
 
+	/* 第二盘（A10 关系盘输入）：仅当给出 -qb2 时构造，否则留零。 */
+	ChartInput ci2 = {0};
+	if (haveQb2) {
+		ci2.mon = qb2Mon; ci2.day = qb2Day; ci2.yea = qb2Yea;
+		ci2.tim = RParseSz(qb2Tim, pmTim);
+		ci2.dst = RParseSz(qb2Dst, pmDst);
+		ci2.zon = RParseSz(qb2Zon, pmZon);
+		ci2.lon = RParseSz(qb2Lon, pmLon);
+		ci2.lat = RParseSz(qb2Lat, pmLat);
+		ci2.alt = 0.0;
+		wcsncpy(ci2.nam, name.c_str(), 255);
+		wcsncpy(ci2.loc, loc.c_str(), 255);
+	}
+
+	/* A10 关系盘（composite/midpoint/synastry）需第二盘；缺 -qb2 直接报错，
+	 * 避免静默退化为单盘输出（比对拍/脚本是灾难）。 */
+	if ((composite || midpoint || synastry) && !haveQb2) {
+		fprintf(stderr, "error: --composite/--midpoint/--synastry requires "
+			"-qb2 M D Y T dst zon lon lat (second chart)\n");
+		return 2;
+	}
+
 	/* 「图表变换」类开关：均**替换**默认盘（非追加）。多者同时给出时按固定
-	 * 优先级取首个（保持旧三元口径 navamsa > prog > lunar，追加返照/行运/弧）。 */
+	 * 优先级取首个（关系盘为双盘族，优先于单盘族；单盘族保持旧口径
+	 * navamsa > prog > lunar，追加返照/行运/弧）。 */
 	enum TfKind { TF_DEFAULT, TF_NAVAMSA, TF_PROG, TF_LUNAR, TF_SOLAR,
-		TF_TRANSIT, TF_SOLARARC };
+		TF_TRANSIT, TF_SOLARARC, TF_COMPOSITE, TF_MIDPOINT, TF_SYNASTRY };
 	TfKind tf = TF_DEFAULT;
-	if (navamsa)           tf = TF_NAVAMSA;
+	if (composite)         tf = TF_COMPOSITE;
+	else if (midpoint)     tf = TF_MIDPOINT;
+	else if (synastry)     tf = TF_SYNASTRY;
+	else if (navamsa)      tf = TF_NAVAMSA;
 	else if (haveProg)     tf = TF_PROG;
 	else if (haveLunar)    tf = TF_LUNAR;
 	else if (haveSolar)    tf = TF_SOLAR;
@@ -379,6 +441,9 @@ int main(int argc, char* argv[])
 		case TF_TRANSIT:  j = GetTransitJSON(tcTransit); break;
 		case TF_SOLARARC: j = GetSolarArcJSON(ci, atoi(aM), atoi(aD), atoi(aY),
 			aT, saMode, ci.dst, ci.zon); break;
+		case TF_COMPOSITE: j = GetCompositeChartJSON(ci, ci2); break;
+		case TF_MIDPOINT:  j = GetMidpointChartJSON(ci, ci2); break;
+		case TF_SYNASTRY:  j = GetSynastryGridJSON(ci, ci2); break;
 		default:          j = GetChartJSON(ci); break;
 		}
 		if (!outFile.empty()) {
@@ -418,6 +483,9 @@ int main(int argc, char* argv[])
 		case TF_TRANSIT:  w = GetTransitMachineText(tcTransit); break;
 		case TF_SOLARARC: w = GetSolarArcMachineText(ci, atoi(aM), atoi(aD),
 			atoi(aY), aT, saMode, ci.dst, ci.zon); break;
+		case TF_COMPOSITE: w = GetCompositeMachineText(ci, ci2); break;
+		case TF_MIDPOINT:  w = GetMidpointMachineText(ci, ci2); break;
+		case TF_SYNASTRY:  w = GetSynastryGridMachineText(ci, ci2); break;
 		default:          w = GetChartMachineText(ci); break;
 		}
 		std::string u = w2u(w);
