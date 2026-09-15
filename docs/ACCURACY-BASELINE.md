@@ -54,7 +54,7 @@
 | Ayanamsa | 48 种（Kerykeion） | SWE 全量（走 `swe_set_sid_mode`） |
 | 历史时区 | **IANA tzdata 完整历史规则** | ✅ 已闭合（方案 A：vendor date v3.0.1 + 捆绑 tzdata 2026d + `--geozone`/`--autozone`，见 REFACTOR-ALIGN-PLAN.md §10.7；1900 前自动 LMT） |
 | 城市 Atlas | 内置数十万条 | ✅ **26 707 城**（`data/atlas/` 随包；`--city`/`--autocity`/`--geozone` 城市最近邻，见 REFACTOR-ALIGN-PLAN.md §10.9） |
-| 固定星 | 带**自行**修正的星表 | 仅岁差（50″/yr 统一率），无自行 |
+| 固定星 | 带**自行**修正的星表 | ✅ **`sefstars.txt` 随包**（走 SWE 星表路径，含自行修正；缺文件时退回内置 `rStarData`，仅 50″/yr 统一岁差） |
 
 ---
 
@@ -126,7 +126,7 @@ Sat  0.219"   Mar  0.217"   Mer  0.064"   Ven  0.054"   Sun  0.035"
 | A2 | **P0** | `st[75]` 只初始化 **41 项**，且**星名与坐标表不同套** | 用户提供 `sefstars.txt` 时 `strcpy(NULL)` **必崩 SIGSEGV**；恒星名与 `rStarData` 错位 | ✅ **已修复** |
 | A3 | **P1** | 无 `seas_18.se1` | Chiron/Ceres/Pallas/Juno/Vesta 缺失（金样 `RESTRICT_GAP` 跳过） | ✅ **已闭合**（`seas_18.se1` 随包） |
 | A4 | **P1** | 无 `seorbel.txt` | Proserpina 等假想体 `rc=-1`（`no elements for fictitious body`） | ✅ **已闭合**（`seorbel.txt` 随包） |
-| A5 | **P1** | 无 `sefstars.txt` | 恒星**无自行修正**，仅 50″/yr 统一岁差 | ✅ **已闭合**（`sefstars.txt` 随包，自行修正可用） |
+| A5 | **P1** | 无 `sefstars.txt` | 恒星**无自行修正**，仅 50″/yr 统一岁差 | ✅ **已闭合**（`sefstars.txt` 随包；实测有/无该文件两档恒星黄经 148 行中 146 行不同） |
 | A6 | **P1** | 无历史时区库 | 历史日期（如 1949 前中国五时区）需人工折算，易错 | ✅ 已闭合（2026-09-15，方案 A 落地，详见 REFACTOR-ALIGN-PLAN.md §10.7；现代政治时区最近邻近似为已知限制） |
 | A7 | **P2** | 无城市 Atlas | 必须手输经纬度 | ✅ **已闭合**（2026-09-15；原版内建表抽取 26 707 城入库，见 REFACTOR-ALIGN-PLAN.md §10.9） |
 | A8 | **P2** | 宫位系少于业界 22+ | 功能面偏窄 | 🟡 **部分改善**（`NUMBER_OF_HOUSE_SYSTEMS`=**16**，原版全集已齐 + 48 样本矩阵金样守护；仍少于业界 22+） |
