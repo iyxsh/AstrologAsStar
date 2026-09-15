@@ -982,6 +982,101 @@ def check_ephe_data(exe):
     return False
 
 
+# ---------------------------------------------------------------------------
+# 城市 Atlas / 历史时区 结构化断言
+# ---------------------------------------------------------------------------
+# 383 份金样只覆盖 natal 盘 stdout，不含 --city/--geozone/时区换算。而这些通道
+# 各自真实翻过车：① 北京坐标被 zone1970.tab 的 403 个稀疏代表点挑成更近的
+# 平壤 Asia/Pyongyang（UTC+9），2000 年的盘整体差 1 小时；② 旧版 date 库把
+# IANA 2024+ 的缩进 `#STDOFF` 提示行打到 stderr，污染对拍输出。故独立守护：
+# 数据是否部署、最近邻是否走城市表、历史 DST/跃迁是否正确、stderr 是否干净。
+def _field(text, key):
+    """取 `key:   value` 形式的首个字段值。"""
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith(key + ":"):
+            return s.split(":", 1)[1].strip()
+    return None
+
+
+def _qb_zon_dst(text):
+    """取 `=> -qb arg:  zon=X  dst=Y`，归一化空白后返回 'zon=X dst=Y'。"""
+    for line in text.splitlines():
+        if "=> -qb arg:" in line:
+            return " ".join(line.split("=> -qb arg:", 1)[1].split())
+    return None
+
+
+def _run_raw(exe, args):
+    proc = subprocess.run([exe] + args, capture_output=True, timeout=120)
+    return (proc.returncode,
+            proc.stdout.decode("utf-8-sig", "replace"),
+            proc.stderr.decode("utf-8-sig", "replace"))
+
+
+# (描述, argv, 字段断言[(键, 期望)], 子串断言[子串])
+#   键 'qb' 表示比较 `=> -qb arg:` 归一化串，其余按键取 `key:` 字段。
+#   期望值是**引擎口径**：zon 为西正（东八区 = -8），dst 为增量。
+TZ_ATLAS_CASES = [
+    ("tz 名称 · 历史 DST (NY 1965 夏令时 EDT=UTC-4)",
+     ["--geozone", "America/New_York", "1965", "6", "1", "12", "0"],
+     [("qb", "zon=5 dst=1")], ["America/New_York"]),
+    ("tz 名称 · 标准时 (BJ 1958)",
+     ["--geozone", "Asia/Shanghai", "1958", "6", "1", "12", "0"],
+     [("qb", "zon=-8 dst=0")], ["Asia/Shanghai"]),
+    ("Atlas 最近邻 · 北京坐标必须走城市表(非 zone1970.tab 代表点)",
+     ["--geozone", "39.9", "116.4", "2000", "1", "1", "12", "0"],
+     [("zone", "Asia/Shanghai"), ("qb", "zon=-8 dst=0")], []),
+    ("Atlas 城市 → IANA zone + 区域名",
+     ["--city", "New York City"],
+     [("zone", "America/New_York")], ["USA, New York"]),
+    ("Atlas 城市 · UTF-8 中文参数",
+     ["--city", "北京"],
+     [("zone", "Asia/Shanghai")], ["中国"]),
+    ("tz 跃迁当日 (苏丹 +2→+3 @2000-01-15 12:00)",
+     ["--geozone", "Africa/Khartoum", "2000", "1", "15", "12", "0"],
+     [("qb", "zon=-3 dst=0")], []),
+    ("tz 跃迁前一日 (仍 +2)",
+     ["--geozone", "Africa/Khartoum", "2000", "1", "14", "12", "0"],
+     [("qb", "zon=-2 dst=0")], []),
+]
+
+
+def check_tz_atlas(exe, verbose=True):
+    """返回问题列表（空 = 全过）。每例独立，单例失败不阻断后续。"""
+    problems = []
+    for name, args, fields, contains in TZ_ATLAS_CASES:
+        case_problems = []
+        try:
+            rc, out, err = _run_raw(exe, args)
+        except Exception as e:                      # noqa: BLE001
+            case_problems.append("exception: %r" % e)
+        else:
+            if rc != 0:
+                case_problems.append("CLI exited %d" % rc)
+            # ★ 硬约束①：stderr 不得有 #STDOFF 噪声（date 库 vendor 补丁丢失即复发）
+            if "STDOFF" in err:
+                case_problems.append(
+                    "stderr 出现 #STDOFF 噪声（date 库补丁丢失？）")
+            # ★ 硬约束②：tzdata 必须已部署（否则静默回退 LMT）
+            if "NOT DEPLOYED" in out or "NOT DEPLOYED" in err:
+                case_problems.append("tzdata 未部署，已回退 LMT（tz_data 目标失效）")
+            for key, want in fields:
+                got = _qb_zon_dst(out) if key == "qb" else _field(out, key)
+                if got != want:
+                    case_problems.append("%s = %r（期望 %r）" % (key, got, want))
+            for sub in contains:
+                if sub not in out:
+                    case_problems.append("输出缺少 %r" % sub)
+        if verbose:
+            print("  [%s] %s" % ("ok  " if not case_problems else "FAIL", name))
+            for cp in case_problems:
+                print("         - " + cp)
+        for cp in case_problems:
+            problems.append("%s: %s" % (name, cp))
+    return problems
+
+
 def main():
     exe = find_exe(sys.argv[1] if len(sys.argv) > 1 else None)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1017,7 +1112,13 @@ def main():
     print("\n%d/%d passed" % (npass, len(goldens)))
     print("by mode: " + ", ".join("%s=%d" % (k, v)
                                   for k, v in sorted(by_mode.items())))
-    return 0 if npass == len(goldens) else 1
+
+    # 城市 Atlas / 历史时区 结构化断言（金样未覆盖这些通道，独立守护）
+    print("\n--- tz / atlas structural checks ---")
+    tz_problems = check_tz_atlas(exe, verbose)
+    print("tz/atlas: %d case(s), %d problem(s)" %
+          (len(TZ_ATLAS_CASES), len(tz_problems)))
+    return 0 if (npass == len(goldens) and not tz_problems) else 1
 
 
 if __name__ == "__main__":

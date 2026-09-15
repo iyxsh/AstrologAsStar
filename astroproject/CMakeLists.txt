@@ -119,6 +119,21 @@ if(EXISTS "${TZ_DATA_SRC}")
   install(DIRECTORY "${TZ_DATA_SRC}/" DESTINATION tz)
 endif()
 
+# ------------------------------------------------------------
+# 城市 Atlas 数据部署（golden 原版内建表抽取，见 scripts/extract-atlas.py）。
+# 与 tz_data 同源动机：data/atlas/ 缺失时 --city/--autocity 退化为无结果，
+# --autozone 也退回 zone1970.tab 的 403 个代表点（北京会被判成 Asia/Pyongyang）。
+# 故同样挂为 ALL 目标并加入下方可执行依赖循环。
+set(ATLAS_DATA_SRC "${CMAKE_CURRENT_SOURCE_DIR}/data/atlas")
+if(EXISTS "${ATLAS_DATA_SRC}")
+  add_custom_target(atlas_data ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${ATLAS_DATA_SRC}" "${EXEC_OUTPUT_DIR}/atlas"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${ATLAS_DATA_SRC}" "${EXEC_OUTPUT_DIR}/Debug/atlas"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${ATLAS_DATA_SRC}" "${EXEC_OUTPUT_DIR}/Release/atlas"
+    COMMENT "Deploying city atlas (atlas.txt + regions.txt, 26707 cities from golden atlas.h)")
+  install(DIRECTORY "${ATLAS_DATA_SRC}/" DESTINATION atlas)
+endif()
+
 # ---- HowardHinnant/date 库（vendored，仅 tz 部分，C++17）----
 add_library(astrolog_tz STATIC ${CMAKE_CURRENT_SOURCE_DIR}/vendor/date/src/tz.cpp)
 set_target_properties(astrolog_tz PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
@@ -145,6 +160,16 @@ target_include_directories(astro_timezone PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/vendor/date/include)
 target_link_libraries(astro_timezone PUBLIC astrolog_tz astrolog32)
+
+# ---- 城市 Atlas 模块（C++17；依赖 astro_timezone 做 zone 解析）----
+# 与 timezone.cpp 同样从 SOURCES glob 中摘出：它依赖 C++17 的 astro_timezone，
+# 若编进 C++11 的 astrolog32 会形成「astrolog32 ↔ astro_timezone」循环链接。
+add_library(astro_atlas STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core/atlas.cpp)
+set_target_properties(astro_atlas PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+target_include_directories(astro_atlas PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/date/include)
+target_link_libraries(astro_atlas PUBLIC astro_timezone)
 
 # 设置DLL文件输出目录
 set(DLL_OUTPUT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/bin/${PLATFORM_DIR})
@@ -209,6 +234,9 @@ file(GLOB_RECURSE SOURCES "src/*.cpp")
 # timezone.cpp 单独以 C++17 编译（依赖 HowardHinnant/date 库），放 astro_timezone
 # 静态库，避免与全局 C++11 标准冲突，也避免被 astrolog32 重复编译。
 list(REMOVE_ITEM SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/timezone.cpp")
+# atlas.cpp 同类：它依赖 C++17 的 astro_timezone，编进 C++11 的 astrolog32 会
+# 形成循环链接，故同样摘出，由 astro_atlas 静态库单独编译。
+list(REMOVE_ITEM SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/atlas.cpp")
 
 # 创建静态库（含 SWE 自定义补丁 swe_sidtime_args.c）
 add_library(astrolog32 STATIC ${SOURCES}
@@ -255,7 +283,7 @@ endif()
 # P0.3 — astrolog32-cli (real command-line interface)
 # ============================================================
 add_executable(astrolog32-cli cli/main.cpp)
-target_link_libraries(astrolog32-cli astrolog32 astro_timezone)
+target_link_libraries(astrolog32-cli astrolog32 astro_timezone astro_atlas)
 
 if(WIN32 AND MSVC)
     target_compile_definitions(astrolog32-cli PRIVATE _CRT_SECURE_NO_WARNINGS)
@@ -432,6 +460,15 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_timezone COMMAND astrolog32_unit_timezone)
 
+# 城市 Atlas 单测（golden 内建表抽取；无金样，纯 oracle：表内容/检索/区域名/最近邻）
+add_executable(astrolog32_unit_atlas test/unit/unit_atlas.cpp)
+set_target_properties(astrolog32_unit_atlas PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+target_link_libraries(astrolog32_unit_atlas astro_atlas)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_atlas PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_atlas COMMAND astrolog32_unit_atlas)
+
 # P3-G 黄道释放 Zodiacal Releasing 单测（oracle：L1/L2 段长 = 星座年限×年长
 # + LB 触发条件与对宫跳转 + 埃及年/27cap 开关 + @0606 机器文本；同 P3-C 无金样）
 add_executable(astrolog32_unit_zodrel test/unit/unit_zodrel.cpp)
@@ -556,7 +593,7 @@ install(DIRECTORY include/ DESTINATION include)
 # bin/<platform>/<Config>/ephe/ 从未生成，SWE 静默回退内置 Moshier 档，
 # 而 383 份金样已是 DE431 档 ⇒ 248 项对拍失败（pipeline #98）。
 # 给每个可执行目标挂上依赖后，无论以何种方式构建任一 exe，数据必然到位。
-if(TARGET ephe_data OR TARGET tz_data)
+if(TARGET ephe_data OR TARGET tz_data OR TARGET atlas_data)
     get_property(_all_targets DIRECTORY . PROPERTY BUILDSYSTEM_TARGETS)
     foreach(_t IN LISTS _all_targets)
         get_target_property(_type ${_t} TYPE)
@@ -566,6 +603,9 @@ if(TARGET ephe_data OR TARGET tz_data)
             endif()
             if(TARGET tz_data)
                 add_dependencies(${_t} tz_data)
+            endif()
+            if(TARGET atlas_data)
+                add_dependencies(${_t} atlas_data)
             endif()
         endif()
     endforeach()

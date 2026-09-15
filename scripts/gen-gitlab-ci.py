@@ -239,6 +239,18 @@ def gen_golden_diff_jobs():
       echo "TZ 冒烟 BJ1958: [$BJ]（期望 zon=-8 dst=0）"
       if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误"; exit 1; fi
       echo "TZ 冒烟通过"
+      # 城市 Atlas Linux 运行期冒烟（同 tz：金样不覆盖 --city，也不覆盖 --geozone 的坐标分支）：
+      # ① atlas_data 已把 data/atlas 铺到 exe 旁；② 城市检索 + 区域名解析生效；
+      # ③ 坐标分支必须走城市表（26707 点）——若退回 zone1970.tab 的 403 代表点，
+      #    北京 (39.9,116.4) 会挑到更近的邻国平壤 Asia/Pyongyang（UTC+9），
+      #    2000 年的盘被推成 1 小时偏差（真实翻车，见 atlas.h 头注释）。
+      CY=$("$BIN" --city "New York City" 2>/dev/null)
+      if ! echo "$CY" | grep -q "America/New_York"; then echo "FAIL: --city 未解析到 America/New_York（atlas_data 未部署？）"; exit 1; fi
+      if ! echo "$CY" | grep -q "USA, New York"; then echo "FAIL: --city 区域名解析失败（regions.txt 未生效？）"; exit 1; fi
+      CBJ=$("$BIN" --geozone 39.9 116.4 2000 1 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
+      echo "Atlas 冒烟 BJ 坐标: [$CBJ]（期望 zon=-8 dst=0 ⇒ Asia/Shanghai）"
+      if [ "$CBJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京坐标未走城市表（疑似退回 zone1970.tab 代表点）"; exit 1; fi
+      echo "Atlas 冒烟通过"
 """)
     return "\n".join(out)
 
@@ -580,9 +592,22 @@ default:
       # ---- 交叉编译工具链（按需安装并注入 cmake 参数）----
       EXTRA_CMAKE=""
       if [ "${CROSS}" = "mingw" ]; then
-        echo ">>> 安装 MinGW-w64 交叉编译工具链 (x86_64-w64-mingw32)"
+        echo ">>> 安装 MinGW-w64 交叉编译工具链 (x86_64-w64-mingw32, posix 线程模型)"
         $SUDO apt-get update -qq
-        DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq mingw-w64
+        DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq mingw-w64 g++-mingw-w64-x86-64-posix
+        # ★ 必须锁定 posix 线程模型：date 库用 std::once_flag/std::call_once 做惰性初始化，
+        #   libstdc++ 只在 posix 线程模型下提供它们；win32 模型下 <mutex> 是空壳，会报
+        #   "'once_flag' in namespace 'std' does not name a type"（pipeline #101 实测）。
+        #   Debian/Ubuntu 的 mingw-w64 默认 alternative 指向 win32（priority 60 > posix 30），
+        #   故此处显式 set，不依赖发行版默认值，防止镜像升级后静默回归。
+        if [ -x /usr/bin/x86_64-w64-mingw32-g++-posix ]; then
+          $SUDO update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+          $SUDO update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+        fi
+        x86_64-w64-mingw32-g++ -v 2>&1 | grep -i "Thread model" || true
+        if x86_64-w64-mingw32-g++ -v 2>&1 | grep -qi "Thread model: win32"; then
+          echo "FAIL: MinGW 线程模型为 win32 —— libstdc++ 无 std::once_flag，date 库无法编译"; exit 1
+        fi
         export CC=x86_64-w64-mingw32-gcc
         export CXX=x86_64-w64-mingw32-g++
         # 必须显式声明目标系统，否则 CMake 按宿主(Linux)判定 → WIN32=FALSE → PLATFORM_DIR=linux
@@ -657,7 +682,7 @@ default:
         Debug) OUT_SUBDIR=Debug ;;
         *)     OUT_SUBDIR=Release ;;
       esac
-      mkdir -p pkg/lib pkg/include pkg/ephe pkg/tz
+      mkdir -p pkg/lib pkg/include pkg/ephe pkg/tz pkg/atlas
       cp ../lib/${LIB_DIR}/${OUT_SUBDIR}/*.a pkg/lib/
       cp -r ../include/. pkg/include/
       # ★ 星历数据随包发布（DE431 文件制，2.1MB / 覆盖 1800-2399 CE）
@@ -680,6 +705,17 @@ default:
       else
         echo "警告: 源码树缺少 data/tz，制品将不含 IANA 时区数据（历史时区回退 LMT）"
       fi
+      # ★ 城市 Atlas 随包发布（26707 城市点 + 318 区域名，~780KB）
+      #   集成方取包内 atlas/ 交给 astro::LoadAtlas()（或设 ASTRO_ATLAS_DIR
+      #   环境变量指向该目录）即可。缺失时 --city/--autocity 无结果、
+      #   --geozone 坐标分支退化到 zone1970.tab 的 403 个代表点（会把北京挑成平壤 UTC+9）。
+      if [ -d ../data/atlas ]; then
+        cp -r ../data/atlas/. pkg/atlas/
+        echo "城市数据: $(ls pkg/atlas | wc -l) 个文件 / $(du -sh pkg/atlas | cut -f1)"
+      else
+        echo "警告: 源码树缺少 data/atlas，制品将不含城市 Atlas（--city 退化无结果）"
+      fi
+
 
       # prod：剥离调试符号（保留符号表，供链接用），减小体积
       if [ "${DO_STRIP}" = "yes" ]; then
@@ -711,12 +747,14 @@ default:
         echo "EPHE=$(ls pkg/ephe 2>/dev/null | tr '\n' ' ')"
         echo "TZ=$(ls pkg/tz 2>/dev/null | tr '\n' ' ')"
         if [ -f pkg/tz/version ]; then echo "TZDATA_VERSION=$(cat pkg/tz/version)"; fi
+        echo "ATLAS=$(ls pkg/atlas 2>/dev/null | tr '\n' ' ')"
+        if [ -f pkg/atlas/version ]; then echo "ATLAS_VERSION=$(cat pkg/atlas/version)"; fi
         echo "GCC=$(${CC:-gcc} --version | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
         echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
         echo "REF=${CI_COMMIT_REF_NAME}"
         echo "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       } > pkg/MANIFEST
-      tar -czvf ${ARTIFACT_NAME} -C pkg lib include ephe tz MANIFEST
+      tar -czvf ${ARTIFACT_NAME} -C pkg lib include ephe tz atlas MANIFEST
       ls -l ${ARTIFACT_NAME}
       # 清单(先写文件再 head，避免 tar|head 的 SIGPIPE 被 pipefail 判失败)
       echo "打包内容清单(前 20 项):"
@@ -778,6 +816,14 @@ default:
       ZONETAB=$(find _verify -name 'zone1970.tab' | head -1)
       test -n "$ZONETAB" || { echo "FAIL: 制品缺少 IANA 时区数据(data/tz/zone1970.tab)"; exit 1; }
       echo "时区: $(find _verify -path '*/tz/*' -type f | wc -l) 个文件，示例 $(basename "$ZONETAB")"
+
+      # 3d) 必须包含城市 Atlas（golden 原版内建表抽取）——缺失时 --city/--autocity
+      #     无结果，且 --geozone 坐标分支退回 403 代表点（可能挑错邻国时区）。
+      ATLASF=$(find _verify -name 'atlas.txt' | head -1)
+      test -n "$ATLASF" || { echo "FAIL: 制品缺少城市 Atlas 数据(data/atlas/atlas.txt)"; exit 1; }
+      RECF=$(find _verify -name 'regions.txt' | head -1)
+      test -n "$RECF" || { echo "FAIL: 制品缺少城市 Atlas 区域名表(data/atlas/regions.txt)"; exit 1; }
+      echo "城市: $(find _verify -path '*/atlas/*' -type f | wc -l) 个文件，示例 $(basename "$ATLASF")"
 
       # 4) 覆盖率/单测：CMakeLists 未定义则跳过（非错误）
       COVBIN=$(find _verify -name 'test_astro_lib_coverage' | head -1)

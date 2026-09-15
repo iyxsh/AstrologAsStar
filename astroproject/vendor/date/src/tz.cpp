@@ -141,7 +141,8 @@
 #  endif  // HAS_REMOTE_API
 #else   // !_WIN32
 #  include <unistd.h>
-#  if !USE_OS_TZDB && !defined(INSTALL)
+#  if !USE_OS_TZDB && !defined(INSTALL) && !defined(__ANDROID__)
+// ★ AstrologAsStar vendor 补丁：Android bionic 无 <wordexp.h>（见下方 expand_path 守卫）。
 #    include <wordexp.h>
 #  endif
 #  include <limits.h>
@@ -243,7 +244,12 @@ static
 std::string
 expand_path(std::string path)
 {
-#      if TARGET_OS_IPHONE
+#      if defined(__ANDROID__)
+    // ★ AstrologAsStar vendor 补丁：Android bionic 无 <wordexp.h>/wordexp()。
+    //   本项目只经 set_install() 传入已铺好的绝对路径，无需波浪号/变量展开，
+    //   故原样返回（与 Linux 下 expand_path("<绝对路径>") 行为等价）。
+    return path;
+#      elif TARGET_OS_IPHONE
     return date::iOSUtils::get_tzdata_path();
 #      else  // !TARGET_OS_IPHONE
     ::wordexp_t w{};
@@ -3508,7 +3514,13 @@ init_tzdb()
         while (infile)
         {
             std::getline(infile, line);
-            if (!line.empty() && line[0] != '#')
+            // ★ AstrologAsStar vendor 补丁：IANA tzdata 2024+ 在每条 Zone 表头后插入
+            //   缩进的 "#STDOFF <LMT偏移>" 提示行（行首为空白、非 '#'，旧版 date
+            //   库解析器会把它当作无法识别的行打到 stderr）。改为跳过「首个非空白
+            //   字符为 '#'」的行，兼容新格式（#STDOFF 等提示安全忽略，LMT 偏移本
+            //   就由 Zone 首条 transition 推导）。
+            std::size_t _nw = line.find_first_not_of(" \t\r\n");
+            if (!line.empty() && _nw != std::string::npos && line[_nw] != '#')
             {
                 std::istringstream in(line);
                 std::string word;

@@ -27,6 +27,7 @@
 #include "../include/core/config.h"
 #include "../include/core/ephemeris.h"   /* GetEphemerisSearchPath/IsFileBasedEphemeris（--ephe-info） */
 #include "../include/core/timezone.h"    /* IANA tzdata 历史时区解析（--geozone / --autozone） */
+#include "../include/core/atlas.h"       /* 城市 Atlas（--city / --autocity，golden 内建表） */
 #include "../include/core/aspects.h"   /* FCreateGrid/DetectGrands/grid（--grands） */
 
 static std::string w2u(const std::wstring& w)
@@ -45,6 +46,31 @@ static std::string w2u(const std::wstring& w)
 		}
 	}
 	return out;
+}
+
+/* argv → UTF-8 规整（仅用于与 UTF-8 数据表比较的参数，如城市名）。
+ *
+ * 背景：Windows 下 main(int,char**) 的 argv 由 CRT 从**宽字符命令行**转成**本地 ANSI
+ * 代码页**（中文系统 = CP936/GBK），而 data/atlas 表内城市名为 UTF-8。两者直接比较
+ * 必然失败——实测 `--city 北京` 收到的是 GBK 字节 B1 B1 BE A9，报「未找到 '±±¾©'」。
+ * 这里把它按 ACP → 宽 → UTF-8 走一遍（复用 w2u）；纯 ASCII 与非 Windows 原样返回，
+ * 故 Linux CI（UTF-8 locale）行为不变。 */
+static std::string argvUtf8(const char* s)
+{
+	std::string a(s ? s : "");
+	bool ascii = true;
+	for (size_t i = 0; i < a.size(); ++i)
+		if ((unsigned char)a[i] >= 0x80) { ascii = false; break; }
+	if (ascii) return a;
+#if defined(_WIN32)
+	int wn = MultiByteToWideChar(CP_ACP, 0, a.c_str(), (int)a.size(), NULL, 0);
+	if (wn <= 0) return a;
+	std::wstring w((size_t)wn, L'\0');
+	MultiByteToWideChar(CP_ACP, 0, a.c_str(), (int)a.size(), &w[0], wn);
+	return w2u(w);
+#else
+	return a;   /* 非 Windows：argv 本身就是 UTF-8 */
+#endif
 }
 
 /* 追加落盘辅助：outFile 非空则 append，否则写 stdout。
@@ -112,6 +138,7 @@ int main(int argc, char* argv[])
 	std::wstring loc = L"";
 	bool haveQb = false;
 	bool fAutoZone = false;   /* --autozone：用本盘 lon/lat 经 IANA tzdata 自动推导 zon/dst */
+	std::string autoCity1, autoCity2;  /* --autocity / --autocity2：按城市名填 lon/lat + zone */
 	int qbMon = 0, qbDay = 0, qbYea = 0;
 	const char* qbTim = nullptr;
 	const char* qbDst = nullptr;
@@ -182,14 +209,103 @@ int main(int argc, char* argv[])
 				return 2;
 			}
 			astro::InitTimeZoneData();
-			astro::ZoneInfo zi = name.empty()
-				? astro::ResolveZoneByCoord(lat, lon, Y, M, D, hh, mm, ss)
-				: astro::ResolveZoneByName(name, Y, M, D, hh, mm, ss);
+			if (!name.empty()) {
+				astro::ZoneInfo zi = astro::ResolveZoneByName(name, Y, M, D, hh, mm, ss);
+				printf("%s", astro::FormatZoneInfo(zi, lat, lon, Y, M, D, hh, mm, ss).c_str());
+				return 0;
+			}
+			/* 坐标查询：优先城市表（26707 点）最近邻，比 zone1970.tab 的 403 个代表点
+			 * 密 66 倍，可避免代表点过稀挑错邻国时区（北京 (39.9,116.4) → 平壤 806km
+			 * < 上海 1042km 是真实翻车）。命中则用 FormatCityInfo 一并给出城市名/区域。 */
+			astro::CityEntry ce;
+			astro::ZoneInfo zc = astro::ResolveZoneByCity(lon, lat, Y, M, D, hh, mm, ss, &ce);
+			if (zc.resolved) { printf("%s", astro::FormatCityInfo(ce, &zc).c_str()); return 0; }
+			astro::ZoneInfo zi = astro::ResolveZoneByCoord(lat, lon, Y, M, D, hh, mm, ss);
 			printf("%s", astro::FormatZoneInfo(zi, lat, lon, Y, M, D, hh, mm, ss).c_str());
+			return 0;
+		}
+		/* --city：城市 Atlas 查询（golden 原版内建表，26707 条）。短路返回，不参与排盘。
+		 *   --city <名字> [Y M D h m [s]]
+		 * 名字大小写不敏感、支持子串，并支持原版表内的中文条目（北京/天安门/海淀区…）。
+		 * 名字含空格时建议加引号；末尾 5/6 个纯数值 token 会被自动识别为时间。 */
+		if (a == "--city") {
+			std::vector<std::string> toks;
+			int j = k + 1;
+			while (j < argc) { toks.push_back(argv[j]); ++j; }
+			k = argc - 1;
+			if (toks.empty()) {
+				fprintf(stderr, "error: --city requires <name> [Y M D h m [s]]\n");
+				return 2;
+			}
+			auto isNum = [](const std::string& s) -> bool {
+				if (s.empty()) return false;
+				size_t b = (s[0] == '-' || s[0] == '+') ? 1 : 0;
+				if (b >= s.size()) return false;
+				bool dot = false;
+				for (size_t q = b; q < s.size(); ++q) {
+					if (s[q] == '.') { if (dot) return false; dot = true; continue; }
+					if (s[q] < '0' || s[q] > '9') return false;
+				}
+				return true;
+			};
+			/* 末尾 6 个纯数值 token 视为 Y M D h m s；否则试 5 个（无秒） */
+			size_t ntime = 0;
+			for (size_t nTry = 6; nTry >= 5 && ntime == 0; --nTry) {
+				if (toks.size() < nTry) continue;
+				bool all = true;
+				for (size_t q = toks.size() - nTry; q < toks.size(); ++q)
+					if (!isNum(toks[q])) { all = false; break; }
+				if (all) ntime = nTry;
+			}
+			std::string qname;
+			for (size_t q = 0; q + ntime < toks.size(); ++q) {
+				if (!qname.empty()) qname += " ";
+				qname += toks[q];
+			}
+			qname = argvUtf8(qname.c_str());   /* Windows argv 为本地代码页 → UTF-8（表内为 UTF-8） */
+			int Y = 2000, M = 1, D = 1, hh = 12, mm = 0; double ss = 0;
+			if (ntime >= 5) {
+				size_t ti = toks.size() - ntime;
+				Y  = atoi(toks[ti].c_str());
+				M  = atoi(toks[ti + 1].c_str());
+				D  = atoi(toks[ti + 2].c_str());
+				hh = atoi(toks[ti + 3].c_str());
+				mm = atoi(toks[ti + 4].c_str());
+				if (ntime == 6) ss = atof(toks[ti + 5].c_str());
+			}
+			std::vector<astro::CityEntry> hits = astro::FindCity(qname, 10);
+			if (hits.empty()) {
+				fprintf(stderr, "error: --city 未找到 '%s'\n", qname.c_str());
+				return 1;
+			}
+			astro::ZoneInfo zi;
+			bool haveZi = false;
+			if (!hits[0].zone.empty()) {
+				zi = astro::ResolveZoneByName(hits[0].zone, Y, M, D, hh, mm, ss);
+				haveZi = true;
+			}
+			printf("%s", astro::FormatCityInfo(hits[0], haveZi ? &zi : 0).c_str());
+			if (hits.size() > 1) {
+				printf("other matches (%zu shown):\n", hits.size() - 1);
+				for (size_t q = 1; q < hits.size(); ++q)
+					printf("  %s\t%s\tlat=%g lon=%g\t%s\n",
+						hits[q].name.c_str(), astro::RegionName(hits[q]).c_str(),
+						hits[q].lat, -hits[q].lon, hits[q].zone.c_str());
+			}
 			return 0;
 		}
 		if (a == "--autozone") {
 			fAutoZone = true;
+		}
+		/* --autocity / --autocity2：按城市名把 Atlas 的 lon/lat（西正，与 ci.lon 同号）
+		 * 写进本盘 / 第二盘。名字为单个 token（含空格请加引号）。 */
+		if (a == "--autocity") {
+			if (k + 1 >= argc) { fprintf(stderr, "error: --autocity requires <name>\n"); return 2; }
+			autoCity1 = argvUtf8(argv[++k]);
+		}
+		if (a == "--autocity2") {
+			if (k + 1 >= argc) { fprintf(stderr, "error: --autocity2 requires <name>\n"); return 2; }
+			autoCity2 = argvUtf8(argv[++k]);
 		}
 		if (a == "-qb") {
 			if (k + 8 >= argc) {
@@ -423,7 +539,13 @@ int main(int argc, char* argv[])
 	printf("    --geozone <lat> <lon> [Y M D h m [s]]   查询最近 IANA zone 的标准偏移/DST/LMT\n");
 	printf("    --geozone <Zone/Name> [Y M D h m [s]]    按 zone 名查询（如 Asia/Shanghai）\n");
 	printf("    --autozone                              -qb 时由本盘 lon/lat 自动推导 zon/dst\n");
-	printf("                                          （1900 年前自动取 LMT，标准时区时代含历史 DST）\n");
+	printf("                                          （1900 年前自动取 LMT，标准时区时代含历史 DST；\n");
+	printf("                                           城市 Atlas 已部署时用 26707 城市最近邻定位 zone）\n");
+	printf("  城市 Atlas（golden 原版内建表，26707 条，含中文条目）：\n");
+	printf("    --city <名字> [Y M D h m [s]]          按城市名查经纬度/区域/时区（支持子串；\n");
+	printf("                                           名字含空格请加引号，如 \"New York City\"）\n");
+	printf("    --autocity <名字>                       -qb 时由城市名填本盘 lon/lat + zon/dst\n");
+	printf("    --autocity2 <名字>                      -qb2 时填第二盘（同 --autocity）\n");
 				return 0;
 			}
 		} else if ((a[0] == '-' || a[0] == '=' || a[0] == '_' || a[0] == ':') && a.size() >= 2) {
@@ -485,10 +607,51 @@ int main(int argc, char* argv[])
 		double t = ci.tim;
 		int hh = (int)t; double rem = (t - hh) * 60.0;
 		int mm = (int)rem; double ss = (rem - mm) * 60.0;
-		astro::InitTimeZoneData();
-		astro::ZoneInfo zi = astro::ResolveZoneForChart(ci.lon, ci.lat,
-			qbYea, qbMon, qbDay, hh, mm, ss);
+		/* 优先用城市 Atlas（26707 点）做最近邻 zone 判定：比 zone1970.tab 的
+		 * 403 个代表点密 66 倍，可避免代表点过稀挑错邻国时区（真实翻车：北京
+		 * (39.9,116.4) 到 Asia/Pyongyang 806km < 到 Asia/Shanghai 1042km，
+		 * 2000 年的北京盘被推成 UTC+9）。Atlas 未部署时退回 zone1970.tab 路径。 */
+		astro::CityEntry hit;   /* 注意：不可命名 near —— 它是 <windows.h> 的遗留宏 */
+		astro::ZoneInfo zi = astro::ResolveZoneByCity(-ci.lon, ci.lat,
+			qbYea, qbMon, qbDay, hh, mm, ss, &hit);
+		if (!zi.resolved)
+			zi = astro::ResolveZoneForChart(ci.lon, ci.lat,
+				qbYea, qbMon, qbDay, hh, mm, ss);
 		ci.zon = zi.zon; ci.dst = zi.dst;
+		fprintf(stderr, "[autozone] chart1 lon=%g lat=%g %d-%d-%d %02d:%02d -> zone=%s zon=%g dst=%g\n",
+			ci.lon, ci.lat, qbYea, qbMon, qbDay, hh, mm, zi.iana.c_str(), zi.zon, zi.dst);
+	}
+
+	/* --autocity：城市名 → Atlas 的 lon/lat（西正，与 ci.lon 同号）+ 该城市自身
+	 * 的 IANA zone，直接写入本盘。比 --autozone 的「坐标→最近邻」更精确（城市自身
+	 * 即其最近邻，无需猜测）。放在 --autozone 之后，故二者同时给出时以本开关为准。 */
+	if (!autoCity1.empty()) {
+		astro::CityEntry ce;
+		if (!astro::FindCityExact(autoCity1, ce)) {
+			std::vector<astro::CityEntry> hits = astro::FindCity(autoCity1, 1);
+			if (hits.empty()) {
+				fprintf(stderr, "error: --autocity 未找到城市 '%s'（可用 --city 检索）\n",
+					autoCity1.c_str());
+				return 2;
+			}
+			ce = hits[0];
+			fprintf(stderr, "[autocity] '%s' 无精确匹配，取最相近的 '%s'\n",
+				autoCity1.c_str(), ce.name.c_str());
+		}
+		ci.lon = ce.lon; ci.lat = ce.lat;
+		if (!ce.zone.empty()) {
+			double t = ci.tim;
+			int hh = (int)t; double rem = (t - hh) * 60.0;
+			int mm = (int)rem; double ss = (rem - mm) * 60.0;
+			astro::ZoneInfo zi = astro::ResolveZoneByName(ce.zone,
+				qbYea, qbMon, qbDay, hh, mm, ss);
+			ci.zon = zi.zon; ci.dst = zi.dst;
+			fprintf(stderr, "[autocity] chart1 '%s' lon=%g lat=%g -> zone=%s zon=%g dst=%g\n",
+				ce.name.c_str(), ce.lon, ce.lat, ce.zone.c_str(), zi.zon, zi.dst);
+		} else {
+			fprintf(stderr, "[autocity] chart1 '%s' lon=%g lat=%g（该条无 zone，可再给 --autozone）\n",
+				ce.name.c_str(), ce.lon, ce.lat);
+		}
 	}
 
 	/* 第二盘（A10 关系盘输入）：仅当给出 -qb2 时构造，否则留零。 */
@@ -507,11 +670,48 @@ int main(int argc, char* argv[])
 			double t = ci2.tim;
 			int hh = (int)t; double rem = (t - hh) * 60.0;
 			int mm = (int)rem; double ss = (rem - mm) * 60.0;
-			astro::InitTimeZoneData();
-			astro::ZoneInfo zi = astro::ResolveZoneForChart(ci2.lon, ci2.lat,
-				qb2Yea, qb2Mon, qb2Day, hh, mm, ss);
+			/* 同 chart1：走 ResolveZoneForChartAuto（atlas 优先，自动回退 tab 路径）。 */
+			astro::CityEntry hit2;
+			astro::ZoneInfo zi = astro::ResolveZoneForChartAuto(ci2.lon, ci2.lat,
+				qb2Yea, qb2Mon, qb2Day, hh, mm, ss, &hit2);
 			ci2.zon = zi.zon; ci2.dst = zi.dst;
+			fprintf(stderr, "[autozone] chart2 lon=%g lat=%g %d-%d-%d %02d:%02d -> city=%s zone=%s zon=%g dst=%g\n",
+				ci2.lon, ci2.lat, qb2Yea, qb2Mon, qb2Day, hh, mm,
+				hit2.name.empty() ? "(tab)" : hit2.name.c_str(), zi.iana.c_str(), zi.zon, zi.dst);
 		}
+		/* --autocity2：同 --autocity，作用于第二盘。 */
+		if (!autoCity2.empty()) {
+			astro::CityEntry ce;
+			if (!astro::FindCityExact(autoCity2, ce)) {
+				std::vector<astro::CityEntry> hits = astro::FindCity(autoCity2, 1);
+				if (hits.empty()) {
+					fprintf(stderr, "error: --autocity2 未找到城市 '%s'（可用 --city 检索）\n",
+						autoCity2.c_str());
+					return 2;
+				}
+				ce = hits[0];
+				fprintf(stderr, "[autocity] '%s' 无精确匹配，取最相近的 '%s'\n",
+					autoCity2.c_str(), ce.name.c_str());
+			}
+			ci2.lon = ce.lon; ci2.lat = ce.lat;
+			if (!ce.zone.empty()) {
+				double t = ci2.tim;
+				int hh = (int)t; double rem = (t - hh) * 60.0;
+				int mm = (int)rem; double ss = (rem - mm) * 60.0;
+				astro::ZoneInfo zi = astro::ResolveZoneByName(ce.zone,
+					qb2Yea, qb2Mon, qb2Day, hh, mm, ss);
+				ci2.zon = zi.zon; ci2.dst = zi.dst;
+				fprintf(stderr, "[autocity] chart2 '%s' lon=%g lat=%g -> zone=%s zon=%g dst=%g\n",
+					ce.name.c_str(), ce.lon, ce.lat, ce.zone.c_str(), zi.zon, zi.dst);
+			} else {
+				fprintf(stderr, "[autocity] chart2 '%s' lon=%g lat=%g（该条无 zone，可再给 --autozone）\n",
+					ce.name.c_str(), ce.lon, ce.lat);
+			}
+		}
+	}
+	else if (!autoCity2.empty()) {
+		fprintf(stderr, "error: --autocity2 requires -qb2 M D Y T dst zon lon lat (second chart)\n");
+		return 2;
 	}
 
 	/* A10 关系盘（composite/midpoint/synastry）需第二盘；缺 -qb2 直接报错，

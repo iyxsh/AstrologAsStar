@@ -25,6 +25,11 @@ struct ZoneInfo {
     double dst = 0;       // 夏令时增量小时（total_east − standard_east）
     double lmt = 0;       // 地方平时 LMT 小时（= −lon/15），供参考/回退
     bool   resolved = false; // true=匹配到 IANA zone；false=回退 LMT
+    // 本地钟面时间的唯一性（date::local_info::result）：0=unique，1=nonexistent
+    // （落在 DST 空隙，该本地时刻不存在，取 choose::earliest），2=ambiguous（回拨
+    // 重叠，同一钟面时刻对应两个 UT，取较早者）。历史盘出生时间落在空隙/重叠段时
+    // 调时可能本身有误，故显式报出而非静默取值。
+    int    disamb = 0;
     double rlat = 0;      // 解析所用的坐标（named zone 取 zone1970.tab，coord 取入参）
     double rlon = 0;
 };
@@ -44,8 +49,10 @@ ZoneInfo ResolveZoneByName(const std::string& iana,
 ZoneInfo ResolveZoneByCoord(double lat, double lon,
                             int y, int m, int d, int hh, int mm, double ss = 0.0);
 
-// 便捷入口：本盘 lon/lat + 时间 → 应填入引擎的 zon/dst。
-// 等价于 ResolveZoneByCoord，但额外给出 nearest zone 名用于诊断。
+// 便捷入口：本盘坐标 + 时间 → 应填入引擎的 zon/dst。
+// ★ lon 为**引擎口径（西正）**，即 ChartInput.lon（见 core/domain.h）；内部取负
+//   转成地理经度（东正）再查 zone1970.tab。与 ResolveZoneByCoord 的 lon 约定相反。
+// 等价于 ResolveZoneByCoord(lat, -lon)，但额外给出 nearest zone 名用于诊断。
 ZoneInfo ResolveZoneForChart(double lon, double lat,
                              int y, int m, int d, int hh, int mm, double ss = 0.0);
 

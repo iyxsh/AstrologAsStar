@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -119,30 +120,33 @@ std::string NearestZoneCoord(double lat, double lon, double& rlat, double& rlon)
 // 标准时区偏移（东正小时）：取同年 1/15 与 7/15 两个半年的偏移之较小者
 // （更偏西 = 标准时；更偏东 = 夏时）。此法对南北半球、无夏时区均稳健，
 // 且不依赖 date 库在部分平台下不可靠的 sys_info::save 字段。
+//
+// ★ 必须用 UTC 瞬时（sys_time）而非本地钟面时间求 get_info：本地钟面时间可能
+//   恰好落在 DST 换挡点（真实翻车：Africa/Khartoum 的换挡点正是 2000 Jan 15
+//   12:00，与本探测点重合），2 参 make_zoned 会抛 nonexistent_local_time，
+//   导致整个 zone 静默回退 LMT。UTC 瞬时永不歧义。
 double StandardEast(const std::string& iana, int y)
 {
     using namespace date;
     using namespace std::chrono;
     auto z = locate_zone(iana);
     auto offAt = [&](unsigned mo, unsigned d) -> double {
-        auto lt = local_days{year{y} / month{mo} / day{d}} + hours{12};
-        auto zt = make_zoned(z, lt);
-        return zt.get_info().offset.count() / 3600.0;
+        auto tp = sys_days{year{y} / month{mo} / day{d}} + hours{12};   // UTC 瞬时
+        return z->get_info(tp).offset.count() / 3600.0;
     };
-    double jan = offAt(1, 15), jul = offAt(7, 15);
-    return std::min(jan, jul);
+    return std::min(offAt(1, 15), offAt(7, 15));
 }
 
-// IANA 自身在该 zone 的 LMT 参考偏移（东正小时）：查询 year 1（LMT period）。
+// IANA 自身在该 zone 的 LMT 参考偏移（东正小时）：查询 year 1（LMT period）的
+// UTC 偏移（早于首条 transition ⇒ 即 LMT 档）。
 // 用于 LMT 时代判定——若查询年偏移≈此值，说明尚未进入标准时。
 double LmtOffsetEast(const std::string& iana)
 {
     using namespace date;
     using namespace std::chrono;
     auto z = locate_zone(iana);
-    auto lt = local_days{year{1} / January / 1} + hours{12};
-    auto zt = make_zoned(z, lt);
-    return zt.get_info().offset.count() / 3600.0;
+    auto tp = sys_days{year{1} / January / 1} + hours{12};   // UTC 瞬时
+    return z->get_info(tp).offset.count() / 3600.0;
 }
 
 // 核心：IANA zone + 当地民用时 → 引擎 zon/dst
@@ -154,13 +158,21 @@ ZoneInfo ResolveCore(const std::string& iana, double lonForLmt,
     ZoneInfo zi;
     zi.lmt = -lonForLmt / 15.0;   // LMT（西正小时），与引擎 zon 同号
 
+    bool ok = false;
+    std::string err;
     try
     {
         using namespace date;
         using namespace std::chrono;
         auto z = locate_zone(iana);
         auto lt = local_days{year{y} / month{(unsigned)m} / day{(unsigned)d}} + hours{hh} + minutes{mm} + seconds{(int)std::lround(ss)};
-        auto zt = make_zoned(z, lt);
+        // ★ 必须显式 choose::earliest：本地钟面时间可能落在 DST 空隙（该钟面时刻
+        //   根本不存在）或回拨重叠段（同一钟面时刻对应两个 UT）。不带 choose 的
+        //   2 参 make_zoned 会抛 nonexistent_local_time / ambiguous_local_time。
+        //   同时用 local_info 记录该歧义，供调用方显式报出（历史盘遇调时事故时，
+        //   出生时间本身可能就落在空隙里）。
+        zi.disamb = (int)z->get_info(lt).result;   // 0=unique 1=nonexistent 2=ambiguous
+        auto zt = make_zoned(z, lt, choose::earliest);
         auto info = zt.get_info();
         double total_east = info.offset.count() / 3600.0;   // 含 DST，东正
         // LMT 时代判定：查询年偏移≈IANA 自身 LMT（year 1）⇒ 尚未进入标准时。
@@ -177,15 +189,35 @@ ZoneInfo ResolveCore(const std::string& iana, double lonForLmt,
         else
         {
             double std_east = StandardEast(iana, y);          // 标准时偏移（东正）
-            zi.zon = -std_east;                              // 西正
-            zi.dst = total_east - std_east;                  // DST 增量（北/南半正、无夏时=0）
+            if (total_east >= std_east)
+            {
+                // 常规：查询时刻比「该年最偏西的半季」更偏东 ⇒ 差值即 DST 增量
+                // （北半球夏季、南半球 1 月、无夏时区则差值为 0）
+                zi.zon = -std_east;                          // 西正
+                zi.dst = total_east - std_east;
+            }
+            else
+            {
+                // 该年标准偏移发生「向东跃迁」且查询落在跃迁之前（实例：苏丹
+                // 2000-01-15 由 UTC+2 改 UTC+3）。此刻自身的偏移即该时段的标准
+                // 时，并无 DST；若仍按 std_east 拆分会得出负 dst（-1h），语义错误。
+                zi.zon = -total_east;
+                zi.dst = 0.0;
+            }
+            // 两个分支都保持 zon - dst == -total_east，与引擎 UT=local+zon-dst 自洽
         }
         zi.iana = iana;
         zi.resolved = true;
+        ok = true;
     }
-    catch (...)
+    catch (const std::exception& e) { err = e.what(); }
+    catch (...) { err = "unknown exception"; }
+
+    if (!ok)
     {
-        // 兜底：解析失败（如不存在的 zone）回退 LMT
+        // 兜底：zone 名不在库内/数据缺失时回退 LMT，并留下可诊断痕迹
+        // （stderr，不污染 stdout 的机器可解析锚点）。
+        fprintf(stderr, "[tz] zone '%s' 无法解析，回退 LMT: %s\n", iana.c_str(), err.c_str());
         zi.zon = zi.lmt;
         zi.dst = 0.0;
         zi.iana = "LMT";
@@ -272,8 +304,12 @@ ZoneInfo ResolveZoneByCoord(double lat, double lon,
 ZoneInfo ResolveZoneForChart(double lon, double lat,
                              int y, int m, int d, int hh, int mm, double ss)
 {
-    // lon/lat 为地理坐标（东正，西负）—— 与引擎 ciCore.lon 约定一致
-    return ResolveZoneByCoord(lat, lon, y, m, d, hh, mm, ss);
+    // ★ 入参 lon 为**引擎口径**（西正，见 core/domain.h：「zon 与 lon 同为西正」，
+    //   以及 ChartEcliptic.lonEastDeg 的「由 ChartInput.lon 西正取负而来」），
+    //   而 ResolveZoneByCoord 收的是地理经度（东正）。二者符号相反，必须取负，
+    //   否则最近邻 zone 会镜像到对侧（真实翻车：北京 -116.38 被当成 116.38°W，
+    //   2000-01-01 12:00 的本命盘 Asc 由 11 Ari 38 错成 11 Sco 21，整体翻 180°）。
+    return ResolveZoneByCoord(lat, -lon, y, m, d, hh, mm, ss);
 }
 
 std::string FormatZoneInfo(const ZoneInfo& zi, double lat, double lon,
@@ -296,6 +332,10 @@ std::string FormatZoneInfo(const ZoneInfo& zi, double lat, double lon,
     os << "tzdata:   " << (g_tz_dir.empty() ? "(NOT DEPLOYED)" : g_tz_dir) << "\n";
     os << "coord:    lat=" << rlat << "  lon=" << rlon << "  (east+, west-)\n";
     os << "nearest:  " << zi.iana << (zi.resolved ? "" : "  [LMT fallback]") << "\n";
+    if (zi.disamb == 1)
+        os << "warning:  本地钟面时间落在 DST 空隙（该钟面时刻不存在），已按 choose::earliest 取换挡前偏移\n";
+    else if (zi.disamb == 2)
+        os << "warning:  本地钟面时间落在夏令时回拨重叠段（同一钟面时刻对应两个 UT），已取较早者\n";
     os << "LMT:      " << fmtHMS(-rlon / 15.0) << " h  (=-lon/15)\n";
     os << "standard: " << fmtHMS(zi.zon) << " h  (west+, engine zon)\n";
     os << "DST:      " << fmtHMS(zi.dst) << " h\n";

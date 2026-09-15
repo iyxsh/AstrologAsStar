@@ -1349,4 +1349,65 @@ tzdata 接入；选 B 时叠加城市表。
   `astro::InitTimeZoneData()`（或设 `SE_TZDATA`）。
 - **verify**：新增 3c 断言——制品必须含 `data/tz/zone1970.tab`，否则 FAIL
   （缺失 ⇒ 历史时区回退 LMT、1900 前盘出错、历史 DST 全丢）。
+### 10.9 城市 Atlas 与历史时区收口（2026-09-15 落地）
+
+**动机：两条独立缺口**
+- **地名表缺口**：原版 `atlas.h` 有 `wchar_t atlas[26733][74]` 国际地名内嵌表，控制台
+  变体有 `-YY0` 装载但**无任何开关可输出** ⇒ 不可作金样对拍，属 **oracle 级**特性。
+- **最近邻翻车**：缺地名表时 `--geozone` 坐标分支只能查 `zone1970.tab` 的 403 个代表点。
+  北京 (39.9,116.4) 到 `Asia/Pyongyang` 806km < 到 `Asia/Shanghai` 1042km ⇒ 2000 年的盘
+  被推成 **UTC+9**（整体差 1 小时）。加 26711 点城市表后密度提升 66 倍，判据稳定。
+
+**数据（`scripts/extract-atlas.py`，一次性离线抽取）**
+- 来源 `E:/data/astrolog_golden/src/atlas.h`，逐字抽取 → `astroproject/data/atlas/`：
+  `atlas.txt`（26711 城）、`regions.txt`（318 条 country/usstate/caprov）、`version`。
+- 行格式与原版**逐字对齐**：`<lon 西正>\t<lat 北正>\t<CC|州省码>\t<名字>[\t<IANA zone>]`；
+  zone 名只出现在每个 zone 连续段首行，其余行继承（复刻原版 `if (*pch < ' ') j = pae[-1].izn;`）。
+
+**引擎（`src/core/atlas.{h,cpp}`）**
+- `astro_atlas` 静态库（C++17，链 `astro_timezone`）。因它依赖 C++17 的 `astro_timezone`，
+  编进 C++11 的 `astrolog32` 会形成循环链接，故从主库 `REMOVE_ITEM` 摘出单独编译。
+- API：`LoadAtlas` / `AtlasDataPath` / `AtlasEntryCount` / `RegionName` / `FindCity` /
+  `FindCityExact` / `NearestCity` / `ResolveZoneByCity` /
+  **`ResolveZoneForChartAuto`（Atlas 最近邻优先 → 缺失时回落 `ResolveZoneForChart` 的
+  zone1970.tab 路径）** / `FormatCityInfo`。
+- 目录搜索链（与 timezone 同源）：`ASTRO_ATLAS_DIR`（最高）→ `exeDir/atlas` →
+  `exeDir/../atlas` → `exeDir/../../data/atlas` → `CWD/atlas` → `CWD/data/atlas`；
+  全部未命中则**静默留空**（查询返回空结果，不报错 —— 故必须靠 CI 断言兜底）。
+
+**CLI**
+- `--city <名>` 查询城市（输出 `city:` / `region:` / `zone:` / `=> -qb arg:` /
+  `=> city arg:` 与候补列表）；`--autocity` / `--autocity2` 按城市名自动定 zone；
+  `--geozone` 支持「IANA 名」与「lat lon」双形态。
+- ★ **两个真实坑**（已修，留注释锚点）：
+  1. `near` 是 `<windows.h>` 的**遗留宏** ⇒ `astro::CityEntry near;` 被预处理展开成空，
+     编译期直接炸。改用 `hit`。
+  2. Windows `argv` 是 **CP936/GBK**，中文 `--city 北京` 必须经 `argvUtf8()` 转 UTF-8
+     才能匹配 UTF-8 城市名（否则查无此城）。
+
+**vendor 补丁（`vendor/date/src/tz.cpp`）**
+- IANA tzdata **2024+** 在每条 `Zone` 表头后插入**缩进**的 `#STDOFF <LMT偏移>` 提示行
+  （行首为空白、非 `#`）。旧版 date 库 raw reader 只跳 `line[0] == '#'` ⇒ 这些行落入
+  `else { cerr << line }`，每次 `--city` / `--geozone` 往 **stderr 喷 11 行**（污染对拍）。
+- 官方 `tzdata2026d.tar.gz` 本身就含这些行 ⇒ **非数据损坏，是旧库不兼容新格式**。
+  修法：跳过「首个非空白字符为 `#`」的行（`#STDOFF` / `#RULES` / `#SAVE` 等提示均安全
+  忽略 —— LMT 偏移本由 Zone 首条 transition 推导，无需该提示）。
+
+**CI（`scripts/gen-gitlab-ci.py` → `.gitlab-ci.yml`）**
+- `CMakeLists`：`atlas_data`（ALL）+ 所有 exe `add_dependencies(<t> atlas_data)`
+  （#98 通则：静默降级型依赖必须显式列目标 + 在失败点断言）。
+- golden_diff：Linux 运行期 **Atlas 冒烟** —— `--city "New York City"` 必须给出
+  `America/New_York` + 区域名 `USA, New York`；`--geozone 39.9 116.4` 必须
+  `zon=-8 dst=0`（若退回 403 代表点会得 `zon=-9`，直接 FAIL）。
+- build/打包：`pkg/atlas/` 随包发布（同 `ephe/`、`tz/` 策略）；MANIFEST 增 `ATLAS=` /
+  `ATLAS_VERSION=`；产物 tar 纳入 `atlas` 目录。
+- verify：新增 3d 断言——制品必须含 `data/atlas/atlas.txt` + `regions.txt`，否则 FAIL。
+
+**回归网（`test/verify_cli.py`）**
+- 383 金样只覆盖 natal 盘 stdout，不含 `--city` / `--geozone` / 时区换算 ⇒ 新增
+  `check_tz_atlas()`：7 例结构化断言（NY 1965 夏令时、BJ 1958 标准时、北京坐标必须走
+  城市表、`--city` 区域名、UTF-8 中文城市、Khartoum 跃迁当日 `zon=-3` / 前一日 `zon=-2`），
+  外加两条硬约束：**stderr 不得含 `#STDOFF`**、**`tzdata` 不得 `NOT DEPLOYED`**。
+  与金样合并总判定：**383/383 + 7/7 全绿才 PASS**。
+
 
