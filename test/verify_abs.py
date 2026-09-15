@@ -37,9 +37,12 @@ Astrodienst 官方口径（astro.com/swisseph/swephinfo_g.htm）：
            （可选 sefstars.txt / seorbel.txt / seleapsec.txt）
 
 判定阈值（见 docs/ACCURACY-BASELINE.md）：
-    PASS  : 全场景 max|err| <= 0.01"（DE431 档自比，应 ~0）
-    WARN  : 0.01" < max <= 1.0"（Moshier 常态，外行星可达 0.5"）
-    FAIL  : max > 1.0"（未来/远古日期 Moshier 会超，如 2100 年海王星 2.26"）
+    逐场景 / 逐对象 flag：OK <= 0.01" ；WARN <= 1.0" ；FAIL > 1.0"
+    整体结论（本工具的落地口径）：
+      FAIL —— 两档 max < 1e-4"（逐位相同 => 星历数据文件未生效，静默回退）
+      PASS —— 1e-4" <= max <= 5.0"（Moshier->DE431 已知差异区间；
+              实测 max 2.255" @ lon-2100，A=Moshier vs B=DE431）
+      FAIL —— max > 5.0"（超出已知差异范围，需排查）
 """
 import argparse
 import os

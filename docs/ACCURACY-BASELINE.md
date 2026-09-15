@@ -7,7 +7,7 @@
 
 ## 1. 为什么需要这份文档
 
-既有回归网（`test/verify_cli.py`，383 份金样，`ctest` 31 项）全部是**相对契约**：
+既有回归网（`test/verify_cli.py`，383 份金样 + tz/atlas 结构化断言，`ctest` 33 项）全部是**相对契约**：
 本仓输出 vs 原版 `astrolog32-golden.exe` 输出，逐字节比对。
 
 这证明了「重构忠实于原版」，但**没有证明「原版=业界真值」**。事实上：
@@ -16,8 +16,15 @@
 * Swiss Ephemeris 此时自动回退内置的 **Moshier** 解析近似理论；
 * 因此 **383 份金样锁定的全部是 Moshier 档的输出**。
 
-换言之，本仓目前「与原版逐位一致」与「与 astro.com 一致」是**两回事**。
+换言之，本仓「与原版逐位一致」与「与 astro.com 一致」曾是**两回事**。
 本文档量化这之间的差距，并给出判定阈值与修复路径。
+
+> **★ 当前状态（2026-09-15 校准）**：**方案 A 已落地**（见 §6）——星历/星表数据
+> 文件已入库 `astroproject/data/ephe/`，**383 份金样全部重生成到 DE431 档**，
+> 默认档位即业界标杆（`--ephe-info` 实测报 `DE431_FILE`）。Moshier 现仅作为
+> 「数据文件缺失时的静默回退」存在，由 §4 误差表量化其代价、由 CI 档位哨兵
+> 守护其不被误触发。**本节上文及 §2–§4 保留方案 A 之前的对照基线**（记录的是
+> 当时状态），其中的「本仓现状／本仓」若指回退档，请勿据此判断现网默认行为。
 
 ---
 
@@ -42,11 +49,11 @@
 
 | 能力 | 商业产品 | 本仓 |
 |---|---|---|
-| 星历档位 | DE431 文件制（默认） | **Moshier（仓库无 .se1）** |
-| 宫位系 | 22–23 种（Astro-Seek / Kerykeion；astro.com 更多） | 12 种 |
+| 星历档位 | DE431 文件制（默认） | ✅ **DE431 文件制**（`data/ephe/` 随包，`--ephe-info` = `DE431_FILE`） |
+| 宫位系 | 22–23 种（Astro-Seek / Kerykeion；astro.com 更多） | ✅ **16 种**（原版全集，48 样本金样矩阵守护） |
 | Ayanamsa | 48 种（Kerykeion） | SWE 全量（走 `swe_set_sid_mode`） |
 | 历史时区 | **IANA tzdata 完整历史规则** | ✅ 已闭合（方案 A：vendor date v3.0.1 + 捆绑 tzdata 2026d + `--geozone`/`--autozone`，见 REFACTOR-ALIGN-PLAN.md §10.7；1900 前自动 LMT） |
-| 城市 Atlas | 内置数十万条 | **无**（目录定义存在，数据/解析均未移植） |
+| 城市 Atlas | 内置数十万条 | ✅ **26 711 城**（`data/atlas/` 随包；`--city`/`--autocity`/`--geozone` 城市最近邻，见 REFACTOR-ALIGN-PLAN.md §10.9） |
 | 固定星 | 带**自行**修正的星表 | 仅岁差（50″/yr 统一率），无自行 |
 
 ---
@@ -55,21 +62,25 @@
 
 | 项 | 现状 | 评价 |
 |---|---|---|
-| 星历 | SWE 2.10.03 源码内置；`eepp=-1` → 无 EPHMASK → SWE 自动选档；仓库无 `.se1` ⇒ **Moshier** | ⚠️ 降级档 |
-| 搜索路径 | `SetEphemerisPath()` → `".;<exe_dir>;../ephemeris"`（相对 **CWD**） | ⚠️ 不认 exe 所在目录 |
+| 星历 | SWE 2.10.03 源码内置；`eepp=-1` → 无 EPHMASK → SWE 自动选档；`data/ephe/*.se1` 随包 ⇒ **DE431 文件制** | ✅ 标杆档（文件缺失时静默回退 Moshier，由档位哨兵守护） |
+| 搜索路径 | `CWD → CWD/ephe → exeDir/ephe → exeDir → ../ephemeris`；`SE_EPHE_PATH` 优先级最高 | ✅ 认 exe 目录（原版从未实现，见 §6②） |
 | Delta T | `swe_deltat()`（官方实现） | ✅ |
 | 宫位 | `swe_houses()` / `SwissHouse()`（官方 + 自研并存） | ⚠️ 双实现需一致性守卫 |
 | 月节点 / 莉莉丝 | `SE_TRUE_NODE`/`SE_MEAN_NODE`/`SE_MEAN_APOG`/`SE_OSCU_APOG` | ✅ 业界标准 |
 | 恒星年 | `swe_set_sid_mode()` + `swe_get_ayanamsa()` | ✅ 官方 |
-| 时区 | `UT = local + zon − dst`（`zon` 西正），已收口为唯一入口 | ✅ 口径正确，但**无历史库** |
-| 小行星 / 假想体 | 需 `seas_18.se1` / `seorbel.txt`，**仓库均无** | ❌ 缺失 |
+| 时区 | `UT = local + zon − dst`（`zon` 西正），已收口为唯一入口 | ✅ 口径正确 + **IANA tzdata 历史库已捆绑**（见 REFACTOR-ALIGN-PLAN.md §10.7） |
+| 小行星 / 假想体 | `seas_18.se1` / `seorbel.txt` 随包；`sefstars.txt`（恒星表）亦随包 | ✅ 全部可用（`RESTRICT_GAP` 已清零） |
 
 ---
 
-## 4. 实测误差表（本仓现状 vs 业界标杆）
+## 4. 实测误差表（回退档 Moshier vs 标杆档 DE431）
 
-工具：`python test/verify_abs.py`（两档自比：无 `.se1` 目录 vs 含 `.se1` 目录）。
-场景：`test/golden/` 的 8 个主场景。单位：**角秒**。
+> 下表量化的是**两档之差** = 「数据文件缺失、SWE 静默回退 Moshier」时会引入的
+> 误差。方案 A 落地后**默认档已是 DE431**（与标杆一致），本表用于评估回退风险，
+> 而非描述现网默认精度。
+
+工具：`python test/verify_abs.py`（A 档 = `SE_EPHE_PATH` 指空目录强制 Moshier；
+B 档 = 随包 `data/ephe` → DE431）。场景：`test/golden/` 的 8 个主场景。单位：**角秒**。
 
 | 场景 | 最大偏差对象 | 偏差 |
 |---|---|---|
@@ -111,15 +122,15 @@ Sat  0.219"   Mar  0.217"   Mer  0.064"   Ven  0.054"   Sun  0.035"
 
 | # | 级别 | 问题 | 影响 | 状态 |
 |---|---|---|---|---|
-| A1 | **P0** | 仓库不含 `sepl_18.se1` / `semo_18.se1` ⇒ 恒走 Moshier | 外行星 0.5″、2100 年海王星 2.26″ | 🔶 方案待批（见 §6） |
+| A1 | **P0** | 仓库不含 `sepl_18.se1` / `semo_18.se1` ⇒ 恒走 Moshier | 外行星 0.5″、2100 年海王星 2.26″ | ✅ **已闭合**（方案 A，见 §6） |
 | A2 | **P0** | `st[75]` 只初始化 **41 项**，且**星名与坐标表不同套** | 用户提供 `sefstars.txt` 时 `strcpy(NULL)` **必崩 SIGSEGV**；恒星名与 `rStarData` 错位 | ✅ **已修复** |
-| A3 | **P1** | 无 `seas_18.se1` | Chiron/Ceres/Pallas/Juno/Vesta 缺失（金样 `RESTRICT_GAP` 跳过） | 🔶 随 A1 一并解决 |
-| A4 | **P1** | 无 `seorbel.txt` | Proserpina 等假想体 `rc=-1`（`no elements for fictitious body`） | 🔶 随 A1 一并解决 |
-| A5 | **P1** | 无 `sefstars.txt` | 恒星**无自行修正**，仅 50″/yr 统一岁差 | 🔶 随 A1 一并解决 |
+| A3 | **P1** | 无 `seas_18.se1` | Chiron/Ceres/Pallas/Juno/Vesta 缺失（金样 `RESTRICT_GAP` 跳过） | ✅ **已闭合**（`seas_18.se1` 随包） |
+| A4 | **P1** | 无 `seorbel.txt` | Proserpina 等假想体 `rc=-1`（`no elements for fictitious body`） | ✅ **已闭合**（`seorbel.txt` 随包） |
+| A5 | **P1** | 无 `sefstars.txt` | 恒星**无自行修正**，仅 50″/yr 统一岁差 | ✅ **已闭合**（`sefstars.txt` 随包，自行修正可用） |
 | A6 | **P1** | 无历史时区库 | 历史日期（如 1949 前中国五时区）需人工折算，易错 | ✅ 已闭合（2026-09-15，方案 A 落地，详见 REFACTOR-ALIGN-PLAN.md §10.7；现代政治时区最近邻近似为已知限制） |
-| A7 | **P2** | 无城市 Atlas | 必须手输经纬度 | ⛏ 未启动（原版亦无数据文件） |
-| A8 | **P2** | 宫位系 12 种 vs 业界 22+ | 功能面偏窄 | ⛏ 未启动 |
-| A9 | **P2** | `FileFind` 星历/星表只按 CWD 查找 | 不认 exe 目录，部署不便 | ⛏ 未启动 |
+| A7 | **P2** | 无城市 Atlas | 必须手输经纬度 | ✅ **已闭合**（2026-09-15；原版内建表抽取 26 711 城入库，见 REFACTOR-ALIGN-PLAN.md §10.9） |
+| A8 | **P2** | 宫位系少于业界 22+ | 功能面偏窄 | 🟡 **部分改善**（`NUMBER_OF_HOUSE_SYSTEMS`=**16**，原版全集已齐 + 48 样本矩阵金样守护；仍少于业界 22+） |
+| A9 | **P2** | `FileFind` 星历/星表只按 CWD 查找 | 不认 exe 目录，部署不便 | ✅ **已修复**（`GetExecutableDirectory()` + `ResolveDataFile()`，见 §6②） |
 
 ### A2 详解（本轮已修）
 
@@ -200,8 +211,8 @@ DE431 档。natal 族（64 份 = 8 基础 + 8 `-U` + 48 宫位系矩阵）的生
 | 项 | 结果 |
 |---|---|
 | `verify_cli.py` | **383/383 passed**（DE431 档；`RESTRICT_GAP` 清零后数值全字段严格） |
-| `verify_abs.py` | **PASS** —— 与业界标杆 DE431 一致（max 0.000″） |
-| `ctest` | **31/31 passed**（串行 CI 口径） |
+| `verify_abs.py` | **PASS** —— 档位对账正常（A=Moshier vs B=DE431，max **2.255″ @ lon-2100**）；两档须可观测不同，否则判 FAIL（防静默回退） |
+| `ctest` | **31/31 passed**（当时口径；2026-09-15 追加 `unit_timezone`/`unit_atlas` 后为 **33/33**） |
 | 覆盖提升 | 小行星 Chi/Cer/Pal/Jun/Ves、假想体 Proserpina、真实恒星（`sefstars.txt`）由「算不出/崩溃」转为可精确计算并与原版逐位一致 |
 
 ### 回滚方式
@@ -240,15 +251,17 @@ ALL 目标不会被执行**，干净构建下 `bin/linux/Debug/ephe/` 从未生�
 ## 7. 对账工具用法
 
 ```bash
-# 相对契约（本仓 vs 原版 golden）—— 383 份
+# 相对契约（本仓 vs 原版 golden）—— 383 份 + tz/atlas 断言
 python test/verify_cli.py astroproject/bin/windows/Debug/astrolog32-cli.exe
 
-# 绝对精度（本仓 Moshier 档 vs DE431 档）
-python test/verify_abs.py --dir-a <空目录> --dir-b <含 .se1 目录>
+# 档位对账（回退档 Moshier vs 标杆档 DE431）—— 防静默回退哨兵
+python test/verify_abs.py
 ```
 
-两档目录必须是**真实 Windows 路径**（Git Bash 的 `/tmp` 是 MSYS 虚拟路径，
-原生 exe 无法识别，会静默写不出文件）。
+凡用 `--dir-a/--dir-b` 覆盖的运行目录必须是**真实 Windows 路径**（Git Bash 的
+`/tmp` 是 MSYS 虚拟路径，原生 exe 无法识别，会静默写不出文件）；不带参数时脚本
+会自动创建真实临时目录。A 档由 `--ephe-a`（默认 `test/.ephe_none` 空目录）经
+`SE_EPHE_PATH` 强制回退 Moshier。
 
 ---
 
