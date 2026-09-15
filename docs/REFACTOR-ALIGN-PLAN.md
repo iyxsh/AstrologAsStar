@@ -1356,11 +1356,11 @@ tzdata 接入；选 B 时叠加城市表。
   变体有 `-YY0` 装载但**无任何开关可输出** ⇒ 不可作金样对拍，属 **oracle 级**特性。
 - **最近邻翻车**：缺地名表时 `--geozone` 坐标分支只能查 `zone1970.tab` 的 403 个代表点。
   北京 (39.9,116.4) 到 `Asia/Pyongyang` 806km < 到 `Asia/Shanghai` 1042km ⇒ 2000 年的盘
-  被推成 **UTC+9**（整体差 1 小时）。加 26711 点城市表后密度提升 66 倍，判据稳定。
+  被推成 **UTC+9**（整体差 1 小时）。加 26707 点城市表后密度提升 66 倍，判据稳定。
 
 **数据（`scripts/extract-atlas.py`，一次性离线抽取）**
 - 来源 `E:/data/astrolog_golden/src/atlas.h`，逐字抽取 → `astroproject/data/atlas/`：
-  `atlas.txt`（26711 城）、`regions.txt`（318 条 country/usstate/caprov）、`version`。
+  `atlas.txt`（26707 城）、`regions.txt`（318 条 country/usstate/caprov）、`version`。
 - 行格式与原版**逐字对齐**：`<lon 西正>\t<lat 北正>\t<CC|州省码>\t<名字>[\t<IANA zone>]`；
   zone 名只出现在每个 zone 连续段首行，其余行继承（复刻原版 `if (*pch < ' ') j = pae[-1].izn;`）。
 
