@@ -49,7 +49,7 @@ global_directories_t dirs =
 #include <unistd.h>
 #endif
 
-static int GetExecutableDirectory(char* out, size_t n)
+int GetExecutableDirectory(char* out, size_t n)
 {
 	if (!out || n == 0) return 0;
 	out[0] = chNull;

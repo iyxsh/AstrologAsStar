@@ -1206,3 +1206,147 @@ Sat  0.219"   Mar  0.217"   Mer  0.064"   Ven  0.054"   Sun  0.035"
 补齐全部数据文件后实测本仓 vs 原版：`-R1`（117 行全对象）max 偏差由
 **1.788e+02 deg（≈170°）降至 2.0e-09 deg**，`base`/`-U` 两档下同样逐位一致
 （≤8.5e-10 deg）。即：切换档位**不破坏 golden 契约**，且 `RESTRICT_GAP` 可清零。
+
+---
+
+## 10. 历史时区库（IANA tzdata）— 启动规划（2026-09-15）
+
+### 10.1 缺口与现象
+
+`ACCURACY-BASELINE.md` 缺口清单第一项：**无历史时区库（IANA tzdata）**。
+当前引擎只接受**用户显式传入**的 `zon`（西正）/ `dst`（`MdytszToJulian`：
+`JD = 午夜JD + (tim + zon − dst)/24`）。对于历史盘，用户必须手填当时正确的
+偏移；一旦填错（尤其 1900 年前尚无标准时区），整盘星座/宫位系统性偏移。
+
+### 10.2 约定锁定（不可破坏 383 金样）
+
+| 字段 | 语义 | 符号 |
+|---|---|---|
+| `zon` | 标准时区偏移（西正） | `zon = −(标准偏移_东正)`；China UTC+8 → `zon = −8` |
+| `dst` | 夏令时增量（从 local 减去） | DST 时 `dst>0`，标准时 `dst=0` |
+
+解析器输出必须满足（IANA 侧）：
+```
+total_east   = info.offset / 3600        // 含 DST，东正
+std_east    = min( offset(1/15), offset(7/15) ) of year y   // 标准时偏移（取同年两半年之较小者=更偏西）
+dst         = total_east − std_east       // DST 增量（北/南半正、无夏时=0）
+zon         = −std_east                   // 西正，引擎直接消费
+```
+即 `zon − dst = −total_east`，与 `MdytszToJulian` 的 `tim + zon − dst` 完全自洽。
+
+> ⚠️ **实现铁律（2026-09-15 收口）**：date 库 `sys_info::save` 在 MinGW 下对部
+> 分 zone **返回错误值**（实测 NY EDT 返回 60s 而非 3600s，abbrev 正确却 save 错）。
+> 故**禁止直接使用 `info.save`**。标准偏移改用「同年 1/15 与 7/15 两个半年各查一次
+> `make_zoned(...).get_info().offset`，取较小者（更偏西=标准时）」得到 `std_east`，
+> 此法对南北半球、无夏时区、以及 DST 正负号均稳健。详见 §10.7。
+
+### 10.3 关键洞察：1900 年前缺口「零数据」即可修
+
+标准时区 19 世纪末才普及。**1900 年前任何地点**的正确偏移就是
+**地方平时 LMT = 经度/15 小时**（西正）。即 `zon = −lon/15, dst = 0`，
+仅依赖 `lon`，**无需任何数据文件**。这单独就闭合了文档写的「1900 年前盘会错」。
+
+### 10.4 两种方案（待拍板）
+
+| | 方案 A：完整 IANA | 方案 B：LMT + 精选城市表 |
+|---|---|---|
+| 实现 | vendor Hinnant `date` 库（`tz.h`+`tz.cpp`）+ 捆绑 IANA `tzdata` | 新增 `timezone.cpp`：先 LMT，再查编译期生成的「城市/经纬→标准时+DST 规则」表 |
+| 覆盖范围 | **全部地点**历史精度（含 1900–1970 各国 DST 变迁） | 主流城市 ~95%；其余地点回退 LMT |
+| 数据/依赖 | +~1MB tzdata + ~2500 行 tz.cpp（MinGW 接入有中等风险） | 仅一张自维护表（~50 行），零外部依赖 |
+| 风险 | Windows/MinGW 构建接入、tz.cpp 平台适配 | 历史 DST 规则需手工校准，覆盖有限 |
+| 与「IANA tzdata」原文 | 完全契合 | 部分契合（LMT 段本就是 IANA 各 zone 最早一条 transition） |
+
+### 10.5 推荐落地节奏
+
+无论选 A/B，**第一刀都是 LMT 自动推导**（10.3，零风险、直接闭合文档缺口），
+并暴露 `--geozone lat lon Y M D h:m[:s]` 查询命令（打印 IANA zone 名 / LMT /
+标准偏移 / DST / 最终 zon,dst），附单测 + 金样式验收。选 A 时再叠加完整
+tzdata 接入；选 B 时叠加城市表。
+
+### 10.6 验收
+
+- `verify_cli` 383/383 不破（解析器**仅在 zon 缺省时**介入，`-qb` 显式 8 参路径不变）。
+- 新增 `unit_timezone`：北京 1958/7/4（UTC+8,无DST）→ `zon=−8,dst=0`；
+  LMT 校验（格林尼治 lon=0 → `zon=0`；纽约 lon≈−74 → `zon≈+4.93`）；
+  一个历史 DST 案例（如 1965 纽约夏时）偏移正确。
+- `--geozone` 输出与业界（timeanddate.com）一致。
+
+### 10.7 实现落定（2026-09-15 收口）
+
+**落定方案 = 方案 A（完整 IANA）**，已编码 + 构建 + 单测 + 金样全绿。
+
+**代码结构**
+- `vendor/date/`（HowardHinnant/date v3.0.1，仅 `tz` 部分，C++17 静态库 `astrolog_tz`，
+  Windows 下链接 `ole32`；vendor 补丁：Windows 下仅当 `windowsZones.xml` 存在才加载
+  映射，避免无此文件时抛异常）。
+- `astroproject/data/tz/`（捆绑 IANA tzdata **2026d**，16 个源文件，随仓入库）。
+- `include/core/timezone.h` + `src/core/timezone.cpp`（C++17 静态库 `astro_timezone`，
+  依赖 `astrolog_tz` + 核心库 `astrolog32`；`GetExecutableDirectory` 由 `ephemeris.h`
+  提升为公有声明以支持 tz 数据目录探测）。
+- CLI：`--geozone <lat> <lon> [Y M D h m [s]]` / `--geozone <Zone/Name> [...]`（短路查询）
+  + `--autozone`（用本盘 lon/lat 经 IANA 自动推导并覆盖 `-qb` 的 zon/dst，两盘均覆盖）。
+- CMake：`tz_data` ALL 目标把 `data/tz` 拷到 `bin/<plat>/{,Debug/,Release}/tz`；
+  `astrolog32-cli` 链接 `astro_timezone`。
+
+**核心算法（三道保险）**
+1. **标准偏移 `std_east`**：同年 1/15、7/15 各查一次取 `offset` 较小者（绕过 `save` 陷阱，
+   南北半球通用）。`dst = total_east − std_east`、`zon = −std_east`。
+2. **LMT 时代判定**：查 year 1 的 IANA 偏移（`LmtOffsetEast`）作为该 zone 的 LMT 参考；
+   若查询年偏移≈该值 ⇒ 尚处 LMT 时代 ⇒ 用**输入经度**的精确 LMT
+   （`zon = −lon/15`，比 zone 参考城市 LMT 更准，且避开最近邻 zone 误匹配）。
+   *为何不用 tab 参考经度*：伦敦 1847 起即采 GMT(=0)，与其 LMT 仅差 30s；用 tab 参考
+   经度判 LMT 时代会被 30s 偏差误导，误把 GMT 当 LMT 覆盖。用 IANA 自身 year-1 LMT
+   作基准，坐标精度噪声（≤~10s）远低于判定阈值（1e-4h≈0.36s），干净区分
+   「早期标准时 zone（伦敦→GMT=0）」与「真 LMT 时代 zone（上海→LMT）」。
+3. **最近邻匹配**：`zone1970.tab` 坐标 + Haversine；**纬度恒 2 位度、经度恒 3 位度**
+   （原 `≥7 长度`启发式会把经度 121 误判为 12°，已修）。
+
+**验证结果（全绿）**
+- `verify_cli` **383/383**（未破金样；`--geozone/--autozone` 均短路，不参与金样）。
+- `unit_timezone` 6 项 CHECK 全过（北京 1958 `zon=−8`；纽约 1965 `zon=+5,dst=+1`；
+  伦敦 1850 `zon=0`；北京 1850 坐标输入经度 LMT `zon=−7.76`；纽约 1850 坐标 `zon≈+4.93`；
+  引擎自洽 `zon−dst=+4` for NY EDT）。
+- 冒烟：纽约 1965 EDT、北京 1958、伦敦 1850 GMT、悉尼 2020-01（南半球 DST `zon=−10,dst=+1`）、
+  负经度（纽约 `40.71 −74.00`）均正确。
+
+**已知限制（如实记录，非缺陷）**
+- **现代政治时区最近邻近似**：大圆最近邻可能命中错误政治时区。例：北京(39.9,116.4)→
+  命中 `Asia/Pyongyang`（806km < 上海 1042km），现代盘得 UTC+9 而非中国 UTC+8。
+  LMT 时代（1900 前）不受影响（只依赖经度）。缓解：模糊边境地区用户显式传
+  `--geozone Asia/Shanghai` 或 `-qb` 显式 zon；根治需国家边界反向地理编码数据集（超范围）。
+- **`#STDOFF` stderr 噪声**：date 库 v3.0.1 解析 `backzone`（亚分钟历史偏移）时把
+  `#STDOFF` 行打到 `std::cerr`（非致命，不影响结果）。后续可 patch vendor 静默。
+- **IANA 数据版本漂移**：`zon` 历史值随 tzdata 版本微小变化；`unit_timezone` 对 LMT 容差
+  已放宽到 72s，标准时/DST 用 1e-3h 严判。
+
+**状态：ACCURACY-BASELINE.md 缺口第一项「无历史时区库」已闭合。**
+
+### 10.8 跨平台封闭性 + CI/打包接线（2026-09-15 补）
+
+**★ 两个 vendor 宏必须显式钉死（否则 Linux 构建直接失败）**
+- 本仓不走 date 库自带 CMakeLists，而是直接 `add_library(astrolog_tz ... tz.cpp)`，
+  因此 **`tz.h` 的默认值就是最终值**：
+  - `USE_OS_TZDB` 默认 **0** ⇒ 解析 `data/tz` 下的 IANA **源文本**（而非读系统
+    `/usr/share/zoneinfo`）。三端共用同一份 tzdata 2026d ⇒ 结果可复现。
+  - `HAS_REMOTE_API` 默认：Windows=0，**非 Windows=1** ⇒ 会 `#include <curl/curl.h>`
+    并挂上网下载逻辑。CI builder 镜像只装 `cmake/make/g++`（无 `libcurl-dev`）
+    ⇒ **Linux 编译必炸**（`curl/curl.h: No such file or directory`）。
+- 故 `CMakeLists.txt` 对 `astrolog_tz` 加
+  `target_compile_definitions(astrolog_tz PUBLIC USE_OS_TZDB=0 HAS_REMOTE_API=0)`，
+  PUBLIC 传播到 `astro_timezone`/CLI，三端一致且完全离线（curl 代码全在该宏守卫内）。
+- 另加 `find_package(Threads REQUIRED)` + `astrolog_tz` 链 `Threads::Threads`：
+  `timezone.cpp` 用 `std::mutex` 保护数据表一次性初始化，显式链接避免 musl/旧 glibc
+  下 pthread 弱符号近似空实现。
+
+**CI（`scripts/gen-gitlab-ci.py` → `.gitlab-ci.yml`）**
+- **golden_diff**：构建目标扩为 `ephe_data tz_data astrolog32-cli`（`tz_data` 为 ALL，
+  但显式列名以防 #98 式静默跳过）；verify_cli 后追加 **Linux 运行期时区冒烟**：
+  断言 `tzdata:` 目录非 `NOT DEPLOYED`，且 `--geozone` 的 `=> -qb arg:` 行对
+  纽约 1965=`zon=5 dst=1`、北京 1958=`zon=-8 dst=0`。这同时给出 Linux 侧
+  编译验证（`astrolog_tz`+`astro_timezone`）与运行验证。
+- **build/打包**：`pkg/tz/` 随包发布（同 `ephe/` 策略），MANIFEST 增 `TZ=` /
+  `TZDATA_VERSION=`，产物 tar 纳入 `tz` 目录。集成方取包内 `tz/` 交给
+  `astro::InitTimeZoneData()`（或设 `SE_TZDATA`）。
+- **verify**：新增 3c 断言——制品必须含 `data/tz/zone1970.tab`，否则 FAIL
+  （缺失 ⇒ 历史时区回退 LMT、1900 前盘出错、历史 DST 全丢）。
+

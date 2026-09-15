@@ -26,6 +26,7 @@
 #include "../include/utils/TransU.h"
 #include "../include/core/config.h"
 #include "../include/core/ephemeris.h"   /* GetEphemerisSearchPath/IsFileBasedEphemeris（--ephe-info） */
+#include "../include/core/timezone.h"    /* IANA tzdata 历史时区解析（--geozone / --autozone） */
 #include "../include/core/aspects.h"   /* FCreateGrid/DetectGrands/grid（--grands） */
 
 static std::string w2u(const std::wstring& w)
@@ -110,6 +111,7 @@ int main(int argc, char* argv[])
 	std::wstring name = L"";
 	std::wstring loc = L"";
 	bool haveQb = false;
+	bool fAutoZone = false;   /* --autozone：用本盘 lon/lat 经 IANA tzdata 自动推导 zon/dst */
 	int qbMon = 0, qbDay = 0, qbYea = 0;
 	const char* qbTim = nullptr;
 	const char* qbDst = nullptr;
@@ -135,6 +137,59 @@ int main(int argc, char* argv[])
 			printf("ephe_mode=%s\n", IsFileBasedEphemeris() ? "DE431_FILE" : "MOSEPH_FALLBACK");
 			printf("ephe_search_path=%s\n", GetEphemerisSearchPath());
 			return 0;
+		}
+		/* --geozone：历史时区查询（IANA tzdata）。短路返回，不参与排盘/金样。
+		 *   --geozone <lat> <lon> [Y M D h m [s]]
+		 *   --geozone <Zone/Name> [Y M D h m [s]]
+		 * 缺省时间取 2000-01-01 12:00（仅影响 DST 段，会明确标注）。 */
+		if (a == "--geozone") {
+			/* --geozone 是短路命令（解析后直接 return），故可安全吞掉后续
+			 * 全部参数——包括以 '-' 开头的负经度（如 -74.00），避免被当成
+			 * 其它开关截断。格式：<lat> <lon> [Y M D h m [s]] 或
+			 * <Zone/Name> [Y M D h m [s]]。 */
+			std::vector<std::string> toks;
+			int j = k + 1;
+			while (j < argc) { toks.push_back(argv[j]); ++j; }
+			k = argc - 1;
+			if (toks.empty()) {
+				fprintf(stderr, "error: --geozone requires <lat> <lon> or <Zone/Name> [Y M D h m [s]]\n");
+				return 2;
+			}
+			double lat = 0, lon = 0;
+			std::string name;
+			size_t idx = 0;
+			if (toks[0].find('/') != std::string::npos) {
+				name = toks[0]; idx = 1;
+			} else if (toks.size() >= 2) {
+				lat = atof(toks[0].c_str());
+				lon = atof(toks[1].c_str());
+				idx = 2;
+			} else {
+				fprintf(stderr, "error: --geozone requires <lat> <lon> or <Zone/Name>\n");
+				return 2;
+			}
+			int Y = 2000, M = 1, D = 1, hh = 12, mm = 0; double ss = 0;
+			size_t rem = toks.size() - idx;
+			if (rem == 5 || rem == 6) {
+				Y  = atoi(toks[idx].c_str());
+				M  = atoi(toks[idx + 1].c_str());
+				D  = atoi(toks[idx + 2].c_str());
+				hh = atoi(toks[idx + 3].c_str());
+				mm = atoi(toks[idx + 4].c_str());
+				if (rem == 6) ss = atof(toks[idx + 5].c_str());
+			} else if (rem != 0) {
+				fprintf(stderr, "error: --geozone time must be Y M D h m [s] (got %zu extra tokens)\n", rem);
+				return 2;
+			}
+			astro::InitTimeZoneData();
+			astro::ZoneInfo zi = name.empty()
+				? astro::ResolveZoneByCoord(lat, lon, Y, M, D, hh, mm, ss)
+				: astro::ResolveZoneByName(name, Y, M, D, hh, mm, ss);
+			printf("%s", astro::FormatZoneInfo(zi, lat, lon, Y, M, D, hh, mm, ss).c_str());
+			return 0;
+		}
+		if (a == "--autozone") {
+			fAutoZone = true;
 		}
 		if (a == "-qb") {
 			if (k + 8 >= argc) {
@@ -364,6 +419,11 @@ int main(int argc, char* argv[])
 				printf("  --json: 纯 JSON 流（主盘/变换盘 JSON + 每个请求的追加块各出一个 JSON 文档）；\n");
 				printf("          --text（默认）：@0203 机器文本流。两通道互斥、逐块一一对称。\n");
 				printf("  lon/zon: west positive / east negative（zon 同西正，北京 -8）\n");
+	printf("  历史时区（IANA tzdata）：\n");
+	printf("    --geozone <lat> <lon> [Y M D h m [s]]   查询最近 IANA zone 的标准偏移/DST/LMT\n");
+	printf("    --geozone <Zone/Name> [Y M D h m [s]]    按 zone 名查询（如 Asia/Shanghai）\n");
+	printf("    --autozone                              -qb 时由本盘 lon/lat 自动推导 zon/dst\n");
+	printf("                                          （1900 年前自动取 LMT，标准时区时代含历史 DST）\n");
 				return 0;
 			}
 		} else if ((a[0] == '-' || a[0] == '=' || a[0] == '_' || a[0] == ':') && a.size() >= 2) {
@@ -418,6 +478,19 @@ int main(int argc, char* argv[])
 	wcsncpy(ci.nam, name.c_str(), 255);
 	wcsncpy(ci.loc, loc.c_str(), 255);
 
+	/* --autozone：用本盘 lon/lat 经 IANA tzdata 自动推导 zon/dst，覆盖 -qb 的
+	 * zon/dst 位置参数（历史盘不再需要手填正确偏移，直接闭合「1900 年前盘会错」）。
+	 * ci.lon/lat 为地理坐标（东正西负），与 ResolveZoneForChart 约定一致。 */
+	if (fAutoZone) {
+		double t = ci.tim;
+		int hh = (int)t; double rem = (t - hh) * 60.0;
+		int mm = (int)rem; double ss = (rem - mm) * 60.0;
+		astro::InitTimeZoneData();
+		astro::ZoneInfo zi = astro::ResolveZoneForChart(ci.lon, ci.lat,
+			qbYea, qbMon, qbDay, hh, mm, ss);
+		ci.zon = zi.zon; ci.dst = zi.dst;
+	}
+
 	/* 第二盘（A10 关系盘输入）：仅当给出 -qb2 时构造，否则留零。 */
 	ChartInput ci2 = {0};
 	if (haveQb2) {
@@ -430,6 +503,15 @@ int main(int argc, char* argv[])
 		ci2.alt = 0.0;
 		wcsncpy(ci2.nam, name.c_str(), 255);
 		wcsncpy(ci2.loc, loc.c_str(), 255);
+		if (fAutoZone) {
+			double t = ci2.tim;
+			int hh = (int)t; double rem = (t - hh) * 60.0;
+			int mm = (int)rem; double ss = (rem - mm) * 60.0;
+			astro::InitTimeZoneData();
+			astro::ZoneInfo zi = astro::ResolveZoneForChart(ci2.lon, ci2.lat,
+				qb2Yea, qb2Mon, qb2Day, hh, mm, ss);
+			ci2.zon = zi.zon; ci2.dst = zi.dst;
+		}
 	}
 
 	/* A10 关系盘（composite/midpoint/synastry）需第二盘；缺 -qb2 直接报错，

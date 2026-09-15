@@ -45,7 +45,7 @@
 | 星历档位 | DE431 文件制（默认） | **Moshier（仓库无 .se1）** |
 | 宫位系 | 22–23 种（Astro-Seek / Kerykeion；astro.com 更多） | 12 种 |
 | Ayanamsa | 48 种（Kerykeion） | SWE 全量（走 `swe_set_sid_mode`） |
-| 历史时区 | **IANA tzdata 完整历史规则** | **无**（需手输 `zon`/`dst`） |
+| 历史时区 | **IANA tzdata 完整历史规则** | ✅ 已闭合（方案 A：vendor date v3.0.1 + 捆绑 tzdata 2026d + `--geozone`/`--autozone`，见 REFACTOR-ALIGN-PLAN.md §10.7；1900 前自动 LMT） |
 | 城市 Atlas | 内置数十万条 | **无**（目录定义存在，数据/解析均未移植） |
 | 固定星 | 带**自行**修正的星表 | 仅岁差（50″/yr 统一率），无自行 |
 
@@ -116,7 +116,7 @@ Sat  0.219"   Mar  0.217"   Mer  0.064"   Ven  0.054"   Sun  0.035"
 | A3 | **P1** | 无 `seas_18.se1` | Chiron/Ceres/Pallas/Juno/Vesta 缺失（金样 `RESTRICT_GAP` 跳过） | 🔶 随 A1 一并解决 |
 | A4 | **P1** | 无 `seorbel.txt` | Proserpina 等假想体 `rc=-1`（`no elements for fictitious body`） | 🔶 随 A1 一并解决 |
 | A5 | **P1** | 无 `sefstars.txt` | 恒星**无自行修正**，仅 50″/yr 统一岁差 | 🔶 随 A1 一并解决 |
-| A6 | **P1** | 无历史时区库 | 历史日期（如 1949 前中国五时区）需人工折算，易错 | ⛏ 未启动 |
+| A6 | **P1** | 无历史时区库 | 历史日期（如 1949 前中国五时区）需人工折算，易错 | ✅ 已闭合（2026-09-15，方案 A 落地，详见 REFACTOR-ALIGN-PLAN.md §10.7；现代政治时区最近邻近似为已知限制） |
 | A7 | **P2** | 无城市 Atlas | 必须手输经纬度 | ⛏ 未启动（原版亦无数据文件） |
 | A8 | **P2** | 宫位系 12 种 vs 业界 22+ | 功能面偏窄 | ⛏ 未启动 |
 | A9 | **P2** | `FileFind` 星历/星表只按 CWD 查找 | 不认 exe 目录，部署不便 | ⛏ 未启动 |

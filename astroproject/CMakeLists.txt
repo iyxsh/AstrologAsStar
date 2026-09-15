@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.12)
 project(Astrolog32 VERSION 0.1)
 
+# 线程库：timezone 模块用 std::mutex 保护 IANA 数据表的一次性初始化；
+# 显式链接 Threads::Threads，避免在 Alpine(musl)/旧 glibc 上出现弱符号近空实现。
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 # 设置C++标准
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -98,6 +103,49 @@ if(EXISTS "${EPHE_DATA_SRC}")
   install(DIRECTORY "${EPHE_DATA_SRC}/" DESTINATION ephe)
 endif()
 
+# ============================================================
+# IANA tzdata（历史时区库）—— AstrologAsStar 绝对精度配套
+# ------------------------------------------------------------
+# 与 ephe_data 同源动机：数据文件必须与可执行文件同生共死（pipeline #98 教训）。
+# 干净构建下若 bin/<plat>/<cfg>/tz/ 缺失，ResolveZone* 会回退 LMT 或抛异常，
+# 而非静默给出错误偏移。故也挂为 ALL 目标并加入下方可执行依赖循环。
+set(TZ_DATA_SRC "${CMAKE_CURRENT_SOURCE_DIR}/data/tz")
+if(EXISTS "${TZ_DATA_SRC}")
+  add_custom_target(tz_data ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${TZ_DATA_SRC}" "${EXEC_OUTPUT_DIR}/tz"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${TZ_DATA_SRC}" "${EXEC_OUTPUT_DIR}/Debug/tz"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${TZ_DATA_SRC}" "${EXEC_OUTPUT_DIR}/Release/tz"
+    COMMENT "Deploying IANA tzdata (africa/asia/.../zone1970.tab, version 2026d)")
+  install(DIRECTORY "${TZ_DATA_SRC}/" DESTINATION tz)
+endif()
+
+# ---- HowardHinnant/date 库（vendored，仅 tz 部分，C++17）----
+add_library(astrolog_tz STATIC ${CMAKE_CURRENT_SOURCE_DIR}/vendor/date/src/tz.cpp)
+set_target_properties(astrolog_tz PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+target_include_directories(astrolog_tz PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/vendor/date/include)
+# ★ 跨平台锁定「离线 + 捆绑 IANA 源文本」模式（PUBLIC 传播到所有消费者）：
+#   USE_OS_TZDB=0   所有平台都解析 data/tz 下的 IANA **源码文本**（而非读系统
+#                   /usr/share/zoneinfo），保证 Windows/Linux/容器 三端用同一份
+#                   tzdata 2026d，结果可复现。Windows 下该值本就是 0，显式写死。
+#   HAS_REMOTE_API=0  date 库在非 Windows 下默认 =1，会 #include <curl/curl.h>
+#                   并尝试联网下载 —— 而 CI builder 镜像只装 cmake/make/g++，
+#                   无 libcurl-dev，**Linux 构建会直接编译失败**；同时联网也
+#                   破坏封闭性。故显式关掉（curl 代码全部在该宏守卫内）。
+target_compile_definitions(astrolog_tz PUBLIC USE_OS_TZDB=0 HAS_REMOTE_API=0)
+target_link_libraries(astrolog_tz PUBLIC Threads::Threads)
+if(WIN32)
+  # tz.cpp 在 Windows 下用到 COM API（CoTaskMemFree 等）
+  target_link_libraries(astrolog_tz PUBLIC ole32)
+endif()
+
+# ---- 本仓时区解析模块（C++17，依赖 date 库 + 核心库 GetExecutableDirectory 等）----
+add_library(astro_timezone STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core/timezone.cpp)
+set_target_properties(astro_timezone PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+target_include_directories(astro_timezone PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/date/include)
+target_link_libraries(astro_timezone PUBLIC astrolog_tz astrolog32)
+
 # 设置DLL文件输出目录
 set(DLL_OUTPUT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/bin/${PLATFORM_DIR})
 set(DLL_OUTPUT_DIR_DEBUG ${DLL_OUTPUT_DIR}/Debug)
@@ -158,6 +206,9 @@ include_directories(${SWE_SOURCE_DIR})      # SWE 官方源码头文件
 
 # 查找所有源文件
 file(GLOB_RECURSE SOURCES "src/*.cpp")
+# timezone.cpp 单独以 C++17 编译（依赖 HowardHinnant/date 库），放 astro_timezone
+# 静态库，避免与全局 C++11 标准冲突，也避免被 astrolog32 重复编译。
+list(REMOVE_ITEM SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/timezone.cpp")
 
 # 创建静态库（含 SWE 自定义补丁 swe_sidtime_args.c）
 add_library(astrolog32 STATIC ${SOURCES}
@@ -204,7 +255,7 @@ endif()
 # P0.3 — astrolog32-cli (real command-line interface)
 # ============================================================
 add_executable(astrolog32-cli cli/main.cpp)
-target_link_libraries(astrolog32-cli astrolog32)
+target_link_libraries(astrolog32-cli astrolog32 astro_timezone)
 
 if(WIN32 AND MSVC)
     target_compile_definitions(astrolog32-cli PRIVATE _CRT_SECURE_NO_WARNINGS)
@@ -371,6 +422,16 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_decennial COMMAND astrolog32_unit_decennial)
 
+# 历史时区库单测（IANA tzdata + LMT 回退；无金样，纯 oracle 校验约定自洽）
+# 链接 astro_timezone（C++17，含 date 库 + astrolog32 核心库 GetExecutableDirectory 等）。
+add_executable(astrolog32_unit_timezone test/unit/unit_timezone.cpp)
+set_target_properties(astrolog32_unit_timezone PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+target_link_libraries(astrolog32_unit_timezone astro_timezone)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_timezone PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_timezone COMMAND astrolog32_unit_timezone)
+
 # P3-G 黄道释放 Zodiacal Releasing 单测（oracle：L1/L2 段长 = 星座年限×年长
 # + LB 触发条件与对宫跳转 + 埃及年/27cap 开关 + @0606 机器文本；同 P3-C 无金样）
 add_executable(astrolog32_unit_zodrel test/unit/unit_zodrel.cpp)
@@ -495,12 +556,17 @@ install(DIRECTORY include/ DESTINATION include)
 # bin/<platform>/<Config>/ephe/ 从未生成，SWE 静默回退内置 Moshier 档，
 # 而 383 份金样已是 DE431 档 ⇒ 248 项对拍失败（pipeline #98）。
 # 给每个可执行目标挂上依赖后，无论以何种方式构建任一 exe，数据必然到位。
-if(TARGET ephe_data)
+if(TARGET ephe_data OR TARGET tz_data)
     get_property(_all_targets DIRECTORY . PROPERTY BUILDSYSTEM_TARGETS)
     foreach(_t IN LISTS _all_targets)
         get_target_property(_type ${_t} TYPE)
         if(_type STREQUAL "EXECUTABLE")
-            add_dependencies(${_t} ephe_data)
+            if(TARGET ephe_data)
+                add_dependencies(${_t} ephe_data)
+            endif()
+            if(TARGET tz_data)
+                add_dependencies(${_t} tz_data)
+            endif()
         endif()
     endforeach()
     unset(_all_targets)

@@ -78,6 +78,10 @@ extern global_directories_t dirs;
 // 函数声明
 void SetEphemerisPath(void);
 
+/* 取可执行文件所在目录（不含尾斜杠，写入 buf，最多 n 字节）；成功返回非 0。
+ * 供 timezone 模块定位随包 tz 数据目录（exe 旁 tz / 源码树 data/tz 等）。 */
+int GetExecutableDirectory(char* buf, size_t n);
+
 /* 星历档位自诊断（2026-09-15）：SWE 缺 .se1 时会静默回退内置 Moshier，
  * 精度掉 ~500 倍却无任何报错。这两个函数让**引擎自己**报告当前档位，
  * 供 CLI `--ephe-info` 与 test/verify_cli.py 的前置哨兵使用（详见

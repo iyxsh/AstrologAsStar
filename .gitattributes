@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# ★ IANA tzdata 源文本必须保持 LF —— date 库（tz.cpp）按行解析，若在 Windows 上被
+#   检出为 CRLF，每行尾会带上 \r，污染 zone 名/缩写/字段（本地运行期隐性错误）。
+#   同理 vendor/date 保持与上游字节一致。
+astroproject/data/tz/**    text eol=lf
+astroproject/vendor/date/** text eol=lf

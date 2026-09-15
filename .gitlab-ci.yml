@@ -250,7 +250,7 @@ default:
         Debug) OUT_SUBDIR=Debug ;;
         *)     OUT_SUBDIR=Release ;;
       esac
-      mkdir -p pkg/lib pkg/include pkg/ephe
+      mkdir -p pkg/lib pkg/include pkg/ephe pkg/tz
       cp ../lib/${LIB_DIR}/${OUT_SUBDIR}/*.a pkg/lib/
       cp -r ../include/. pkg/include/
       # ★ 星历数据随包发布（DE431 文件制，2.1MB / 覆盖 1800-2399 CE）
@@ -261,6 +261,17 @@ default:
         echo "星历数据: $(ls pkg/ephe | wc -l) 个文件 / $(du -sh pkg/ephe | cut -f1)"
       else
         echo "警告: 源码树缺少 data/ephe，制品将不含星历数据（运行时回退 Moshier 档）"
+      fi
+      # ★ IANA 历史时区数据随包发布（tzdata 源文本，~1MB，覆盖 1800-2399 CE）
+      #   date 库以 USE_OS_TZDB=0 编译 ⇒ 运行时解析该目录内的 IANA 源文本，
+      #   三端（Windows/Linux/容器）共用同一份数据，保证历史时区换算可复现。
+      #   集成方取包内 tz/ 调用 astro::InitTimeZoneData()（或设 SE_TZDATA 环境
+      #   变量）即可；缺失时 --geozone/--autozone 会回退纯 LMT（=经度/15）。
+      if [ -d ../data/tz ]; then
+        cp -r ../data/tz/. pkg/tz/
+        echo "时区数据: $(ls pkg/tz | wc -l) 个文件 / $(du -sh pkg/tz | cut -f1)"
+      else
+        echo "警告: 源码树缺少 data/tz，制品将不含 IANA 时区数据（历史时区回退 LMT）"
       fi
 
       # prod：剥离调试符号（保留符号表，供链接用），减小体积
@@ -291,12 +302,14 @@ default:
         echo "HARDENING=${HARDENING}"
         echo "STRIPPED=${DO_STRIP}"
         echo "EPHE=$(ls pkg/ephe 2>/dev/null | tr '\n' ' ')"
+        echo "TZ=$(ls pkg/tz 2>/dev/null | tr '\n' ' ')"
+        if [ -f pkg/tz/version ]; then echo "TZDATA_VERSION=$(cat pkg/tz/version)"; fi
         echo "GCC=$(${CC:-gcc} --version | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
         echo "COMMIT=${CI_COMMIT_SHORT_SHA}"
         echo "REF=${CI_COMMIT_REF_NAME}"
         echo "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       } > pkg/MANIFEST
-      tar -czvf ${ARTIFACT_NAME} -C pkg lib include ephe MANIFEST
+      tar -czvf ${ARTIFACT_NAME} -C pkg lib include ephe tz MANIFEST
       ls -l ${ARTIFACT_NAME}
       # 清单(先写文件再 head，避免 tar|head 的 SIGPIPE 被 pipefail 判失败)
       echo "打包内容清单(前 20 项):"
@@ -352,6 +365,12 @@ default:
       SE1=$(find _verify -name '*.se1' | head -1)
       test -n "$SE1" || { echo "FAIL: 制品缺少星历数据文件(*.se1)"; exit 1; }
       echo "星历: $(find _verify -name '*.se1' | wc -l) 个 .se1，示例 $(basename "$SE1")"
+
+      # 3c) 必须包含 IANA 历史时区数据（源文本）——缺失时 --geozone/--autozone
+      #     只能回退纯 LMT（=经度/15），1900 年前盘会错、历史 DST 全丢。
+      ZONETAB=$(find _verify -name 'zone1970.tab' | head -1)
+      test -n "$ZONETAB" || { echo "FAIL: 制品缺少 IANA 时区数据(data/tz/zone1970.tab)"; exit 1; }
+      echo "时区: $(find _verify -path '*/tz/*' -type f | wc -l) 个文件，示例 $(basename "$ZONETAB")"
 
       # 4) 覆盖率/单测：CMakeLists 未定义则跳过（非错误）
       COVBIN=$(find _verify -name 'test_astro_lib_coverage' | head -1)
@@ -1355,8 +1374,21 @@ golden_diff_dev:
       fi
       cd astroproject
       cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug >/dev/null
-      cmake --build build-golden --target ephe_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
-      python3 ../test/verify_cli.py "$(pwd)/bin/linux/Debug/astrolog32-cli"
+      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
+      BIN="$(pwd)/bin/linux/Debug/astrolog32-cli"
+      python3 ../test/verify_cli.py "$BIN"
+      # 时区模块 Linux 运行期冒烟（金样 383 均不含 --geozone，故需独立验证）：
+      # ① 数据目录已被 tz_data 铺到 exe 旁；② IANA 解析给出正确的历史 zon/dst。
+      GZ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null)
+      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录"; exit 1; fi
+      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效）"; exit 1; fi
+      NY=$("$BIN" --geozone America/New_York 1965 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
+      echo "TZ 冒烟 NY1965: [$NY]（期望 zon=5 dst=1，即 EDT=UTC-4）"
+      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误"; exit 1; fi
+      BJ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
+      echo "TZ 冒烟 BJ1958: [$BJ]（期望 zon=-8 dst=0）"
+      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误"; exit 1; fi
+      echo "TZ 冒烟通过"
 
 golden_diff_test:
   stage: verify
@@ -1376,8 +1408,21 @@ golden_diff_test:
       fi
       cd astroproject
       cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug >/dev/null
-      cmake --build build-golden --target ephe_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
-      python3 ../test/verify_cli.py "$(pwd)/bin/linux/Debug/astrolog32-cli"
+      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
+      BIN="$(pwd)/bin/linux/Debug/astrolog32-cli"
+      python3 ../test/verify_cli.py "$BIN"
+      # 时区模块 Linux 运行期冒烟（金样 383 均不含 --geozone，故需独立验证）：
+      # ① 数据目录已被 tz_data 铺到 exe 旁；② IANA 解析给出正确的历史 zon/dst。
+      GZ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null)
+      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录"; exit 1; fi
+      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效）"; exit 1; fi
+      NY=$("$BIN" --geozone America/New_York 1965 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
+      echo "TZ 冒烟 NY1965: [$NY]（期望 zon=5 dst=1，即 EDT=UTC-4）"
+      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误"; exit 1; fi
+      BJ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
+      echo "TZ 冒烟 BJ1958: [$BJ]（期望 zon=-8 dst=0）"
+      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误"; exit 1; fi
+      echo "TZ 冒烟通过"
 
 golden_diff_prod:
   stage: verify
@@ -1398,8 +1443,21 @@ golden_diff_prod:
       fi
       cd astroproject
       cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug >/dev/null
-      cmake --build build-golden --target ephe_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
-      python3 ../test/verify_cli.py "$(pwd)/bin/linux/Debug/astrolog32-cli"
+      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
+      BIN="$(pwd)/bin/linux/Debug/astrolog32-cli"
+      python3 ../test/verify_cli.py "$BIN"
+      # 时区模块 Linux 运行期冒烟（金样 383 均不含 --geozone，故需独立验证）：
+      # ① 数据目录已被 tz_data 铺到 exe 旁；② IANA 解析给出正确的历史 zon/dst。
+      GZ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null)
+      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录"; exit 1; fi
+      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效）"; exit 1; fi
+      NY=$("$BIN" --geozone America/New_York 1965 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
+      echo "TZ 冒烟 NY1965: [$NY]（期望 zon=5 dst=1，即 EDT=UTC-4）"
+      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误"; exit 1; fi
+      BJ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
+      echo "TZ 冒烟 BJ1958: [$BJ]（期望 zon=-8 dst=0）"
+      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误"; exit 1; fi
+      echo "TZ 冒烟通过"
 
 
 # ============================================================
