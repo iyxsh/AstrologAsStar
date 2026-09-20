@@ -402,9 +402,12 @@ def gen_sync_release_atomgit():
   stage: release
   rules:
     - if: $CI_COMMIT_TAG
-  image: alpine:3.20
+  # ★ 2026-09-20：alpine:3.20（Docker Hub）→ 平台共享底座 base-alpine-3.20（含 curl + jq）。
+  #   注：本函数是 f-string ⇒ 变量引用须写 ${{...}}，生成物里才是 ${{...}} 的单层形式。
+  image: ${{CI_SHARED_REGISTRY}}/base-alpine-3.20:latest
   before_script:
-    - apk add --no-cache curl jq
+    # 底座已含 curl/jq；apk 仅作兜底（--no-cache 不刷索引，命中即秒回）
+    - command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || apk add --no-cache curl jq
   script:
     - sh scripts/sync-atomgit-release.sh
   dependencies:
@@ -486,6 +489,14 @@ variables:
   # ② RUNNER_TAG —— job 统一选用的 runner tag（见 default.tags）。新平台无同名 tag
   #    runner 时，设项目变量 RUNNER_TAG 覆盖，或删 default.tags 段让 job 落任意可跑 runner。
   BUILDER_REGISTRY: "$CI_REGISTRY_IMAGE"
+  # ③ CI_SHARED_REGISTRY —— 平台「共享镜像库」基址（跨项目复用的构建环境底座）。
+  #    devops-infra/ci-images 发布 L1 base-<distro> / L2 tc-<toolchain> 分层镜像；
+  #    本项目的 builder-* 本身就是 FROM base-* 派生的（见 ci-images/catalog.yml）。
+  #    default / verify / deploy / release 这类「非构建」job 改用 base-* 之后：
+  #      · 与 build job 共享底层 blob（registry 全局 CAS 按 sha256 去重 ⇒ 零额外物理占用）
+  #      · runner 本地 if-not-present 直接命中（不再依赖 Docker Hub 的 gcc:12 / curlimages/curl）
+  #    换实例 / 未建共享库时：设项目变量 CI_SHARED_REGISTRY 覆盖，或把各 image 回退公开镜像。
+  CI_SHARED_REGISTRY: "$CI_REGISTRY/iyxsh/ci-images"
   RUNNER_TAG: "docker"
 
 # ==== 本平台适配：单一共享 docker runner ====
@@ -493,7 +504,10 @@ variables:
 # 本平台宿主机仅 16GB，无法同时跑多台环境机，故改为：
 #   一台 docker runner + 镜像提供构建环境，dev/test/prod 由分支规则区分。
 default:
-  image: gcc:12
+  # ★ 2026-09-20 改造：gcc:12（Docker Hub，1.85GB，与本平台无关）→ 平台共享底座。
+  #   底座已含 build-essential/cmake/pkg-config/git/curl/wget/jq/file/tar/unzip/python3，
+  #   故下方 default.before_script 的「cmake 缺失才安装」整段会被直接跳过（零网络）。
+  image: ${CI_SHARED_REGISTRY}/base-ubuntu-22.04:latest
   # 统一 runner 选择：所有 job 的 tags 收敛于此单点（job 级不再重复写 tags；
   # tags 支持变量展开，GitLab >= 14.1；本实例 19.2.4 ✓）
   tags:
@@ -592,9 +606,16 @@ default:
       # ---- 交叉编译工具链（按需安装并注入 cmake 参数）----
       EXTRA_CMAKE=""
       if [ "${CROSS}" = "mingw" ]; then
-        echo ">>> 安装 MinGW-w64 交叉编译工具链 (x86_64-w64-mingw32, posix 线程模型)"
-        $SUDO apt-get update -qq
-        DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq mingw-w64 g++-mingw-w64-x86-64-posix
+        # ★ 2026-09-20：builder-windows 镜像已预装 mingw-w64(posix) 且已切好 alternative
+        #   ⇒ 命中时整段 apt 跳过（实测原先每 job 白跑 8.0s 的 update+install）。
+        #   未预装（换镜像/换平台）时回退现场安装，可移植性不丢。
+        if command -v x86_64-w64-mingw32-g++ >/dev/null 2>&1; then
+          echo ">>> MinGW-w64 已在镜像内，跳过现场安装"
+        else
+          echo ">>> 镜像无 MinGW-w64，现场安装 (x86_64-w64-mingw32, posix 线程模型)"
+          $SUDO apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq mingw-w64 g++-mingw-w64-x86-64-posix
+        fi
         # ★ 必须锁定 posix 线程模型：date 库用 std::once_flag/std::call_once 做惰性初始化，
         #   libstdc++ 只在 posix 线程模型下提供它们；win32 模型下 <mutex> 是空壳，会报
         #   "'once_flag' in namespace 'std' does not name a type"（pipeline #101 实测）。
@@ -614,9 +635,7 @@ default:
         # （android 分支靠 toolchain 文件内声明 CMAKE_SYSTEM_NAME，故无需此处设置）
         EXTRA_CMAKE="-DCMAKE_SYSTEM_NAME=Windows"
       elif [ "${CROSS}" = "android" ]; then
-        echo ">>> 安装 Android NDK 并配置 toolchain (arm64-v8a, API24)"
-        $SUDO apt-get update -qq
-        DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq wget unzip
+        echo ">>> 配置 Android NDK toolchain (arm64-v8a, API24)"
         NDK_VER=r25b
         # NDK 压缩包约 600MB，而每个 job 都是全新容器 —— 逐次重下是最慢的一环。
         # 优化：优先复用 runner 宿主预置的 NDK（config.toml 挂 /opt/ci-cache 卷）；
@@ -627,6 +646,12 @@ default:
           export ANDROID_NDK_HOME="${NDK_HOST}"
         else
           echo ">>> 宿主无 NDK 缓存，回退下载 r25b（约 600MB，仅首次）"
+          # ★ 2026-09-20：wget/unzip 只在回退路径才需要（底座已预装两者）
+          #   ⇒ 命中宿主缓存时整段零网络（原先无条件 apt update+install，每 job 白跑数秒）。
+          if ! command -v wget >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
+            $SUDO apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq wget unzip
+          fi
           export ANDROID_NDK_HOME="/opt/android-ndk-${NDK_VER}"
           # 下载源优先级：腾讯云镜像(国内直连，实测 200) -> 官方 dl.google.com。
           # 注意官方域名在本网络下**只解析到 AAAA(IPv6)**，而容器无 IPv6 路由 —— 依赖
@@ -773,7 +798,10 @@ default:
 # ---- 验证模板（质量门禁，按平台校验制品 + MANIFEST）----
 .verify_template: &verify_definition
   stage: verify
-  image: gcc:12
+  # ★ 2026-09-20：gcc:12（1.85GB，Docker Hub）→ 平台共享底座。
+  #   verify 只用到 tar/ar/find/grep/ls/wc/basename + glibc（覆盖率二进制），底座全有；
+  #   且与 build job 共享底层 blob，runner 本地直接命中（零拉取）。
+  image: ${CI_SHARED_REGISTRY}/base-ubuntu-22.04:latest
   before_script: []   # 仅校验制品，不需要 cmake
   script:
     - |
@@ -840,7 +868,8 @@ default:
 # 部署作业模板
 .deploy_template: &deploy_definition
   stage: deploy
-  image: curlimages/curl:latest
+  # ★ 2026-09-20：curlimages/curl:latest（Docker Hub）→ 平台共享底座（含 curl + ca-certificates）。
+  image: ${CI_SHARED_REGISTRY}/base-ubuntu-22.04:latest
   before_script: []   # 发布产物不需要构建工具链
   script:
     - |
@@ -870,7 +899,8 @@ BODY_PREPARE = r'''
 # ============================================================
 gene_mrdesc:
   stage: prepare   # 原为 build，语义不符：这是协作自动化，不是构建
-  image: curlimages/curl:latest
+  # ★ 2026-09-20：curlimages/curl:latest → 平台共享底座（已含 jq + bash + curl）
+  image: ${CI_SHARED_REGISTRY}/base-ubuntu-22.04:latest
   before_script:
     - 'echo "Current directory: $(pwd)"'
     - 'echo "HOME directory: $HOME"'
@@ -887,7 +917,7 @@ gene_mrdesc:
     - 'echo "Project directory: $PROJECT_DIR"'
     - chmod +x "$PROJECT_DIR/scripts/generate_mr_description.sh"
     - chmod +x "$PROJECT_DIR/scripts/add_mr_note.sh"
-    - /usr/local/bin/bash "$PROJECT_DIR/scripts/generate_mr_description.sh"
+    - bash "$PROJECT_DIR/scripts/generate_mr_description.sh"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   variables:
