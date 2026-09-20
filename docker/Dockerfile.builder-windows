@@ -5,6 +5,17 @@
 # 该底座已预装 cmake/make/g++/git/ca-certificates/python3/curl/jq + USTC 镜像源，
 # 故下方 sed/apt-get 为幂等补充（仅补 mingw-w64 等差异项），实际零新增下载。
 FROM docker.cnb.cool/iyxsh/devops-infra/ci-images/base-ubuntu-22.04
+# ★ 预装 posix 变体并 **在镜像内就把 alternative 切到 posix**：
+#   Debian/Ubuntu 的 mingw-w64 默认 alternative 指向 win32（priority 60 > posix 30），
+#   而本项目要求 posix 线程模型（vendor/date 的 std::once_flag/std::call_once 依赖它）。
+#   此处预置使 .cnb.yml 构建脚本里的 update-alternatives --set 成为幂等无操作（与
+#   devops-infra/docker/Dockerfile.builder-windows 对齐，消除每次 job 的运行时 apt 兜底）。
 RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list && \
-    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq cmake make g++ mingw-w64 git ca-certificates curl jq && \
-    rm -rf /var/lib/apt/lists/*
+    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+        cmake make g++ mingw-w64 g++-mingw-w64-x86-64-posix git ca-certificates curl jq && \
+    rm -rf /var/lib/apt/lists/* && \
+    if [ -x /usr/bin/x86_64-w64-mingw32-g++-posix ]; then \
+        update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix; \
+        update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix; \
+    fi && \
+    x86_64-w64-mingw32-g++ -v 2>&1 | grep -i 'Thread model' || true
