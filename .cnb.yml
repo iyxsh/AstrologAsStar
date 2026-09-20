@@ -225,6 +225,25 @@
         EXTRA_CMAKE=""
         if [ "${CROSS}" = "mingw" ]; then
           echo ">>> 使用 MinGW-w64 交叉编译工具链 (x86_64-w64-mingw32)"
+          # ★ 必须锁定 posix 线程模型：vendor/date 的 tz.cpp 用 std::once_flag/std::call_once
+          #   做惰性初始化，libstdc++ 只在 posix 线程模型下提供它们；win32 模型下 <mutex> 是空壳，
+          #   会报 "'once_flag' is not a member of 'std'" / "'call_once' is not a member of 'std'"
+          #   （CNB 底座 Dockerfile.builder-windows 装的是默认 mingw-w64，alternative 指向 win32）。
+          #   Debian/Ubuntu 的 mingw-w64 默认 alternative 指向 win32(priority 60 > posix 30)，
+          #   故此处显式 set，不依赖发行版默认值（镜像升级后也不会静默回归）。
+          if [ -x /usr/bin/x86_64-w64-mingw32-g++-posix ]; then
+            update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+            update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          else
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq g++-mingw-w64-x86-64-posix
+            update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+            update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          fi
+          x86_64-w64-mingw32-g++ -v 2>&1 | grep -i "Thread model" || true
+          if x86_64-w64-mingw32-g++ -v 2>&1 | grep -qi "Thread model: win32"; then
+            echo "FAIL: MinGW 线程模型为 win32 —— libstdc++ 无 std::once_flag，date 库无法编译"; exit 1
+          fi
           export CC=x86_64-w64-mingw32-gcc
           export CXX=x86_64-w64-mingw32-g++
           # 必须显式声明目标系统，否则 CMake 按宿主(Linux)判定 → PLATFORM_DIR=linux
