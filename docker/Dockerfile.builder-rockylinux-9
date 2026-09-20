@@ -1,6 +1,9 @@
 # 预构建工具链镜像：builder-rockylinux-9（加速 CI，2026-09-04 定稿）
 # Rocky 用 USTC（TUNA 不镜像 Rocky）；baseurl 含 $contentdir 变量须吃整段，与 CI before_script 同源
-FROM rockylinux:9
+# 2026-09-20 改用 cnb.cool 共享底座，彻底摆脱 Docker Hub（CNB 直连 Docker Hub 不稳/慢）。
+# 该底座已预装 cmake/make/gcc-c++/git/ca-certificates/python3/curl/jq + USTC 镜像源，
+# 故下方 sed/dnf 为幂等补充，实际零新增下载。
+FROM docker.cnb.cool/iyxsh/devops-infra/ci-images/base-rockylinux-9
 RUN sed -i 's|^mirrorlist=|#mirrorlist=|g; s|^#baseurl=http://dl.rockylinux.org/$contentdir|baseurl=https://mirrors.ustc.edu.cn/rocky|g' /etc/yum.repos.d/*.repo && \
     dnf install -y -q cmake make gcc-c++ git ca-certificates jq && \
     dnf clean all

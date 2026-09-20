@@ -17,6 +17,9 @@
 #   1. 工具链镜像由 docker.build 现场构建 docker/Dockerfile.builder-<平台> 并自动缓存，
 #      运行时零 apt/apk/dnf（GitLab 侧是预构建推私有 Registry，CNB 无该 Registry 访问权）。
 #      android 额外用 docker/Dockerfile.builder-cnb-android（NDK 打进镜像，CNB 无宿主卷可挂）。
+#      ★ 2026-09-20：各 docker/Dockerfile.builder-<平台> 现已 FROM
+#        docker.cnb.cool/iyxsh/devops-infra/ci-images/base-<平台>（cnb.cool 共享底座，已预装工具链+USTC 源），
+#        彻底摆脱 Docker Hub 直拉 —— CNB 构建在中国网络下稳定且快速（CNB 可访问自身 cnb.cool 命名空间）。
 #   2. 金样对拍：GitLab 另起 Debug 构建且只编 astrolog32-cli；这里直接用本档位产物（更严格，
 #      顺带校验该档位二进制），且只在本平台（PLATFORM=ubuntu-22.04）跑，与 GitLab 的
 #      golden_diff_* 只跑 builder-ubuntu-22.04 一致。

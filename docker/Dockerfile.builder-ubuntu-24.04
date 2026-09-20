@@ -2,7 +2,10 @@
 # 24.04 是 deb822 格式（/etc/apt/sources.list.d/ubuntu.sources），sed 规则与 CI before_script 同源
 # CNB 复用补充（2026-09-12）：+git（容器内拉子模块）、+ca-certificates（git 走 https 必需）、
 #   +curl/jq（tag_push 时把本平台 prod 制品上传为 CNB Release 附件）
-FROM ubuntu:24.04
+# 2026-09-20 改用 cnb.cool 共享底座，彻底摆脱 Docker Hub（CNB 直连 Docker Hub 不稳/慢）。
+# 该底座已预装 cmake/make/g++/git/ca-certificates/python3/curl/jq + USTC 镜像源，
+# 故下方 sed/apt-get 为幂等补充，实际零新增下载。
+FROM docker.cnb.cool/iyxsh/devops-infra/ci-images/base-ubuntu-24.04
 RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|https://archive.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|https://security.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources && \
     apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq cmake make g++ git ca-certificates curl jq && \
     rm -rf /var/lib/apt/lists/*

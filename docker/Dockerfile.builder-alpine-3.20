@@ -3,6 +3,9 @@
 # 源选型实测（2026-09-04）：USTC alpine 出口 ~7KB/s（35MB cmake 包卡 1h+），aliyun ~104KB/s —— 用 aliyun
 # CNB 复用补充（2026-09-12）：+git（容器内拉子模块；alpine 自带 ca-certificates）、
 #   +curl/jq（tag_push 时把本平台 prod 制品上传为 CNB Release 附件）
-FROM alpine:3.20
+# 2026-09-20 改用 cnb.cool 共享底座，彻底摆脱 Docker Hub（CNB 直连 Docker Hub 不稳/慢）。
+# 该底座已预装 cmake/make/g++/git/ca-certificates/python3/curl/jq + aliyun 镜像源，
+# 故下方 sed/apk 为幂等补充，实际零新增下载。
+FROM docker.cnb.cool/iyxsh/devops-infra/ci-images/base-alpine-3.20
 RUN sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories && \
     apk add --no-cache cmake make g++ git curl jq

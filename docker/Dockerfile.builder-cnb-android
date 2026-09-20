@@ -9,7 +9,10 @@
 # 镜像源 sed 与 docker/Dockerfile.builder-android、.gitlab-ci.yml before_script 同源逻辑。
 # NDK 安装路径刻意与 GitLab job 的回退路径一致（/opt/android-ndk-r25b），便于两边脚本共用。
 # ============================================================
-FROM ubuntu:22.04
+# 2026-09-20 改用 cnb.cool 共享底座，彻底摆脱 Docker Hub（CNB 直连 Docker Hub 不稳/慢）。
+# 该底座已预装 cmake/make/g++/git/ca-certificates/python3/curl/jq + USTC 镜像源，
+# 故下方 sed/apt-get 为幂等补充（仅补 wget/unzip/NDK 等差异项），实际零新增下载。
+FROM docker.cnb.cool/iyxsh/devops-infra/ci-images/base-ubuntu-22.04
 ARG NDK_VER=r25b
 RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list && \
     apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
