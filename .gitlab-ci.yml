@@ -490,7 +490,7 @@ gene_mrdesc:
     - pwd
     - ls -la
     - ls -la scripts/
-    - PROJECT_DIR="$HOME/$CI_PROJECT_DIR"
+    - PROJECT_DIR="$CI_PROJECT_DIR"
     - 'echo "Project directory: $PROJECT_DIR"'
     - chmod +x "$PROJECT_DIR/scripts/generate_mr_description.sh"
     - chmod +x "$PROJECT_DIR/scripts/add_mr_note.sh"
@@ -505,7 +505,7 @@ add_mr_note:
   stage: prepare   # 原为 deploy，语义不符：这是 MR 通知，不是部署
   script:
     - 'echo "正在为合并请求添加注释..."'
-    - PROJECT_DIR="$HOME/$CI_PROJECT_DIR"
+    - PROJECT_DIR="$CI_PROJECT_DIR"
     - 'echo "Project directory: $PROJECT_DIR"'
     - |
       if echo "$CI_COMMIT_MESSAGE" | grep -q "See merge request"; then
