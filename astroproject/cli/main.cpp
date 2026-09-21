@@ -108,6 +108,7 @@ int main(int argc, char* argv[])
 	bool recAspected = false;    /* --reception-aspected：只判有相位星对（忠实原版） */
 	bool houselord = false;      /* --houselord：宫主星 @0608（P1-H） */
 	bool antiscia = false;       /* --antiscia：映点/反映点/十二分盘 @0609（P2） */
+	bool orbit = false;          /* --orbit：3D 轨道坐标表 @0610（P2，-S 真金样） */
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
@@ -409,6 +410,8 @@ int main(int argc, char* argv[])
 			houselord = true;    /* opt-in：宫主星 @0608（P1-H，Placidus 默认） */
 		} else if (a == "--antiscia") {
 			antiscia = true;     /* opt-in：映点/反映点/十二分盘 @0609（P2，Placidus） */
+		} else if (a == "--orbit") {
+			orbit = true;        /* opt-in：3D 轨道坐标表 @0610（P2，忠实原版 -S） */
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--harmonic") {
@@ -527,6 +530,7 @@ int main(int argc, char* argv[])
 		printf("  P1 opt-in: --reception (互容/接纳 @0607，七政全部 21 对) | --reception-aspected (只判有相位对，忠实原版)\n");
 		printf("             --houselord (宫主星 @0608，Placidus)\n");
 		printf("  P2 opt-in: --antiscia (映点/反映点/十二分盘 @0609，Placidus)\n");
+	printf("             --orbit (@0610 3D 轨道坐标表，忠实原版 -S，真金样)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
@@ -818,6 +822,8 @@ int main(int argc, char* argv[])
 			emitStr(GetHouseLordJSON(ci) + "\n", outFile);
 		if (antiscia)
 			emitStr(GetAntisciaJSON(ci) + "\n", outFile);
+		if (orbit)
+			emitStr(GetOrbitJSON() + "\n", outFile);
 		if (biorhythm) {
 			ChartInput tc = ci;
 			tc.mon = atoi(pM); tc.day = atoi(pD); tc.yea = atoi(pY);
@@ -999,6 +1005,21 @@ int main(int argc, char* argv[])
 			if (f) { fputs(au.c_str(), f); fclose(f); }
 		} else {
 			fputs(au.c_str(), stdout);
+		}
+	}
+	/* --orbit（P2 次级盘型第一片）：3D 轨道坐标表 @0610 机器文本。
+	 * 原版 `-S` 在顶层 CLI switch 直接置位 us.fOrbit（astrolog.cpp:22011），
+	 * **CLI 可达** ⇒ 有**真·原版金样**（golden `-S -os`）。数据取自算盘阶段
+	 * 已填好的全局 spacex/spacey/spacez（原版该函数零几何计算，只是打印循环），
+	 * 故本开关无需参数、也不改写 ChartInput（同 --aspects 口径）。 */
+	if (orbit) {
+		std::wstring ow = GetOrbitMachineText();
+		std::string ou = w2u(ow);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(ou.c_str(), f); fclose(f); }
+		} else {
+			fputs(ou.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

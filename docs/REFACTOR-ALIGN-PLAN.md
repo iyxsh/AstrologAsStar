@@ -994,6 +994,24 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - **原语齐备度**：`CoorXform` / `CoorXform2`（`src/utils/utils.cpp:286/315`）、`SphToRec`、`spacex/spacey/spacez`（`ephemeris.cpp:263` 已按 `us.objCenter` 平移填充）**均已存在** ⇒ `ChartOrbit` **零新算法**（纯格式化已有 3D 坐标）。`EclToEqu` 现存为 `antiscia.cpp:68` 的 `static` 副本（移植 `ChartHorizon` 时需提升为 L1 共享，勿再建第二份）。
 - **定论**：6 型**全部属计算型（非 GUI/图形层）、全部可移植、全部可取真·原版金样**（非 Feathers 自产物）。成本梯度：`-S`（≈0）< `-Z`/`-l`（低，需坐标变换接线）< `-m`/`-j`/`-L`（中，需新表 + 对象名网格）< `-Zd`（高，~3.9k 行日内搜索）。
 
+##### ★ P2-S 3D 轨道坐标表（`--orbit`）— 落地（2026-09-21，次级盘型第一片）
+
+- **性质**：**零新算法**。golden `ChartOrbit()`（`astrolog.cpp:40598`，原版注释 "basically just a loop"）只把算盘阶段
+  （`ephemeris.cpp:263` 的 `SphToRec` 填充）已写好的全局 `spacex/spacey/spacez` 打印出来 ⇒ 本仓全部原语既有。
+  渲染时机 = 主渲染链 `astrolog.cpp:41654`（Midpoint→Horizon→**Orbit**→Sector→Influence→AstroGraph），块间 `PrintL2()` 分隔。
+- **列定义**（`--seconds` 关闭档）：`Body    Angle    X axis    Y axis    Z axis    Length`；
+  `[cp0.longitude] [x] [y] [z] [sqrt(x²+y²+z²)]`，宽度 `%7.3f`。坐标以 `us.objCenter` 为原点（默认 oEar ⇒ Sun≈1 AU、Moon≈0.003 AU）。
+- **表头**是 golden 两条资源串（`resources_en.rc:3172-3173`）**拼成的一行**（`sBodyAngle` 无 `\n` + `sAxis`）⇒ 本实现直接输出合并后的一行（逐字节等价，不引资源表依赖）。
+- **行选条件（忠实照抄）**：`for i=0..cLastMoving(42): if (ignore1[i] || !FThing(i)) continue;`，`FThing(x)=((x)<=cThing||(x)>=uranLo)`。
+  默认恰 **11 行**（Sun..Pluto + NoNode）；`-R` 打开 Chiron/Lilith/Uranian 时自然多行（条件同源，无特判）。
+- **对象名**：`tObjShortName[i]` 前 4 字符定宽（`Sun_`/`Moon`/`Merc`/…/`NoNo`）；越界 ⇒ 全空格（按实长填充，绝不越界读串尾）。
+- **机器文本号 `@0610`**（`@0601`–`@0609` 已占满）；TEXT 侧追加式（`@0203` 主盘后追加 `@0610` 块），JSON 侧 `{"orbit":{...}}`。
+- **交付物**：`include/core/orbit.h` + `src/core/orbit.cpp`（`ComputeOrbit` 可注入数组纯函数 + `OrbitObjName4` + `GetOrbitMachineText/JSON`）、
+  `astrolog_lib.h` 两条公开 API、`cli/main.cpp` `--orbit` 五处接线、`test/gen_orig_orbit_goldens.py` + 8 份 `*.orbit.golden.txt`。
+- **验收**：`verify_cli` **391/391 PASS**（`orbit=8`，容差 5e-4 解释 `%7.3f` 跨平台末位舍入）；CLI `--orbit` 与原版 `-S` 金样 **byte-for-byte IDENTICAL**；
+  `unit_orbit`（`ctest` 注册）ALL CHECKS PASSED——纯函数行序/长度恒等式/越界空、定宽 4 字符名、引擎层 `@0610` 头 + 表头逐字节 + 11 行 + 太阳 |r|≈1 AU / 月亮<0.01 AU + 黄经∈[0,360) + JSON 11 条；
+  负向验证（篡改值/名/行数）确认比对器精确报错。
+
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 
 - **★ 可达性侦察（三步法结论，2026-09-10）**：与 P3-C **同构不可达**。

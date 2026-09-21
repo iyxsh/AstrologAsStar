@@ -508,6 +508,17 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_antiscia COMMAND astrolog32_unit_antiscia)
 
+# P2 次级盘型「3D 轨道坐标表」Orbit 单测
+# （真金样锚点：原版 -S 顶层 CLI 可达 → test/gen_orig_orbit_goldens.py 8 场景
+#   + verify_cli 的 orbit 模式；另锁纯函数 len==sqrt(x²+y²+z²) / 定宽 4 字符名 /
+#   默认 11 行 / 太阳 |r|≈1 AU 与月亮 |r|<0.01 AU / JSON 结构）
+add_executable(astrolog32_unit_orbit test/unit/unit_orbit.cpp)
+target_link_libraries(astrolog32_unit_orbit astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_orbit PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_orbit COMMAND astrolog32_unit_orbit)
+
 # P2 分盘族「九分盘 D9 / gNavamsa=54」单测
 # （真金样锚点：原版 --o0 + -9 可达 → 纯函数 Navamsa() 逐位对拍；
 #   另锁 unit 保留 / 值域 / ≠ 经典 12·lon 变体 / 星座起点映射表）

@@ -313,4 +313,16 @@ ASTROLOG32_API std::string  GetAntisciaJSON(const ChartInput& natal,
  * （rank 自 1、power 降序、orb 弧分取整、app = +/- 或 a/s），供轴3 容许度金样对拍。 */
 ASTROLOG32_API std::wstring GetChartAspectMachineText();
 
+/* P2 次级盘型第一片 — 3D 轨道坐标表（对齐 golden astrolog.cpp:40598 ChartOrbit）。
+ * 机器文本 @0610 + JSON。
+ * 原版该函数**零几何计算**：坐标由算盘阶段（core/ephemeris.cpp:263 SphToRec）已填好的
+ * spacex/spacey/spacez 提供，此处只做打印 ⇒ 本仓零新算法。
+ * 列：`Body    Angle    X axis    Y axis    Z axis    Length`，数据行
+ * `<4字符名>: [%7.3f 黄经] [x] [y] [z] [sqrt(x²+y²+z²)]`，原点 = us.objCenter。
+ * 行选忠实照抄 `i<=cLastMoving(42) && !ignore1[i] && FThing(i)`（默认恰 11 对象）。
+ * 与 --aspects 同口径：数据取自当前引擎全局态，**不收 ChartInput**，调用前须已算盘。
+ * ★ 原版 `-S` 顶层 CLI 可达 ⇒ 取**真·原版金样**（golden `-S -os`，UTF-16LE）。 */
+ASTROLOG32_API std::wstring GetOrbitMachineText();
+ASTROLOG32_API std::string  GetOrbitJSON();
+
 #endif // ASTROLOG_LIB_H

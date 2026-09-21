@@ -423,6 +423,32 @@ def parse_eclipse(text):
     return marker, hdr, rows
 
 
+# @0610 3D 轨道表数据行：`<4字符名>: [  值] [  值] [  值] [  值] [  值]`（%7.3f）
+ORB_RE = re.compile(
+    r"^(.{4}):\s*\[([^\]]*)\]\s*\[([^\]]*)\]\s*\[([^\]]*)\]\s*\[([^\]]*)\]\s*"
+    r"\[([^\]]*)\]\s*$")
+
+
+def parse_orbit(text):
+    """@0610 3D 轨道坐标表 → [(name, angle, x, y, z, len)]（数值转 float）。
+
+    ★ golden fixture 是原版 `-S -os` 的**裸输出**（无 @0610 标记，只有表头
+    `Body    Angle …` + 11 个数据行），而本仓 CLI 输出是「@0203 主盘 + @0610 块」
+    ⇒ 用 _skip_to 兼容两态：优先找 "@0610"，找不到则落到原版表头行。"""
+    body = _skip_to(text, lambda ln: ln.startswith("@0610")
+                    or ln.startswith("Body    Angle"))
+    rows = []
+    for ln in body.splitlines():
+        if (ln.startswith(_META_MARKERS) or ln.startswith("#")
+                or ln.startswith("@0610")):
+            continue
+        m = ORB_RE.match(ln.rstrip())
+        if m:
+            rows.append((m.group(1), float(m.group(2)), float(m.group(3)),
+                         float(m.group(4)), float(m.group(5)), float(m.group(6))))
+    return rows
+
+
 def parse_antiscia(text):
     """@0609 映点/反映点/十二分盘：返回 (header_lines, [row_tuple])。"""
     hdr, rows = [], []
@@ -744,6 +770,32 @@ def cmp_synastry(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+def cmp_orbit(gtext, ctext):
+    """@0610 3D 轨道表：对象名严格，angle/x/y/z/len 走 5e-4 绝对容差。
+
+    ★ 容差为何不用 1e-6：本表以 %7.3f 输出、值域跨 0.002~35 AU，fixture 在
+    Windows 生成 / Linux CI 复跑时末位可能落在舍入边界（x.xxx5）⇒ 5e-4 吸收
+    「同一数值、打印位翻转」的伪差异；真实算法漂移（0.001 AU 级）远大于此。"""
+    g, c = parse_orbit(gtext), parse_orbit(ctext)
+    problems = []
+    if len(g) != len(c):
+        return False, ["orbit row count: golden=%d cli=%d" % (len(g), len(c))], 0.0, 0
+    maxerr = 0.0
+    for i, (a, b) in enumerate(zip(g, c)):
+        if a[0] != b[0]:
+            problems.append("orbit row %d name: golden=%r cli=%r" % (i, a[0], b[0]))
+            continue
+        for k in range(1, 6):
+            d = abs(a[k] - b[k])
+            if d > maxerr:
+                maxerr = d
+            if d > 5e-4:
+                problems.append(
+                    "orbit row %d %s: golden=%.3f cli=%.3f (d=%.6f)"
+                    % (i, ("angle", "x", "y", "z", "len")[k - 1], a[k], b[k], d))
+    return not problems, problems, maxerr, 0
+
+
 # ---------------------------------------------------------------------------
 # JSON 通道比对（--json）：把 stdout 解析为「拼接的 JSON 文档流」，逐文档深比。
 # 用途：锁定 JSON 结构/键集/枚举/文档数漂移（数值正确性由 unit_* oracle 兜底）。
@@ -835,6 +887,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        # A15 食表 / antiscia 映点 / A10-3 关系网格：专用表比对
        "eclipse": cmp_eclipse, "eclipse-lunar": cmp_eclipse,
        "antiscia": cmp_antiscia, "synastry": cmp_synastry,
+       # P2 -S 3D 轨道表（真金样：原版 -S 可达，取原版 -os 裸输出）
+       "orbit": cmp_orbit,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
        "json": cmp_json}
 
