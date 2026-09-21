@@ -1,0 +1,42 @@
+# golden: 中国北京 1958-07-04 12:01 CST(+8) 主样本 [Gauquelin 36-sector 近似表(-l0)，含 domal 翻转]
+# mode: sector-approx
+# cmd: -qb 7 4 1958 12:01 0 -8 -116:23 39:54 --sector-approx
+# source: original -os 裸表（无 @0203）+ -l0
+
+Astrolog32 chart for Here And Now:
+Friday Jul  4, 1958 12:01:00PM (ST +8:00:00 GMT) 116°23'00"E 39°54'00"N
+Body  Sector Plus    House   Sign Ret. Latit. Veloc. 18 12
+Sun : Sec  9 + [10th house] 11Can41   + 0°00' +0.953  5  3
+Moon: Sec 24 - [ 5th house] 17Aqu27   + 4°46' +12.75 12  8
+Merc: Sec  8 - [10th house] 28Can31   + 1°50' +1.810  4  3
+Venu: Sec 12 + [ 9th house]  8Gem30   - 1°35' +1.183  6  4
+Mars: Sec 17 - [ 7th house] 18Ari46   - 2°20' +0.676  9  6
+Jupi: Sec 35 - [ 1st house] 22Lib06   + 1°16' +0.044 18 12
+Satu: Sec 29 + [ 3rd house] 20Sag59 R + 1°23' -0.066 15 10
+Uran: Sec  7 - [10th house] 10Leo05   + 0°37' +0.056  4  3
+Nept: Sec 34 - [ 1st house]  2Sco02 R + 1°47' -0.005 17 12
+Plut: Sec  5 - [11th house]  0Vir27   +11°27' +0.024  3  2
+NoNo: Sec 34 - [ 1st house] 27Lib38 R + 0°00' -0.053 17 12
+Zeta: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alcy: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alde: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alni: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alhe: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alph: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Spic: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Anta: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Sarg: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Kaus: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alge: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Mira: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Acub: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Zube: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Mark: Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+10Sec 19 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+
+Plus zones: 14/36 = 38.89Planets in plus zones: 19/27 = 70.37%
+
+Zone:  1+  2+  3+  4-  5-  6-  7-  8-  9+ 10+ 11+ 12+ 13- 14- 15- 16- 17- 18+
+Num :  .   .   .   .   1   .   1   1   1   .   .   1   .   .   .   .   1   . 
+Zone: 36+ 35- 34- 33- 32- 31- 30- 29+ 28+ 27+ 26- 25- 24- 23- 22- 21- 20+ 19+
+Num :  .   1   2   .   .   .   .   1   .   .   .   .   1   .   .   .   .  16 

@@ -331,4 +331,11 @@ ASTROLOG32_API std::string  GetOrbitJSON();
 ASTROLOG32_API std::wstring GetHorizonMachineText(bool prime);
 ASTROLOG32_API std::string  GetHorizonJSON(bool prime);
 
+/* P2 次级盘型第三片：Gauquelin 36 扇区表（对齐原版 -l / -l0）。数据取自当前引擎
+ * 全局态，故不收 ChartInput：调用前须已算盘。本模块**非纯函数**——内部驱动引擎
+ * （默认 192× CastChart）临时改写 cp0/ciCore/ignore1[]/us.*，返回前已还原。
+ * `approx` = 原版 -l0（Placidus 近似，不覆写 longitude）。 */
+ASTROLOG32_API std::wstring GetSectorMachineText(bool approx);
+ASTROLOG32_API std::string  GetSectorJSON(bool approx);
+
 #endif // ASTROLOG_LIB_H

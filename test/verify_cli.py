@@ -16,6 +16,11 @@ Phase 2 扩展：从"单一 @0203"扩为"模式 × 参数矩阵"。每个 fixtur
   profto  — --profto @0602 小限（重构 CLI 自产审批基线）
   json*   — --json 纯 JSON 流（通用结构比对；json / json-<块> 前缀自动分派 cmp_json）
 
+  另有 P2 家族来自**原版 astrolog32 3.51 console 变体**的真金样（取原版 -os 裸输出，
+  重构 CLI 仅做追加式 @06xx 块）：orbit(-S 3D 轨道)、horizon(-Z 地平)、horizon-prime(-Z0)、
+  sector(-l Gauquelin 36-sector 正式)、sector-approx(-l0 近似)。fixture 存原版裸表，
+  parse_* 凭 @06xx 标记兼容两态。
+
 原生 mode 缺省按内容推断（向后兼容 144 份 @0203 金样）。
 
 Comparison policy（已文档化的引擎缺口容忍，其余严格）：
@@ -974,6 +979,163 @@ def cmp_json(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+# ---------------------------------------------------------------------------
+# P2 -l Gauquelin 36-sector（golden -l 正式 / -l0 近似）机器文本比对
+# ---------------------------------------------------------------------------
+# golden `-l`/`-l0` 的 `-os` 人类表列头：
+#   "Body  Sector Plus    House   Sign Ret. Latit. Veloc. 18 12"
+# 形如 "Sun : Sec  9 + [10th house] 11Can41   + 0°00' +0.953  5  3"
+# AAS 机读块为 @0612（tab 分隔：obj name sec plus house lon lat retro vel div18 div12）。
+# parse_sector 同时兼容两种格式（凭 @0612 标记区分）。
+SEC_SIGN = {"Ari": 1, "Tau": 2, "Gem": 3, "Can": 4, "Leo": 5, "Vir": 6,
+            "Lib": 7, "Sco": 8, "Sag": 9, "Cap": 10, "Aqu": 11, "Pis": 12}
+SEC_RE = re.compile(
+    r"^(\S+?)\s*:?\s*Sec\s+(\d+)\s+([+-])\s+\[\s*(\d+)[^\]]*\]\s+"
+    r"(\d{1,2})([A-Za-z]{3})(\d{2})(\s+R)?\s+"
+    r"([+-]?\s*\d+)°(\d+)'\s+([+-]?\d+\.\d+)\s+(\d+)\s+(\d+)")
+# 金样/机读块里的 plus-zone 汇总（轻量交叉校验，容差 0.02%）
+_SEC_SUMM_G = re.compile(r"Plus zones:\s*(\d+)/36\s*=\s*([\d.]+)")
+_SEC_PL_G = re.compile(r"Planets in plus zones:\s*(\d+)/(\d+)\s*=\s*([\d.]+)")
+_SEC_SUMM_A = re.compile(
+    r"^SUMMARY\s+(\d+)\s+(\d+)\s+([\d.]+)\s+(\d+)\s+(\d+)\s+([\d.]+)")
+
+
+def _sector_summary(text):
+    a = _SEC_SUMM_A.search(text)
+    if a:
+        return {"zones": int(a.group(1)), "zpct": float(a.group(3)),
+                "pl": int(a.group(4)), "ppct": float(a.group(6))}
+    m, p = _SEC_SUMM_G.search(text), _SEC_PL_G.search(text)
+    if m and p:
+        return {"zones": int(m.group(1)), "zpct": float(m.group(2)),
+                "pl": int(p.group(1)), "ppct": float(p.group(3))}
+    return None
+
+
+def parse_sector(text):
+    """Gauquelin 扇区 → [dict(name,sec,plus,house,lon,lat,retro,vel,div18,div12)]。
+
+    兼容 golden 人类表（-os 裸输出）与 AAS @0612 机读块：golden 无 @0612 标记
+    → 走 SEC_RE 解析；AAS 含 @0612 → 从该块 tab 行解析。两种格式名字/次序一致。
+    """
+    rows = []
+    inblock = False
+    for ln in text.splitlines():
+        if ln.startswith("@0612"):
+            inblock = True
+            continue
+        if inblock:
+            if ln.startswith("#") or ln.startswith("SUMMARY") \
+                    or ln.startswith("ZONE"):
+                continue
+            if not ln.strip():
+                continue
+            p = ln.split("\t")
+            if len(p) < 11:
+                continue
+            name = p[1].strip()
+            sec = int(p[2])
+            plus = p[3]
+            house = int(p[4])
+            lon = float(p[5])
+            lat = float(p[6])
+            retro = (p[7].strip() == "-")
+            vel = 0.0 if p[8] in ("", "_") else float(p[8])
+            div18 = int(p[9])
+            div12 = int(p[10])
+            rows.append(dict(name=name, sec=sec, plus=plus, house=house,
+                             lon=lon, lat=lat, retro=retro, vel=vel,
+                             div18=div18, div12=div12))
+        else:
+            m = SEC_RE.match(ln.strip())
+            if not m:
+                continue
+            name = m.group(1)
+            sec = int(m.group(2))
+            plus = m.group(3)
+            house = int(m.group(4))
+            deg, sgn, mn = int(m.group(5)), m.group(6), int(m.group(7))
+            retro = m.group(8) is not None
+            latraw = m.group(9).replace(" ", "")
+            lat = abs(int(latraw)) + int(m.group(10)) / 60.0
+            if latraw.startswith("-"):
+                lat = -lat
+            vel = float(m.group(11))
+            div18 = int(m.group(12))
+            div12 = int(m.group(13))
+            lon = (SEC_SIGN[sgn] - 1) * 30.0 + deg + mn / 60.0
+            rows.append(dict(name=name, sec=sec, plus=plus, house=house,
+                             lon=lon, lat=lat, retro=retro, vel=vel,
+                             div18=div18, div12=div12))
+    return rows
+
+
+def cmp_sector(gtext, ctext):
+    """@0612 Gauquelin 扇区：对象名/次序严格；sec/plus/house/retro/div 严格；
+    角量（lon/lat）走 0.02°/0.05° 容差（golden 以弧分打印，AAS 取全精度）；
+    vel 走 0.02 容差（golden 3 位、AAS 4 位小数）。另做 SUMMARY 轻量交叉校验。"""
+    g = parse_sector(gtext)
+    c = parse_sector(ctext)
+    problems = []
+    if len(g) != len(c):
+        return False, ["sector row count: golden=%d cli=%d" %
+                       (len(g), len(c))], 0.0, 0
+    max_err = 0.0
+    for i, (a, b) in enumerate(zip(g, c)):
+        if a["name"] != b["name"]:
+            problems.append("sector row %d name: golden=%r cli=%r" %
+                            (i, a["name"], b["name"]))
+            continue
+        if a["sec"] != b["sec"]:
+            problems.append("sector row %d %s sec: golden=%d cli=%d" %
+                            (i, a["name"], a["sec"], b["sec"]))
+        if a["plus"] != b["plus"]:
+            problems.append("sector row %d %s plus: golden=%r cli=%r" %
+                            (i, a["name"], a["plus"], b["plus"]))
+        if a["house"] != b["house"]:
+            problems.append("sector row %d %s house: golden=%d cli=%d" %
+                            (i, a["name"], a["house"], b["house"]))
+        if a["retro"] != b["retro"]:
+            problems.append("sector row %d %s retro: golden=%s cli=%s" %
+                            (i, a["name"], a["retro"], b["retro"]))
+        if a["div18"] != b["div18"]:
+            problems.append("sector row %d %s div18: golden=%d cli=%d" %
+                            (i, a["name"], a["div18"], b["div18"]))
+        if a["div12"] != b["div12"]:
+            problems.append("sector row %d %s div12: golden=%d cli=%d" %
+                            (i, a["name"], a["div12"], b["div12"]))
+        e = abs(a["vel"] - b["vel"])
+        max_err = max(max_err, e)
+        if e > 0.02:
+            problems.append("sector row %d %s vel: golden=%.4f cli=%.4f" %
+                            (i, a["name"], a["vel"], b["vel"]))
+        e = abs(a["lon"] - b["lon"])
+        max_err = max(max_err, e)
+        if e > 0.02:
+            problems.append("sector row %d %s lon: golden=%.4f cli=%.4f" %
+                            (i, a["name"], a["lon"], b["lon"]))
+        e = abs(a["lat"] - b["lat"])
+        max_err = max(max_err, e)
+        if e > 0.05:
+            problems.append("sector row %d %s lat: golden=%.4f cli=%.4f" %
+                            (i, a["name"], a["lat"], b["lat"]))
+    gs, cs = _sector_summary(gtext), _sector_summary(ctext)
+    if gs and cs:
+        if gs["zones"] != cs["zones"]:
+            problems.append("sector plus-zones count: golden=%d cli=%d" %
+                            (gs["zones"], cs["zones"]))
+        if abs(gs["zpct"] - cs["zpct"]) > 0.02:
+            problems.append("sector plus-zones pct: golden=%.2f cli=%.2f" %
+                            (gs["zpct"], cs["zpct"]))
+        if gs["pl"] != cs["pl"]:
+            problems.append("sector plus-planets count: golden=%d cli=%d" %
+                            (gs["pl"], cs["pl"]))
+        if abs(gs["ppct"] - cs["ppct"]) > 0.02:
+            problems.append("sector plus-planets pct: golden=%.2f cli=%.2f" %
+                            (gs["ppct"], cs["ppct"]))
+    return not problems, problems, max_err, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
@@ -1001,6 +1163,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "orbit": cmp_orbit,
        # P2 -Z 地平方位/高度表 + -Z0 主垂圈变体（真金样：原版 -Z/-Z0 可达）
        "horizon": cmp_horizon, "horizon-prime": cmp_horizon,
+       # P2 -l Gauquelin 36-sector（真金样：原版 -l/-l0 可达，取原版 -os 人类表）
+       "sector": cmp_sector, "sector-approx": cmp_sector,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
        "json": cmp_json}
 

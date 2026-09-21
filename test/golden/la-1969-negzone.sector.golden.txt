@@ -1,0 +1,42 @@
+# golden: 洛杉矶 1969-07-20 20:17 PST(-8) [Gauquelin 36-sector 正式表，原版替换式输出]
+# mode: sector
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --sector
+# source: original -os 裸表（无 @0203）+ -l
+
+Astrolog32 chart for Here And Now:
+Sunday Jul 20, 1969  8:17:00PM (DT -8:00:00 GMT) 118°15'00"W 34°03'00"N
+Body  Sector Plus    House   Sign Ret. Latit. Veloc. 18 12
+Sun : Sec 19 + [ 6th house] 28Can11   - 0°00' +0.955 10  7
+Moon: Sec 14 - [ 8th house] 11Lib36   - 1°41' +13.09  7  5
+Merc: Sec 19 + [ 6th house] 26Can28   + 1°29' +2.127 10  7
+Venu: Sec 25 - [ 4th house] 15Gem22   - 2°27' +1.104 13  9
+Mars: Sec  8 - [10th house]  2Sag49   - 3°24' +0.180  4  3
+Jupi: Sec 14 - [ 8th house]  0Lib47   + 1°13' +0.148  7  5
+Satu: Sec 29 + [ 3rd house]  8Tau07   - 2°26' +0.051 15 10
+Uran: Sec 14 - [ 8th house]  0Lib42   + 0°43' +0.037  7  5
+Nept: Sec  9 + [10th house] 26Sco01 R + 1°44' -0.009  5  3
+Plut: Sec 14 - [ 8th house] 23Vir01   +15°18' +0.024  7  5
+NoNo: Sec 33 - [ 2nd house] 23Pis58 R + 0°00' -0.053 17 11
+Zeta: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Alcy: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Alde: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Alni: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Alhe: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Alph: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Spic: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Anta: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Sarg: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Kaus: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Alge: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Mira: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Acub: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Zube: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+Mark: Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+10Sec 32 - [ 2nd house]  0Ari00   + 0°00' +57.30 16 11
+
+Plus zones: 14/36 = 38.89Planets in plus zones: 4/27 = 14.81%
+
+Zone:  1+  2+  3+  4-  5-  6-  7-  8-  9+ 10+ 11+ 12+ 13- 14- 15- 16- 17- 18+
+Num :  .   .   .   .   .   .   .   1   1   .   .   .   .   4   .   .   .   . 
+Zone: 36+ 35- 34- 33- 32- 31- 30- 29+ 28+ 27+ 26- 25- 24- 23- 22- 21- 20+ 19+
+Num :  .   .   .   1  16   .   .   1   .   .   .   1   .   .   .   .   .   2 

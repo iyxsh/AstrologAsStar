@@ -111,6 +111,8 @@ int main(int argc, char* argv[])
 	bool orbit = false;          /* --orbit：3D 轨道坐标表 @0610（P2，-S 真金样） */
 	bool horizon = false;        /* --horizon：地平方位/高度表 @0611（P2，-Z 真金样） */
 	bool horizonPrime = false;   /* --horizon-prime：主垂圈变体（原版 -Z0） */
+	bool sector = false;         /* --sector：Gauquelin 36 扇区表 @0612（P2，-l 真金样） */
+	bool sectorApprox = false;   /* --sector-approx：近似变体（原版 -l0，Placidus） */
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
@@ -419,6 +421,11 @@ int main(int argc, char* argv[])
 		} else if (a == "--horizon-prime") {
 			horizon = true;      /* opt-in：主垂圈变体（原版 -Z0，改打 Amplitude/Prm-Vrt） */
 			horizonPrime = true;
+		} else if (a == "--sector") {
+			sector = true;       /* opt-in：Gauquelin 36 扇区表 @0612（P2，忠实原版 -l） */
+		} else if (a == "--sector-approx") {
+			sector = true;       /* opt-in：近似变体（原版 -l0，Placidus，不覆写 longitude） */
+			sectorApprox = true;
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--harmonic") {
@@ -540,6 +547,8 @@ int main(int argc, char* argv[])
 	printf("             --orbit (@0610 3D 轨道坐标表，忠实原版 -S，真金样)\n");
 	printf("             --horizon (@0611 地平方位/高度表，忠实原版 -Z，真金样)\n");
 	printf("             --horizon-prime (@0611 主垂圈变体，原版 -Z0)\n");
+	printf("             --sector (@0612 Gauquelin 36 扇区表，忠实原版 -l，真金样)\n");
+	printf("             --sector-approx (@0612 近似变体，原版 -l0，Placidus)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
@@ -835,6 +844,8 @@ int main(int argc, char* argv[])
 			emitStr(GetOrbitJSON() + "\n", outFile);
 		if (horizon)
 			emitStr(GetHorizonJSON(horizonPrime) + "\n", outFile);
+		if (sector)
+			emitStr(GetSectorJSON(sectorApprox) + "\n", outFile);
 		if (biorhythm) {
 			ChartInput tc = ci;
 			tc.mon = atoi(pM); tc.day = atoi(pD); tc.yea = atoi(pY);
@@ -1045,6 +1056,20 @@ int main(int argc, char* argv[])
 			if (f) { fputs(hu.c_str(), f); fclose(f); }
 		} else {
 			fputs(hu.c_str(), stdout);
+		}
+	}
+
+	/* --sector / --sector-approx（P2 次级盘型第三片）：Gauquelin 36 扇区表 @0612。
+	 * 原版 -l（-l0）在顶层 CLI switch 直接置位 us.fSector（us.fSectorApprox），
+	 * CLI 可达 ⇒ 真·原版金样（golden -l -os）。数据取自引擎全局态，不收 ChartInput。 */
+	if (sector) {
+		std::wstring sw = GetSectorMachineText(sectorApprox);
+		std::string su = w2u(sw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(su.c_str(), f); fclose(f); }
+		} else {
+			fputs(su.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

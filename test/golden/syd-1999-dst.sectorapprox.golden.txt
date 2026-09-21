@@ -1,0 +1,42 @@
+# golden: 悉尼 1999-03-01 10:00 夏令时（南半球） [Gauquelin 36-sector 近似表(-l0)，含 domal 翻转]
+# mode: sector-approx
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --sector-approx
+# source: original -os 裸表（无 @0203）+ -l0
+
+Astrolog32 chart for Here And Now:
+Monday Mar  1, 1999 10:00:00AM (DT +10:00:00 GMT) 151°13'00"E 33°52'00"S
+Body  Sector Plus    House   Sign Ret. Latit. Veloc. 18 12
+Sun : Sec  5 - [11th house]  9Pis54   - 0°00' +1.004  3  2
+Moon: Sec 25 - [ 4th house] 23Leo58   + 0°10' +13.11 13  9
+Merc: Sec  3 + [12th house] 27Pis41   + 1°04' +1.273  2  1
+Venu: Sec  2 + [12th house]  8Ari43   - 0°47' +1.227  1  1
+Mars: Sec 16 - [ 7th house] 10Sco27   + 2°11' +0.190  8  6
+Jupi: Sec  2 + [12th house]  3Ari36   - 1°06' +0.232  1  1
+Satu: Sec 36 + [ 1st house] 29Ari59   - 2°17' +0.097 18 12
+Uran: Sec  8 - [10th house] 14Aqu17   - 0°38' +0.054  4  3
+Nept: Sec  9 + [10th house]  3Aqu12   + 0°17' +0.032  5  3
+Plut: Sec 13 - [ 8th house] 10Sag27   +11°37' +0.007  7  5
+NoNo: Sec 25 - [ 4th house] 21Leo16 R + 0°00' -0.053 13  9
+Zeta: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Alcy: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Alde: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Alni: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Alhe: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Alph: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Spic: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Anta: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Sarg: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Kaus: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Alge: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Mira: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Acub: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Zube: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+Mark: Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+10Sec  3 + [12th house]  0Ari00   + 0°00' +57.30  2  1
+
+Plus zones: 14/36 = 38.89Planets in plus zones: 21/27 = 77.78%
+
+Zone:  1+  2+  3+  4-  5-  6-  7-  8-  9+ 10+ 11+ 12+ 13- 14- 15- 16- 17- 18+
+Num :  .   2  17   .   1   .   .   1   1   .   .   .   1   .   .   1   .   . 
+Zone: 36+ 35- 34- 33- 32- 31- 30- 29+ 28+ 27+ 26- 25- 24- 23- 22- 21- 20+ 19+
+Num :  1   .   .   .   .   .   .   .   .   .   .   2   .   .   .   .   .   . 

@@ -1,0 +1,42 @@
+# golden: 纽约 2000-06-15 12:00 EDT(-4) 夏令时 [Gauquelin 36-sector 近似表(-l0)，含 domal 翻转]
+# mode: sector-approx
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --sector-approx
+# source: original -os 裸表（无 @0203）+ -l0
+
+Astrolog32 chart for Here And Now:
+Thursday Jun 15, 2000 12:00:00PM (DT -5:00:00 GMT)  74°00'00"W 40°45'00"N
+Body  Sector Plus    House   Sign Ret. Latit. Veloc. 18 12
+Sun : Sec  8 - [10th house] 24Gem50   + 0°00' +0.955  4  3
+Moon: Sec 28 + [ 3rd house] 10Sag54   + 3°37' +12.00 14 10
+Merc: Sec  6 - [11th house] 17Can44   + 0°09' +0.570  3  2
+Venu: Sec  8 - [10th house] 26Gem00   + 0°16' +1.228  4  3
+Mars: Sec  8 - [10th house] 29Gem26   + 0°46' +0.672  4  3
+Jupi: Sec 11 + [ 9th house] 26Tau50   - 0°50' +0.223  6  4
+Satu: Sec 11 + [ 9th house] 24Tau55   - 2°00' +0.118  6  4
+Uran: Sec 21 - [ 6th house] 20Aqu39 R - 0°43' -0.017 11  7
+Nept: Sec 23 - [ 5th house]  6Aqu12 R + 0°13' -0.018 12  8
+Plut: Sec 28 + [ 3rd house] 11Sag10 R +11°17' -0.026 14 10
+NoNo: Sec  6 - [11th house] 26Can14 R + 0°00' -0.053  3  2
+Zeta: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alcy: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alde: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alni: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alhe: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alph: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Spic: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Anta: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Sarg: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Kaus: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alge: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Mira: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Acub: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Zube: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Mark: Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+10Sec 17 - [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+
+Plus zones: 14/36 = 38.89Planets in plus zones: 4/27 = 14.81%
+
+Zone:  1+  2+  3+  4-  5-  6-  7-  8-  9+ 10+ 11+ 12+ 13- 14- 15- 16- 17- 18+
+Num :  .   .   .   .   .   2   .   3   .   .   2   .   .   .   .   .  16   . 
+Zone: 36+ 35- 34- 33- 32- 31- 30- 29+ 28+ 27+ 26- 25- 24- 23- 22- 21- 20+ 19+
+Num :  .   .   .   .   .   .   .   .   2   .   .   .   .   1   .   1   .   . 

@@ -1,0 +1,42 @@
+# golden: 格林尼治 2100-07-04 12:01 GMT（+100 年历元） [Gauquelin 36-sector 正式表，原版替换式输出]
+# mode: sector
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --sector
+# source: original -os 裸表（无 @0203）+ -l
+
+Astrolog32 chart for Here And Now:
+Sunday Jul  4, 2100 12:01:00PM (ST +0:00:00 GMT)   0°00'00"W 51°28'00"N
+Body  Sector Plus    House   Sign Ret. Latit. Veloc. 18 12
+Sun : Sec  9 + [10th house] 12Can39   + 0°00' +0.954  5  3
+Moon: Sec 12 + [ 9th house]  7Gem41   + 5°04' +12.42  6  4
+Merc: Sec 11 + [ 9th house] 21Gem09   - 3°06' +1.001  6  4
+Venu: Sec 13 - [ 8th house] 28Tau21   - 3°41' +0.796  7  5
+Mars: Sec  7 - [10th house] 15Leo09   + 1°14' +0.620  4  3
+Jupi: Sec 36 + [ 1st house] 14Lib12   + 1°18' +0.073 18 12
+Satu: Sec 35 - [ 1st house] 20Lib01   + 2°32' +0.021 18 12
+Uran: Sec 16 - [ 7th house] 25Ari23   - 0°36' +0.021  8  6
+Nept: Sec  4 - [11th house] 14Vir58   + 0°58' +0.021  2  2
+Plut: Sec 16 - [ 8th house]  5Tau09   -16°38' +0.010  8  6
+NoNo: Sec 22 - [ 5th house] 11Pis10 R + 0°00' -0.053 11  8
+Zeta: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alcy: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alde: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alni: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alhe: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alph: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Spic: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Anta: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Sarg: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Kaus: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Alge: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Mira: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Acub: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Zube: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+Mark: Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+10Sec 20 + [ 6th house]  0Ari00   + 0°00' +57.30 10  7
+
+Plus zones: 14/36 = 38.89Planets in plus zones: 20/27 = 74.07%
+
+Zone:  1+  2+  3+  4-  5-  6-  7-  8-  9+ 10+ 11+ 12+ 13- 14- 15- 16- 17- 18+
+Num :  .   .   .   1   .   .   1   .   1   .   1   1   1   .   .   2   .   . 
+Zone: 36+ 35- 34- 33- 32- 31- 30- 29+ 28+ 27+ 26- 25- 24- 23- 22- 21- 20+ 19+
+Num :  1   1   .   .   .   .   .   .   .   .   .   .   .   .   1   .  16   . 

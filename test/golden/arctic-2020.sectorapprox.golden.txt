@@ -1,0 +1,42 @@
+# golden: 北极圈 2020-12-21 12:00（近极点，Placidus 反转） [Gauquelin 36-sector 近似表(-l0)，含 domal 翻转]
+# mode: sector-approx
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --sector-approx
+# source: original -os 裸表（无 @0203）+ -l0
+
+Astrolog32 chart for Here And Now:
+Monday Dec 21, 2020 12:00:00PM (ST +1:00:00 GMT)  15°00'00"E 78°00'00"N
+Body  Sector Plus    House   Sign Ret. Latit. Veloc. 18 12
+Sun : Sec 10 + [ 9th house]  0Cap02   - 0°00' +1.018  5  4
+Moon: Sec  1 + [12th house] 24Pis09   - 5°16' +12.22  1  1
+Merc: Sec  9 + [10th house]  0Cap47   - 1°33' +1.586  5  3
+Venu: Sec 12 + [ 9th house]  7Sag13   + 1°04' +1.250  6  4
+Mars: Sec 34 - [ 1st house] 23Ari06   + 0°38' +0.374 17 12
+Jupi: Sec  6 - [11th house]  0Aqu25   - 0°29' +0.220  3  2
+Satu: Sec  6 - [11th house]  0Aqu27   - 0°23' +0.108  3  2
+Uran: Sec 33 - [ 2nd house]  6Tau58 R - 0°27' -0.020 17 11
+Nept: Sec  2 + [12th house] 18Pis18   - 1°05' +0.013  1  1
+Plut: Sec  7 - [10th house] 23Cap51   - 1°11' +0.031  4  3
+NoNo: Sec 29 + [ 3rd house] 19Gem25 R + 0°00' -0.053 15 10
+Zeta: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Alcy: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Alde: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Alni: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Alhe: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Alph: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Spic: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Anta: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Sarg: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Kaus: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Alge: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Mira: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Acub: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Zube: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+Mark: Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+10Sec 36 + [ 1st house]  0Ari00   + 0°00' +57.30 18 12
+
+Plus zones: 14/36 = 38.89Planets in plus zones: 22/27 = 81.48%
+
+Zone:  1+  2+  3+  4-  5-  6-  7-  8-  9+ 10+ 11+ 12+ 13- 14- 15- 16- 17- 18+
+Num :  1   1   .   .   .   2   1   .   1   1   .   1   .   .   .   .   .   . 
+Zone: 36+ 35- 34- 33- 32- 31- 30- 29+ 28+ 27+ 26- 25- 24- 23- 22- 21- 20+ 19+
+Num : 16   .   1   1   .   .   .   1   .   .   .   .   .   .   .   .   .   . 

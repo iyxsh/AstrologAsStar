@@ -531,6 +531,18 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_horizon COMMAND astrolog32_unit_horizon)
 
+# P2 次级盘型「Gauquelin 36 扇区表」Sector 单测（-l / -l0）
+# （真金样锚点：原版 -l/-l0 顶层 CLI 可达 → test/gen_orig_sector_goldens.py
+#   8 场景 × 2 形态 + verify_cli 的 sector / sector-approx 模式；另锁纯函数
+#   sec==(360-lon)/10+1 / pluszone 之和恒 14 / pctPlus≈38.89 / 默认 27 行 /
+#   北京盘锚点（Sun=9 Moon=24 等）/ domal 翻转护栏 / JSON 结构）
+add_executable(astrolog32_unit_sector test/unit/unit_sector.cpp)
+target_link_libraries(astrolog32_unit_sector astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_sector PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_sector COMMAND astrolog32_unit_sector)
+
 # P2 分盘族「九分盘 D9 / gNavamsa=54」单测
 # （真金样锚点：原版 --o0 + -9 可达 → 纯函数 Navamsa() 逐位对拍；
 #   另锁 unit 保留 / 值域 / ≠ 经典 12·lon 变体 / 星座起点映射表）

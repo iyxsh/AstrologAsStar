@@ -1,0 +1,42 @@
+# golden: 上海 1988-08-08 08:08 CST(+8) [Gauquelin 36-sector 正式表，原版替换式输出]
+# mode: sector
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --sector
+# source: original -os 裸表（无 @0203）+ -l
+
+Astrolog32 chart for Here And Now:
+Monday Aug  8, 1988  8:08:00AM (ST +8:00:00 GMT) 121°28'00"E 31°14'00"N
+Body  Sector Plus    House   Sign Ret. Latit. Veloc. 18 12
+Sun : Sec  4 - [11th house] 15Leo40   + 0°00' +0.959  2  2
+Moon: Sec  9 + [10th house] 24Gem54   + 5°08' +12.46  5  3
+Merc: Sec  4 - [11th house] 20Leo54   + 1°45' +1.966  2  2
+Venu: Sec  9 + [10th house]  0Can51   - 4°08' +0.832  5  3
+Mars: Sec 17 - [ 7th house]  9Ari08   - 4°51' +0.234  9  6
+Jupi: Sec 11 + [ 9th house]  2Gem38   - 0°57' +0.136  6  4
+Satu: Sec 27 + [ 4th house] 26Sag20 R + 1°02' -0.034 14  9
+Uran: Sec 27 + [ 4th house] 27Sag22 R - 0°13' -0.022 14  9
+Nept: Sec 26 - [ 4th house]  7Cap52 R + 0°59' -0.020 13  9
+Plut: Sec 31 - [ 2nd house]  9Sco52   +15°57' +0.011 16 11
+NoNo: Sec 19 + [ 6th house] 15Pis31 R + 0°00' -0.053 10  7
+Zeta: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alcy: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alde: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alni: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alhe: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alph: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Spic: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Anta: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Sarg: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Kaus: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Alge: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Mira: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Acub: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Zube: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+Mark: Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+10Sec 18 + [ 7th house]  0Ari00   + 0°00' +57.30  9  6
+
+Plus zones: 14/36 = 38.89Planets in plus zones: 22/27 = 81.48%
+
+Zone:  1+  2+  3+  4-  5-  6-  7-  8-  9+ 10+ 11+ 12+ 13- 14- 15- 16- 17- 18+
+Num :  .   .   .   2   .   .   .   .   2   .   1   .   .   .   .   .   1  16 
+Zone: 36+ 35- 34- 33- 32- 31- 30- 29+ 28+ 27+ 26- 25- 24- 23- 22- 21- 20+ 19+
+Num :  .   .   .   .   .   1   .   .   .   2   1   .   .   .   .   .   .   1 
