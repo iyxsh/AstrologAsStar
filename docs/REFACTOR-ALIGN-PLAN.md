@@ -967,7 +967,32 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   按 §1「GUI/图形层不对齐」排除**；**地平盘 `-Z`（ChartHorizon，方位/高度表）/ 中点列表 `-m`
   （ChartMidpoints）/ 影响盘 `-j`（ChartInfluence）/ 本地空间 `-l`（ChartSector）/ 轨道 `-S`
   （ChartOrbit）/ 黄纬交叉 `-L`** → 属**计算型**次级盘型，原版以文本表渲染，可作 P4 之外的
-  候选增量（各自需先做一次 CLI 可达性侦察：`-Z/-m/-j` 疑似可达，`-l/-S/-L` 疑为 GUI-only）。
+  候选增量。**CLI 可达性侦察已于 2026-09-21 实测完成 —— 全部可达（见下）**。
+
+#### ★ 次级盘型 CLI 可达性侦察定论（2026-09-21，推翻旧「疑为 GUI-only」猜测）
+
+方法：① golden 源码三步法（flag 置位点 + `wi.nMode` 赋值点 + CLI 字母穷举）；② 实跑 golden exe（`-os` 落盘比对）。
+
+- **flag 置位**：6 个开关在 `astrolog.cpp:21993-22041` 的**顶层 CLI switch**（与已达的 `-K` L22044 同区块）里直接 `SwitchF(us.fXxx)` ⇒ **全部 CLI 可达**。
+- **渲染消费**：`astrolog.cpp:41621-41687` 主渲染函数中 `if (us.fMidpoint)→ChartMidpoint()` / `fHorizon→ChartHorizon()`（`+fHorizonSearch→ChartInDayHorizon()`）/ `fOrbit→ChartOrbit()` / `fSector→ChartSector()` / `fInfluence→ChartInfluence()` / `fAstroGraph→ChartAstroGraph()`，均走 `PrintL2`/`PrintHeader`/`PrintSzW` **文本通道** ⇒ **全部产出可捕获文本**。
+- **实测**（基准北京盘 `-qb 7 4 1958 12:01 0 -8 -116:23 39:54`）：
+
+  | 开关 | flag | 输出 | 行数 | 字节 |
+  |---|---|---|---|---|
+  | （基准） | — | 行星表 | 26 | 3708 |
+  | `-m` | fMidpoint | 中点列表 | 439 | 64668 |
+  | `-Z` | fHorizon | Local Horizon 方位/高度表 | 20 | 2382 |
+  | `-Zd` | +fHorizonSearch | 日内地平搜索 | — | 15554 |
+  | `-S` | fOrbit | 3D 轨道坐标表 | 12 | 1366 |
+  | `-l` | fSector | Gauquelin 36 扇区 / 本地空间表 | 72 | 4344 |
+  | `-j` | fInfluence | 行星力量 / 影响表 | 67 | 8040 |
+  | `-L` | fAstroGraph | AstroGraph 表 | 72 | 20732 |
+  | `-L0` | fLatitudeCross + fAstroGraph | 黄纬交叉 + AG 两表 | 685 | 97770 |
+
+- **串联特性**：多开关可**同时**输出（`is.fMult` 链）—— 实测 `-m -Z -S` = 68428 字节 ≈ 三者之和（64668+2382+1366=68416）。
+- **开关怪癖（照搬勿"修正"）**：`-L` toggle 的是 **fAstroGraph**（**不是**黄纬交叉）；黄纬交叉实为 **`-L0`**（`fLatitudeCross`），但 `-L0` 会**连带** fAstroGraph ⇒ 原版**无「纯黄纬交叉」开关**。其余变体：`-Z0`→fPrimeVert、`-Zd`→fHorizonSearch、`-l0`→fSectorApprox、`-j0`→fInfluenceSign。
+- **原语齐备度**：`CoorXform` / `CoorXform2`（`src/utils/utils.cpp:286/315`）、`SphToRec`、`spacex/spacey/spacez`（`ephemeris.cpp:263` 已按 `us.objCenter` 平移填充）**均已存在** ⇒ `ChartOrbit` **零新算法**（纯格式化已有 3D 坐标）。`EclToEqu` 现存为 `antiscia.cpp:68` 的 `static` 副本（移植 `ChartHorizon` 时需提升为 L1 共享，勿再建第二份）。
+- **定论**：6 型**全部属计算型（非 GUI/图形层）、全部可移植、全部可取真·原版金样**（非 Feathers 自产物）。成本梯度：`-S`（≈0）< `-Z`/`-l`（低，需坐标变换接线）< `-m`/`-j`/`-L`（中，需新表 + 对象名网格）< `-Zd`（高，~3.9k 行日内搜索）。
 
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 
