@@ -989,6 +989,9 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   | `-L` | fAstroGraph | AstroGraph 表 | 72 | 20732 |
   | `-L0` | fLatitudeCross + fAstroGraph | 黄纬交叉 + AG 两表 | 685 | 97770 |
 
+- **落地状态（2026-09-21）**：`-S` → P2-S ✅、`-Z`/`-Z0` → P2-Z ✅、`-l`/`-l0` → **P2-ℓ ✅（本次）**，三片均取**真·原版金样**；
+  `-m` / `-j` / `-L`(AstroGraph) / `-Zd` 仍未实现。
+
 - **串联特性**：多开关可**同时**输出（`is.fMult` 链）—— 实测 `-m -Z -S` = 68428 字节 ≈ 三者之和（64668+2382+1366=68416）。
 - **开关怪癖（照搬勿"修正"）**：`-L` toggle 的是 **fAstroGraph**（**不是**黄纬交叉）；黄纬交叉实为 **`-L0`**（`fLatitudeCross`），但 `-L0` 会**连带** fAstroGraph ⇒ 原版**无「纯黄纬交叉」开关**。其余变体：`-Z0`→fPrimeVert、`-Zd`→fHorizonSearch、`-l0`→fSectorApprox、`-j0`→fInfluenceSign。
 - **原语齐备度**：`CoorXform` / `CoorXform2`（`src/utils/utils.cpp:286/315`）、`SphToRec`、`spacex/spacey/spacez`（`ephemeris.cpp:263` 已按 `us.objCenter` 平移填充）**均已存在** ⇒ `ChartOrbit` **零新算法**（纯格式化已有 3D 坐标）。
@@ -1045,6 +1048,48 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   `parse_horizon`/`cmp_horizon`/`_angwrap` + `CMP["horizon"/"horizon-prime"]`、`unit_horizon.cpp` + CMake 注册。
 - **验收**：`verify_cli` **407/407 PASS**（`horizon=8` + `horizon-prime=8`）；CLI 输出与原版金样**逐字节一致**（含 16 份中 14 份完全一致）；
   `unit_horizon` ALL CHECKS PASSED；`ctest` 全量绿。
+
+##### ★ P2-ℓ Gauquelin 36 扇区表（`--sector` / `--sector-approx`）— 落地（2026-09-21，次级盘型第三片）
+
+- **定位**：原版 `ChartSector()`（`astrolog.cpp:40655`）+ `CastSectors()`（`:21039`），开关 `-l`（`us.fSector`）/ `-l0`（`us.fSectorApprox`）。
+  渲染时机 = 主渲染链 `astrolog.cpp:41654`（Midpoint→Horizon→Orbit→**Sector**→Influence→AstroGraph）。
+- **★ 与 P2-S / P2-Z 的关键差异：本模块不是「零新算法」**，而是**驱动引擎**——形式路径要跑 192 次 `CastChart()` 全盘重算，
+  并临时改写全局 `cp0` / `ignore1[]` / `us.*`，退出时还原（等价原版末尾 `CastChart(TRUE)`）。
+  纯函数部分抽出为 `ComputeSectorRows()`（可注入数组，供 oracle 单测）。
+- **两路径**：
+  - **形式 `-l`**：36h 窗口按 `division = us.nDivision*4`（默认 192）分段，每段 `CastChart()` 全盘重算，用 `EclToHorizon`
+    求地平高度符号翻转（升/落）并插值出时刻，再按「图表时刻夹在最近一次升与落之间」的比例换算 0..360 的**扇区黄经**，
+    **覆写** `cp0.longitude[]`；找不到升落夹逼者置 `ignore1[i]=TRUE` 就地隐藏，退出按 `ignoreT[]` 快照还原。
+  - **近似 `-l0`**：房制切 Placidus + 翻转一次 `CastChart()`，扇区直接由黄经映射（不覆写 `longitude`）。
+- **★ 忠实复刻的 golden 怪癖（勿"修正"，均经原版实测复核）**：
+  1. 只算 `ignore1[]` 除 `FThing` 的行，但遍历到 `cObj(=117)`（含 75 个恒星槽）⇒ 默认 **27 行**（11 星体 + 16 恒星）。
+  2. `lon/lat` 直接用 `ciMain.lon/lat`（DegMin 编码）当十进制度——此处**没有** `DegMin2DecDeg`（与 `ChartHorizon` **不一致**！）
+     ⇒ 北京盘纬度按 39.54° 而非 39.9° 参与变换，**否则全部扇区号偏移**。
+  3. `Veloc.` 列读扫描**后**的 `cp0.vel_longitude[]`（= T+18h 盘），而 Sign/House/Latit 读扫描**前**快照 `cp`（= T 盘），两列不同源。
+  4. 对象名 `%c%c%c%c` 遇**嵌入 NUL 即截断**：`tObjShortName[117]="10"` ⇒ 117 号打印为 `10`（其后 ": " 落在 NUL 之后被吞，行首无冒号）。
+  5. 恒星速度恒显 `57.30`（= `Rad2Deg(1.0)` 占位常量；AAS 扫描后恒星 `vel_longitude=0`，故对恒星特判 `rDegRad` 忠实复刻）。
+  6. 汇总行资源串无分隔符：`...= 38.89Planets in plus zones: ...`（首个无 `%`）。
+- **★ domal 翻转（`-l0` 近似路径专有，2026-09-21 修复）**：golden `calc.cpp:1502` 的 `-f`「domal」把**行星与宫位互换**——
+  行星新黄经 = `ZFromS(原宫号)` + 行星在原宫内占比 ×30。AAS 的 `us.fFlip` 仅用于相位网格、未接入 `CastChart`，
+  故在 `CastSectors()` 近似分支**手动施加**（`us.nHouseSystem=cHousePlacidus` + `us.fFlip` 翻转 + `CastChart(true)` 后逐对象改写）。
+  护栏：`unit_sector` 断言近似 `sec ≠ (360 − 显示黄经)/10 + 1`（Sun：26 ≠ 9），证明扇区取自**翻转后**黄经。
+- **★ 幂等性坑（2026-09-21 修复，`SectorFromEngine`）**：原先用 `CastChart(true)` 做「重算式」还原，但**重算盘 ≠ 调用前盘面**——
+  固定恒星黄经在重算后由 0 变为真实值（171.70），于是同一进程内连续调用两种模式时，第二次的 T 快照取自被改过的盘，
+  扇区号漂移（Zeta **19 → 2**）。现改为**整体放回调用前快照**（`cp0 = cp; cp2 = cp2T;`）保证幂等；行数/扇区在还原前已算完，
+  故**不影响任何输出与 golden 保真**（重跑 `verify_cli` **423/423** 验证）。
+  ⚠ **教训（可复用）**：**「重算」不等于「还原」**——凡需还原引擎全局态的模块，优先快照整体放回，别用重新计算代替。
+- **机器文本号 `@0612`**（`@0601`–`@0611` 已占满）。TSV 行序 == golden 遍历序，格式
+  `obj name sec plus house lon lat retro vel div18 div12`；
+  **`plus` 列是字符 `'+'`/`'-'`（非 bool，单测比对须先归一）**；
+  `SUMMARY` 行 = `plusZones 36 pctPlus planetsInPlus objCount pctPP`（北京盘默认 `14 36 38.89 19 27 70.37`）；
+  另有 `ZONE` 行给出 36 格计数。JSON 侧 `{"sector":{...}}`。
+- **交付物**：`include/core/sector.h` + `src/core/sector.cpp`（`ComputeSectorRows` 纯函数 + `SectorPlusZoneTable` +
+  `SectorObjName4` + `SectorFromEngine` + `GetSectorMachineText/JSON`）、`astrolog_lib.h` 公开 API、
+  `cli/main.cpp` `--sector`/`--sector-approx` 接线、`test/gen_orig_sector_goldens.py` + 16 份 `*.sector*.golden.txt`（8 场景 × 2 形态）、
+  `test/verify_cli.py` 新增 `parse_sector`/`cmp_sector` + `CMP["sector"/"sector-approx"]`、`unit_sector.cpp` + CMake 注册。
+- **验收**：`verify_cli` **423/423 PASS**（`sector=8` + `sector-approx=8`，容差 ~8e-3 解释 `%7.3f` 末位舍入）；
+  `unit_sector` ALL CHECKS PASSED（纯函数行序/公式/空输入、pluszone 和恒 14、北京盘锚点、domal 护栏、JSON 27 条）；
+  `ctest` **36/36** 全绿（含 `golden_diff`）。
 
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 
