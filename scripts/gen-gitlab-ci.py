@@ -116,9 +116,24 @@ ENVS = [
 ]
 
 
+# job 名平台短令牌（≤6 字符）—— 规范见 docs/ci-job-naming.md
+# 设计约束：GitLab 流水线「迷你图」对 >~23 字符的 job 名会换行（点开绿色成功圆圈处尤明显），
+# 故把发行版 id 压缩成简短可读令牌。p["id"] 仍作为 PLATFORM 变量原样传递（镜像/产物文件名用
+# 全名 ubuntu-22.04 等），仅 job 名用短令牌。新增平台时在此登记即可（不登记走兜底）。
+_PLAT_JOB_SUFFIX = {
+    "ubuntu-22.04": "ub2204",
+    "ubuntu-24.04": "ub2404",
+    "debian-12":    "deb12",
+    "alpine-3.20":  "alp320",
+    "rockylinux-9": "rocky9",
+    "fedora-40":    "fed40",
+    "windows":      "win",
+    "android":      "and",
+}
+
 def plat_job_suffix(p):
-    """job 名后缀：ubuntu-22.04 -> ubuntu_2204（GitLab job 名不允许点）"""
-    return p["id"].replace(".", "_").replace("-", "_")
+    """job 名后缀：ubuntu-22.04 -> ub2204（短令牌，避免 GitLab 迷你图 >~23 字符换行）"""
+    return _PLAT_JOB_SUFFIX.get(p["id"], p["id"].replace(".", "_").replace("-", "_"))
 
 
 def rules_block(env):
@@ -260,7 +275,7 @@ def gen_deploy_jobs():
     for env in ENVS:
         for p in PLATFORMS:
             s = plat_job_suffix(p)
-            out.append(f"""deploy_to_{env['key']}_{s}:
+            out.append(f"""deploy_{env['key']}_{s}:
   <<: *deploy_definition
   needs:
     - job: build_{env['key']}_{s}
@@ -284,7 +299,7 @@ def gen_publish_jobs():
     out = []
     for p in PLATFORMS:
         s = plat_job_suffix(p)
-        out.append(f"""publish_package_{s}:
+        out.append(f"""publish_{s}:
   stage: release
   variables:
     BUILD_DIR: "build"

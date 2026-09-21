@@ -527,7 +527,7 @@ add_mr_note:
 # 开发环境（develop 分支）—— 全系统矩阵
 # ============================================================
 
-build_dev_ubuntu_22_04:
+build_dev_ub2204:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -549,7 +549,7 @@ build_dev_ubuntu_22_04:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-build_dev_ubuntu_24_04:
+build_dev_ub2404:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -571,7 +571,7 @@ build_dev_ubuntu_24_04:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-build_dev_debian_12:
+build_dev_deb12:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -593,7 +593,7 @@ build_dev_debian_12:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-build_dev_alpine_3_20:
+build_dev_alp320:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -615,7 +615,7 @@ build_dev_alpine_3_20:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-build_dev_rockylinux_9:
+build_dev_rocky9:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -637,7 +637,7 @@ build_dev_rockylinux_9:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-build_dev_fedora_40:
+build_dev_fed40:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -659,7 +659,7 @@ build_dev_fedora_40:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-build_dev_windows:
+build_dev_win:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -681,7 +681,7 @@ build_dev_windows:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-build_dev_android:
+build_dev_and:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -703,7 +703,7 @@ build_dev_android:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-build_test_ubuntu_22_04:
+build_test_ub2204:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -725,7 +725,7 @@ build_test_ubuntu_22_04:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-build_test_ubuntu_24_04:
+build_test_ub2404:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -747,7 +747,7 @@ build_test_ubuntu_24_04:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-build_test_debian_12:
+build_test_deb12:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -769,7 +769,7 @@ build_test_debian_12:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-build_test_alpine_3_20:
+build_test_alp320:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -791,7 +791,7 @@ build_test_alpine_3_20:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-build_test_rockylinux_9:
+build_test_rocky9:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -813,7 +813,7 @@ build_test_rockylinux_9:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-build_test_fedora_40:
+build_test_fed40:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -835,7 +835,7 @@ build_test_fedora_40:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-build_test_windows:
+build_test_win:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -857,7 +857,7 @@ build_test_windows:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-build_test_android:
+build_test_and:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -879,7 +879,7 @@ build_test_android:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-build_prod_ubuntu_22_04:
+build_prod_ub2204:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -902,7 +902,7 @@ build_prod_ubuntu_22_04:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-build_prod_ubuntu_24_04:
+build_prod_ub2404:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -925,7 +925,7 @@ build_prod_ubuntu_24_04:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-build_prod_debian_12:
+build_prod_deb12:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -948,7 +948,7 @@ build_prod_debian_12:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-build_prod_alpine_3_20:
+build_prod_alp320:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -971,7 +971,7 @@ build_prod_alpine_3_20:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-build_prod_rockylinux_9:
+build_prod_rocky9:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -994,7 +994,7 @@ build_prod_rockylinux_9:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-build_prod_fedora_40:
+build_prod_fed40:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -1017,7 +1017,7 @@ build_prod_fedora_40:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-build_prod_windows:
+build_prod_win:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -1040,7 +1040,7 @@ build_prod_windows:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-build_prod_android:
+build_prod_and:
   <<: *build_definition
   variables:
     BUILD_DIR: "build"
@@ -1068,7 +1068,7 @@ build_prod_android:
 # 验证（质量门禁）—— 全系统矩阵
 # ============================================================
 
-verify_dev_ubuntu_22_04:
+verify_dev_ub2204:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1076,13 +1076,13 @@ verify_dev_ubuntu_22_04:
     TIER: "dev"
     ARCH: "x86_64"
   needs:
-    - job: build_dev_ubuntu_22_04
+    - job: build_dev_ub2204
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-verify_dev_ubuntu_24_04:
+verify_dev_ub2404:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1090,13 +1090,13 @@ verify_dev_ubuntu_24_04:
     TIER: "dev"
     ARCH: "x86_64"
   needs:
-    - job: build_dev_ubuntu_24_04
+    - job: build_dev_ub2404
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-verify_dev_debian_12:
+verify_dev_deb12:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1104,13 +1104,13 @@ verify_dev_debian_12:
     TIER: "dev"
     ARCH: "x86_64"
   needs:
-    - job: build_dev_debian_12
+    - job: build_dev_deb12
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-verify_dev_alpine_3_20:
+verify_dev_alp320:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1118,13 +1118,13 @@ verify_dev_alpine_3_20:
     TIER: "dev"
     ARCH: "x86_64"
   needs:
-    - job: build_dev_alpine_3_20
+    - job: build_dev_alp320
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-verify_dev_rockylinux_9:
+verify_dev_rocky9:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1132,13 +1132,13 @@ verify_dev_rockylinux_9:
     TIER: "dev"
     ARCH: "x86_64"
   needs:
-    - job: build_dev_rockylinux_9
+    - job: build_dev_rocky9
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-verify_dev_fedora_40:
+verify_dev_fed40:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1146,13 +1146,13 @@ verify_dev_fedora_40:
     TIER: "dev"
     ARCH: "x86_64"
   needs:
-    - job: build_dev_fedora_40
+    - job: build_dev_fed40
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-verify_dev_windows:
+verify_dev_win:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1160,13 +1160,13 @@ verify_dev_windows:
     TIER: "dev"
     ARCH: "x86_64"
   needs:
-    - job: build_dev_windows
+    - job: build_dev_win
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-verify_dev_android:
+verify_dev_and:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1174,13 +1174,13 @@ verify_dev_android:
     TIER: "dev"
     ARCH: "aarch64"
   needs:
-    - job: build_dev_android
+    - job: build_dev_and
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
 
-verify_test_ubuntu_22_04:
+verify_test_ub2204:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1188,13 +1188,13 @@ verify_test_ubuntu_22_04:
     TIER: "test"
     ARCH: "x86_64"
   needs:
-    - job: build_test_ubuntu_22_04
+    - job: build_test_ub2204
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-verify_test_ubuntu_24_04:
+verify_test_ub2404:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1202,13 +1202,13 @@ verify_test_ubuntu_24_04:
     TIER: "test"
     ARCH: "x86_64"
   needs:
-    - job: build_test_ubuntu_24_04
+    - job: build_test_ub2404
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-verify_test_debian_12:
+verify_test_deb12:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1216,13 +1216,13 @@ verify_test_debian_12:
     TIER: "test"
     ARCH: "x86_64"
   needs:
-    - job: build_test_debian_12
+    - job: build_test_deb12
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-verify_test_alpine_3_20:
+verify_test_alp320:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1230,13 +1230,13 @@ verify_test_alpine_3_20:
     TIER: "test"
     ARCH: "x86_64"
   needs:
-    - job: build_test_alpine_3_20
+    - job: build_test_alp320
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-verify_test_rockylinux_9:
+verify_test_rocky9:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1244,13 +1244,13 @@ verify_test_rockylinux_9:
     TIER: "test"
     ARCH: "x86_64"
   needs:
-    - job: build_test_rockylinux_9
+    - job: build_test_rocky9
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-verify_test_fedora_40:
+verify_test_fed40:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1258,13 +1258,13 @@ verify_test_fedora_40:
     TIER: "test"
     ARCH: "x86_64"
   needs:
-    - job: build_test_fedora_40
+    - job: build_test_fed40
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-verify_test_windows:
+verify_test_win:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1272,13 +1272,13 @@ verify_test_windows:
     TIER: "test"
     ARCH: "x86_64"
   needs:
-    - job: build_test_windows
+    - job: build_test_win
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-verify_test_android:
+verify_test_and:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1286,13 +1286,13 @@ verify_test_android:
     TIER: "test"
     ARCH: "aarch64"
   needs:
-    - job: build_test_android
+    - job: build_test_and
       artifacts: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
 
-verify_prod_ubuntu_22_04:
+verify_prod_ub2204:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1300,14 +1300,14 @@ verify_prod_ubuntu_22_04:
     TIER: "prod"
     ARCH: "x86_64"
   needs:
-    - job: build_prod_ubuntu_22_04
+    - job: build_prod_ub2204
       artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-verify_prod_ubuntu_24_04:
+verify_prod_ub2404:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1315,14 +1315,14 @@ verify_prod_ubuntu_24_04:
     TIER: "prod"
     ARCH: "x86_64"
   needs:
-    - job: build_prod_ubuntu_24_04
+    - job: build_prod_ub2404
       artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-verify_prod_debian_12:
+verify_prod_deb12:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1330,14 +1330,14 @@ verify_prod_debian_12:
     TIER: "prod"
     ARCH: "x86_64"
   needs:
-    - job: build_prod_debian_12
+    - job: build_prod_deb12
       artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-verify_prod_alpine_3_20:
+verify_prod_alp320:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1345,14 +1345,14 @@ verify_prod_alpine_3_20:
     TIER: "prod"
     ARCH: "x86_64"
   needs:
-    - job: build_prod_alpine_3_20
+    - job: build_prod_alp320
       artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-verify_prod_rockylinux_9:
+verify_prod_rocky9:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1360,14 +1360,14 @@ verify_prod_rockylinux_9:
     TIER: "prod"
     ARCH: "x86_64"
   needs:
-    - job: build_prod_rockylinux_9
+    - job: build_prod_rocky9
       artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-verify_prod_fedora_40:
+verify_prod_fed40:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1375,14 +1375,14 @@ verify_prod_fedora_40:
     TIER: "prod"
     ARCH: "x86_64"
   needs:
-    - job: build_prod_fedora_40
+    - job: build_prod_fed40
       artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-verify_prod_windows:
+verify_prod_win:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1390,14 +1390,14 @@ verify_prod_windows:
     TIER: "prod"
     ARCH: "x86_64"
   needs:
-    - job: build_prod_windows
+    - job: build_prod_win
       artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-verify_prod_android:
+verify_prod_and:
   <<: *verify_definition
   variables:
     BUILD_DIR: "build"
@@ -1405,7 +1405,7 @@ verify_prod_android:
     TIER: "prod"
     ARCH: "aarch64"
   needs:
-    - job: build_prod_android
+    - job: build_prod_and
       artifacts: true
   rules:
     - if: $CI_COMMIT_TAG
@@ -1561,12 +1561,12 @@ golden_diff_prod:
 # 部署（按环境发布）—— 全系统矩阵
 # ============================================================
 
-deploy_to_dev_ubuntu_22_04:
+deploy_dev_ub2204:
   <<: *deploy_definition
   needs:
-    - job: build_dev_ubuntu_22_04
+    - job: build_dev_ub2204
       artifacts: true
-    - job: verify_dev_ubuntu_22_04
+    - job: verify_dev_ub2204
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1578,12 +1578,12 @@ deploy_to_dev_ubuntu_22_04:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
-deploy_to_dev_ubuntu_24_04:
+deploy_dev_ub2404:
   <<: *deploy_definition
   needs:
-    - job: build_dev_ubuntu_24_04
+    - job: build_dev_ub2404
       artifacts: true
-    - job: verify_dev_ubuntu_24_04
+    - job: verify_dev_ub2404
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1595,12 +1595,12 @@ deploy_to_dev_ubuntu_24_04:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
-deploy_to_dev_debian_12:
+deploy_dev_deb12:
   <<: *deploy_definition
   needs:
-    - job: build_dev_debian_12
+    - job: build_dev_deb12
       artifacts: true
-    - job: verify_dev_debian_12
+    - job: verify_dev_deb12
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1612,12 +1612,12 @@ deploy_to_dev_debian_12:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
-deploy_to_dev_alpine_3_20:
+deploy_dev_alp320:
   <<: *deploy_definition
   needs:
-    - job: build_dev_alpine_3_20
+    - job: build_dev_alp320
       artifacts: true
-    - job: verify_dev_alpine_3_20
+    - job: verify_dev_alp320
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1629,12 +1629,12 @@ deploy_to_dev_alpine_3_20:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
-deploy_to_dev_rockylinux_9:
+deploy_dev_rocky9:
   <<: *deploy_definition
   needs:
-    - job: build_dev_rockylinux_9
+    - job: build_dev_rocky9
       artifacts: true
-    - job: verify_dev_rockylinux_9
+    - job: verify_dev_rocky9
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1646,12 +1646,12 @@ deploy_to_dev_rockylinux_9:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
-deploy_to_dev_fedora_40:
+deploy_dev_fed40:
   <<: *deploy_definition
   needs:
-    - job: build_dev_fedora_40
+    - job: build_dev_fed40
       artifacts: true
-    - job: verify_dev_fedora_40
+    - job: verify_dev_fed40
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1663,12 +1663,12 @@ deploy_to_dev_fedora_40:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
-deploy_to_dev_windows:
+deploy_dev_win:
   <<: *deploy_definition
   needs:
-    - job: build_dev_windows
+    - job: build_dev_win
       artifacts: true
-    - job: verify_dev_windows
+    - job: verify_dev_win
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1680,12 +1680,12 @@ deploy_to_dev_windows:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
-deploy_to_dev_android:
+deploy_dev_and:
   <<: *deploy_definition
   needs:
-    - job: build_dev_android
+    - job: build_dev_and
       artifacts: true
-    - job: verify_dev_android
+    - job: verify_dev_and
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1697,12 +1697,12 @@ deploy_to_dev_android:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
 
-deploy_to_test_ubuntu_22_04:
+deploy_test_ub2204:
   <<: *deploy_definition
   needs:
-    - job: build_test_ubuntu_22_04
+    - job: build_test_ub2204
       artifacts: true
-    - job: verify_test_ubuntu_22_04
+    - job: verify_test_ub2204
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1714,12 +1714,12 @@ deploy_to_test_ubuntu_22_04:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
-deploy_to_test_ubuntu_24_04:
+deploy_test_ub2404:
   <<: *deploy_definition
   needs:
-    - job: build_test_ubuntu_24_04
+    - job: build_test_ub2404
       artifacts: true
-    - job: verify_test_ubuntu_24_04
+    - job: verify_test_ub2404
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1731,12 +1731,12 @@ deploy_to_test_ubuntu_24_04:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
-deploy_to_test_debian_12:
+deploy_test_deb12:
   <<: *deploy_definition
   needs:
-    - job: build_test_debian_12
+    - job: build_test_deb12
       artifacts: true
-    - job: verify_test_debian_12
+    - job: verify_test_deb12
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1748,12 +1748,12 @@ deploy_to_test_debian_12:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
-deploy_to_test_alpine_3_20:
+deploy_test_alp320:
   <<: *deploy_definition
   needs:
-    - job: build_test_alpine_3_20
+    - job: build_test_alp320
       artifacts: true
-    - job: verify_test_alpine_3_20
+    - job: verify_test_alp320
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1765,12 +1765,12 @@ deploy_to_test_alpine_3_20:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
-deploy_to_test_rockylinux_9:
+deploy_test_rocky9:
   <<: *deploy_definition
   needs:
-    - job: build_test_rockylinux_9
+    - job: build_test_rocky9
       artifacts: true
-    - job: verify_test_rockylinux_9
+    - job: verify_test_rocky9
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1782,12 +1782,12 @@ deploy_to_test_rockylinux_9:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
-deploy_to_test_fedora_40:
+deploy_test_fed40:
   <<: *deploy_definition
   needs:
-    - job: build_test_fedora_40
+    - job: build_test_fed40
       artifacts: true
-    - job: verify_test_fedora_40
+    - job: verify_test_fed40
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1799,12 +1799,12 @@ deploy_to_test_fedora_40:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
-deploy_to_test_windows:
+deploy_test_win:
   <<: *deploy_definition
   needs:
-    - job: build_test_windows
+    - job: build_test_win
       artifacts: true
-    - job: verify_test_windows
+    - job: verify_test_win
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1816,12 +1816,12 @@ deploy_to_test_windows:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
-deploy_to_test_android:
+deploy_test_and:
   <<: *deploy_definition
   needs:
-    - job: build_test_android
+    - job: build_test_and
       artifacts: true
-    - job: verify_test_android
+    - job: verify_test_and
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1833,12 +1833,12 @@ deploy_to_test_android:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
 
-deploy_to_prod_ubuntu_22_04:
+deploy_prod_ub2204:
   <<: *deploy_definition
   needs:
-    - job: build_prod_ubuntu_22_04
+    - job: build_prod_ub2204
       artifacts: true
-    - job: verify_prod_ubuntu_22_04
+    - job: verify_prod_ub2204
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1851,12 +1851,12 @@ deploy_to_prod_ubuntu_22_04:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
 
-deploy_to_prod_ubuntu_24_04:
+deploy_prod_ub2404:
   <<: *deploy_definition
   needs:
-    - job: build_prod_ubuntu_24_04
+    - job: build_prod_ub2404
       artifacts: true
-    - job: verify_prod_ubuntu_24_04
+    - job: verify_prod_ub2404
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1869,12 +1869,12 @@ deploy_to_prod_ubuntu_24_04:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
 
-deploy_to_prod_debian_12:
+deploy_prod_deb12:
   <<: *deploy_definition
   needs:
-    - job: build_prod_debian_12
+    - job: build_prod_deb12
       artifacts: true
-    - job: verify_prod_debian_12
+    - job: verify_prod_deb12
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1887,12 +1887,12 @@ deploy_to_prod_debian_12:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
 
-deploy_to_prod_alpine_3_20:
+deploy_prod_alp320:
   <<: *deploy_definition
   needs:
-    - job: build_prod_alpine_3_20
+    - job: build_prod_alp320
       artifacts: true
-    - job: verify_prod_alpine_3_20
+    - job: verify_prod_alp320
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1905,12 +1905,12 @@ deploy_to_prod_alpine_3_20:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
 
-deploy_to_prod_rockylinux_9:
+deploy_prod_rocky9:
   <<: *deploy_definition
   needs:
-    - job: build_prod_rockylinux_9
+    - job: build_prod_rocky9
       artifacts: true
-    - job: verify_prod_rockylinux_9
+    - job: verify_prod_rocky9
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1923,12 +1923,12 @@ deploy_to_prod_rockylinux_9:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
 
-deploy_to_prod_fedora_40:
+deploy_prod_fed40:
   <<: *deploy_definition
   needs:
-    - job: build_prod_fedora_40
+    - job: build_prod_fed40
       artifacts: true
-    - job: verify_prod_fedora_40
+    - job: verify_prod_fed40
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1941,12 +1941,12 @@ deploy_to_prod_fedora_40:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
 
-deploy_to_prod_windows:
+deploy_prod_win:
   <<: *deploy_definition
   needs:
-    - job: build_prod_windows
+    - job: build_prod_win
       artifacts: true
-    - job: verify_prod_windows
+    - job: verify_prod_win
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -1959,12 +1959,12 @@ deploy_to_prod_windows:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
 
-deploy_to_prod_android:
+deploy_prod_and:
   <<: *deploy_definition
   needs:
-    - job: build_prod_android
+    - job: build_prod_and
       artifacts: true
-    - job: verify_prod_android
+    - job: verify_prod_and
       artifacts: true
   variables:
     BUILD_DIR: "build"
@@ -2012,35 +2012,35 @@ create_release:
         "    \"links\": [" \
         "      {" \
         "        \"name\": \"astroproject-ubuntu-22.04-${ARCH}-prod.tar.gz\"," \
-        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-ubuntu-22.04-x86_64-prod.tar.gz?job=build_prod_ubuntu_22_04\"" \
+        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-ubuntu-22.04-x86_64-prod.tar.gz?job=build_prod_ub2204\"" \
         "      }," \
         "      {" \
         "        \"name\": \"astroproject-ubuntu-24.04-${ARCH}-prod.tar.gz\"," \
-        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-ubuntu-24.04-x86_64-prod.tar.gz?job=build_prod_ubuntu_24_04\"" \
+        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-ubuntu-24.04-x86_64-prod.tar.gz?job=build_prod_ub2404\"" \
         "      }," \
         "      {" \
         "        \"name\": \"astroproject-debian-12-${ARCH}-prod.tar.gz\"," \
-        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-debian-12-x86_64-prod.tar.gz?job=build_prod_debian_12\"" \
+        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-debian-12-x86_64-prod.tar.gz?job=build_prod_deb12\"" \
         "      }," \
         "      {" \
         "        \"name\": \"astroproject-alpine-3.20-${ARCH}-prod.tar.gz\"," \
-        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-alpine-3.20-x86_64-prod.tar.gz?job=build_prod_alpine_3_20\"" \
+        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-alpine-3.20-x86_64-prod.tar.gz?job=build_prod_alp320\"" \
         "      }," \
         "      {" \
         "        \"name\": \"astroproject-rockylinux-9-${ARCH}-prod.tar.gz\"," \
-        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-rockylinux-9-x86_64-prod.tar.gz?job=build_prod_rockylinux_9\"" \
+        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-rockylinux-9-x86_64-prod.tar.gz?job=build_prod_rocky9\"" \
         "      }," \
         "      {" \
         "        \"name\": \"astroproject-fedora-40-${ARCH}-prod.tar.gz\"," \
-        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-fedora-40-x86_64-prod.tar.gz?job=build_prod_fedora_40\"" \
+        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-fedora-40-x86_64-prod.tar.gz?job=build_prod_fed40\"" \
         "      }," \
         "      {" \
         "        \"name\": \"astroproject-windows-${ARCH}-prod.tar.gz\"," \
-        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-windows-x86_64-prod.tar.gz?job=build_prod_windows\"" \
+        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-windows-x86_64-prod.tar.gz?job=build_prod_win\"" \
         "      }," \
         "      {" \
         "        \"name\": \"astroproject-android-${ARCH}-prod.tar.gz\"," \
-        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-android-aarch64-prod.tar.gz?job=build_prod_android\"" \
+        "        \"url\": \"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/astroproject/build/astroproject-android-aarch64-prod.tar.gz?job=build_prod_and\"" \
         "      }" \
         "    ]" \
         "  }" \
@@ -2053,30 +2053,30 @@ create_release:
            "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
       echo "RELEASE_CREATED"
   dependencies:
-    - build_prod_ubuntu_22_04
-    - build_prod_ubuntu_24_04
-    - build_prod_debian_12
-    - build_prod_alpine_3_20
-    - build_prod_rockylinux_9
-    - build_prod_fedora_40
-    - build_prod_windows
-    - build_prod_android
+    - build_prod_ub2204
+    - build_prod_ub2404
+    - build_prod_deb12
+    - build_prod_alp320
+    - build_prod_rocky9
+    - build_prod_fed40
+    - build_prod_win
+    - build_prod_and
   needs:
-    - job: build_prod_ubuntu_22_04
+    - job: build_prod_ub2204
       artifacts: true
-    - job: build_prod_ubuntu_24_04
+    - job: build_prod_ub2404
       artifacts: true
-    - job: build_prod_debian_12
+    - job: build_prod_deb12
       artifacts: true
-    - job: build_prod_alpine_3_20
+    - job: build_prod_alp320
       artifacts: true
-    - job: build_prod_rockylinux_9
+    - job: build_prod_rocky9
       artifacts: true
-    - job: build_prod_fedora_40
+    - job: build_prod_fed40
       artifacts: true
-    - job: build_prod_windows
+    - job: build_prod_win
       artifacts: true
-    - job: build_prod_android
+    - job: build_prod_and
       artifacts: true
 
 
@@ -2097,30 +2097,30 @@ sync_release_atomgit:
   script:
     - sh scripts/sync-atomgit-release.sh
   dependencies:
-    - build_prod_ubuntu_22_04
-    - build_prod_ubuntu_24_04
-    - build_prod_debian_12
-    - build_prod_alpine_3_20
-    - build_prod_rockylinux_9
-    - build_prod_fedora_40
-    - build_prod_windows
-    - build_prod_android
+    - build_prod_ub2204
+    - build_prod_ub2404
+    - build_prod_deb12
+    - build_prod_alp320
+    - build_prod_rocky9
+    - build_prod_fed40
+    - build_prod_win
+    - build_prod_and
   needs:
-    - job: build_prod_ubuntu_22_04
+    - job: build_prod_ub2204
       artifacts: true
-    - job: build_prod_ubuntu_24_04
+    - job: build_prod_ub2404
       artifacts: true
-    - job: build_prod_debian_12
+    - job: build_prod_deb12
       artifacts: true
-    - job: build_prod_alpine_3_20
+    - job: build_prod_alp320
       artifacts: true
-    - job: build_prod_rockylinux_9
+    - job: build_prod_rocky9
       artifacts: true
-    - job: build_prod_fedora_40
+    - job: build_prod_fed40
       artifacts: true
-    - job: build_prod_windows
+    - job: build_prod_win
       artifacts: true
-    - job: build_prod_android
+    - job: build_prod_and
       artifacts: true
 
 
@@ -2128,7 +2128,7 @@ sync_release_atomgit:
 # 发布到 Package Registry（tag 时触发，按系统分 job，版本带系统）
 # ============================================================
 
-publish_package_ubuntu_22_04:
+publish_ub2204:
   stage: release
   variables:
     BUILD_DIR: "build"
@@ -2157,12 +2157,12 @@ publish_package_ubuntu_22_04:
   rules:
     - if: $CI_COMMIT_TAG
   dependencies:
-    - build_prod_ubuntu_22_04
+    - build_prod_ub2204
   needs:
-    - job: build_prod_ubuntu_22_04
+    - job: build_prod_ub2204
       artifacts: true
 
-publish_package_ubuntu_24_04:
+publish_ub2404:
   stage: release
   variables:
     BUILD_DIR: "build"
@@ -2191,12 +2191,12 @@ publish_package_ubuntu_24_04:
   rules:
     - if: $CI_COMMIT_TAG
   dependencies:
-    - build_prod_ubuntu_24_04
+    - build_prod_ub2404
   needs:
-    - job: build_prod_ubuntu_24_04
+    - job: build_prod_ub2404
       artifacts: true
 
-publish_package_debian_12:
+publish_deb12:
   stage: release
   variables:
     BUILD_DIR: "build"
@@ -2225,12 +2225,12 @@ publish_package_debian_12:
   rules:
     - if: $CI_COMMIT_TAG
   dependencies:
-    - build_prod_debian_12
+    - build_prod_deb12
   needs:
-    - job: build_prod_debian_12
+    - job: build_prod_deb12
       artifacts: true
 
-publish_package_alpine_3_20:
+publish_alp320:
   stage: release
   variables:
     BUILD_DIR: "build"
@@ -2259,12 +2259,12 @@ publish_package_alpine_3_20:
   rules:
     - if: $CI_COMMIT_TAG
   dependencies:
-    - build_prod_alpine_3_20
+    - build_prod_alp320
   needs:
-    - job: build_prod_alpine_3_20
+    - job: build_prod_alp320
       artifacts: true
 
-publish_package_rockylinux_9:
+publish_rocky9:
   stage: release
   variables:
     BUILD_DIR: "build"
@@ -2293,12 +2293,12 @@ publish_package_rockylinux_9:
   rules:
     - if: $CI_COMMIT_TAG
   dependencies:
-    - build_prod_rockylinux_9
+    - build_prod_rocky9
   needs:
-    - job: build_prod_rockylinux_9
+    - job: build_prod_rocky9
       artifacts: true
 
-publish_package_fedora_40:
+publish_fed40:
   stage: release
   variables:
     BUILD_DIR: "build"
@@ -2327,12 +2327,12 @@ publish_package_fedora_40:
   rules:
     - if: $CI_COMMIT_TAG
   dependencies:
-    - build_prod_fedora_40
+    - build_prod_fed40
   needs:
-    - job: build_prod_fedora_40
+    - job: build_prod_fed40
       artifacts: true
 
-publish_package_windows:
+publish_win:
   stage: release
   variables:
     BUILD_DIR: "build"
@@ -2361,12 +2361,12 @@ publish_package_windows:
   rules:
     - if: $CI_COMMIT_TAG
   dependencies:
-    - build_prod_windows
+    - build_prod_win
   needs:
-    - job: build_prod_windows
+    - job: build_prod_win
       artifacts: true
 
-publish_package_android:
+publish_and:
   stage: release
   variables:
     BUILD_DIR: "build"
@@ -2395,7 +2395,7 @@ publish_package_android:
   rules:
     - if: $CI_COMMIT_TAG
   dependencies:
-    - build_prod_android
+    - build_prod_and
   needs:
-    - job: build_prod_android
+    - job: build_prod_and
       artifacts: true
