@@ -325,4 +325,10 @@ ASTROLOG32_API std::wstring GetChartAspectMachineText();
 ASTROLOG32_API std::wstring GetOrbitMachineText();
 ASTROLOG32_API std::string  GetOrbitJSON();
 
+/* P2 次级盘型第二片：地平方位/高度表（对齐原版 -Z / -Z0）。数据取自当前
+ * 引擎全局态（同 GetOrbit*），故不收 ChartInput：调用前须已算盘。
+ * `prime` = 原版 -Z0（主垂圈/振幅列）。 */
+ASTROLOG32_API std::wstring GetHorizonMachineText(bool prime);
+ASTROLOG32_API std::string  GetHorizonJSON(bool prime);
+
 #endif // ASTROLOG_LIB_H

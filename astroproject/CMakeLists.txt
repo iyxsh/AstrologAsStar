@@ -519,6 +519,18 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_orbit COMMAND astrolog32_unit_orbit)
 
+# P2 次级盘型「地平方位/高度表」Horizon 单测（-Z / -Z0）
+# （真金样锚点：原版 -Z/-Z0 顶层 CLI 可达 → test/gen_orig_horizon_goldens.py
+#   8 场景 × 2 形态 + verify_cli 的 horizon / horizon-prime 模式；另锁纯函数
+#   结构不变量 / 定宽 8 字符名 / 默认 14 行（含 For/Asc/MC）/ 北京盘金样锚点
+#   （兼作 DegMin 编码回归护栏）/ JSON 结构）
+add_executable(astrolog32_unit_horizon test/unit/unit_horizon.cpp)
+target_link_libraries(astrolog32_unit_horizon astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_horizon PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_horizon COMMAND astrolog32_unit_horizon)
+
 # P2 分盘族「九分盘 D9 / gNavamsa=54」单测
 # （真金样锚点：原版 --o0 + -9 可达 → 纯函数 Navamsa() 逐位对拍；
 #   另锁 unit 保留 / 值域 / ≠ 经典 12·lon 变体 / 星座起点映射表）

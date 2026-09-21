@@ -991,7 +991,8 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 
 - **串联特性**：多开关可**同时**输出（`is.fMult` 链）—— 实测 `-m -Z -S` = 68428 字节 ≈ 三者之和（64668+2382+1366=68416）。
 - **开关怪癖（照搬勿"修正"）**：`-L` toggle 的是 **fAstroGraph**（**不是**黄纬交叉）；黄纬交叉实为 **`-L0`**（`fLatitudeCross`），但 `-L0` 会**连带** fAstroGraph ⇒ 原版**无「纯黄纬交叉」开关**。其余变体：`-Z0`→fPrimeVert、`-Zd`→fHorizonSearch、`-l0`→fSectorApprox、`-j0`→fInfluenceSign。
-- **原语齐备度**：`CoorXform` / `CoorXform2`（`src/utils/utils.cpp:286/315`）、`SphToRec`、`spacex/spacey/spacez`（`ephemeris.cpp:263` 已按 `us.objCenter` 平移填充）**均已存在** ⇒ `ChartOrbit` **零新算法**（纯格式化已有 3D 坐标）。`EclToEqu` 现存为 `antiscia.cpp:68` 的 `static` 副本（移植 `ChartHorizon` 时需提升为 L1 共享，勿再建第二份）。
+- **原语齐备度**：`CoorXform` / `CoorXform2`（`src/utils/utils.cpp:286/315`）、`SphToRec`、`spacex/spacey/spacez`（`ephemeris.cpp:263` 已按 `us.objCenter` 平移填充）**均已存在** ⇒ `ChartOrbit` **零新算法**（纯格式化已有 3D 坐标）。
+  ~~`EclToEqu` 现存为 `antiscia.cpp:68` 的 `static` 副本（移植 `ChartHorizon` 时需提升为 L1 共享）~~ **← 此判断已被 P2-Z 证伪**：golden 的 `EclToEqu`/`EquToLocal` 只是 `CoorXform` 宏别名（本仓既有），`antiscia.cpp:68` 那份是 `swe_cotrans` 版、语义不同，**无需也不应合并**（详见下方 P2-Z 节）。
 - **定论**：6 型**全部属计算型（非 GUI/图形层）、全部可移植、全部可取真·原版金样**（非 Feathers 自产物）。成本梯度：`-S`（≈0）< `-Z`/`-l`（低，需坐标变换接线）< `-m`/`-j`/`-L`（中，需新表 + 对象名网格）< `-Zd`（高，~3.9k 行日内搜索）。
 
 ##### ★ P2-S 3D 轨道坐标表（`--orbit`）— 落地（2026-09-21，次级盘型第一片）
@@ -1011,6 +1012,39 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - **验收**：`verify_cli` **391/391 PASS**（`orbit=8`，容差 5e-4 解释 `%7.3f` 跨平台末位舍入）；CLI `--orbit` 与原版 `-S` 金样 **byte-for-byte IDENTICAL**；
   `unit_orbit`（`ctest` 注册）ALL CHECKS PASSED——纯函数行序/长度恒等式/越界空、定宽 4 字符名、引擎层 `@0610` 头 + 表头逐字节 + 11 行 + 太阳 |r|≈1 AU / 月亮<0.01 AU + 黄经∈[0,360) + JSON 11 条；
   负向验证（篡改值/名/行数）确认比对器精确报错。
+
+##### ★ P2-Z 地平方位/高度表（`--horizon` / `--horizon-prime`）— 落地（2026-09-21，次级盘型第二片）
+
+- **性质**：**零新算法**。坐标链 = 黄道 →（`EclToEqu`）赤道 →（`EquToLocal`）地平，两个宏在 golden 里都只是
+  `CoorXform` 的别名（`#define EclToEqu(Z,L) CoorXform(Z,L,is.rObliquity)` / `#define EquToLocal(Z,L,T) CoorXform(Z,L,T)`），
+  `CoorXform` 本仓已有（`utils.cpp:286`，与原版 `astrolog.cpp:50677` 逐字节相同）。
+  ★ **更正旧认知**：记忆/plan 里「需把 `antiscia.cpp:68` 的 `static EclToEqu` 提升为 L1 共享」是**误判**——
+  那份是 `swe_cotrans` 版、签名与语义都不同，与本处无关，**未合并、也不应合并**。
+- **两形态**：`-Z`（`us.fHorizon`）→ `sHorizonHdr2` 表头；`-Z0`（`us.fPrimeVert`）→ `sHorizonHdr`（Amplitude/Prm-Vrt 列，
+  方向符由 `s/n` 变 `u/d`）。二者**都可取真·原版金样**（顶层 CLI switch，与 `-S` 同区块）。
+- **输出形态**：表头 = `sHorizonHdr2`(8 个 `%s`=`szFormat`) 与 `sVector`("`%s` Vector…") **首尾相接成一行**；
+  数据行 = `%-8.8s` 全名（→`North No`/`Part For`/`Ascendan`/`Midheave`）+ `SzAltitude` + 空格 + `SzDegree`
+  + `(vy%.2f 方向 vx%.2f 方向)` + `[%6.1f%6.1f] [%6.1f%6.1f]`（相对太阳/月亮）。
+- **行选（与 -S 不同！）**：**只判 `ignore[i]`，不判 `FThing(i)`**（原版该条件被注释）⇒ `oFor(19)`/`oAsc(22)`/`oMC(31)`
+  照样出现 ⇒ 默认 **14 行**（Sun..Pluto + NoNode + Fortune + Asc + MC）。`tot = us.nStar ? cObj : cLastMoving`。
+- **机器文本号 `@0611`**；TEXT 追加式（`@0203` 后追加块），JSON `{"horizon":{...}}`（`prime`/`center`/`rows` 12 字段）。
+- **★★ 两个真 bug（本轮实测暴露，均已修）**：
+  1. **`ciMain.lon/lat` 是 DegMin 编码**（整数=度、小数×100=分，`39:54` ⇒ `39.54`），**不是十进制度**。
+     golden 亦为 `DegMin2DecDeg(ciMain.lon/lat)`。忘记换算 ⇒ 纬度 39.9° 被当 39.54° 用 ⇒ MC alt 由 73.3167° 漂到 73.6833°。
+     ⇒ 已加**单测护栏**（北京盘 MC/Sun/Moon alt 金样锚点）。
+  2. **MinGW(C99) 宽 printf 语义**：`swprintf` 里 `%s` 取 `char*`、**`%ls` 才是 `wchar_t*`**；`%c` 会按当前 locale 做
+     多字节转换（`0xB0` ⇒ 变成 U+FFB0）⇒ 必须 `%lc`。写 `%s` 传 `wchar_t*` 时只读到首字节（`"Sun"`→`"S"`）。
+- **★ 刀锋（knife-edge）豁免（跨平台必需）**：升交点恒在地平线上 ⇒ 其 `alt≡±0`、`azi` 可落在 0/360 边界；
+  这类行的 **±0 符号**、**`sin(azi)` 符号（决定 vyDir）**、以及原版 `|v|<180 ? v : sign(v)*(360-|v|)` 折返
+  （输入被 ±360 推出有效域时整体反号）**都不是稳定契约**。⇒ 比对器 `cmp_horizon` 对
+  `|gold.alt|<0.05` 只比量级、对 `_angwrap(gold.azi)<0.05` 豁免 `vyDir` 与 azi-差量的符号；其余走
+  角回绕容差（alt/azi 0.02°、矢量 0.01、差量 0.1°）。**7/8 场景仍是逐字节一致**，仅 `la-1969` 的升交点行触发豁免。
+- **交付物**：`include/core/horizon.h` + `src/core/horizon.cpp`（`ComputeHorizon` 可注入数组纯函数 + `HorizonObjName8`
+  + `GetHorizonMachineText/JSON`）、`astrolog_lib.h` 两条公开 API、`cli/main.cpp` `--horizon`/`--horizon-prime` 五处接线、
+  `test/gen_orig_horizon_goldens.py` + 16 份 `*.horizon*.golden.txt`（8 场景 × 2 形态）、`test/verify_cli.py` 新
+  `parse_horizon`/`cmp_horizon`/`_angwrap` + `CMP["horizon"/"horizon-prime"]`、`unit_horizon.cpp` + CMake 注册。
+- **验收**：`verify_cli` **407/407 PASS**（`horizon=8` + `horizon-prime=8`）；CLI 输出与原版金样**逐字节一致**（含 16 份中 14 份完全一致）；
+  `unit_horizon` ALL CHECKS PASSED；`ctest` 全量绿。
 
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 

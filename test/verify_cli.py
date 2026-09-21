@@ -796,6 +796,116 @@ def cmp_orbit(gtext, ctext):
     return not problems, problems, maxerr, 0
 
 
+# @0611 地平表数据行：
+#   `Sun     : +72°37' 283°42' (1.00s 0.24e) [   0.0   0.0] [-131.5-117.0]`
+# 字段：8 字符名 | ±度分（高度） | 度分（方位） | (矢量 y + 方向) (矢量 x + 方向) |
+#       [太阳方位差 高度差] [月亮方位差 高度差]
+HZ_RE = re.compile(
+    r"^(.{8}):\s+([+-])\s*(\d+)\u00b0(\d+)'\s+(\d+)\u00b0(\d+)'\s+"
+    r"\((\d+\.\d+)([a-z])\s+(\d+\.\d+)([a-z])\)\s+"
+    r"\[([^\]]*)\]\s+\[([^\]]*)\]\s*$")
+_HZ_NUM = re.compile(r"-?\d+\.\d")
+
+
+def parse_horizon(text):
+    """@0611 地平方位/高度表 → [dict]（数值转 float，方向符转 str）。
+
+    ★ golden fixture 是原版 `-Z -os` 的**裸输出**（无 @0611 标记，只有表头
+    `Body    Altitude …` + 14 个数据行），而本仓 CLI 是「@0203 主盘 + @0611 块」
+    ⇒ _skip_to 兼容两态（优先 "@0611"，否则落到含 "Azi. Vector" 的表头行）。"""
+    body = _skip_to(text, lambda ln: ln.startswith("@0611")
+                    or "Azi. Vector" in ln)
+    rows = []
+    for ln in body.splitlines():
+        if (ln.startswith(_META_MARKERS) or ln.startswith("#")
+                or ln.startswith("@0611")):
+            continue
+        m = HZ_RE.match(ln.rstrip())
+        if not m:
+            continue
+        alt = int(m.group(2) + m.group(3)) + int(m.group(4)) / 60.0
+        if m.group(2) == "-":
+            alt = -alt
+        azi = int(m.group(5)) + int(m.group(6)) / 60.0
+        sun = [float(v) for v in _HZ_NUM.findall(m.group(11))]
+        moo = [float(v) for v in _HZ_NUM.findall(m.group(12))]
+        if len(sun) != 2 or len(moo) != 2:
+            continue
+        rows.append({"name": m.group(1), "alt": alt, "azi": azi,
+                     "vy": float(m.group(7)), "vyDir": m.group(8),
+                     "vx": float(m.group(9)), "vxDir": m.group(10),
+                     "sunAzi": sun[0], "sunAlt": sun[1],
+                     "mooAzi": moo[0], "mooAlt": moo[1]})
+    return rows
+
+
+def _angwrap(d):
+    """角度差的回绕距离（0/360 等价）。"""
+    d = abs(d)
+    if d > 360.0:
+        d = d % 360.0
+    return min(d, 360.0 - d)
+
+
+def cmp_horizon(gtext, ctext):
+    """@0611 地平表：对象名严格；角量走回绕容差。
+
+    容差依据（均按**打印精度**定，非凭感觉）：
+      alt 打印到弧分（1/60°=0.0167）⇒ 0.02；azi 同 ⇒ 0.02（含回绕）；
+      方位矢量打印 %.2f ⇒ 0.01；[太阳/月亮 差] 打印 %.1f ⇒ 0.1。
+
+    ★★ 刀锋（knife-edge，必须显式豁免，否则跨平台必红）：
+      升交点(Asc)恒在地平线上 ⇒ alt ≡ 0、且其 azi 可落在 0/360 边界。
+      这类行的 **±0 符号**、**sin(azi) 的符号（决定 vyDir）**、以及
+      golden 那个「|v|<180 ? v : sign(v)*(360-|v|)」折返（输入被 ±360 推离
+      有效域时结果会整体反号）都**不是稳定契约**。故：
+        · |gold.alt| < 0.05        → alt 只比量级（忽略 ±0 符号）
+        · _angwrap(gold.azi) < 0.05 → 豁免 vyDir 与 sunAzi/mooAzi 的符号
+          （两者改比 |gold| vs |cli|）。"""
+    g, c = parse_horizon(gtext), parse_horizon(ctext)
+    problems = []
+    if len(g) != len(c):
+        return False, ["horizon row count: golden=%d cli=%d" % (len(g), len(c))], 0.0, 0
+    maxerr = 0.0
+    for i, (a, b) in enumerate(zip(g, c)):
+        if a["name"] != b["name"]:
+            problems.append("horizon row %d name: golden=%r cli=%r"
+                            % (i, a["name"], b["name"]))
+            continue
+        edge_alt = abs(a["alt"]) < 0.05
+        edge_azi = _angwrap(a["azi"]) < 0.05
+        de = abs(abs(a["alt"]) - abs(b["alt"])) if edge_alt else abs(a["alt"] - b["alt"])
+        if de > 0.02:
+            problems.append("horizon row %d alt: golden=%.4f cli=%.4f (d=%.6f)"
+                            % (i, a["alt"], b["alt"], de))
+        da = _angwrap(a["azi"] - b["azi"])
+        if da > maxerr:
+            maxerr = da
+        if da > 0.02:
+            problems.append("horizon row %d azi: golden=%.4f cli=%.4f (d=%.6f)"
+                            % (i, a["azi"], b["azi"], da))
+        for k in ("vy", "vx"):
+            d = abs(a[k] - b[k])
+            if d > 0.01:
+                problems.append("horizon row %d %s: golden=%.4f cli=%.4f (d=%.6f)"
+                                % (i, k, a[k], b[k], d))
+        if not edge_azi and a["vyDir"] != b["vyDir"]:
+            problems.append("horizon row %d vyDir: golden=%r cli=%r"
+                            % (i, a["vyDir"], b["vyDir"]))
+        if a["vxDir"] != b["vxDir"]:
+            problems.append("horizon row %d vxDir: golden=%r cli=%r"
+                            % (i, a["vxDir"], b["vxDir"]))
+        for k in ("sunAzi", "mooAzi", "sunAlt", "mooAlt"):
+            if edge_azi and k.endswith("Azi"):
+                d = abs(abs(a[k]) - abs(b[k]))
+            else:
+                d = abs(a[k] - b[k])
+            if d > 0.1:
+                problems.append("horizon row %d %s: golden=%.4f cli=%.4f (d=%.6f)"
+                                % (i, k, a[k], b[k], d))
+    return not problems, problems, maxerr, 0
+
+
 # ---------------------------------------------------------------------------
 # JSON 通道比对（--json）：把 stdout 解析为「拼接的 JSON 文档流」，逐文档深比。
 # 用途：锁定 JSON 结构/键集/枚举/文档数漂移（数值正确性由 unit_* oracle 兜底）。
@@ -889,6 +999,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "antiscia": cmp_antiscia, "synastry": cmp_synastry,
        # P2 -S 3D 轨道表（真金样：原版 -S 可达，取原版 -os 裸输出）
        "orbit": cmp_orbit,
+       # P2 -Z 地平方位/高度表 + -Z0 主垂圈变体（真金样：原版 -Z/-Z0 可达）
+       "horizon": cmp_horizon, "horizon-prime": cmp_horizon,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
        "json": cmp_json}
 

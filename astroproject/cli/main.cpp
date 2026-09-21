@@ -109,6 +109,8 @@ int main(int argc, char* argv[])
 	bool houselord = false;      /* --houselord：宫主星 @0608（P1-H） */
 	bool antiscia = false;       /* --antiscia：映点/反映点/十二分盘 @0609（P2） */
 	bool orbit = false;          /* --orbit：3D 轨道坐标表 @0610（P2，-S 真金样） */
+	bool horizon = false;        /* --horizon：地平方位/高度表 @0611（P2，-Z 真金样） */
+	bool horizonPrime = false;   /* --horizon-prime：主垂圈变体（原版 -Z0） */
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
@@ -412,6 +414,11 @@ int main(int argc, char* argv[])
 			antiscia = true;     /* opt-in：映点/反映点/十二分盘 @0609（P2，Placidus） */
 		} else if (a == "--orbit") {
 			orbit = true;        /* opt-in：3D 轨道坐标表 @0610（P2，忠实原版 -S） */
+		} else if (a == "--horizon") {
+			horizon = true;      /* opt-in：地平方位/高度表 @0611（P2，忠实原版 -Z） */
+		} else if (a == "--horizon-prime") {
+			horizon = true;      /* opt-in：主垂圈变体（原版 -Z0，改打 Amplitude/Prm-Vrt） */
+			horizonPrime = true;
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--harmonic") {
@@ -531,6 +538,8 @@ int main(int argc, char* argv[])
 		printf("             --houselord (宫主星 @0608，Placidus)\n");
 		printf("  P2 opt-in: --antiscia (映点/反映点/十二分盘 @0609，Placidus)\n");
 	printf("             --orbit (@0610 3D 轨道坐标表，忠实原版 -S，真金样)\n");
+	printf("             --horizon (@0611 地平方位/高度表，忠实原版 -Z，真金样)\n");
+	printf("             --horizon-prime (@0611 主垂圈变体，原版 -Z0)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
@@ -824,6 +833,8 @@ int main(int argc, char* argv[])
 			emitStr(GetAntisciaJSON(ci) + "\n", outFile);
 		if (orbit)
 			emitStr(GetOrbitJSON() + "\n", outFile);
+		if (horizon)
+			emitStr(GetHorizonJSON(horizonPrime) + "\n", outFile);
 		if (biorhythm) {
 			ChartInput tc = ci;
 			tc.mon = atoi(pM); tc.day = atoi(pD); tc.yea = atoi(pY);
@@ -1020,6 +1031,20 @@ int main(int argc, char* argv[])
 			if (f) { fputs(ou.c_str(), f); fclose(f); }
 		} else {
 			fputs(ou.c_str(), stdout);
+		}
+	}
+	/* --horizon / --horizon-prime（P2 次级盘型第二片）：地平方位/高度表 @0611。
+	 * 原版 `-Z`（顶层 CLI switch，us.fHorizon）**CLI 可达** ⇒ 真·原版金样
+	 * （golden `-Z -os`）；`-Z0` 是其主垂圈变体。数据取自 cp0 + ciMain + is
+	 * 全局态，故不收 ChartInput（同 --orbit 口径）。 */
+	if (horizon) {
+		std::wstring hw = GetHorizonMachineText(horizonPrime);
+		std::string hu = w2u(hw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(hu.c_str(), f); fclose(f); }
+		} else {
+			fputs(hu.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/
