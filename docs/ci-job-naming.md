@@ -1,7 +1,8 @@
 # CI Job 命名规范（GitLab 流水线迷你图防换行）
 
 > 关联脚本：`scripts/gen-gitlab-ci.py`（`.gitlab-ci.yml` 由此生成，**禁止手改产物**）
-> 变更范围：仅 GitLab 的 `.gitlab-ci.yml`（经生成器重命名 job key）；CNB 的 `.cnb.yml` 见 §6 跟进。
+> 变更范围：仅 GitLab 的 `.gitlab-ci.yml`（经生成器重命名 job key）；CNB 的 `.cnb.yml`
+> **经实测无需改造**（最长名 15 字符，结构性不触发换行），见 §6.1。
 
 ## 1. 问题现象
 
@@ -102,9 +103,31 @@
 
 > 注：本改动仅重命名 job *key* 与平台令牌；`PLATFORM` / 镜像 / 产物文件名仍用全名，外部不影响。
 
-## 6. 跟进项（可选，超出本次范围）
+## 6. 跟进项（已实测关闭）
 
-- **`.cnb.yml`**：CNB 流水线同名 job（`deploy_to_*` / `publish_package_*`）大概率同样偏长，
-  但其 UI 折行规则与 GitLab 不同，是否同步改造待用户拍板（不涉及 AAS 源码零改动约束，属配置层）。
+### 6.1 `.cnb.yml` — **结论：无需改造**（2026-09-21 实测推翻原猜测）
+
+原猜测「CNB 同名 job（`deploy_to_*` / `publish_package_*`）大概率同样偏长」**不成立**。
+实测（脚本 `tmp/verify_cnb_names.py`，`yaml.safe_load` 通过）结果：
+
+| 类别 | 数量 | 最长 | 具体 |
+|---|---|---|---|
+| stage / job 名 | 14 | **15** | `coverage-report`(15)、`create-release`(14)、`verify-package`(14)、`build-summary`(13)、`golden-verify`(13)、`failure-hints`(13)、`release-asset`(13)… |
+| 平台流水线名 | 8 | **12** | `ubuntu-22.04`(12)、`ubuntu-24.04`(12)、`rockylinux-9`(12)、`alpine-3.20`(11)、`fedora-40`(9)、`debian-12`(9)、`windows`(7)、`android`(7) |
+
+`deploy_to_` = **0 行**；`publish_package_` 仅 1 行且是注释（`.cnb.yml` 头部第 5 条明示
+「deploy 与 publish_package_* 不移植」）。**OVER 23：NONE。**
+
+不触发换行的**结构性原因**（非偶然）：
+
+1. **模型不同**：GitLab 是「一条流水线内 `动作_档位_平台` 拼接成一个长 job 名」；
+   CNB 是「**每平台一条独立流水线**」，平台名是**流水线名**而非 job 名的一部分，
+   job（stage）名全仓固定 13 个 → 长度与平台数解耦，天然不会随矩阵膨胀。
+2. **未移植的正是最长那两个家族**：GitLab 侧超长的 `deploy_to_*`(28) / `publish_package_*`(29)
+   来自 deploy/publish 家族，而这两个家族在 CNB 侧本就无对应能力（无 Generic Package Registry），
+   由 CNB Release + `release-asset` stage 替代。
+
+⇒ **关闭该项**，`.cnb.yml` 保持原样；仅在本文留档以免日后重复提出。
+
 - 若未来 GitLab 启用「矩阵 jobs（`parallel: matrix`）」，可进一步用 `name: "<动作> <平台> %i/%n"`
   折叠分组，但当前每平台独立 job 方案更直观，暂不改。
