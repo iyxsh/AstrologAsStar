@@ -989,8 +989,8 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   | `-L` | fAstroGraph | AstroGraph 表 | 72 | 20732 |
   | `-L0` | fLatitudeCross + fAstroGraph | 黄纬交叉 + AG 两表 | 685 | 97770 |
 
-- **落地状态（2026-09-21）**：`-S` → P2-S ✅、`-Z`/`-Z0` → P2-Z ✅、`-l`/`-l0` → **P2-ℓ ✅（本次）**，三片均取**真·原版金样**；
-  `-m` / `-j` / `-L`(AstroGraph) / `-Zd` 仍未实现。
+- **落地状态（2026-09-22 更新）**：`-S` → P2-S ✅、`-Z`/`-Z0` → P2-Z ✅、`-l`/`-l0` → **P2-ℓ ✅**、`-m` → **P2-μ ✅（2026-09-22，次级盘型第四片）**，四片均取**真·原版金样**；
+  剩余 `-j` / `-L`(AstroGraph) / `-Zd` 仍未实现（候选下一项见下「重排候选」）。
 
 - **串联特性**：多开关可**同时**输出（`is.fMult` 链）—— 实测 `-m -Z -S` = 68428 字节 ≈ 三者之和（64668+2382+1366=68416）。
 - **开关怪癖（照搬勿"修正"）**：`-L` toggle 的是 **fAstroGraph**（**不是**黄纬交叉）；黄纬交叉实为 **`-L0`**（`fLatitudeCross`），但 `-L0` 会**连带** fAstroGraph ⇒ 原版**无「纯黄纬交叉」开关**。其余变体：`-Z0`→fPrimeVert、`-Zd`→fHorizonSearch、`-l0`→fSectorApprox、`-j0`→fInfluenceSign。
@@ -1115,6 +1115,40 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - **验收**：`verify_cli` **423/423 PASS**（`sector=8` + `sector-approx=8`，容差 ~8e-3 解释 `%7.3f` 末位舍入）；
   `unit_sector` ALL CHECKS PASSED（纯函数行序/公式/空输入、pluszone 和恒 14、北京盘锚点、domal 护栏、JSON 27 条）；
   `ctest` **36/36** 全绿（含 `golden_diff`）。
+
+##### ★ P2-μ 中点列表（`--midpoint-list` / `@0613`）— 落地（2026-09-22，次级盘型第四片）
+
+- **性质**：**纯读取 cp0**，零引擎驱动、零全局态副作用（区别于 P2-ℓ 的引擎驱动 + 还原）。
+  golden `ChartMidpoint`（`astrolog.cpp:38657`）亦不改盘，仅读 `cp0.longitude[]` + 用预填 aspect grid 取中点黄经；
+  本实现**直接用公式算中点**（等价但不依赖 grid），退出无任何副作用。
+  ★ **非「最简」反例**：旧 plan「`-m` 代码行数最少 ⇒ 最简单」是**陷阱**——其输出是 C(27,2) 组合爆炸的文本密集对象名列表，
+  逐字符对拍极脆；本实现改为只出 `@0613` 机读块、与 golden 人类表在**弧分整数空间做多重集对拍**，彻底规避对象名脆弱性。
+- **过滤口径（忠实复刻 golden）**：只判 `!FIgnore(i)`（**无 `FThing` 检查**）；外层 `i<cObj`、内层 `j=i+1..cObj`（含 `cObj`）。
+  `FIgnore` 宏展开引用 `us.objCenter` ⇒ 源文件 `extern US us; extern CP cp0;`（与 sector/horizon/orbit 同范式）。
+- **中点黄经（精确复刻，勿 round 改写）**：`l = Mod(Midpoint(cp0.longitude[j], cp0.longitude[i]))`；
+  `k=int(l); n=k/30+1; v=int((l-(k/30)*30)*60); m=(n-1)*1800+v` ⇒ 可证 `m == floor(l*60)`。
+  golden 底层 `FCreateGridRelation`（`astrolog.cpp:30661`）用 `l=Mod(Midpoint(...))`、`m=l*60`，故 **AAS `floor(l*60)` ≡ golden 整数弧分**。
+  `Midpoint()` 与 golden `astrolog.cpp:44800` **逐字相同**（`mid=(deg1+deg2)/2; return MinDistance(deg1,mid)<90?mid:Mod(mid+180)`）。
+- **跨度（截断，非四舍五入）**：`span = (int)(MinDistance(cp0.longitude[i], cp0.longitude[j])*60)`。
+  两实现浮点求值在整数边界处会 ±1 抖动（如 3221.9999 vs 3222.0001）→ 对拍给 **span ±1 容差**，中点黄经严格相等。
+- **★ 重大实测定论（推翻旧「行序严格相等」假设）**：golden `-m` 的 ChartMidpoint 迭代选择**并非弧长升序**——
+  每轮取剩余最小 `m`，但 tie-break `(m==mcut && (i>icut || (i==icut && j>jcut)))` 与 `grid->n[j][i]` 镜像索引交互，
+  实测输出有 **11 处下降步**（如 bj 场景 `1773 → 34`）。AAS `@0613` 块则按 `(mid, obj1, obj2)` 干净升序。
+  **两者值集完全相同**（bj 验证 golden 435 = AAS 435，独家值=0）→ 正确性判定必须是**顺序无关的多重集相等**，而非逐行对齐。
+- **新 CLI `--midpoint-list`**（**避开**已有 A10-2 `--midpoint` 时空中点盘）：仅输出 `@0613` 9 列 TSV 机读块
+  （`count mid_deg obj1 obj2 sign1 sign2 ret1 ret2 span_arcmin`）。无人类文本表（对象名由 `tObjShortName` 渲染，对拍脆弱，故不输出）。
+- **机器文本号 `@0613`**（`@0601`–`@0612` 已占满，本轮定论）；TEXT 侧独立块（不与 `@0203` 拼），JSON 侧 `{"midpoint_list":{...}}`。
+- **★ 星历档**：本仓 `data/ephe/` 无 `.se1`（无 DE431）→ AAS verify 实际跑 **Moshier 回退**；golden 金样生成强制
+  `SE_EPHE_PATH=test/.ephe_none` 空目录对齐 Moshier；verify 哨兵 `check_ephe_data` 需 `ALLOW_MOSEPH=1` 放行。**P2 全部 goldens 均为 Moshier 基**。
+- **交付物**：`include/core/midpoint_list.h` + `src/core/midpoint_list.cpp`（`computeMidpoints` 纯函数 + `GetMidpointListMachineText`）、
+  `astrolog_lib.h` 两条公开 API、`cli/main.cpp` `--midpoint-list` 接线（五处）、
+  `test/gen_orig_midpoint_goldens.py` + 8 份 `*.midpoint-list.golden.txt`（bj-1958-1204 / ny-2000-dst / lon-1900 / lon-2100 / syd-1999-dst / arctic-2020 / shanghai-1988 / la-1969-negzone）、
+  `test/verify_cli.py` **4 处修复**：① `MID_ROW_RE` 去掉 `-` 前强制空白（对象名顶格漏匹配 38 行）；
+  ② `parse_midpoint` golden 分支补 `sign*30*60` 偏移（`0Tau34`→1834 而非 34，sign-blind 致 100 对值集不等）；
+  ③ `cmp_midpoint` 改**顺序无关多重集**（golden 自身非单调）；④ span ±1 容差（中点黄经仍严格相等）。
+- **验收**：`verify_cli` **431/431 PASS**（含 `midpoint-list=8`），`tz/atlas 7 case, 0 problem`，`EXIT=0`；
+  AAS `@0613` 中点黄经精确等于 golden（`floor(l*60)` 弧分），跨度仅浮点边界 ±1；
+  `ctest` **36/36** 全绿（含 `golden_diff` 27.91s）。已提交三端（gitlab/cnb/atomgit，`ls-remote` 复核 `1301612` 一致），GitLab 流水线 #38 监控中。
 
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 
