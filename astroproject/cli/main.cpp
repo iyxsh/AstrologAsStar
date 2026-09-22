@@ -113,6 +113,7 @@ int main(int argc, char* argv[])
 	bool horizonPrime = false;   /* --horizon-prime：主垂圈变体（原版 -Z0） */
 	bool sector = false;         /* --sector：Gauquelin 36 扇区表 @0612（P2，-l 真金样） */
 	bool sectorApprox = false;   /* --sector-approx：近似变体（原版 -l0，Placidus） */
+	bool midpointList = false;   /* --midpoint-list：中点列表 @0613（P2，忠实原版 -m，真金样） */
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
@@ -426,6 +427,8 @@ int main(int argc, char* argv[])
 		} else if (a == "--sector-approx") {
 			sector = true;       /* opt-in：近似变体（原版 -l0，Placidus，不覆写 longitude） */
 			sectorApprox = true;
+		} else if (a == "--midpoint-list") {
+			midpointList = true; /* opt-in：中点列表 @0613（P2，忠实原版 -m，真金样） */
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--harmonic") {
@@ -549,6 +552,7 @@ int main(int argc, char* argv[])
 	printf("             --horizon-prime (@0611 主垂圈变体，原版 -Z0)\n");
 	printf("             --sector (@0612 Gauquelin 36 扇区表，忠实原版 -l，真金样)\n");
 	printf("             --sector-approx (@0612 近似变体，原版 -l0，Placidus)\n");
+	printf("             --midpoint-list (@0613 中点列表，忠实原版 -m，真金样)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
@@ -1070,6 +1074,20 @@ int main(int argc, char* argv[])
 			if (f) { fputs(su.c_str(), f); fclose(f); }
 		} else {
 			fputs(su.c_str(), stdout);
+		}
+	}
+	/* --midpoint-list（P2 次级盘型第四片）：中点列表 @0613 机器文本。
+	 * 原版 -m（顶层 CLI switch，us.fMidpoints）**CLI 可达** ⇒ 真·原版金样
+	 * （golden -m -os）。数据取自 cp0 全局态（每对可见对象中点），不收 ChartInput
+	 * （同 --sector 口径）。输出仅 @0613 机读块。 */
+	if (midpointList) {
+		std::wstring mw = GetMidpointListMachineText();
+		std::string mu = w2u(mw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(mu.c_str(), f); fclose(f); }
+		} else {
+			fputs(mu.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

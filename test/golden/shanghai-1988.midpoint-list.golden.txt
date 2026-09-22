@@ -1,0 +1,443 @@
+# golden: 上海 1988-08-08 08:08 CST(+8) [中点列表正式表（原版替换式输出，忠实 -m）]
+# mode: midpoint-list
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --midpoint-list
+# source: original -os 裸表（无 @0203）+ -m
+   1:  0Ari00  Zeta Ret (Ari) & (Ari) Alcyone     -   0°00' degree span.
+   2:  0Ari00  Zeta Ret (Ari) & (Ari) Aldebaran   -   0°00' degree span.
+   3:  0Ari00  Zeta Ret (Ari) & (Ari) Alnilam     -   0°00' degree span.
+   4:  0Ari00  Zeta Ret (Ari) & (Ari) Alhena      -   0°00' degree span.
+   5:  0Ari00  Zeta Ret (Ari) & (Ari) Alphard     -   0°00' degree span.
+   6:  0Ari00  Zeta Ret (Ari) & (Ari) Spica       -   0°00' degree span.
+   7:  0Ari00  Zeta Ret (Ari) & (Ari) Antares     -   0°00' degree span.
+   8:  0Ari00  Zeta Ret (Ari) & (Ari) Sargas      -   0°00' degree span.
+   9:  0Ari00  Zeta Ret (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  10:  0Ari00  Zeta Ret (Ari) & (Ari) Algenib     -   0°00' degree span.
+  11:  0Ari00  Zeta Ret (Ari) & (Ari) Mirach      -   0°00' degree span.
+  12:  0Ari00  Zeta Ret (Ari) & (Ari) Acubens     -   0°00' degree span.
+  13:  0Ari00  Zeta Ret (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  14:  0Ari00  Zeta Ret (Ari) & (Ari) Markab      -   0°00' degree span.
+  15:  0Ari00  Zeta Ret (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+  16:  0Ari00   Alcyone (Ari) & (Ari) Aldebaran   -   0°00' degree span.
+  17:  0Ari00   Alcyone (Ari) & (Ari) Alnilam     -   0°00' degree span.
+  18:  0Ari00   Alcyone (Ari) & (Ari) Alhena      -   0°00' degree span.
+  19:  0Ari00   Alcyone (Ari) & (Ari) Alphard     -   0°00' degree span.
+  20:  0Ari00   Alcyone (Ari) & (Ari) Spica       -   0°00' degree span.
+  21:  0Ari00   Alcyone (Ari) & (Ari) Antares     -   0°00' degree span.
+  22:  0Ari00   Alcyone (Ari) & (Ari) Sargas      -   0°00' degree span.
+  23:  0Ari00   Alcyone (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  24:  0Ari00   Alcyone (Ari) & (Ari) Algenib     -   0°00' degree span.
+  25:  0Ari00   Alcyone (Ari) & (Ari) Mirach      -   0°00' degree span.
+  26:  0Ari00   Alcyone (Ari) & (Ari) Acubens     -   0°00' degree span.
+  27:  0Ari00   Alcyone (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  28:  0Ari00   Alcyone (Ari) & (Ari) Markab      -   0°00' degree span.
+  29:  0Ari00   Alcyone (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+  30:  0Ari00  Aldebara (Ari) & (Ari) Alnilam     -   0°00' degree span.
+  31:  0Ari00  Aldebara (Ari) & (Ari) Alhena      -   0°00' degree span.
+  32:  0Ari00  Aldebara (Ari) & (Ari) Alphard     -   0°00' degree span.
+  33:  0Ari00  Aldebara (Ari) & (Ari) Spica       -   0°00' degree span.
+  34:  0Ari00  Aldebara (Ari) & (Ari) Antares     -   0°00' degree span.
+  35:  0Ari00  Aldebara (Ari) & (Ari) Sargas      -   0°00' degree span.
+  36:  0Ari00  Aldebara (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  37:  0Ari00  Aldebara (Ari) & (Ari) Algenib     -   0°00' degree span.
+  38:  0Ari00  Aldebara (Ari) & (Ari) Mirach      -   0°00' degree span.
+  39:  0Ari00  Aldebara (Ari) & (Ari) Acubens     -   0°00' degree span.
+  40:  0Ari00  Aldebara (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  41:  0Ari00  Aldebara (Ari) & (Ari) Markab      -   0°00' degree span.
+  42:  0Ari00  Aldebara (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+  43:  0Ari00   Alnilam (Ari) & (Ari) Alhena      -   0°00' degree span.
+  44:  0Ari00   Alnilam (Ari) & (Ari) Alphard     -   0°00' degree span.
+  45:  0Ari00   Alnilam (Ari) & (Ari) Spica       -   0°00' degree span.
+  46:  0Ari00   Alnilam (Ari) & (Ari) Antares     -   0°00' degree span.
+  47:  0Ari00   Alnilam (Ari) & (Ari) Sargas      -   0°00' degree span.
+  48:  0Ari00   Alnilam (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  49:  0Ari00   Alnilam (Ari) & (Ari) Algenib     -   0°00' degree span.
+  50:  0Ari00   Alnilam (Ari) & (Ari) Mirach      -   0°00' degree span.
+  51:  0Ari00   Alnilam (Ari) & (Ari) Acubens     -   0°00' degree span.
+  52:  0Ari00   Alnilam (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  53:  0Ari00   Alnilam (Ari) & (Ari) Markab      -   0°00' degree span.
+  54:  0Ari00   Alnilam (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+  55:  0Ari00    Alhena (Ari) & (Ari) Alphard     -   0°00' degree span.
+  56:  0Ari00    Alhena (Ari) & (Ari) Spica       -   0°00' degree span.
+  57:  0Ari00    Alhena (Ari) & (Ari) Antares     -   0°00' degree span.
+  58:  0Ari00    Alhena (Ari) & (Ari) Sargas      -   0°00' degree span.
+  59:  0Ari00    Alhena (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  60:  0Ari00    Alhena (Ari) & (Ari) Algenib     -   0°00' degree span.
+  61:  0Ari00    Alhena (Ari) & (Ari) Mirach      -   0°00' degree span.
+  62:  0Ari00    Alhena (Ari) & (Ari) Acubens     -   0°00' degree span.
+  63:  0Ari00    Alhena (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  64:  0Ari00    Alhena (Ari) & (Ari) Markab      -   0°00' degree span.
+  65:  0Ari00    Alhena (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+  66:  0Ari00   Alphard (Ari) & (Ari) Spica       -   0°00' degree span.
+  67:  0Ari00   Alphard (Ari) & (Ari) Antares     -   0°00' degree span.
+  68:  0Ari00   Alphard (Ari) & (Ari) Sargas      -   0°00' degree span.
+  69:  0Ari00   Alphard (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  70:  0Ari00   Alphard (Ari) & (Ari) Algenib     -   0°00' degree span.
+  71:  0Ari00   Alphard (Ari) & (Ari) Mirach      -   0°00' degree span.
+  72:  0Ari00   Alphard (Ari) & (Ari) Acubens     -   0°00' degree span.
+  73:  0Ari00   Alphard (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  74:  0Ari00   Alphard (Ari) & (Ari) Markab      -   0°00' degree span.
+  75:  0Ari00   Alphard (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+  76:  0Ari00     Spica (Ari) & (Ari) Antares     -   0°00' degree span.
+  77:  0Ari00     Spica (Ari) & (Ari) Sargas      -   0°00' degree span.
+  78:  0Ari00     Spica (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  79:  0Ari00     Spica (Ari) & (Ari) Algenib     -   0°00' degree span.
+  80:  0Ari00     Spica (Ari) & (Ari) Mirach      -   0°00' degree span.
+  81:  0Ari00     Spica (Ari) & (Ari) Acubens     -   0°00' degree span.
+  82:  0Ari00     Spica (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  83:  0Ari00     Spica (Ari) & (Ari) Markab      -   0°00' degree span.
+  84:  0Ari00     Spica (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+  85:  0Ari00   Antares (Ari) & (Ari) Sargas      -   0°00' degree span.
+  86:  0Ari00   Antares (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  87:  0Ari00   Antares (Ari) & (Ari) Algenib     -   0°00' degree span.
+  88:  0Ari00   Antares (Ari) & (Ari) Mirach      -   0°00' degree span.
+  89:  0Ari00   Antares (Ari) & (Ari) Acubens     -   0°00' degree span.
+  90:  0Ari00   Antares (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  91:  0Ari00   Antares (Ari) & (Ari) Markab      -   0°00' degree span.
+  92:  0Ari00   Antares (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+  93:  0Ari00    Sargas (Ari) & (Ari) Kaus Austr. -   0°00' degree span.
+  94:  0Ari00    Sargas (Ari) & (Ari) Algenib     -   0°00' degree span.
+  95:  0Ari00    Sargas (Ari) & (Ari) Mirach      -   0°00' degree span.
+  96:  0Ari00    Sargas (Ari) & (Ari) Acubens     -   0°00' degree span.
+  97:  0Ari00    Sargas (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+  98:  0Ari00    Sargas (Ari) & (Ari) Markab      -   0°00' degree span.
+  99:  0Ari00    Sargas (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+ 100:  0Ari00  Kaus Aus (Ari) & (Ari) Algenib     -   0°00' degree span.
+ 101:  0Ari00  Kaus Aus (Ari) & (Ari) Mirach      -   0°00' degree span.
+ 102:  0Ari00  Kaus Aus (Ari) & (Ari) Acubens     -   0°00' degree span.
+ 103:  0Ari00  Kaus Aus (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+ 104:  0Ari00  Kaus Aus (Ari) & (Ari) Markab      -   0°00' degree span.
+ 105:  0Ari00  Kaus Aus (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+ 106:  0Ari00   Algenib (Ari) & (Ari) Mirach      -   0°00' degree span.
+ 107:  0Ari00   Algenib (Ari) & (Ari) Acubens     -   0°00' degree span.
+ 108:  0Ari00   Algenib (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+ 109:  0Ari00   Algenib (Ari) & (Ari) Markab      -   0°00' degree span.
+ 110:  0Ari00   Algenib (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+ 111:  0Ari00    Mirach (Ari) & (Ari) Acubens     -   0°00' degree span.
+ 112:  0Ari00    Mirach (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+ 113:  0Ari00    Mirach (Ari) & (Ari) Markab      -   0°00' degree span.
+ 114:  0Ari00    Mirach (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+ 115:  0Ari00   Acubens (Ari) & (Ari) Zuben Elgen.-   0°00' degree span.
+ 116:  0Ari00   Acubens (Ari) & (Ari) Markab      -   0°00' degree span.
+ 117:  0Ari00   Acubens (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+ 118:  0Ari00  Zuben El (Ari) & (Ari) Markab      -   0°00' degree span.
+ 119:  0Ari00  Zuben El (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+ 120:  0Ari00    Markab (Ari) & (Ari) Sadalmelik  -   0°00' degree span.
+ 121:  1Ari22      Moon (Gem) & [Cap] Neptune     - 167°02' degree span.
+ 122:  4Ari21     Venus (Can) & [Cap] Neptune     - 172°58' degree span.
+ 123:  4Ari33      Mars (Ari) & (Ari) Zeta Retic. -   9°07' degree span.
+ 124:  4Ari33      Mars (Ari) & (Ari) Alcyone     -   9°07' degree span.
+ 125:  4Ari33      Mars (Ari) & (Ari) Aldebaran   -   9°07' degree span.
+ 126:  4Ari33      Mars (Ari) & (Ari) Alnilam     -   9°07' degree span.
+ 127:  4Ari33      Mars (Ari) & (Ari) Alhena      -   9°07' degree span.
+ 128:  4Ari33      Mars (Ari) & (Ari) Alphard     -   9°07' degree span.
+ 129:  4Ari33      Mars (Ari) & (Ari) Spica       -   9°07' degree span.
+ 130:  4Ari33      Mars (Ari) & (Ari) Antares     -   9°07' degree span.
+ 131:  4Ari33      Mars (Ari) & (Ari) Sargas      -   9°07' degree span.
+ 132:  4Ari33      Mars (Ari) & (Ari) Kaus Austr. -   9°07' degree span.
+ 133:  4Ari33      Mars (Ari) & (Ari) Algenib     -   9°07' degree span.
+ 134:  4Ari33      Mars (Ari) & (Ari) Mirach      -   9°07' degree span.
+ 135:  4Ari33      Mars (Ari) & (Ari) Acubens     -   9°07' degree span.
+ 136:  4Ari33      Mars (Ari) & (Ari) Zuben Elgen.-   9°07' degree span.
+ 137:  4Ari33      Mars (Ari) & (Ari) Markab      -   9°07' degree span.
+ 138:  4Ari33      Mars (Ari) & (Ari) Sadalmelik  -   9°07' degree span.
+ 139: 24Ari04   Jupiter (Gem) & [Pis] North Node  -  77°07' degree span.
+ 140:  1Tau19   Jupiter (Gem) & (Ari) Zeta Retic. -  62°38' degree span.
+ 141:  1Tau19   Jupiter (Gem) & (Ari) Alcyone     -  62°38' degree span.
+ 142:  1Tau19   Jupiter (Gem) & (Ari) Aldebaran   -  62°38' degree span.
+ 143:  1Tau19   Jupiter (Gem) & (Ari) Alnilam     -  62°38' degree span.
+ 144:  1Tau19   Jupiter (Gem) & (Ari) Alhena      -  62°38' degree span.
+ 145:  1Tau19   Jupiter (Gem) & (Ari) Alphard     -  62°38' degree span.
+ 146:  1Tau19   Jupiter (Gem) & (Ari) Spica       -  62°38' degree span.
+ 147:  1Tau19   Jupiter (Gem) & (Ari) Antares     -  62°38' degree span.
+ 148:  1Tau19   Jupiter (Gem) & (Ari) Sargas      -  62°38' degree span.
+ 149:  1Tau19   Jupiter (Gem) & (Ari) Kaus Austr. -  62°38' degree span.
+ 150:  1Tau19   Jupiter (Gem) & (Ari) Algenib     -  62°38' degree span.
+ 151:  1Tau19   Jupiter (Gem) & (Ari) Mirach      -  62°38' degree span.
+ 152:  1Tau19   Jupiter (Gem) & (Ari) Acubens     -  62°38' degree span.
+ 153:  1Tau19   Jupiter (Gem) & (Ari) Zuben Elgen.-  62°38' degree span.
+ 154:  1Tau19   Jupiter (Gem) & (Ari) Markab      -  62°38' degree span.
+ 155:  1Tau19   Jupiter (Gem) & (Ari) Sadalmelik  -  62°38' degree span.
+ 156:  3Tau15  North No [Pis] & (Gem) Midheaven   -  95°28' degree span.
+ 157:  5Tau12      Moon (Gem) & [Pis] North Node  -  99°22' degree span.
+ 158:  5Tau53      Mars (Ari) & (Gem) Jupiter     -  53°30' degree span.
+ 159:  8Tau10     Venus (Can) & [Pis] North Node  - 105°19' degree span.
+ 160: 10Tau29  Midheave (Gem) & (Ari) Zeta Retic. -  80°59' degree span.
+ 161: 10Tau29  Midheave (Gem) & (Ari) Alcyone     -  80°59' degree span.
+ 162: 10Tau29  Midheave (Gem) & (Ari) Aldebaran   -  80°59' degree span.
+ 163: 10Tau29  Midheave (Gem) & (Ari) Alnilam     -  80°59' degree span.
+ 164: 10Tau29  Midheave (Gem) & (Ari) Alhena      -  80°59' degree span.
+ 165: 10Tau29  Midheave (Gem) & (Ari) Alphard     -  80°59' degree span.
+ 166: 10Tau29  Midheave (Gem) & (Ari) Spica       -  80°59' degree span.
+ 167: 10Tau29  Midheave (Gem) & (Ari) Antares     -  80°59' degree span.
+ 168: 10Tau29  Midheave (Gem) & (Ari) Sargas      -  80°59' degree span.
+ 169: 10Tau29  Midheave (Gem) & (Ari) Kaus Austr. -  80°59' degree span.
+ 170: 10Tau29  Midheave (Gem) & (Ari) Algenib     -  80°59' degree span.
+ 171: 10Tau29  Midheave (Gem) & (Ari) Mirach      -  80°59' degree span.
+ 172: 10Tau29  Midheave (Gem) & (Ari) Acubens     -  80°59' degree span.
+ 173: 10Tau29  Midheave (Gem) & (Ari) Zuben Elgen.-  80°59' degree span.
+ 174: 10Tau29  Midheave (Gem) & (Ari) Markab      -  80°59' degree span.
+ 175: 10Tau29  Midheave (Gem) & (Ari) Sadalmelik  -  80°59' degree span.
+ 176: 12Tau26      Moon (Gem) & (Ari) Zeta Retic. -  84°53' degree span.
+ 177: 12Tau26      Moon (Gem) & (Ari) Alcyone     -  84°53' degree span.
+ 178: 12Tau26      Moon (Gem) & (Ari) Aldebaran   -  84°53' degree span.
+ 179: 12Tau26      Moon (Gem) & (Ari) Alnilam     -  84°53' degree span.
+ 180: 12Tau26      Moon (Gem) & (Ari) Alhena      -  84°53' degree span.
+ 181: 12Tau26      Moon (Gem) & (Ari) Alphard     -  84°53' degree span.
+ 182: 12Tau26      Moon (Gem) & (Ari) Spica       -  84°53' degree span.
+ 183: 12Tau26      Moon (Gem) & (Ari) Antares     -  84°53' degree span.
+ 184: 12Tau26      Moon (Gem) & (Ari) Sargas      -  84°53' degree span.
+ 185: 12Tau26      Moon (Gem) & (Ari) Kaus Austr. -  84°53' degree span.
+ 186: 12Tau26      Moon (Gem) & (Ari) Algenib     -  84°53' degree span.
+ 187: 12Tau26      Moon (Gem) & (Ari) Mirach      -  84°53' degree span.
+ 188: 12Tau26      Moon (Gem) & (Ari) Acubens     -  84°53' degree span.
+ 189: 12Tau26      Moon (Gem) & (Ari) Zuben Elgen.-  84°53' degree span.
+ 190: 12Tau26      Moon (Gem) & (Ari) Markab      -  84°53' degree span.
+ 191: 12Tau26      Moon (Gem) & (Ari) Sadalmelik  -  84°53' degree span.
+ 192: 15Tau03      Mars (Ari) & (Gem) Midheaven   -  71°51' degree span.
+ 193: 15Tau25     Venus (Can) & (Ari) Zeta Retic. -  90°50' degree span.
+ 194: 15Tau25     Venus (Can) & (Ari) Alcyone     -  90°50' degree span.
+ 195: 15Tau25     Venus (Can) & (Ari) Aldebaran   -  90°50' degree span.
+ 196: 15Tau25     Venus (Can) & (Ari) Alnilam     -  90°50' degree span.
+ 197: 15Tau25     Venus (Can) & (Ari) Alhena      -  90°50' degree span.
+ 198: 15Tau25     Venus (Can) & (Ari) Alphard     -  90°50' degree span.
+ 199: 15Tau25     Venus (Can) & (Ari) Spica       -  90°50' degree span.
+ 200: 15Tau25     Venus (Can) & (Ari) Antares     -  90°50' degree span.
+ 201: 15Tau25     Venus (Can) & (Ari) Sargas      -  90°50' degree span.
+ 202: 15Tau25     Venus (Can) & (Ari) Kaus Austr. -  90°50' degree span.
+ 203: 15Tau25     Venus (Can) & (Ari) Algenib     -  90°50' degree span.
+ 204: 15Tau25     Venus (Can) & (Ari) Mirach      -  90°50' degree span.
+ 205: 15Tau25     Venus (Can) & (Ari) Acubens     -  90°50' degree span.
+ 206: 15Tau25     Venus (Can) & (Ari) Zuben Elgen.-  90°50' degree span.
+ 207: 15Tau25     Venus (Can) & (Ari) Markab      -  90°50' degree span.
+ 208: 15Tau25     Venus (Can) & (Ari) Sadalmelik  -  90°50' degree span.
+ 209: 17Tau00      Moon (Gem) & (Ari) Mars        -  75°45' degree span.
+ 210: 19Tau59     Venus (Can) & (Ari) Mars        -  81°42' degree span.
+ 211: 23Tau08  North No [Pis] & (Leo) Part Fortune- 135°14' degree span.
+ 212:  0Gem22  Part For (Leo) & (Ari) Zeta Retic. - 120°45' degree span.
+ 213:  0Gem22  Part For (Leo) & (Ari) Alcyone     - 120°45' degree span.
+ 214:  0Gem22  Part For (Leo) & (Ari) Aldebaran   - 120°45' degree span.
+ 215:  0Gem22  Part For (Leo) & (Ari) Alnilam     - 120°45' degree span.
+ 216:  0Gem22  Part For (Leo) & (Ari) Alhena      - 120°45' degree span.
+ 217:  0Gem22  Part For (Leo) & (Ari) Alphard     - 120°45' degree span.
+ 218:  0Gem22  Part For (Leo) & (Ari) Spica       - 120°45' degree span.
+ 219:  0Gem22  Part For (Leo) & (Ari) Antares     - 120°45' degree span.
+ 220:  0Gem22  Part For (Leo) & (Ari) Sargas      - 120°45' degree span.
+ 221:  0Gem22  Part For (Leo) & (Ari) Kaus Austr. - 120°45' degree span.
+ 222:  0Gem22  Part For (Leo) & (Ari) Algenib     - 120°45' degree span.
+ 223:  0Gem22  Part For (Leo) & (Ari) Mirach      - 120°45' degree span.
+ 224:  0Gem22  Part For (Leo) & (Ari) Acubens     - 120°45' degree span.
+ 225:  0Gem22  Part For (Leo) & (Ari) Zuben Elgen.- 120°45' degree span.
+ 226:  0Gem22  Part For (Leo) & (Ari) Markab      - 120°45' degree span.
+ 227:  0Gem22  Part For (Leo) & (Ari) Sadalmelik  - 120°45' degree span.
+ 228:  0Gem35       Sun (Leo) & [Pis] North Node  - 150°09' degree span.
+ 229:  3Gem12   Mercury (Leo) & [Pis] North Node  - 155°22' degree span.
+ 230:  4Gem56      Mars (Ari) & (Leo) Part Fortune- 111°38' degree span.
+ 231:  7Gem50       Sun (Leo) & (Ari) Zeta Retic. - 135°40' degree span.
+ 232:  7Gem50       Sun (Leo) & (Ari) Alcyone     - 135°40' degree span.
+ 233:  7Gem50       Sun (Leo) & (Ari) Aldebaran   - 135°40' degree span.
+ 234:  7Gem50       Sun (Leo) & (Ari) Alnilam     - 135°40' degree span.
+ 235:  7Gem50       Sun (Leo) & (Ari) Alhena      - 135°40' degree span.
+ 236:  7Gem50       Sun (Leo) & (Ari) Alphard     - 135°40' degree span.
+ 237:  7Gem50       Sun (Leo) & (Ari) Spica       - 135°40' degree span.
+ 238:  7Gem50       Sun (Leo) & (Ari) Antares     - 135°40' degree span.
+ 239:  7Gem50       Sun (Leo) & (Ari) Sargas      - 135°40' degree span.
+ 240:  7Gem50       Sun (Leo) & (Ari) Kaus Austr. - 135°40' degree span.
+ 241:  7Gem50       Sun (Leo) & (Ari) Algenib     - 135°40' degree span.
+ 242:  7Gem50       Sun (Leo) & (Ari) Mirach      - 135°40' degree span.
+ 243:  7Gem50       Sun (Leo) & (Ari) Acubens     - 135°40' degree span.
+ 244:  7Gem50       Sun (Leo) & (Ari) Zuben Elgen.- 135°40' degree span.
+ 245:  7Gem50       Sun (Leo) & (Ari) Markab      - 135°40' degree span.
+ 246:  7Gem50       Sun (Leo) & (Ari) Sadalmelik  - 135°40' degree span.
+ 247: 10Gem26   Mercury (Leo) & (Ari) Zeta Retic. - 140°53' degree span.
+ 248: 10Gem26   Mercury (Leo) & (Ari) Alcyone     - 140°53' degree span.
+ 249: 10Gem26   Mercury (Leo) & (Ari) Aldebaran   - 140°53' degree span.
+ 250: 10Gem26   Mercury (Leo) & (Ari) Alnilam     - 140°53' degree span.
+ 251: 10Gem26   Mercury (Leo) & (Ari) Alhena      - 140°53' degree span.
+ 252: 10Gem26   Mercury (Leo) & (Ari) Alphard     - 140°53' degree span.
+ 253: 10Gem26   Mercury (Leo) & (Ari) Spica       - 140°53' degree span.
+ 254: 10Gem26   Mercury (Leo) & (Ari) Antares     - 140°53' degree span.
+ 255: 10Gem26   Mercury (Leo) & (Ari) Sargas      - 140°53' degree span.
+ 256: 10Gem26   Mercury (Leo) & (Ari) Kaus Austr. - 140°53' degree span.
+ 257: 10Gem26   Mercury (Leo) & (Ari) Algenib     - 140°53' degree span.
+ 258: 10Gem26   Mercury (Leo) & (Ari) Mirach      - 140°53' degree span.
+ 259: 10Gem26   Mercury (Leo) & (Ari) Acubens     - 140°53' degree span.
+ 260: 10Gem26   Mercury (Leo) & (Ari) Zuben Elgen.- 140°53' degree span.
+ 261: 10Gem26   Mercury (Leo) & (Ari) Markab      - 140°53' degree span.
+ 262: 10Gem26   Mercury (Leo) & (Ari) Sadalmelik  - 140°53' degree span.
+ 263: 11Gem48   Jupiter (Gem) & (Gem) Midheaven   -  18°20' degree span.
+ 264: 12Gem24       Sun (Leo) & (Ari) Mars        - 126°32' degree span.
+ 265: 13Gem46      Moon (Gem) & (Gem) Jupiter     -  22°15' degree span.
+ 266: 15Gem00   Mercury (Leo) & (Ari) Mars        - 131°45' degree span.
+ 267: 16Gem44     Venus (Can) & (Gem) Jupiter     -  28°12' degree span.
+ 268: 22Gem56      Moon (Gem) & (Gem) Midheaven   -   3°54' degree span.
+ 269: 25Gem46  Ascendan (Vir) & (Ari) Zeta Retic. - 171°32' degree span.
+ 270: 25Gem46  Ascendan (Vir) & (Ari) Alcyone     - 171°32' degree span.
+ 271: 25Gem46  Ascendan (Vir) & (Ari) Aldebaran   - 171°32' degree span.
+ 272: 25Gem46  Ascendan (Vir) & (Ari) Alnilam     - 171°32' degree span.
+ 273: 25Gem46  Ascendan (Vir) & (Ari) Alhena      - 171°32' degree span.
+ 274: 25Gem46  Ascendan (Vir) & (Ari) Alphard     - 171°32' degree span.
+ 275: 25Gem46  Ascendan (Vir) & (Ari) Spica       - 171°32' degree span.
+ 276: 25Gem46  Ascendan (Vir) & (Ari) Antares     - 171°32' degree span.
+ 277: 25Gem46  Ascendan (Vir) & (Ari) Sargas      - 171°32' degree span.
+ 278: 25Gem46  Ascendan (Vir) & (Ari) Kaus Austr. - 171°32' degree span.
+ 279: 25Gem46  Ascendan (Vir) & (Ari) Algenib     - 171°32' degree span.
+ 280: 25Gem46  Ascendan (Vir) & (Ari) Mirach      - 171°32' degree span.
+ 281: 25Gem46  Ascendan (Vir) & (Ari) Acubens     - 171°32' degree span.
+ 282: 25Gem46  Ascendan (Vir) & (Ari) Zuben Elgen.- 171°32' degree span.
+ 283: 25Gem46  Ascendan (Vir) & (Ari) Markab      - 171°32' degree span.
+ 284: 25Gem46  Ascendan (Vir) & (Ari) Sadalmelik  - 171°32' degree span.
+ 285: 25Gem54     Venus (Can) & (Gem) Midheaven   -   9°51' degree span.
+ 286: 27Gem52      Moon (Gem) & (Can) Venus       -   5°56' degree span.
+ 287:  0Can20      Mars (Ari) & (Vir) Ascendant   - 162°24' degree span.
+ 288:  1Can42   Jupiter (Gem) & (Leo) Part Fortune-  58°07' degree span.
+ 289:  9Can09       Sun (Leo) & (Gem) Jupiter     -  73°01' degree span.
+ 290: 10Can52  Part For (Leo) & (Gem) Midheaven   -  39°46' degree span.
+ 291: 11Can45   Mercury (Leo) & (Gem) Jupiter     -  78°15' degree span.
+ 292: 12Can49      Moon (Gem) & (Leo) Part Fortune-  35°52' degree span.
+ 293: 15Can48     Venus (Can) & (Leo) Part Fortune-  29°55' degree span.
+ 294: 18Can19       Sun (Leo) & (Gem) Midheaven   -  54°41' degree span.
+ 295: 20Can17       Sun (Leo) & (Gem) Moon        -  50°46' degree span.
+ 296: 20Can56   Mercury (Leo) & (Gem) Midheaven   -  59°54' degree span.
+ 297: 22Can53      Moon (Gem) & (Leo) Mercury     -  55°59' degree span.
+ 298: 23Can15       Sun (Leo) & (Can) Venus       -  44°49' degree span.
+ 299: 25Can52   Mercury (Leo) & (Can) Venus       -  50°03' degree span.
+ 300: 27Can05   Jupiter (Gem) & (Vir) Ascendant   - 108°54' degree span.
+ 301:  6Leo15  Ascendan (Vir) & (Gem) Midheaven   -  90°33' degree span.
+ 302:  8Leo13       Sun (Leo) & (Leo) Part Fortune-  14°54' degree span.
+ 303:  8Leo13      Moon (Gem) & (Vir) Ascendant   -  86°38' degree span.
+ 304: 10Leo49   Mercury (Leo) & (Leo) Part Fortune-  20°07' degree span.
+ 305: 11Leo11     Venus (Can) & (Vir) Ascendant   -  80°41' degree span.
+ 306: 18Leo16       Sun (Leo) & (Leo) Mercury     -   5°13' degree span.
+ 307: 21Leo14   Jupiter (Gem) & (Sco) Pluto       - 157°13' degree span.
+ 308: 26Leo09  Part For (Leo) & (Vir) Ascendant   -  50°46' degree span.
+ 309:  0Vir25     Pluto (Sco) & (Gem) Midheaven   - 138°52' degree span.
+ 310:  2Vir22      Moon (Gem) & (Sco) Pluto       - 134°57' degree span.
+ 311:  3Vir36       Sun (Leo) & (Vir) Ascendant   -  35°52' degree span.
+ 312:  5Vir21     Venus (Can) & (Sco) Pluto       - 129°01' degree span.
+ 313:  6Vir13   Mercury (Leo) & (Vir) Ascendant   -  30°38' degree span.
+ 314: 20Vir18     Pluto (Sco) & (Leo) Part Fortune-  99°05' degree span.
+ 315: 27Vir45       Sun (Leo) & (Sco) Pluto       -  84°11' degree span.
+ 316: 28Vir35     Venus (Can) & [Sag] Saturn      - 175°29' degree span.
+ 317: 29Vir06     Venus (Can) & [Sag] Uranus      - 176°31' degree span.
+ 318:  0Lib22   Mercury (Leo) & (Sco) Pluto       -  78°57' degree span.
+ 319: 13Lib32    Saturn [Sag] & (Leo) Part Fortune- 145°33' degree span.
+ 320: 14Lib04    Uranus [Sag] & (Leo) Part Fortune- 146°36' degree span.
+ 321: 15Lib42     Pluto (Sco) & (Vir) Ascendant   -  48°19' degree span.
+ 322: 19Lib18   Neptune [Cap] & (Leo) Part Fortune- 157°05' degree span.
+ 323: 20Lib59       Sun (Leo) & [Sag] Saturn      - 130°39' degree span.
+ 324: 21Lib31       Sun (Leo) & [Sag] Uranus      - 131°42' degree span.
+ 325: 23Lib36   Mercury (Leo) & [Sag] Saturn      - 125°25' degree span.
+ 326: 24Lib08   Mercury (Leo) & [Sag] Uranus      - 126°28' degree span.
+ 327: 26Lib46       Sun (Leo) & [Cap] Neptune     - 142°11' degree span.
+ 328: 29Lib22   Mercury (Leo) & [Cap] Neptune     - 136°58' degree span.
+ 329:  8Sco55    Saturn [Sag] & (Vir) Ascendant   -  94°47' degree span.
+ 330:  9Sco27    Uranus [Sag] & (Vir) Ascendant   -  95°49' degree span.
+ 331: 14Sco42   Neptune [Cap] & (Vir) Ascendant   - 106°19' degree span.
+ 332:  3Sag05    Saturn [Sag] & (Sco) Pluto       -  46°27' degree span.
+ 333:  3Sag37    Uranus [Sag] & (Sco) Pluto       -  47°30' degree span.
+ 334:  8Sag51   Neptune [Cap] & (Sco) Pluto       -  58°00' degree span.
+ 335: 18Sag31  North No [Pis] & (Vir) Ascendant   - 173°58' degree span.
+ 336: 26Sag50    Saturn [Sag] & [Sag] Uranus      -   1°02' degree span.
+ 337:  2Cap05    Saturn [Sag] & [Cap] Neptune     -  11°32' degree span.
+ 338:  2Cap37    Uranus [Sag] & [Cap] Neptune     -  10°29' degree span.
+ 339: 12Cap41     Pluto (Sco) & [Pis] North Node  - 125°39' degree span.
+ 340: 19Cap55     Pluto (Sco) & (Ari) Zeta Retic. - 140°08' degree span.
+ 341: 19Cap55     Pluto (Sco) & (Ari) Alcyone     - 140°08' degree span.
+ 342: 19Cap55     Pluto (Sco) & (Ari) Aldebaran   - 140°08' degree span.
+ 343: 19Cap55     Pluto (Sco) & (Ari) Alnilam     - 140°08' degree span.
+ 344: 19Cap55     Pluto (Sco) & (Ari) Alhena      - 140°08' degree span.
+ 345: 19Cap55     Pluto (Sco) & (Ari) Alphard     - 140°08' degree span.
+ 346: 19Cap55     Pluto (Sco) & (Ari) Spica       - 140°08' degree span.
+ 347: 19Cap55     Pluto (Sco) & (Ari) Antares     - 140°08' degree span.
+ 348: 19Cap55     Pluto (Sco) & (Ari) Sargas      - 140°08' degree span.
+ 349: 19Cap55     Pluto (Sco) & (Ari) Kaus Austr. - 140°08' degree span.
+ 350: 19Cap55     Pluto (Sco) & (Ari) Algenib     - 140°08' degree span.
+ 351: 19Cap55     Pluto (Sco) & (Ari) Mirach      - 140°08' degree span.
+ 352: 19Cap55     Pluto (Sco) & (Ari) Acubens     - 140°08' degree span.
+ 353: 19Cap55     Pluto (Sco) & (Ari) Zuben Elgen.- 140°08' degree span.
+ 354: 19Cap55     Pluto (Sco) & (Ari) Markab      - 140°08' degree span.
+ 355: 19Cap55     Pluto (Sco) & (Ari) Sadalmelik  - 140°08' degree span.
+ 356: 24Cap29      Mars (Ari) & (Sco) Pluto       - 149°16' degree span.
+ 357:  5Aqu55    Saturn [Sag] & [Pis] North Node  -  79°11' degree span.
+ 358:  6Aqu26    Uranus [Sag] & [Pis] North Node  -  78°08' degree span.
+ 359: 11Aqu41   Neptune [Cap] & [Pis] North Node  -  67°39' degree span.
+ 360: 13Aqu09    Saturn [Sag] & (Ari) Zeta Retic. -  93°40' degree span.
+ 361: 13Aqu09    Saturn [Sag] & (Ari) Alcyone     -  93°40' degree span.
+ 362: 13Aqu09    Saturn [Sag] & (Ari) Aldebaran   -  93°40' degree span.
+ 363: 13Aqu09    Saturn [Sag] & (Ari) Alnilam     -  93°40' degree span.
+ 364: 13Aqu09    Saturn [Sag] & (Ari) Alhena      -  93°40' degree span.
+ 365: 13Aqu09    Saturn [Sag] & (Ari) Alphard     -  93°40' degree span.
+ 366: 13Aqu09    Saturn [Sag] & (Ari) Spica       -  93°40' degree span.
+ 367: 13Aqu09    Saturn [Sag] & (Ari) Antares     -  93°40' degree span.
+ 368: 13Aqu09    Saturn [Sag] & (Ari) Sargas      -  93°40' degree span.
+ 369: 13Aqu09    Saturn [Sag] & (Ari) Kaus Austr. -  93°40' degree span.
+ 370: 13Aqu09    Saturn [Sag] & (Ari) Algenib     -  93°40' degree span.
+ 371: 13Aqu09    Saturn [Sag] & (Ari) Mirach      -  93°40' degree span.
+ 372: 13Aqu09    Saturn [Sag] & (Ari) Acubens     -  93°40' degree span.
+ 373: 13Aqu09    Saturn [Sag] & (Ari) Zuben Elgen.-  93°40' degree span.
+ 374: 13Aqu09    Saturn [Sag] & (Ari) Markab      -  93°40' degree span.
+ 375: 13Aqu09    Saturn [Sag] & (Ari) Sadalmelik  -  93°40' degree span.
+ 376: 13Aqu41    Uranus [Sag] & (Ari) Zeta Retic. -  92°37' degree span.
+ 377: 13Aqu41    Uranus [Sag] & (Ari) Alcyone     -  92°37' degree span.
+ 378: 13Aqu41    Uranus [Sag] & (Ari) Aldebaran   -  92°37' degree span.
+ 379: 13Aqu41    Uranus [Sag] & (Ari) Alnilam     -  92°37' degree span.
+ 380: 13Aqu41    Uranus [Sag] & (Ari) Alhena      -  92°37' degree span.
+ 381: 13Aqu41    Uranus [Sag] & (Ari) Alphard     -  92°37' degree span.
+ 382: 13Aqu41    Uranus [Sag] & (Ari) Spica       -  92°37' degree span.
+ 383: 13Aqu41    Uranus [Sag] & (Ari) Antares     -  92°37' degree span.
+ 384: 13Aqu41    Uranus [Sag] & (Ari) Sargas      -  92°37' degree span.
+ 385: 13Aqu41    Uranus [Sag] & (Ari) Kaus Austr. -  92°37' degree span.
+ 386: 13Aqu41    Uranus [Sag] & (Ari) Algenib     -  92°37' degree span.
+ 387: 13Aqu41    Uranus [Sag] & (Ari) Mirach      -  92°37' degree span.
+ 388: 13Aqu41    Uranus [Sag] & (Ari) Acubens     -  92°37' degree span.
+ 389: 13Aqu41    Uranus [Sag] & (Ari) Zuben Elgen.-  92°37' degree span.
+ 390: 13Aqu41    Uranus [Sag] & (Ari) Markab      -  92°37' degree span.
+ 391: 13Aqu41    Uranus [Sag] & (Ari) Sadalmelik  -  92°37' degree span.
+ 392: 17Aqu43      Mars (Ari) & [Sag] Saturn      - 102°48' degree span.
+ 393: 18Aqu15      Mars (Ari) & [Sag] Uranus      - 101°45' degree span.
+ 394: 18Aqu55   Neptune [Cap] & (Ari) Zeta Retic. -  82°08' degree span.
+ 395: 18Aqu55   Neptune [Cap] & (Ari) Alcyone     -  82°08' degree span.
+ 396: 18Aqu55   Neptune [Cap] & (Ari) Aldebaran   -  82°08' degree span.
+ 397: 18Aqu55   Neptune [Cap] & (Ari) Alnilam     -  82°08' degree span.
+ 398: 18Aqu55   Neptune [Cap] & (Ari) Alhena      -  82°08' degree span.
+ 399: 18Aqu55   Neptune [Cap] & (Ari) Alphard     -  82°08' degree span.
+ 400: 18Aqu55   Neptune [Cap] & (Ari) Spica       -  82°08' degree span.
+ 401: 18Aqu55   Neptune [Cap] & (Ari) Antares     -  82°08' degree span.
+ 402: 18Aqu55   Neptune [Cap] & (Ari) Sargas      -  82°08' degree span.
+ 403: 18Aqu55   Neptune [Cap] & (Ari) Kaus Austr. -  82°08' degree span.
+ 404: 18Aqu55   Neptune [Cap] & (Ari) Algenib     -  82°08' degree span.
+ 405: 18Aqu55   Neptune [Cap] & (Ari) Mirach      -  82°08' degree span.
+ 406: 18Aqu55   Neptune [Cap] & (Ari) Acubens     -  82°08' degree span.
+ 407: 18Aqu55   Neptune [Cap] & (Ari) Zuben Elgen.-  82°08' degree span.
+ 408: 18Aqu55   Neptune [Cap] & (Ari) Markab      -  82°08' degree span.
+ 409: 18Aqu55   Neptune [Cap] & (Ari) Sadalmelik  -  82°08' degree span.
+ 410: 23Aqu29      Mars (Ari) & [Cap] Neptune     -  91°16' degree span.
+ 411: 14Pis28   Jupiter (Gem) & [Sag] Saturn      - 156°18' degree span.
+ 412: 15Pis00   Jupiter (Gem) & [Sag] Uranus      - 155°15' degree span.
+ 413: 20Pis15   Jupiter (Gem) & [Cap] Neptune     - 144°46' degree span.
+ 414: 22Pis45  North No [Pis] & (Ari) Zeta Retic. -  14°28' degree span.
+ 415: 22Pis45  North No [Pis] & (Ari) Alcyone     -  14°28' degree span.
+ 416: 22Pis45  North No [Pis] & (Ari) Aldebaran   -  14°28' degree span.
+ 417: 22Pis45  North No [Pis] & (Ari) Alnilam     -  14°28' degree span.
+ 418: 22Pis45  North No [Pis] & (Ari) Alhena      -  14°28' degree span.
+ 419: 22Pis45  North No [Pis] & (Ari) Alphard     -  14°28' degree span.
+ 420: 22Pis45  North No [Pis] & (Ari) Spica       -  14°28' degree span.
+ 421: 22Pis45  North No [Pis] & (Ari) Antares     -  14°28' degree span.
+ 422: 22Pis45  North No [Pis] & (Ari) Sargas      -  14°28' degree span.
+ 423: 22Pis45  North No [Pis] & (Ari) Kaus Austr. -  14°28' degree span.
+ 424: 22Pis45  North No [Pis] & (Ari) Algenib     -  14°28' degree span.
+ 425: 22Pis45  North No [Pis] & (Ari) Mirach      -  14°28' degree span.
+ 426: 22Pis45  North No [Pis] & (Ari) Acubens     -  14°28' degree span.
+ 427: 22Pis45  North No [Pis] & (Ari) Zuben Elgen.-  14°28' degree span.
+ 428: 22Pis45  North No [Pis] & (Ari) Markab      -  14°28' degree span.
+ 429: 22Pis45  North No [Pis] & (Ari) Sadalmelik  -  14°28' degree span.
+ 430: 23Pis39    Saturn [Sag] & (Gem) Midheaven   - 174°39' degree span.
+ 431: 24Pis10    Uranus [Sag] & (Gem) Midheaven   - 173°36' degree span.
+ 432: 25Pis36      Moon (Gem) & [Sag] Saturn      - 178°34' degree span.
+ 433: 26Pis08      Moon (Gem) & [Sag] Uranus      - 177°31' degree span.
+ 434: 27Pis19      Mars (Ari) & [Pis] North Node  -  23°36' degree span.
+ 435: 29Pis25   Neptune [Cap] & (Gem) Midheaven   - 163°07' degree span.
+
+Average span:  68°02'
+Ari:139   Tau: 72   Gem: 75   Can: 14   Leo:  8   Vir:  9
+Lib: 11   Sco:  3   Sag:  5   Cap: 20   Aqu: 54   Pis: 25

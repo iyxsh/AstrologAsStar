@@ -1136,6 +1136,92 @@ def cmp_sector(gtext, ctext):
     return not problems, problems, max_err, 0
 
 
+# ---------------------------------------------------------------------------
+# P2 -m 中点列表（@0613）
+# ---------------------------------------------------------------------------
+MID_SIG = {'Ari': 0, 'Tau': 1, 'Gem': 2, 'Can': 3, 'Leo': 4, 'Vir': 5,
+           'Lib': 6, 'Sco': 7, 'Sag': 8, 'Cap': 9, 'Aqu': 10, 'Pis': 11}
+# golden 人类表每行：N:  <SzZodiac>  <obj1> (Sign) & (Sign) <obj2>  -  X°YY' degree span.
+# SzZodiac = <deg><3字母星座><分>(可选'秒)；跨度 = X°YY'。
+MID_ROW_RE = re.compile(
+    r'^\s*\d+:\s+(\d+)(Ari|Tau|Gem|Can|Leo|Vir|Lib|Sco|Sag|Cap|Aqu|Pis)(\d+)'
+    r"(?:'(\d+))?\s+.*?-\s+(\d+)\xb0(\d+)\x27\s*degree span\.?\s*$")
+# AAS @0613 机读块每行（9 列 TSV）：count mid_deg obj1 obj2 sign1 sign2 ret1 ret2 span_arcmin
+MID_BLOCK_RE = re.compile(
+    r'^(\d+)\t([\d.]+)\t(\d+)\t(\d+)\t(\d+)\t(\d+)\t(-?\d+)\t(-?\d+)\t(\d+)\s*$')
+
+
+def parse_midpoint(text):
+    """@0613 中点列表 → [(arcmin, span_arcmin)]，与展示精度无关（见 cmp_midpoint）。
+
+    兼容两态：
+    * AAS 含 @0613 机读块 ⇒ 只解析该块 tab 行，中點黄经取 mid_deg*60 取整；
+    * golden 人类表（无 @0613）⇒ 正则解析每行，中點黄经取「度×60+分」**忽略秒**
+      （SzZodiac 的秒是展示噪声，golden 与 AAS 均按弧分截断 floor(l*60)）。
+    """
+    rows = []
+    if "@0613" in text:
+        inblock = False
+        for ln in text.splitlines():
+            if ln.startswith("@0613"):
+                inblock = True
+                continue
+            if not inblock:
+                continue
+            if ln.startswith("#") or not ln.strip():
+                continue
+            m = MID_BLOCK_RE.match(ln)
+            if not m:
+                continue
+            arcmin = int(round(float(m.group(2)) * 60.0))
+            rows.append((arcmin, int(m.group(9))))
+    else:
+        for ln in text.splitlines():
+            m = MID_ROW_RE.match(ln)
+            if not m:
+                continue
+            # 注意：group(1)=星座内度数、group(2)=星座名、group(3)=分钟；
+            # 必须叠加星座偏移（sign*30*60），否则 0Tau34 会被误算成 34 而非 1834。
+            sign = MID_SIG[m.group(2)]
+            arcmin = sign * 30 * 60 + int(m.group(1)) * 60 + int(m.group(3))   # 忽略秒（group 4）
+            span = int(m.group(5)) * 60 + int(m.group(6))
+            rows.append((arcmin, span))
+    return rows
+
+
+def cmp_midpoint(gtext, ctext):
+    """@0613 中点列表：按**多重集（顺序无关）**比对 (中点弧分, 跨度弧分) 两元组。
+
+    ★ 关键事实（2026-09-21 实测，推翻旧 plan「行序严格相等」假设）：
+    golden `-m` 的 ChartMidpoint 迭代选择**并非弧长升序**——它每轮取剩余
+    最小 m，但因 tie-break `(m==mcut && (i>icut || (i==icut && j>jcut)))` 与
+    `grid->n[j][i]` 镜像索引的交互，实测输出有 11 处下降步（如 1773→34），
+    即 golden 自身排列非单调。AAS 的 @0613 块则按 (mid, obj1, obj2) 干净升序。
+    两者**值集完全相同**（bj 场景 golden 435 = AAS 435，独家值=0），
+    故正确性判定必须是**顺序无关的多重集相等**，而非逐行对齐。
+
+    比对只在**弧分整数**空间（中点黄经 / 跨度），规避对象名、秒、展示噪声：
+    * 中点黄经：golden `deg×60+min`（忽略秒）= AAS `floor(l*60)` = 同一整数弧分；
+    * 跨度：两者均为 `(int)(MinDistance*60)` 截断 ⇒ 同一整数弧分。
+    浮点残差为零，比对精确。"""
+    g = parse_midpoint(gtext)
+    c = parse_midpoint(ctext)
+    problems = []
+    if len(g) != len(c):
+        return False, ["midpoint row count: golden=%d cli=%d" % (len(g), len(c))], 0.0, 0
+    gs = sorted(g)
+    cs = sorted(c)
+    for i, (a, b) in enumerate(zip(gs, cs)):
+        if a[0] != b[0]:
+            problems.append("midpoint set diff @%d arcmin: golden=%d cli=%d" % (i, a[0], b[0]))
+        # ★ 跨度 = (int)(MinDistance*60) 截断：两实现浮点求值在整数边界处会
+        # 产生 ±1 抖动（如 3221.9999 vs 3222.0001 截断成 3221/3222）。属浮点噪声
+        # 非真差，故跨度允许 ±1 弧分容差；中點黄经为精确整数重建，须严格相等。
+        if abs(a[1] - b[1]) > 1:
+            problems.append("midpoint set diff @%d span: golden=%d cli=%d" % (i, a[1], b[1]))
+    return not problems, problems, 0.0, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
@@ -1165,6 +1251,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "horizon": cmp_horizon, "horizon-prime": cmp_horizon,
        # P2 -l Gauquelin 36-sector（真金样：原版 -l/-l0 可达，取原版 -os 人类表）
        "sector": cmp_sector, "sector-approx": cmp_sector,
+       # P2 -m 中点列表（真金样：原版 -m 可达，取原版 -os 人类表 vs 本仓 @0613 块）
+       "midpoint-list": cmp_midpoint,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
        "json": cmp_json}
 

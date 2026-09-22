@@ -338,4 +338,10 @@ ASTROLOG32_API std::string  GetHorizonJSON(bool prime);
 ASTROLOG32_API std::wstring GetSectorMachineText(bool approx);
 ASTROLOG32_API std::string  GetSectorJSON(bool approx);
 
+/* P2 次级盘型第四片：中点列表（对齐原版 -m）。数据取自当前引擎全局态（同 --sector 口径），
+ * 故不收 ChartInput：调用前须已算盘。输出**仅** @0613 机读块（9 列 TSV：count mid_deg
+ * obj1 obj2 sign1 sign2 ret1 ret2 span_arcmin），与原版 -m 人类表的中點黄经/跨度对拍
+ * （由 verify_cli 解析 golden 人类表完成）。 */
+ASTROLOG32_API std::wstring GetMidpointListMachineText();
+
 #endif // ASTROLOG_LIB_H
