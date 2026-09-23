@@ -58,6 +58,28 @@ GitLab CE 的粗粒度角色（Developer 可同时推 develop+test）无法硬�
 | prod | `main` | Release (`-O3`+LTO+加固+strip) | 生产发布 |
 | tag | tag 事件 | — | Release + 包发布 + `tag_main_guard` 校验 |
 
+> **★ MR 流水线按「目标分支」定档（有意设计，非缺陷）**
+> 合并请求流水线跑在**合并结果 ref**（`refs/merge-requests/N/head`，即源分支已并入目标后的结果），
+> 其构建档位由 **`CI_MERGE_REQUEST_TARGET_BRANCH_NAME`（目标分支）** 决定，**不是源分支**：
+>
+> - `MR develop→test` → 跑 **test** 档（8×`build_test_*` + 8×`verify_test_*`）
+> - `MR test→main` → 跑 **prod** 档（8×`build_prod_*` + 8×`verify_prod_*`）
+>
+> 原因：MR 流水线本质是**预合并门禁**，必须回答「这份改动合进目标分支后能否通过目标档」。
+> 若改按源分支定档，目标档就只能等**合并之后**才在目标分支的推送流水线里验证，门禁反而更弱。
+>
+> 为避免「源分支 develop 却跑 test 档」的观感困惑，流水线标题已用 `workflow:name` 显式标注：
+>
+> | 流水线类型 | 标题格式 |
+> |---|---|
+> | MR 流水线 | `MR !<iid>  <源> → <目标>  [构建档=<dev\|test\|prod>]` |
+> | 分支流水线 | `分支 <branch>  [构建档=<dev\|test\|prod>]` |
+> | tag 流水线 | `TAG <tag>  [发布档]` |
+>
+> 附注：`workflow.rules` 中 `$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS → never` 会在
+> 某分支存在**开放 MR** 时抑制其自身的推送流水线（GitLab 官方推荐的防重复写法），
+> 期间该分支的校验由 MR 的目标档覆盖。
+
 ## 四、合并门槛（项目设置，必须开启）
 
 - `only_allow_merge_if_pipeline_succeeds = true`：合并前流水线须绿。
