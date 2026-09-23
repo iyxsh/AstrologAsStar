@@ -1,37 +1,75 @@
 #!/bin/bash
+#
+# add_mr_note.sh —— 合并后自动向 MR 追加流水线概览注释。
+#
+# 设计约束（2026-09-23 重写的硬理由）：
+#   1) 不依赖 jq / python3 等外部工具，纯 bash 完成 JSON 字符串转义，
+#      避免「镜像缺 jq ⇒ Invalid JSON ⇒ 注释失败 ⇒ 流水线变红」这类脆弱故障。
+#   2) 以 curl 的 HTTP 状态码（201/200）判定成败，而非对响应体做 grep '"id"'，
+#      避免空响应体或字段命名差异造成的「假失败」。
+#   3) 优先 PERSONAL_ACCESS_TOKEN，其次 GITLAB_TOKEN；两者皆缺则视为最佳努力跳过（exit 0），
+#      绝不让「通知注释」这类非关键作业阻断 develop→test→main 闭环。
+#   4) 即使 API 异常也只告警后 exit 0（与 CI 作业 allow_failure 双重保险）。
 
-# 流水线情况统计脚本
-# 该脚本用于统计当前流水线和分支情况，并将统计信息作为注释添加到合并请求中
+set -o pipefail
 
-# 检查是否在 GitLab CI 环境中运行
-if [ -z "$CI" ]; then
+if [ -z "${CI:-}" ]; then
   echo "错误: 此脚本只能在 GitLab CI 环境中运行"
   exit 1
 fi
 
-# 检查必要的环境变量
-if [ -z "$CI_PROJECT_ID" ] || [ -z "$CI_API_V4_URL" ]; then
-  echo "错误: 缺少必要的 GitLab CI 环境变量"
+if [ -z "${CI_PROJECT_ID:-}" ] || [ -z "${CI_API_V4_URL:-}" ]; then
+  echo "错误: 缺少必要的 GitLab CI 环境变量 (CI_PROJECT_ID / CI_API_V4_URL)"
   exit 1
 fi
 
-# 检查 PERSONAL_ACCESS_TOKEN 是否设置
-if [ -z "$PERSONAL_ACCESS_TOKEN" ]; then
-  echo "错误: 未设置 PERSONAL_ACCESS_TOKEN 环境变量"
-  exit 1
+# ---- 令牌解析：优先 PERSONAL_ACCESS_TOKEN，其次 GITLAB_TOKEN ----
+AUTH_HEADER=""
+if [ -n "${PERSONAL_ACCESS_TOKEN:-}" ]; then
+  AUTH_HEADER="PRIVATE-TOKEN: $PERSONAL_ACCESS_TOKEN"
+  echo "使用 PERSONAL_ACCESS_TOKEN 进行认证"
+elif [ -n "${GITLAB_TOKEN:-}" ]; then
+  AUTH_HEADER="PRIVATE-TOKEN: $GITLAB_TOKEN"
+  echo "使用 GITLAB_TOKEN 进行认证"
+else
+  echo "警告: 未设置 PERSONAL_ACCESS_TOKEN / GITLAB_TOKEN，跳过注释（不阻断流水线）"
+  exit 0
 fi
 
-# 获取从命令行传递的合并请求 IID
-MR_IID=$1
+# ---- 纯 bash JSON 字符串转义（不依赖 jq / python） ----
+# 仅处理 JSON 字符串字面量必须转义的字符：反斜杠、双引号、以及控制字符。
+# 中文等非 ASCII UTF-8 字符在 JSON 字符串中可直接出现，无需转义。
+json_escape() {
+  local input="$1"
+  local out=""
+  local len=${#input}
+  local i=0
+  local ch
+  while [ "$i" -lt "$len" ]; do
+    ch="${input:$i:1}"
+    case "$ch" in
+      '\') out="${out}\\\\" ;;          # 字面反斜杠 -> \\
+      '"') out="${out}\\\"" ;;          # 双引号     -> \"
+      $'\n') out="${out}\\n" ;;        # 换行       -> \n
+      $'\r') out="${out}\\r" ;;        # 回车       -> \r
+      $'\t') out="${out}\\t" ;;        # 制表       -> \t
+      *) out="${out}$ch" ;;
+    esac
+    i=$((i + 1))
+  done
+  printf '%s' "$out"
+}
 
-# 生成报告内容
+# ---- 构建报告内容 ----
+MR_IID="${1:-}"
+
 REPORT_CONTENT="## 🚀 流水线执行概览
 
 ### 📋 流水线基本信息
 
 | 项目 | 流水线 ID | 状态 | 触发源 |
 |------|-----------|------|--------|
-| $CI_PROJECT_NAME | $CI_PIPELINE_ID | ${CI_PIPELINE_STATUS:-未知} | $CI_PIPELINE_SOURCE |
+| ${CI_PROJECT_NAME:-未知} | ${CI_PIPELINE_ID:-未知} | ${CI_PIPELINE_STATUS:-未知} | ${CI_PIPELINE_SOURCE:-未知} |
 
 ### 🌳 分支信息
 
@@ -61,12 +99,11 @@ else
 fi
 
 REPORT_CONTENT+="
-
 ### 📦 提交信息
 
 | 提交 SHA | 提交作者 | 提交时间 | 提交信息 |
 |----------|----------|----------|----------|
-| $CI_COMMIT_SHORT_SHA | $CI_COMMIT_AUTHOR | ${CI_COMMIT_TIMESTAMP:-无} | ${CI_COMMIT_MESSAGE%%$'\n'*} |
+| ${CI_COMMIT_SHORT_SHA:-未知} | ${CI_COMMIT_AUTHOR:-未知} | ${CI_COMMIT_TIMESTAMP:-无} | ${CI_COMMIT_MESSAGE%%$'\n'*} |
 
 ### 👤 触发用户信息
 
@@ -98,30 +135,31 @@ REPORT_CONTENT+="
 
 自动生成时间: $(date '+%Y-%m-%d %H:%M:%S')"
 
-# 检查 MR_IID 是否存在
+# ---- 提交注释 ----
 if [ -n "$MR_IID" ]; then
   echo "正在为合并请求 #$MR_IID 添加注释..."
-  
-  # 转义特殊字符以用于 JSON
-  ESCAPED_COMMENT=$(printf '%s' "$REPORT_CONTENT" | jq -sR .)
-  
-  # 使用 GitLab API 添加注释到合并请求
-  RESPONSE=$(curl --request POST \
-    --header "PRIVATE-TOKEN: $PERSONAL_ACCESS_TOKEN" \
+
+  ESCAPED_BODY=$(json_escape "$REPORT_CONTENT")
+  PAYLOAD="{\"body\":\"$ESCAPED_BODY\"}"
+
+  HTTP_CODE=$(curl -s --request POST \
+    --header "$AUTH_HEADER" \
     --header "Content-Type: application/json" \
-    --data "{\"body\": $ESCAPED_COMMENT}" \
+    --data "$PAYLOAD" \
+    -o /tmp/mr_note_resp.json -w "%{http_code}" \
     "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$MR_IID/notes")
-  
-  # 检查响应结果
-  if echo "$RESPONSE" | grep -q '"id"'; then
+
+  echo "HTTP 状态码: ${HTTP_CODE:-无}"
+  if [ "${HTTP_CODE:-}" = "201" ] || [ "${HTTP_CODE:-}" = "200" ]; then
     echo "成功为合并请求 #$MR_IID 添加注释"
+    exit 0
   else
-    echo "添加注释失败"
-    echo "响应内容: $RESPONSE"
-    exit 1
+    echo "警告: 添加注释失败 (HTTP ${HTTP_CODE:-未知})，响应内容如下（不阻断流水线）:"
+    cat /tmp/mr_note_resp.json 2>/dev/null || true
+    exit 0
   fi
 else
-  # 如果无法提取 MR_IID，则直接输出报告内容
   echo "无法提取合并请求 IID，直接输出报告内容:"
   echo "$REPORT_CONTENT"
+  exit 0
 fi
