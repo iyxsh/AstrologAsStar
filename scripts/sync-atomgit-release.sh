@@ -15,7 +15,16 @@
 # 幂等：Release 已存在则 PATCH 更新；同名附件已存在则跳过
 set -e
 
-: "${ATOMGIT_PAT:?需要 ATOMGIT_PAT 环境变量}"
+# ATOMGIT_PAT 为可选凭据：未配置时，Atomgit 同步属于「可选镜像增强」，
+# 不应中断核心 Release（核心 Release 由 GitLab 自身 gen_create_release 完成）。
+# 仅打印明确告警并优雅跳过，避免整条 tag 流水线因缺失外部凭据而硬失败。
+if [ -z "${ATOMGIT_PAT:-}" ]; then
+  echo "WARNING: ATOMGIT_PAT 未配置：跳过 Atomgit Release 同步（可选镜像）。"
+  echo "  如需将 Release 同步到 Atomgit，请在项目 CI/CD 变量中配置 ATOMGIT_PAT"
+  echo "  （Atomgit 个人访问令牌，对 ${ATOMGIT_OWNER:-iyxsh}/${ATOMGIT_REPO:-AstrologAsStar} 需有写权限；"
+  echo "   若该变量标记为 protected，则对应 tag 也须设为受保护标签才能注入）。"
+  exit 0
+fi
 : "${CI_COMMIT_TAG:?需要 CI_COMMIT_TAG}"
 ATOMGIT_OWNER="${ATOMGIT_OWNER:-iyxsh}"
 ATOMGIT_REPO="${ATOMGIT_REPO:-AstrologAsStar}"
