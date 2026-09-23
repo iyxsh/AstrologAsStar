@@ -79,6 +79,19 @@ GitLab CE 的粗粒度角色（Developer 可同时推 develop+test）无法硬�
 > 附注：`workflow.rules` 中 `$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS → never` 会在
 > 某分支存在**开放 MR** 时抑制其自身的推送流水线（GitLab 官方推荐的防重复写法），
 > 期间该分支的校验由 MR 的目标档覆盖。
+>
+> **★ 纯文档变更跳过构建（两侧均已生效）**
+> 为避免纯文档变更（`docs/`、`README*`、`LICENSE*`、`NOTICE*` 等）白跑 2h 构建矩阵（#44 教训），
+> 源码/构建相关变更白名单（`SOURCE_CHANGE_PATHS`，见 `scripts/gen-gitlab-ci.py`）同时作用于两处：
+>
+> | 触发场景 | 过滤位置 | 效果 |
+> |---|---|---|
+> | 推送分支 | `workflow.rules` 的 `changes:` | 不匹配 → 整条流水线不创建 |
+> | **合并请求** | 各重量级 job 的 `rules: changes:`（`rules_block`） | 不匹配 → build/verify/golden_diff 全部 skipped |
+>
+> 注意 MR 侧**不能**整条跳过：因为 `allow_merge_on_skipped_pipeline = false`，若流水线整体
+> 为 `skipped` 将**无法合并**。故保留 `gene_mrdesc`（无 `changes` 过滤、MR 必跑），
+> 使流水线状态为 `success`（含 skipped job）→ 合并门禁正常通过且秒级完成。
 
 ## 四、合并门槛（项目设置，必须开启）
 

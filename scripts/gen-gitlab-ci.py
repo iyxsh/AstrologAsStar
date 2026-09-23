@@ -136,13 +136,45 @@ def plat_job_suffix(p):
     return _PLAT_JOB_SUFFIX.get(p["id"], p["id"].replace(".", "_").replace("-", "_"))
 
 
+# ---- 源码/构建相关变更白名单（唯一事实源）--------------------------------
+# 仅纯文档变更（docs/、README*、LICENSE*、NOTICE* 等）不触发构建，避免白跑 2h
+# 构建矩阵（#44 教训）。本列表同时被 workflow.rules（HEADER 内的
+# @@SOURCE_CHANGES@@ 占位符，见 main()）与 job 的 rules（rules_block）复用，
+# 防止两处漂移。注：changes 在分支 push 时与上一提交比对、在 MR 流水线时与
+# 目标分支比对；新分支首提交 GitLab 视为全部命中 → 照常跑（fail-open）。
+SOURCE_CHANGE_PATHS = [
+    "astroproject/**/*",
+    "scripts/**/*",
+    "test/**/*",
+    "swisseph",
+    "swisseph/**/*",
+    "docker/**/*",
+    "**/CMakeLists.txt",
+    ".gitlab-ci.yml",
+    ".gitattributes",
+    ".gitignore",
+]
+
+
+def changes_block(indent="      "):
+    """生成 `changes:` 过滤块（workflow.rules 与 job rules 共用，缩进可调）。"""
+    lines = [f"{indent}changes:"]
+    lines += [f'{indent}  - "{p}"' for p in SOURCE_CHANGE_PATHS]
+    return "\n".join(lines)
+
+
 def rules_block(env):
     b = env["branch"]
     lines = []
     if env["tag"]:
         lines.append("    - if: $CI_COMMIT_TAG")
     lines.append(f'    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "{b}"')
+    # MR 流水线：按【目标分支】档位构建（预合并门禁），并叠加源码变更过滤 ——
+    # 纯文档 MR 不再跑满 18 job 矩阵（重量级 job 因 changes 不命中而 skipped）。
+    # 注：gene_mrdesc 无 changes 过滤，仍会运行，故流水线状态为 success 而非
+    #     skipped，不会触发 allow_merge_on_skipped_pipeline=false 的合并拦截。
     lines.append(f'    - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "{b}"')
+    lines.append(changes_block("      "))
     return "\n".join(lines)
 
 
@@ -495,59 +527,19 @@ workflow:
     # 避免白跑 2h 构建矩阵（#44 教训）。源码/构建相关变更照常触发。
     # 注：changes 在分支 push 时与上一提交比对；新分支首提交 GitLab 视为全部命中→照常跑（fail-open）。
     - if: $CI_COMMIT_BRANCH == "develop"
-      changes:
-        - "astroproject/**/*"
-        - "scripts/**/*"
-        - "test/**/*"
-        - "swisseph"
-        - "swisseph/**/*"
-        - "docker/**/*"
-        - "**/CMakeLists.txt"
-        - ".gitlab-ci.yml"
-        - ".gitattributes"
-        - ".gitignore"
+      @@SOURCE_CHANGES@@
       variables:
         PIPELINE_NAME: '分支 develop  [构建档=dev]'
     - if: $CI_COMMIT_BRANCH == "test"
-      changes:
-        - "astroproject/**/*"
-        - "scripts/**/*"
-        - "test/**/*"
-        - "swisseph"
-        - "swisseph/**/*"
-        - "docker/**/*"
-        - "**/CMakeLists.txt"
-        - ".gitlab-ci.yml"
-        - ".gitattributes"
-        - ".gitignore"
+      @@SOURCE_CHANGES@@
       variables:
         PIPELINE_NAME: '分支 test  [构建档=test]'
     - if: $CI_COMMIT_BRANCH == "main"
-      changes:
-        - "astroproject/**/*"
-        - "scripts/**/*"
-        - "test/**/*"
-        - "swisseph"
-        - "swisseph/**/*"
-        - "docker/**/*"
-        - "**/CMakeLists.txt"
-        - ".gitlab-ci.yml"
-        - ".gitattributes"
-        - ".gitignore"
+      @@SOURCE_CHANGES@@
       variables:
         PIPELINE_NAME: '分支 main  [构建档=prod]'
     - if: $CI_COMMIT_BRANCH
-      changes:
-        - "astroproject/**/*"
-        - "scripts/**/*"
-        - "test/**/*"
-        - "swisseph"
-        - "swisseph/**/*"
-        - "docker/**/*"
-        - "**/CMakeLists.txt"
-        - ".gitlab-ci.yml"
-        - ".gitattributes"
-        - ".gitignore"
+      @@SOURCE_CHANGES@@
       variables:
         PIPELINE_NAME: '分支 $CI_COMMIT_BRANCH'
     - when: never
@@ -1071,7 +1063,12 @@ tag_main_guard:
 
 
 def main():
-    parts = [HEADER, BODY_PREPARE]
+    # NOTE: HEADER 里占位符自带 YAML 缩进（6 空格），故连缩进一起替换，
+    #       否则注入块首行会被叠加成 12 空格 → YAML 非法。
+    header = HEADER.replace("      @@SOURCE_CHANGES@@", changes_block("      "))
+    if "@@SOURCE_CHANGES@@" in header:
+        raise SystemExit("ERROR: HEADER 中仍有未替换的 @@SOURCE_CHANGES@@ 占位符（缩进不匹配？）")
+    parts = [header, BODY_PREPARE]
     parts.append(gen_build_jobs())
     parts.append("\n# ============================================================\n# 验证（质量门禁）—— 全系统矩阵\n# ============================================================\n")
     parts.append(gen_verify_jobs())
