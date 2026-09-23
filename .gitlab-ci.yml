@@ -619,6 +619,17 @@ build_dev_ub2204:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_dev_ub2404:
   <<: *build_definition
@@ -641,6 +652,17 @@ build_dev_ub2404:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_dev_deb12:
   <<: *build_definition
@@ -663,6 +685,17 @@ build_dev_deb12:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_dev_alp320:
   <<: *build_definition
@@ -685,6 +718,17 @@ build_dev_alp320:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_dev_rocky9:
   <<: *build_definition
@@ -707,6 +751,17 @@ build_dev_rocky9:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_dev_fed40:
   <<: *build_definition
@@ -729,6 +784,17 @@ build_dev_fed40:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_dev_win:
   <<: *build_definition
@@ -751,6 +817,17 @@ build_dev_win:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_dev_and:
   <<: *build_definition
@@ -773,6 +850,17 @@ build_dev_and:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_test_ub2204:
   <<: *build_definition
@@ -795,6 +883,17 @@ build_test_ub2204:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_test_ub2404:
   <<: *build_definition
@@ -817,6 +916,17 @@ build_test_ub2404:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_test_deb12:
   <<: *build_definition
@@ -839,6 +949,17 @@ build_test_deb12:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_test_alp320:
   <<: *build_definition
@@ -861,6 +982,17 @@ build_test_alp320:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_test_rocky9:
   <<: *build_definition
@@ -883,6 +1015,17 @@ build_test_rocky9:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_test_fed40:
   <<: *build_definition
@@ -905,6 +1048,17 @@ build_test_fed40:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_test_win:
   <<: *build_definition
@@ -927,6 +1081,17 @@ build_test_win:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_test_and:
   <<: *build_definition
@@ -949,6 +1114,17 @@ build_test_and:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_prod_ub2204:
   <<: *build_definition
@@ -972,6 +1148,17 @@ build_prod_ub2204:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_prod_ub2404:
   <<: *build_definition
@@ -995,6 +1182,17 @@ build_prod_ub2404:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_prod_deb12:
   <<: *build_definition
@@ -1018,6 +1216,17 @@ build_prod_deb12:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_prod_alp320:
   <<: *build_definition
@@ -1041,6 +1250,17 @@ build_prod_alp320:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_prod_rocky9:
   <<: *build_definition
@@ -1064,6 +1284,17 @@ build_prod_rocky9:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_prod_fed40:
   <<: *build_definition
@@ -1087,6 +1318,17 @@ build_prod_fed40:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_prod_win:
   <<: *build_definition
@@ -1110,6 +1352,17 @@ build_prod_win:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 build_prod_and:
   <<: *build_definition
@@ -1133,6 +1386,17 @@ build_prod_and:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 
 # ============================================================
@@ -1152,6 +1416,17 @@ verify_dev_ub2204:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_dev_ub2404:
   <<: *verify_definition
@@ -1166,6 +1441,17 @@ verify_dev_ub2404:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_dev_deb12:
   <<: *verify_definition
@@ -1180,6 +1466,17 @@ verify_dev_deb12:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_dev_alp320:
   <<: *verify_definition
@@ -1194,6 +1491,17 @@ verify_dev_alp320:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_dev_rocky9:
   <<: *verify_definition
@@ -1208,6 +1516,17 @@ verify_dev_rocky9:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_dev_fed40:
   <<: *verify_definition
@@ -1222,6 +1541,17 @@ verify_dev_fed40:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_dev_win:
   <<: *verify_definition
@@ -1236,6 +1566,17 @@ verify_dev_win:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_dev_and:
   <<: *verify_definition
@@ -1250,6 +1591,17 @@ verify_dev_and:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_test_ub2204:
   <<: *verify_definition
@@ -1264,6 +1616,17 @@ verify_test_ub2204:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_test_ub2404:
   <<: *verify_definition
@@ -1278,6 +1641,17 @@ verify_test_ub2404:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_test_deb12:
   <<: *verify_definition
@@ -1292,6 +1666,17 @@ verify_test_deb12:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_test_alp320:
   <<: *verify_definition
@@ -1306,6 +1691,17 @@ verify_test_alp320:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_test_rocky9:
   <<: *verify_definition
@@ -1320,6 +1716,17 @@ verify_test_rocky9:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_test_fed40:
   <<: *verify_definition
@@ -1334,6 +1741,17 @@ verify_test_fed40:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_test_win:
   <<: *verify_definition
@@ -1348,6 +1766,17 @@ verify_test_win:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_test_and:
   <<: *verify_definition
@@ -1362,6 +1791,17 @@ verify_test_and:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_prod_ub2204:
   <<: *verify_definition
@@ -1377,6 +1817,17 @@ verify_prod_ub2204:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_prod_ub2404:
   <<: *verify_definition
@@ -1392,6 +1843,17 @@ verify_prod_ub2404:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_prod_deb12:
   <<: *verify_definition
@@ -1407,6 +1869,17 @@ verify_prod_deb12:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_prod_alp320:
   <<: *verify_definition
@@ -1422,6 +1895,17 @@ verify_prod_alp320:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_prod_rocky9:
   <<: *verify_definition
@@ -1437,6 +1921,17 @@ verify_prod_rocky9:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_prod_fed40:
   <<: *verify_definition
@@ -1452,6 +1947,17 @@ verify_prod_fed40:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_prod_win:
   <<: *verify_definition
@@ -1467,6 +1973,17 @@ verify_prod_win:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 verify_prod_and:
   <<: *verify_definition
@@ -1482,6 +1999,17 @@ verify_prod_and:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
 
 
 # ============================================================
@@ -1497,6 +2025,17 @@ golden_diff_dev:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
   script:
     - |
       set -e
@@ -1543,6 +2082,17 @@ golden_diff_test:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
   script:
     - |
       set -e
@@ -1590,6 +2140,17 @@ golden_diff_prod:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_ID ) && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
   script:
     - |
       set -e
