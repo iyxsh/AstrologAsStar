@@ -523,8 +523,14 @@ add_mr_note:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/
+  # 这是「合并后发通知注释」的非关键作业，绝不允许阻塞合并/流水线。
+  # 原 bug：脚本 add_mr_note.sh 仅认 PERSONAL_ACCESS_TOKEN，而本作业只导出了 GITLAB_TOKEN，
+  # 导致脚本自身守卫失败使 main 分支流水线变红。这里两处一起修正：
+  #   1) 直接导出 PERSONAL_ACCESS_TOKEN（与脚本期望一致）；
+  #   2) allow_failure，即便令牌缺失/API 异常也只记为告警，不阻断闭环。
+  allow_failure: true
   variables:
-    GITLAB_TOKEN: $PERSONAL_ACCESS_TOKEN
+    PERSONAL_ACCESS_TOKEN: $PERSONAL_ACCESS_TOKEN
 
 # ============================================================
 # 开发环境（develop 分支）—— 全系统矩阵
