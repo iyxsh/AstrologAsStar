@@ -508,17 +508,15 @@ add_mr_note:
   stage: prepare   # 原为 deploy，语义不符：这是 MR 通知，不是部署
   script:
     - 'echo "正在为合并请求添加注释..."'
-    - PROJECT_DIR="$CI_PROJECT_DIR"
-    - 'echo "Project directory: $PROJECT_DIR"'
-    - |
-      if echo "$CI_COMMIT_MESSAGE" | grep -q "See merge request"; then
-        MR_IID=$(echo "$CI_COMMIT_MESSAGE" | grep "See merge request" | grep -o "!.*" | sed 's/!//')
-      else
-        MR_IID=$(echo $CI_COMMIT_MESSAGE | grep -o "Merge branch.*into.*" | grep -o "Merge branch '[^']*' \(#[0-9]*\)" | grep -o "#[0-9]*" | sed 's/#//')
-      fi
-    - 'echo "Extracted MR IID: $MR_IID"'
-    - chmod +x "$PROJECT_DIR/scripts/add_mr_note.sh"
-    - bash "$PROJECT_DIR/scripts/add_mr_note.sh" "$MR_IID"
+    - 'echo "Project directory: $CI_PROJECT_DIR"'
+    # ★ 2026-09-23：移除脆弱的「内联解析提交信息取 MR IID」逻辑。
+    #   该逻辑在 merge 提交信息不含 "See merge request" 时（例如通过 API 指定
+    #   了自定义合并信息）会因 runner 的 `set -eo pipefail` 直接 exit 1，
+    #   造成作业变红 + 注释丢失（流水线仅靠 allow_failure 变绿，属掩盖）。
+    #   现改为由脚本自身按提交 API 反查 MR（commits/:sha/merge_requests），
+    #   并以提交信息解析作回退；解析不到时优雅跳过，脚本恒 exit 0。
+    - chmod +x "$CI_PROJECT_DIR/scripts/add_mr_note.sh"
+    - bash "$CI_PROJECT_DIR/scripts/add_mr_note.sh"
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test" && $CI_COMMIT_MESSAGE =~ /^Merge branch.*/

@@ -60,8 +60,30 @@ json_escape() {
   printf '%s' "$out"
 }
 
-# ---- 构建报告内容 ----
+# ---- 解析 MR IID：优先命令行参数，其次按提交 API 反查，最后回退提交信息解析 ----
+# 设计理由（2026-09-23）：不再依赖 CI YAML 内联解析提交信息。那条逻辑在合并
+# 提交信息不含 "See merge request"（如自定义合并信息）时会因 runner 的
+# `set -eo pipefail` 直接 exit 1，导致作业红 + 注释丢失。改由脚本自身解析，
+# 且脚本恒以 exit 0 收尾，通知类作业永不阻断流水线。
 MR_IID="${1:-}"
+
+if [ -z "$MR_IID" ] && [ -n "${CI_COMMIT_SHA:-}" ]; then
+  echo "未提供 MR IID，按提交反查关联合并请求..."
+  MR_LOOKUP=$(curl -s --header "$AUTH_HEADER" \
+    "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/commits/$CI_COMMIT_SHA/merge_requests" 2>/dev/null || true)
+  MR_IID=$(printf '%s' "$MR_LOOKUP" | grep -o '"iid":[0-9][0-9]*' | head -n1 | grep -o '[0-9][0-9]*' || true)
+  if [ -n "$MR_IID" ]; then
+    echo "提交反查得到合并请求 IID: $MR_IID"
+  fi
+fi
+
+# 回退：从提交信息解析（兼容 "See merge request ...!N" 等格式）
+if [ -z "$MR_IID" ] && [ -n "${CI_COMMIT_MESSAGE:-}" ]; then
+  MR_IID=$(printf '%s' "$CI_COMMIT_MESSAGE" | grep -o '![0-9][0-9]*' | head -n1 | tr -d '!' || true)
+  if [ -n "$MR_IID" ]; then
+    echo "提交信息解析得到合并请求 IID: $MR_IID"
+  fi
+fi
 
 REPORT_CONTENT="## 🚀 流水线执行概览
 
