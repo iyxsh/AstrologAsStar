@@ -723,7 +723,10 @@ default:
         *)     OUT_SUBDIR=Release ;;
       esac
       mkdir -p pkg/lib pkg/include pkg/ephe pkg/tz pkg/atlas
-      cp ../lib/${LIB_DIR}/${OUT_SUBDIR}/*.a pkg/lib/
+      # 静态库实际输出目录随 CMAKE_BUILD_TYPE 变化（Debug/Release/RelWithDebInfo 或扁平），
+      # 不假设固定子目录，用 find 兜底拷贝所有 .a（修复 test 档 RelWithDebInfo 找不到 *.a 的失败）
+      find ../lib/${LIB_DIR} -name '*.a' -exec cp {} pkg/lib/ \;
+      test "$(ls -A pkg/lib 2>/dev/null)" || { echo "FAIL: 未找到任何静态库(.a)于 lib/${LIB_DIR}"; exit 1; }
       cp -r ../include/. pkg/include/
       # ★ 星历数据随包发布（DE431 文件制，2.1MB / 覆盖 1800-2399 CE）
       #   库本身内置 Moshier 回退，但精度差 ~500 倍（外行星 ~2"）。集成方取
@@ -967,6 +970,30 @@ add_mr_note:
 '''
 
 
+def gen_tag_guard():
+    """tag 守卫：仅允许从 main 分支打 tag（用户铁律：tag 只能使用 main 主分支）。
+
+    GitLab 原生不支持「tag 必须来自某分支」——tag 只指向 commit，与分支无固有绑定。
+    业界两条可行路径：① server-side pre-receive hook（需登 GitLab 宿主机，硬阻止最严）；
+    ② 本方案 CI 守卫——在 tag 流水线最早阶段(.pre)用 GitLab API 核查 tagged commit
+    是否落在 main 分支历史内，否则流水线失败（软阻止 + 可追溯）。配合 Protected Tags
+    （仅 Maintainer 可建）形成「谁能动 + 从哪切」双层约束。校验逻辑见 scripts/tag_main_guard.sh。
+    """
+    return r'''# ============================================================
+# tag 守卫（用户铁律：tag 只能从 main 主分支切出）
+# 实际校验逻辑见 scripts/tag_main_guard.sh（避免生成器内嵌复杂 shell 转义）。
+# ============================================================
+tag_main_guard:
+  stage: .pre
+  image: ${CI_SHARED_REGISTRY}/base-ubuntu-22.04:latest
+  before_script: []
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - bash scripts/tag_main_guard.sh
+'''
+
+
 def main():
     parts = [HEADER, BODY_PREPARE]
     parts.append(gen_build_jobs())
@@ -982,6 +1009,8 @@ def main():
     parts.append(gen_sync_release_atomgit())
     parts.append("\n# ============================================================\n# 发布到 Package Registry（tag 时触发，按系统分 job，版本带系统）\n# ============================================================\n")
     parts.append(gen_publish_jobs())
+    parts.append("\n# ============================================================\n# tag 守卫（仅允许从 main 切 tag）—— 见 gen_tag_guard()\n# ============================================================\n")
+    parts.append(gen_tag_guard())
 
     out = "\n".join(parts)
     dst = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".gitlab-ci.yml")
