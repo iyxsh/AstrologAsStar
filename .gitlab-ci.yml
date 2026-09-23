@@ -26,14 +26,76 @@ stages:
 
 # 防止 push 与 merge_request 触发重复流水线（GitLab 官方推荐写法）
 workflow:
+  # ★ 2026-09-23：显式命名流水线，直接标注「构建档」与 MR 上下文，消除
+  #   「MR 源分支是 develop 却显示 test 档构建」的观感困惑。
+  #   行为不变：MR 仍按【目标分支】档位构建（见 docs/BRANCH-STRATEGY.md §五），
+  #   因为 MR 流水线跑在「合并结果 ref（源并入目标）」上，本质是预合并门禁——
+  #   必须在合并前就用目标档验证（否则目标档只能等合并后验证，门禁更弱）。
+  #   故 MR 流水线标题形如：MR !10  develop → test  [构建档=test]
+  name: '$PIPELINE_NAME'
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      variables:
+        PIPELINE_NAME: 'MR !$CI_MERGE_REQUEST_IID  $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME → develop  [构建档=dev]'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "test"
+      variables:
+        PIPELINE_NAME: 'MR !$CI_MERGE_REQUEST_IID  $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME → test  [构建档=test]'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      variables:
+        PIPELINE_NAME: 'MR !$CI_MERGE_REQUEST_IID  $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME → main  [构建档=prod]'
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      variables:
+        PIPELINE_NAME: 'MR !$CI_MERGE_REQUEST_IID  $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME → $CI_MERGE_REQUEST_TARGET_BRANCH_NAME'
     - if: $CI_COMMIT_TAG
+      variables:
+        PIPELINE_NAME: 'TAG $CI_COMMIT_TAG  [发布档]'
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
       when: never
     # 仅文档变更时跳过整条流水线（docs/、README*、LICENSE*、NOTICE* 等纯文档），
     # 避免白跑 2h 构建矩阵（#44 教训）。源码/构建相关变更照常触发。
     # 注：changes 在分支 push 时与上一提交比对；新分支首提交 GitLab 视为全部命中→照常跑（fail-open）。
+    - if: $CI_COMMIT_BRANCH == "develop"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
+      variables:
+        PIPELINE_NAME: '分支 develop  [构建档=dev]'
+    - if: $CI_COMMIT_BRANCH == "test"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
+      variables:
+        PIPELINE_NAME: '分支 test  [构建档=test]'
+    - if: $CI_COMMIT_BRANCH == "main"
+      changes:
+        - "astroproject/**/*"
+        - "scripts/**/*"
+        - "test/**/*"
+        - "swisseph"
+        - "swisseph/**/*"
+        - "docker/**/*"
+        - "**/CMakeLists.txt"
+        - ".gitlab-ci.yml"
+        - ".gitattributes"
+        - ".gitignore"
+      variables:
+        PIPELINE_NAME: '分支 main  [构建档=prod]'
     - if: $CI_COMMIT_BRANCH
       changes:
         - "astroproject/**/*"
@@ -46,6 +108,8 @@ workflow:
         - ".gitlab-ci.yml"
         - ".gitattributes"
         - ".gitignore"
+      variables:
+        PIPELINE_NAME: '分支 $CI_COMMIT_BRANCH'
     - when: never
 
 .variables_template: &variables_definition
