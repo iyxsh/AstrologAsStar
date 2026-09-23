@@ -2097,6 +2097,9 @@ sync_release_atomgit:
   stage: release
   rules:
     - if: $CI_COMMIT_TAG
+  # 可选镜像同步：即便配置 ATOMGIT_PAT 后 atomgit API 抖动也不应阻断核心 Release；
+  # 凭据缺失时脚本会优雅跳过（exit 0），见 scripts/sync-atomgit-release.sh。
+  allow_failure: true
   # ★ 2026-09-20：alpine:3.20（Docker Hub）→ 平台共享底座 base-alpine-3.20（含 curl + jq）。
   #   注：本函数是 f-string ⇒ 变量引用须写 ${...}，生成物里才是 ${...} 的单层形式。
   image: ${CI_SHARED_REGISTRY}/base-alpine-3.20:latest
