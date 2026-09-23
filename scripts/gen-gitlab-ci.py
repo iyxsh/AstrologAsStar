@@ -995,6 +995,11 @@ tag_main_guard:
   before_script: []
   rules:
     - if: $CI_COMMIT_TAG
+  # 守卫是安全门禁，必须硬失败（绝不放 allow_failure），坚决拦截非 main 来源的 tag。
+  # JiHu 19.3.1 的 CI_JOB_TOKEN(JOB-TOKEN) 无权访问 /repository/commits/:sha/refs
+  # （返回 404），故注入 PERSONAL_ACCESS_TOKEN(PRIVATE-TOKEN) 供脚本优先使用。
+  variables:
+    PERSONAL_ACCESS_TOKEN: $PERSONAL_ACCESS_TOKEN
   script:
     - bash scripts/tag_main_guard.sh
 '''
