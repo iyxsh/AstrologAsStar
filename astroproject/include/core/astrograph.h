@@ -61,29 +61,35 @@
  *      `-L 20`     → 纬度行 80,60,40,20,0,−20,−40,−60,−80（步长 20 生效）。
  *    ★ 步长是**独立 argv**（`-L 20`），不是 `-L20`；`-L0` 是特例（ch1=='0'）。
  *
- * ── ★★ 本片挂账：`-L0`（纬度交叉表）**未移植**，原因 = 金样不可复现 ──────
- * 原版 `-L0` 在表体之后另打一段 "BODY Ascendant/Descendant crosses BODY
- * Midheaven/Nadir at …" 交叉表。**实测（2026-09-24，golden 裸 exe）该表的对象集
- * 与其自身的表头对象集矛盾**：
- *   · 同一函数、同一 `ignore[]`、同一次调用 —— 表头 27 列（守卫
- *     `!ignore[i] && FThing(i)`），而交叉表却引用了**被表头排除**的对象：
- *     `Jun`(14)、`SoN`(17)、`Lil`(18)、`For`(19)、`EaP`(21)、`5th`(26 宫头)、
- *     `12t`(33 宫头)、`Ach`(43)、`Cap`(48) …（`b 1958` 主样本实测 612 行交叉）。
- *   · 交叉收集循环的守卫（astrolog.cpp:41064/41068）与表头**逐字相同**
- *     （`!ignore[l] && FThing(l)` / `ignore[k] || !FThing(k) → continue`），
- *     源码层面**不可能**产出上述集合 ⇒ 金样与源码守卫不一致（同类"上游怪癖"，
- *     参照 influence 片的越界 UB 处置）。
- *   · 对照实验：`-R0 -L0`（全 ignore）→ 表头空 **且交叉表 0 行**（说明交叉段
- *     确实依赖 `ignore[]`）；`-Ru -L0`（冥王星族翻可见）→ 交叉行涨到
- *     **749 = MAXCROSS(750) − 1 饱和**。
- *   · 结论：`-L0` 的**真值不可自源码推出**，须先按 influence 片的老办法
- *     「从 src 重建 exe + 逐位对拍」定位差异后再移植。**本模块只发 `-L` 主表**，
- *     不发任何交叉表数据（宁可缺，不给错）。
+ * ── ★★ `-L0`（纬度交叉表）—— 曾挂账；2026-09-24 重侦察定论：**可移植，照抄** ──
+ * 原版 `-L0` 在表体之后另打交叉表 "BODY Asc/Desc crosses BODY MC/IC at …"。
+ * 曾因「交叉表对象集与自身表头矛盾」被挂账。**重侦察结论：不是矛盾，是上游一处
+ * 确定性解码怪癖，100% 可自源码推出**：
+ *   · 交叉收集循环（astrolog.cpp:41060-41108）守卫与表头**逐字相同**；存进
+ *     `CrossInfo.obj1/obj2` 的**索引本身全部合法**（obj1=±l，obj2=±k 或 100±k，
+ *     k/l 均属表头列集）。
+ *   · 打印时（:41142）求名索引 = `j = abs(obj2 − (obj2 < 50 ? 0 : 100))` ——
+ *     该 `50` 哨兵**假定 cObj < 50**，而本版 cObj=117 ⇒ 凡 **obj2 ∈ [50,99] 的
+ *     MC/Nadir 交叉**（及 obj2=100−k、k>50 的 Desc 交叉）被解成 `100−obj2`，
+ *     于是打印出**不在表头里的名字**（幻名）：
+ *     `Jun`(14)←k114、`SoN`(17)←k117、`Lil`(18)←k82、`For`(19)←k81、`EaP`(21)←k79、
+ *     `5th`(26)←k74、`12t`(33)←k67、`Ach`(43)←k57、`Cap`(48)←k52。
+ *     这些 k 全部落在表头列集 {1..10,16,45,46,47,52,57,67,74,79,81,82,93,96,99,104,114,117}。
+ *   · **决定性证据**：golden 交叉表 **obj1 名 100% 在表头集**，仅 obj2 出现幻名；
+ *     单样本连跑 5 次 **md5 逐字节相同** ⇒ 确定性，**非 UB**（有别于 influence 片）。
+ *   · 对照实验自洽：`-R0 -L0` 全 ignore ⇒ 表头空且交叉 0 行（交叉确依赖 `ignore[]`）；
+ *     `-Ru -L0` ⇒ 交叉涨到 **749 = MAXCROSS(750) − 1 饱和**（量大触顶，非越界）。
+ * ⇒ **移植策略：忠实照抄解码表达式与 `50` 阈值（勿"修正"）**，即与原版逐字一致。
+ *   另须照抄两处上游怪癖：① 交叉插值**恒用 5.0**（与真实步长无关，:41084/41098/41100）；
+ *   ② 交叉循环内**借用并覆写** `cp2.vel_longitude[i]`（本实现以本地 adSave 等价替代，
+ *   不外泄全局态）。对象短名/索引用 `core/planet.h` 的 `tObjShortName`（0-based）。
 
  * ── 输出通道 ─────────────────────────────────────────────────────────
- * `GetAstrographMachineText(step)` → `@0615` 机读块：`@0615` + `#` 元数据行
- *   + **逐字节等于 golden `-L -os`** 的表体行（含表头/短横/三线位/纬度行）。
- * `GetAstrographJSON(step)` → 结构化 JSON（列 + 纬度行，`undef` 用 `null`）。
+ * `GetAstrographMachineText(step, latitudeCross)` → `@0615` 机读块：`@0615` + `#`
+ *   元数据行 + **逐字节等于 golden `-L -os`** 的表体行（表头/短横/三线位/纬度行）；
+ *   `latitudeCross=true`（原版 `-L0`）时再追加交叉表行（同 golden `-L0` 逐字节）。
+ * `GetAstrographJSON(step, latitudeCross)` → 结构化 JSON（列 + 纬度行 + 交叉，
+ *   `undef` 用 `null`）。
  */
 
 #include "../astrolog_lib.h"
@@ -99,6 +105,7 @@ struct AstrographParams
 	double sidCorrDeg;       /* us.rSiderealCorrection（Tropical 用） */
 	double mcLongitudeDeg;   /* is.MC —— 仅 oMC(31) 用它，其余用 cp0.longitude */
 	double geoWestLonDeg;    /* DegMin2DecDeg(ciMain.lon)，调用方负责已归一 */
+	bool   latitudeCross;    /* 原版 -L0：额外算并打「纬度交叉表」 */
 };
 
 /* 一列 = 一个可见对象在三条线位上的值（度，west 正、南负）。 */
@@ -118,10 +125,25 @@ struct AstrographLatRow
 	std::vector<double> dsc;
 };
 
+/* 一条纬度交叉（原版 CrossInfo 一行，忠实保留**带符号原始索引**，勿归一）：
+ *   obj1 = n ? -l : l  —— 符号 + = Ascendant、− = Descendant（l 为对象索引）
+ *   obj2 = m ? -k : k              （MC/Nadir 支）或 100 + (m ? -k : k)（Asc/Desc 支）
+ *   lon = 交叉经度（度，west 正）；lat = 交叉纬度（度，north 正）
+ * ★ 打印时的解码怪癖（`abs(obj2 - (obj2<50?0:100))`）在 GetAstrographMachineText 中
+ *   照抄；本结构只存原始值。 */
+struct AstrographCross
+{
+	int    obj1;
+	int    obj2;
+	double lon;
+	double lat;
+};
+
 struct AstrographResult
 {
 	std::vector<AstrographCol>    cols;
 	std::vector<AstrographLatRow> lats;
+	std::vector<AstrographCross>  crosses;   /* 仅当 latitudeCross=true 时非空 */
 };
 
 /* 短名 → 至多 3 字符的宽串（out 容量 4）。等价原版 `%c%c%c` 的取值语义，
@@ -132,13 +154,15 @@ void AstrographObjName3(int obj, wchar_t out[4]);
 AstrographResult ComputeAstrograph(const int* objs, int nObj,
 	const double* lonDeg, const double* latDeg, const AstrographParams& p);
 
-/* 引擎胶水：从 cp0/ciMain/is/us/ignore1 取参并算列（算盘后调用）。 */
-AstrographResult AstrographFromEngine(int step);
+/* 引擎胶水：从 cp0/ciMain/is/us/ignore1 取参并算列（算盘后调用）。
+ * latitudeCross=true ⇒ 追加纬度交叉表（原版 -L0）。 */
+AstrographResult AstrographFromEngine(int step, bool latitudeCross = false);
 
-/* `@0615` 机读块（UTF-16 宽串；对拍器按 `#` 剥元数据）。 */
-ASTROLOG32_API std::wstring GetAstrographMachineText(int step);
+/* `@0615` 机读块（UTF-16 宽串；对拍器按 `#` 剥元数据）。
+ * （latitudeCross 默认值在 astrolog_lib.h 声明处给，避免重复默认实参。） */
+ASTROLOG32_API std::wstring GetAstrographMachineText(int step, bool latitudeCross);
 
 /* JSON 通道（同一参数集）。 */
-ASTROLOG32_API std::string GetAstrographJSON(int step);
+ASTROLOG32_API std::string GetAstrographJSON(int step, bool latitudeCross);
 
 #endif /* ASTROGRAPH_H */

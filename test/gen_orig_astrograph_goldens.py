@@ -4,10 +4,10 @@
 `-L`（星体关系图表 / Astro-Graph）的真金样。
 
 可达性：`case 'L'` 在**顶层 CLI switch**（astrolog.cpp:22027）：
-    if (ch1 == '0') SwitchF(us.fLatitudeCross);        // -L0（本片未移植）
+    if (ch1 == '0') SwitchF(us.fLatitudeCross);        // -L0（纬度交叉表）
     if (argc > 1 && (i = atoi(argv[1]))) { … us.nAstroGraphStep = i; }   // 步长
     SwitchF(us.fAstroGraph);
-⇒ `-L` / `-L <n>` **CLI 完全可达** ⇒ 属「原版 exe 可达 → 真金样」一类
+⇒ `-L` / `-L <n>` / `-L0` **CLI 完全可达** ⇒ 属「原版 exe 可达 → 真金样」一类
 （同 gen_orig_orbit_goldens.py / gen_orig_horizon_goldens.py / gen_orig_sector_goldens.py）。
 
 ★ 步长是**独立 argv**（`-L 20`），不是 `-L20`；合法值 `FValidAstrograph(n) =
@@ -19,9 +19,11 @@ Zenith 三线位行 + 各纬度 Asc/Dsc 行）。本仓 CLI 是**追加式**（`
 @0203 主盘后追加 @0615 块）⇒ verify_cli 的 `parse_astrograph` 用 `@0615` 标记
 兼容两态。故 fixture 存的是**原版裸表**，无需切片。
 
-★ 本片**不含 `-L0`**（纬度交叉表）：实测金样交叉表的对象集与其自身表头矛盾
-（引用了被表头排除的 Jun/SoN/Lil/For/EaP/宫头/恒星等），源码守卫层面无法产出该
-集合 ⇒ 真值不可自源码推出，须先重建 exe 对拍。详见 astroproject/include/core/astrograph.h。
+★ `-L0`（纬度交叉表）**已移植**（2026-09-24 重侦察定论）：曾因「交叉表对象集与其
+自身表头矛盾」挂账；重侦察证明该「矛盾」是原版打印解码 `abs(obj2-(obj2<50?0:100))`
+的 `50` 阈值怪癖（cObj=117 ⇒ obj2∈[50,99] 的 MC/Nadir 交叉被解成 100−obj2 而产生
+`Jun/SoN/Lil/For/EaP/5th/12t/Ach/Cap` 幻名），**确定性可照抄**（单样本连跑 5 次 md5
+相同）。详见 astroproject/include/core/astrograph.h。`-L0` fixture 在主表后附交叉段。
 
 数值通道：原版 `-os <path>`（屏幕风格输出，UTF-16LE + BOM）。
 
@@ -115,10 +117,15 @@ FORMS = [
      "步长 20（纬度行 80,60,…,−80，覆盖 step 参数分支）"),
     (["-L", "40"], "astrograph-s40", ["--astrograph-step", "40"],
      "步长 40（纬度行 80,40,0,−40,−80，边界 -80 命中）"),
+    (["-L0"], "astrograph-cross", ["--astrograph-cross"],
+     "纬度交叉表（原版 -L0；主表 + 交叉段；解码 50 阈值怪癖照抄）"),
 ]
 
 # 步长变体只对 3 个代表性场景生成（默认步长跑全部 8 场景），控制 fixture 体量。
 STEP_VARIANT_SCENARIOS = ("bj-1958-1204", "arctic-2020", "syd-1999-dst")
+
+# 全场景生成的开关（默认 -L 与 -L0）。
+ALL_SCENARIO_FORMS = (["-L"], ["-L0"])
 
 
 def main():
@@ -129,7 +136,7 @@ def main():
     n = 0
     for sid, desc, qb in SCENARIOS:
         for sw, suffix, cli_sw, formdesc in FORMS:
-            if sw != ["-L"] and sid not in STEP_VARIANT_SCENARIOS:
+            if sw not in ALL_SCENARIO_FORMS and sid not in STEP_VARIANT_SCENARIOS:
                 continue
             body = run_orig_os(exe, qb + sw)
             write(sid, suffix, "astrograph", "%s [Astro-Graph 表，%s]" % (desc, formdesc),
