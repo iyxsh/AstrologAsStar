@@ -1,19 +1,19 @@
 # golden: 美国纽约 2000-06-15 12:00 EDT(-4) 夏令时 [aspects]
 # mode: aspects
 # cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --aspects
-  1: Mercury|Sex|Ascendant |  3°23' - |       inf |
-  2: Sun|Con|Venus |  1°09' + |     32.03 |
-  3: Moon|Con|Pluto |  0°15' + |     20.81 |
-  4: Jupiter|Con|Saturn |  1°54' + |     19.06 |
-  5: Moon|Opp|Midheaven |  0°51' - |     18.48 |
-  6: Pluto|Opp|Midheaven |  0°35' - |     15.44 |
-  7: Sun|Con|Mars |  4°35' + |     15.00 |
-  8: Venus|Con|Mars |  3°25' + |     14.62 |
-  9: Sun|Tri|Uranus |  4°11' + |     11.89 |
- 10: Jupiter|Sex|North Node |  0°35' - |     11.00 |
- 11: Moon|Squ|Ascendant |  3°26' - |     10.49 |
- 12: Saturn|Squ|Uranus |  4°16' + |      8.71 |
- 13: Pluto|Squ|Ascendant |  3°10' - |      8.20 |
+  1: Sun|Con|Venus |  1°09' + |     32.03 |
+  2: Moon|Con|Pluto |  0°15' + |     20.81 |
+  3: Jupiter|Con|Saturn |  1°54' + |     19.06 |
+  4: Moon|Opp|Midheaven |  0°51' - |     18.48 |
+  5: Pluto|Opp|Midheaven |  0°35' - |     15.44 |
+  6: Sun|Con|Mars |  4°35' + |     15.00 |
+  7: Venus|Con|Mars |  3°25' + |     14.62 |
+  8: Sun|Tri|Uranus |  4°11' + |     11.89 |
+  9: Jupiter|Sex|North Node |  0°35' - |     11.00 |
+ 10: Moon|Squ|Ascendant |  3°26' - |     10.49 |
+ 11: Saturn|Squ|Uranus |  4°16' + |      8.71 |
+ 12: Pluto|Squ|Ascendant |  3°10' - |      8.20 |
+ 13: Mercury|Sex|Ascendant |  3°23' - |      7.79 |
  14: Saturn|Sex|North Node |  1°19' + |      7.54 |
  15: Mars|Tri|Part Fortune |  0°58' - |      5.99 |
  16: Jupiter|Squ|Part Fortune |  3°34' - |      5.04 |

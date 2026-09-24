@@ -1,45 +1,45 @@
 # golden: 美国洛杉矶 1969-07-20 20:17 PDT(-7) 夏令时 (阿波罗11号) [aspects]
 # mode: aspects
 # cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --aspects
-  1: Moon|Tri|Venus |  3°45' - |       inf |
-  2: Sun|Tri|Mars |  4°38' + |       inf |
-  3: Mercury|Tri|Mars |  6°21' + |       inf |
-  4: Mars|Sex|Jupiter |  2°02' + |       inf |
-  5: Mars|Sex|Uranus |  2°07' + |       inf |
-  6: Mars|Con|Neptune |  6°48' + |       inf |
-  7: Moon|Tri|Ascendant |  7°54' - |       inf |
-  8: Mars|Sex|Ascendant |  0°52' + |       inf |
-  9: Sun|Tri|Midheaven |  6°03' - |       inf |
- 10: Mercury|Tri|Midheaven |  4°19' - |       inf |
- 11: Neptune|Con|Midheaven |  3°53' + |       inf |
- 12: Pluto|Sex|Midheaven |  0°52' - |       inf |
- 13: North Node|Tri|Midheaven |  1°49' + |       inf |
- 14: Part Fortune|Con|Midheaven |  1°51' + |       inf |
- 15: Sun|Con|Mercury |  1°43' + |     24.93 |
- 16: Mercury|Tri|Neptune |  0°26' - |     15.67 |
- 17: Sun|Tri|Neptune |  2°10' - |     12.47 |
- 18: Jupiter|Con|Uranus |  0°05' + |     11.20 |
- 19: Sun|Sex|Jupiter |  2°35' + |      8.47 |
- 20: Sun|Opp|Ascendant |  5°30' - |      6.37 |
- 21: Sun|Sex|Uranus |  2°30' + |      6.35 |
- 22: Jupiter|Tri|Ascendant |  2°54' + |      6.17 |
- 23: Saturn|Squ|Ascendant |  4°25' + |      5.97 |
- 24: Neptune|Sex|Pluto |  3°00' + |      5.30 |
- 25: Mercury|Sex|Pluto |  3°27' - |      5.02 |
- 26: Uranus|Tri|Ascendant |  2°59' + |      4.44 |
- 27: Pluto|Opp|North Node |  0°56' - |      4.33 |
- 28: Mercury|Tri|North Node |  2°30' + |      3.80 |
- 29: Neptune|Tri|North Node |  2°03' - |      3.75 |
- 30: Mercury|Sex|Jupiter |  4°19' + |      3.68 |
- 31: Sun|Sex|Pluto |  5°10' - |      3.17 |
- 32: Sun|Tri|North Node |  4°13' + |      2.86 |
- 33: Mercury|Sex|Uranus |  4°14' + |      2.84 |
- 34: Pluto|Sex|Part Fortune |  2°44' - |      2.58 |
- 35: Jupiter|Sex|Neptune |  4°46' - |      2.42 |
- 36: Neptune|Con|Part Fortune |  5°44' + |      2.02 |
- 37: Uranus|Sex|Neptune |  4°40' - |      1.92 |
- 38: North Node|Tri|Part Fortune |  3°41' + |      1.12 |
- 39: Mercury|Tri|Part Fortune |  6°11' - |      0.87 |
+  1: Sun|Con|Mercury |  1°43' + |     24.93 |
+  2: Mercury|Tri|Neptune |  0°26' - |     15.67 |
+  3: Mars|Sex|Ascendant |  0°52' + |     15.63 |
+  4: Sun|Tri|Neptune |  2°10' - |     12.47 |
+  5: Moon|Tri|Venus |  3°45' - |     12.40 |
+  6: Jupiter|Con|Uranus |  0°05' + |     11.20 |
+  7: Mars|Sex|Jupiter |  2°02' + |     10.60 |
+  8: Neptune|Con|Midheaven |  3°53' + |     10.47 |
+  9: Sun|Tri|Mars |  4°38' + |      9.80 |
+ 10: Pluto|Sex|Midheaven |  0°52' - |      8.54 |
+ 11: Sun|Sex|Jupiter |  2°35' + |      8.47 |
+ 12: Part Fortune|Con|Midheaven |  1°51' + |      7.74 |
+ 13: Mars|Sex|Uranus |  2°07' + |      7.63 |
+ 14: Sun|Opp|Ascendant |  5°30' - |      6.37 |
+ 15: Sun|Sex|Uranus |  2°30' + |      6.35 |
+ 16: Jupiter|Tri|Ascendant |  2°54' + |      6.17 |
+ 17: Mercury|Tri|Midheaven |  4°19' - |      6.02 |
+ 18: Saturn|Squ|Ascendant |  4°25' + |      5.97 |
+ 19: Neptune|Sex|Pluto |  3°00' + |      5.30 |
+ 20: Mercury|Sex|Pluto |  3°27' - |      5.02 |
+ 21: Uranus|Tri|Ascendant |  2°59' + |      4.44 |
+ 22: Pluto|Opp|North Node |  0°56' - |      4.33 |
+ 23: Sun|Tri|Midheaven |  6°03' - |      3.92 |
+ 24: Mercury|Tri|North Node |  2°30' + |      3.80 |
+ 25: Neptune|Tri|North Node |  2°03' - |      3.75 |
+ 26: North Node|Tri|Midheaven |  1°49' + |      3.70 |
+ 27: Mercury|Sex|Jupiter |  4°19' + |      3.68 |
+ 28: Sun|Sex|Pluto |  5°10' - |      3.17 |
+ 29: Sun|Tri|North Node |  4°13' + |      2.86 |
+ 30: Mercury|Sex|Uranus |  4°14' + |      2.84 |
+ 31: Pluto|Sex|Part Fortune |  2°44' - |      2.58 |
+ 32: Jupiter|Sex|Neptune |  4°46' - |      2.42 |
+ 33: Mercury|Tri|Mars |  6°21' + |      2.11 |
+ 34: Neptune|Con|Part Fortune |  5°44' + |      2.02 |
+ 35: Uranus|Sex|Neptune |  4°40' - |      1.92 |
+ 36: North Node|Tri|Part Fortune |  3°41' + |      1.12 |
+ 37: Mars|Con|Neptune |  6°48' + |      0.97 |
+ 38: Mercury|Tri|Part Fortune |  6°11' - |      0.87 |
+ 39: Moon|Tri|Ascendant |  7°54' - |      0.20 |
  40: Uranus|Opp|North Node |  6°44' - |      0.16 |
  41: Jupiter|Opp|North Node |  6°49' - |      0.15 |
  42: Sun|Tri|Part Fortune |  7°54' - |      0.10 |
