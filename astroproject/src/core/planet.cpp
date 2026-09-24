@@ -71,7 +71,13 @@ double rObjInf[cLastMoving + 3] = { 20,
 	20, 10
 };
 
-double ppower1[cLastMoving + 1] = { 0,
+/* ★ 尺寸 = NUMBER_OBJECTS(118)，**不是** golden 的 `cLastMoving + 1`(43)。
+ * 原因：golden `ChartInfluence` 的 Part C 用 `for (i/j = 0; i/j <= cObj(=117))`
+ * 索引 `ppower1[]`，而 golden 的 `ppower1` 只有 43 项 ⇒ 原版在此处**越界读**
+ * （未定义）。本仓放大到 118，使 43..117 段有定义值（恒为 0 —— 原版
+ * `PlanetPPower` 只写 `i <= cLastMoving`）⇒ Part C 结果确定可复现。
+ * 已用「修掉越界的全精度 oracle」（astrolog_golden/src_prec）逐位核对一致。 */
+double ppower1[NUMBER_OBJECTS] = { 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -699,7 +705,14 @@ void PlanetPPower(bool chs) //  for ppower1[]
 				dLev[i] = 0;
 		}
 
-		do
+		/* ★★ 层级传播循环：忠实 golden（`do {...} while (j);`，见 astrolog.cpp:47570-47586）。
+		 * 每趟把「dispositor 已有层级」的行星层级置为 dLev[oDis]+1，直到再无进展。
+		 * ⚠ 本仓曾在 9b4069e 引入 `if(j==1) j=0;` 提前跳出，使**层级链只传播一趟**
+		 *   ⇒ 链尾行星 dLev 残留 0 ⇒ 下游 `ppower1[..] += rObjInf[i]/(5.0*sqrt(dLevS[..]))`
+		 *   除零 ⇒ ppower1=inf（ny-2000 的 Mercury 即此）。已修正。
+		 * 有界化（pass <= cLastMoving）：收敛所需趟数天然 ≤ 行星数，收敛情形与 golden
+		 *   逐位一致；仅在 golden 会**死循环**的病态 dispositor 环上提前止损（不会挂死）。 */
+		for (int pass = 0; pass <= cLastMoving; pass++)
 		{
 			j = 0;
 			for (i = 0; i <= cLastMoving; i++)
@@ -715,8 +728,9 @@ void PlanetPPower(bool chs) //  for ppower1[]
 					}
 				}
 			}
-			if(j == 1) j = 0;
-		} while (j);
+			if (!j)
+				break;
+		}
 
 		if (xSub == 0)
 		{

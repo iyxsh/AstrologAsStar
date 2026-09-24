@@ -114,6 +114,9 @@ int main(int argc, char* argv[])
 	bool sector = false;         /* --sector：Gauquelin 36 扇区表 @0612（P2，-l 真金样） */
 	bool sectorApprox = false;   /* --sector-approx：近似变体（原版 -l0，Placidus） */
 	bool midpointList = false;   /* --midpoint-list：中点列表 @0613（P2，忠实原版 -m，真金样） */
+	bool influence = false;      /* --influence：行星影响力 @0614（P2，忠实原版 -j，真金样） */
+	bool influenceSign = true;   /* --influence-planets：原版 -j0（fInfluenceSign 默认 TRUE，
+	                              * 故 -j0 是**去掉**星座/宫位/和谐表的变体） */
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
@@ -429,6 +432,12 @@ int main(int argc, char* argv[])
 			sectorApprox = true;
 		} else if (a == "--midpoint-list") {
 			midpointList = true; /* opt-in：中点列表 @0613（P2，忠实原版 -m，真金样） */
+		} else if (a == "--influence") {
+			influence = true;    /* opt-in：行星影响力 @0614（P2，忠实原版 -j，全表） */
+		} else if (a == "--influence-planets") {
+			influence = true;    /* opt-in：只发行星表（原版 -j0；fInfluenceSign 默认 TRUE
+			                      * ⇒ -j0 翻转后**关闭**星座/宫位/和谐表） */
+			influenceSign = false;
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--harmonic") {
@@ -553,6 +562,8 @@ int main(int argc, char* argv[])
 	printf("             --sector (@0612 Gauquelin 36 扇区表，忠实原版 -l，真金样)\n");
 	printf("             --sector-approx (@0612 近似变体，原版 -l0，Placidus)\n");
 	printf("             --midpoint-list (@0613 中点列表，忠实原版 -m，真金样)\n");
+	printf("             --influence (@0614 行星影响力全表，忠实原版 -j，真金样)\n");
+	printf("             --influence-planets (@0614 仅行星表，忠实原版 -j0)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
@@ -1088,6 +1099,21 @@ int main(int argc, char* argv[])
 			if (f) { fputs(mu.c_str(), f); fclose(f); }
 		} else {
 			fputs(mu.c_str(), stdout);
+		}
+	}
+	/* --influence / --influence-planets（P2 次级盘型第五片）：行星影响力 @0614。
+	 * 原版 -j（-j0）在顶层 CLI switch 直接置位 us.fInfluence（us.fInfluenceSign），
+	 * CLI 可达 ⇒ 真·原版金样（golden -j -os）。
+	 * ★ us.fInfluenceSign **默认为 TRUE**，`-j` 只翻 fInfluence ⇒ 全表；
+	 *   `-j0` 另翻 fInfluenceSign ⇒ 只出行星表（故 --influence-planets 传 false）。 */
+	if (influence) {
+		std::wstring iw = GetInfluenceMachineText(influenceSign);
+		std::string iu = w2u(iw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(iu.c_str(), f); fclose(f); }
+		} else {
+			fputs(iu.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

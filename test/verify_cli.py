@@ -18,7 +18,9 @@ Phase 2 扩展：从"单一 @0203"扩为"模式 × 参数矩阵"。每个 fixtur
 
   另有 P2 家族来自**原版 astrolog32 3.51 console 变体**的真金样（取原版 -os 裸输出，
   重构 CLI 仅做追加式 @06xx 块）：orbit(-S 3D 轨道)、horizon(-Z 地平)、horizon-prime(-Z0)、
-  sector(-l Gauquelin 36-sector 正式)、sector-approx(-l0 近似)。fixture 存原版裸表，
+  sector(-l Gauquelin 36-sector 正式)、sector-approx(-l0 近似)、
+  midpoint-list(-m 中点列表)、influence(-j 行星影响力全表)、
+  influence-planets(-j0 仅行星表)。fixture 存原版裸表，
   parse_* 凭 @06xx 标记兼容两态。
 
 原生 mode 缺省按内容推断（向后兼容 144 份 @0203 金样）。
@@ -388,6 +390,9 @@ def parse_ephemeris(text):
 def detect_mode(text, declared):
     if declared:
         return declared
+    if "@0614" in text:
+        # -j0 只发行星表（sign_tables=0）；-j 另含星座/宫位/和谐表
+        return "influence-planets" if "# sign_tables=0" in text else "influence"
     if "@0609" in text:
         return "antiscia"
     if "@0604" in text:
@@ -1222,6 +1227,244 @@ def cmp_midpoint(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+# ---------------------------------------------------------------------------
+# P2 -j / -j0 行星影响力（@0614）
+# ---------------------------------------------------------------------------
+# golden 人类表 4 段（English/US 默认，原版 -os 裸输出）：
+#   A 行星行：`%11.11s: %6.1f (%2d) +%6.1f (%2d) +%6.1f (%2d) =%7.1f (%2d) /%6.1f%%`
+#   A 合计行：`      Total: %6.1f      +%6.1f      +%6.1f      =%7.1f      / 100.0%`
+#   B 星座/宫位行：`%11.11s: %6.1f (%2d) /%6.1f%%`（+ 可选元素/模式聚合片段）
+#   B 合计行：`      Total:%7.1f      / 100.0%`
+#   C 和谐表行：`%11.11s: %6.1f %6.1f %6.1f (%2d) %6.1f (%2d) %6.1f (%2d)`
+#   C 合计行：`      Total:   %6.1f %6.1f %6.1f %6.1f %6.1f`
+# AAS @0614 块（TSV）行型：P / PT / S / ST / H / HT / C / CT（见 core/influence.h）。
+#
+# ★★ 金样来源与精度（2026-09-24 决议，**本 mode 与其它 mode 不同，务必知悉**）：
+#   影响力金样由 **去 UB 全精度构建** `astrolog32-golden-prec.exe` 生成
+#   （源码 `E:/data/astrolog_golden/src_prec/`：仅把越界数组尺寸改回
+#   `NUMBER_OBJECTS` + 数值格式串 `%6.1f`/`%7.1f`→`%.9f`，**算法零改动**），
+#   星历档 = 默认 `.se1` 档（与其余 383 份金样同一口径；旧版曾强制 Moshier，
+#   在 ny-2000-dst / arctic-2020 上差 0.0215 / 0.0337 ⇒ 是历史误报根因）。
+#   原因：**原始 golden 的 Part A/C 存在真实越界 UB**（详见 core/influence.h 裁剪 e），
+#   其打印值大面积被越界写"归零"覆写；且原型 `%6.1f` 的 halfway 舍入与 C 的
+#   round-half-even 不一致（实测 `17.25` 被打印成 `17.3`）⇒ 1 位小数金样会持续
+#   制造显示粒度伪差。
+#   ⇒ 金样与 CLI 同为 **9 位小数**，浮点按 **INF_TOL = 1e-6 严格对拍**
+#     （实测两侧一致到 ≤1e-9），rank 为整数、逐项严格。**无 UB 豁免、无启发式**。
+# ★ 行尾 `%` 写成可选（`%?`）：原型 `_swprintf` 对**以 `%%` 结尾的格式串**（其后紧跟
+#   NUL、无 `\n`，如 Sign/House 行）会丢掉末尾 `%`，而 Part A 行与各 Total 行
+#   （`%%` 后跟 `\n`）则保留。以 exe 实际输出为准。
+INF_TOL = 1e-6
+
+INF_A_RE = re.compile(
+    r'^\s*(\S.*?):\s*(-?\d+\.\d+)\s*\(\s*(-?\d+)\)\s*\+\s*(-?\d+\.\d+)\s*\(\s*(-?\d+)\)'
+    r'\s*\+\s*(-?\d+\.\d+)\s*\(\s*(-?\d+)\)\s*=\s*(-?\d+\.\d+)\s*\(\s*(-?\d+)\)'
+    r'\s*/\s*(-?\d+\.\d+)%?')
+# 兼容星座名（\S+）与宫位序数（1st/2nd/3rd/4th..12th）两种行首
+INF_CNT_RE = re.compile(
+    r'^\s*(?:(\d+)(?:st|nd|rd|th)|(\S+)):\s*(-?\d+\.\d+)\s*\(\s*(-?\d+)\)'
+    r'\s*/\s*(-?\d+\.\d+)%?')
+INF_C_RE = re.compile(
+    r'^\s*(\S.*?):\s*(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s*\(\s*(-?\d+)\)'
+    r'\s+(-?\d+\.\d+)\s*\(\s*(-?\d+)\)\s+(-?\d+\.\d+)\s*\(\s*(-?\d+)\)')
+INF_NUM_RE = re.compile(r'-?\d+\.\d+')
+_META_ALL = ("# golden:", "# mode:", "# cmd:", "# source:")
+
+
+def _parse_influence_golden(text):
+    """解析原版 -j / -j0 人类表（@-less）→ 与 @0614 块同构的 dict。
+
+    ★ 段判定靠**表头**（不能用 Total 行或数值形状 —— A 段与 C 段行首都是
+    `<名字>:`）：Planet+Position→A、Sign+Power Rank→S、House+Power Rank→H、
+    Planet+Harm.→C。`-j0` 只有 A 段 ⇒ S/H/C 自然为空（与 sign_tables=0 一致）。"""
+    res = {"A": [], "AT": None, "S": [], "ST": None, "H": [], "HT": None,
+           "C": [], "CT": None}
+    sec = None
+    for ln in text.splitlines():
+        if ln.startswith(_META_ALL):
+            continue
+        if re.match(r'^\s*Planet:\s+Position', ln):
+            sec = 'A'; continue
+        if re.match(r'^\s*Sign:\s+Power Rank', ln):
+            sec = 'S'; continue
+        if re.match(r'^\s*House:\s+Power Rank', ln):
+            sec = 'H'; continue
+        if re.match(r'^\s*Planet:\s+Harm\.', ln):
+            sec = 'C'; continue
+        if re.match(r'^\s*Total:', ln):
+            nums = [float(x) for x in INF_NUM_RE.findall(ln)]
+            if sec == 'A':
+                res['AT'] = tuple(nums[:4])   # 行尾另有 "/ 100.0%" 的 100.0，舍去
+            elif sec == 'S':
+                res['ST'] = nums[0] if nums else None
+            elif sec == 'H':
+                res['HT'] = nums[0] if nums else None
+            elif sec == 'C':
+                res['CT'] = tuple(nums)
+            continue
+        if sec == 'A':
+            m = INF_A_RE.match(ln)
+            if m:
+                g = m.groups()
+                res['A'].append((g[0].strip(), float(g[1]), int(g[2]), float(g[3]),
+                                 int(g[4]), float(g[5]), int(g[6]), float(g[7]),
+                                 int(g[8]), float(g[9])))
+        elif sec == 'S':
+            m = INF_CNT_RE.match(ln)
+            if m and m.group(2):
+                res['S'].append((m.group(2), float(m.group(3)), int(m.group(4)),
+                                 float(m.group(5))))
+        elif sec == 'H':
+            m = INF_CNT_RE.match(ln)
+            if m and m.group(1):
+                res['H'].append((int(m.group(1)), float(m.group(3)), int(m.group(4)),
+                                 float(m.group(5))))
+        elif sec == 'C':
+            m = INF_C_RE.match(ln)
+            if m:
+                g = m.groups()
+                res['C'].append((g[0].strip(), float(g[1]), float(g[2]), float(g[3]),
+                                 int(g[4]), float(g[5]), int(g[6]), float(g[7]),
+                                 int(g[8])))
+    return res
+
+
+def _parse_influence_block(text):
+    """解析 AAS @0614 机读块 → 与 golden 同构的 dict。"""
+    res = {"A": [], "AT": None, "S": [], "ST": None, "H": [], "HT": None,
+           "C": [], "CT": None}
+    inblock = False
+    for ln in text.splitlines():
+        if ln.startswith("@0614"):
+            inblock = True; continue
+        if not inblock or not ln.strip() or ln.startswith("#"):
+            continue
+        f = ln.split("\t")
+        t = f[0]
+        if t == 'P' and len(f) >= 12:
+            res['A'].append((f[2].strip(), float(f[3]), int(f[4]), float(f[5]),
+                             int(f[6]), float(f[7]), int(f[8]), float(f[9]),
+                             int(f[10]), float(f[11])))
+        elif t == 'PT' and len(f) >= 5:
+            res['AT'] = (float(f[1]), float(f[2]), float(f[3]), float(f[4]))
+        elif t == 'S' and len(f) >= 5:
+            res['S'].append((None, float(f[2]), int(f[3]), float(f[4])))
+        elif t == 'ST' and len(f) >= 2:
+            res['ST'] = float(f[1])
+        elif t == 'H' and len(f) >= 5:
+            res['H'].append((int(f[1]), float(f[2]), int(f[3]), float(f[4])))
+        elif t == 'HT' and len(f) >= 2:
+            res['HT'] = float(f[1])
+        elif t == 'C' and len(f) >= 11:
+            res['C'].append((f[2].strip(), float(f[3]), float(f[4]), float(f[5]),
+                             int(f[6]), float(f[7]), int(f[8]), float(f[9]),
+                             int(f[10])))
+        elif t == 'CT' and len(f) >= 6:
+            res['CT'] = (float(f[1]), float(f[2]), float(f[3]), float(f[4]),
+                         float(f[5]))
+    return res
+
+
+def parse_influence(text):
+    """@0614 行星影响力：含 @0614 标记走机读块解析，否则按原版人类表解析。"""
+    return _parse_influence_block(text) if "@0614" in text else _parse_influence_golden(text)
+
+
+def _inf_rows(problems, tag, g, c, rank_idx, float_idx, name_idx=0):
+    """逐行比对一族行：行数 → 名字（若双边都有）→ rank 严格 → 浮点 INF_TOL。"""
+    if len(g) != len(c):
+        problems.append("%s row count: golden=%d cli=%d" % (tag, len(g), len(c)))
+        return
+    for k, (a, b) in enumerate(zip(g, c)):
+        if name_idx is not None:
+            if a[name_idx] != b[name_idx]:
+                problems.append("%s row %d name: golden=%r cli=%r"
+                                % (tag, k, a[name_idx], b[name_idx]))
+        for ix in rank_idx:
+            if a[ix] != b[ix]:
+                problems.append("%s row %d col%d rank: golden=%d cli=%d"
+                                % (tag, k, ix, a[ix], b[ix]))
+                break
+        for ix in float_idx:
+            if abs(a[ix] - b[ix]) > INF_TOL:
+                problems.append("%s row %d col%d: golden=%.4f cli=%.4f"
+                                % (tag, k, ix, a[ix], b[ix]))
+                break
+
+
+def _inf_tuple(problems, tag, g, c):
+    if g is None or c is None:
+        if g != c:
+            problems.append("%s: golden=%r cli=%r" % (tag, g, c))
+        return
+    if len(g) != len(c):
+        problems.append("%s arity: golden=%r cli=%r" % (tag, g, c))
+        return
+    for k, (x, y) in enumerate(zip(g, c)):
+        if abs(x - y) > INF_TOL:
+            problems.append("%s[%d]: golden=%.4f cli=%.4f" % (tag, k, x, y))
+
+
+def _inf_c_rows(problems, gC, cC):
+    """Part C（和谐/紧张/合相表）：**全量严格对拍**（浮点 + rank）。
+
+    ★ 这里**不再有 UB 豁免**：金样已由去 UB 全精度构建生成（见文件头说明），
+      两侧值一致到 ≤1e-9 ⇒ 可直接严格对拍，无需任何启发式恒等式。
+      （历史包袱：曾用 `aspsum ≟ 2 × Part A power2` 猜测哪几行被越界污染；
+        该恒等式经 8 场景全量实测**不成立**，已废弃。）"""
+    if len(gC) != len(cC):
+        problems.append("C row count: golden=%d cli=%d" % (len(gC), len(cC)))
+        return
+    for k, (a, b) in enumerate(zip(gC, cC)):
+        if a[0] != b[0]:
+            problems.append("C row %d name: golden=%r cli=%r" % (k, a[0], b[0]))
+            continue
+        for ix in (4, 6, 8):
+            if a[ix] != b[ix]:
+                problems.append("C row %d(%s) col%d rank: golden=%d cli=%d"
+                                % (k, a[0], ix, a[ix], b[ix]))
+                break
+        for lbl, ix in (("harm", 1), ("tens", 2), ("sum", 3),
+                        ("conj", 5), ("aspsum", 7)):
+            if abs(a[ix] - b[ix]) > INF_TOL:
+                problems.append("C row %d(%s) %s: golden=%.9f cli=%.9f"
+                                % (k, a[0], lbl, a[ix], b[ix]))
+                break
+
+
+def cmp_influence(gtext, ctext):
+    """@0614 行星影响力：A(行星)/B(星座·宫位)/C(和谐-紧张) 三段 + 各自合计。
+
+    ★ 金样 = **去 UB 全精度构建**的输出（`%.9f`，默认 `.se1` 档）⇒ 四段**全部严格
+      对拍**：浮点按 INF_TOL = 1e-6（实测两侧 ≤1e-9），rank 为整数逐项严格。
+      `-j0`（sign_tables=0）时 B/C 段皆空，故 S/H/C 的**存在性**本身也被校验
+      （金样有而 CLI 无 ⇒ row count 不符即失败）。"""
+    g = parse_influence(gtext)
+    c = parse_influence(ctext)
+    problems = []
+    _inf_rows(problems, "A", g['A'], c['A'], (2, 4, 6, 8), (1, 3, 5, 7, 9))
+    _inf_tuple(problems, "AT", g['AT'], c['AT'])
+    _inf_rows(problems, "S", g['S'], c['S'], (2,), (1, 3), name_idx=None)
+    _inf_tuple(problems, "ST", (g['ST'],) if g['ST'] is not None else None,
+               (c['ST'],) if c['ST'] is not None else None)
+    _inf_rows(problems, "H", g['H'], c['H'], (2,), (1, 3), name_idx=None)
+    _inf_tuple(problems, "HT", (g['HT'],) if g['HT'] is not None else None,
+               (c['HT'],) if c['HT'] is not None else None)
+    # CT 已是 5 元组（harm/tens/sum/conj/aspsum），直接传；**勿**再包一层
+    # （ST/HT 是标量才需要 `(x,)` 包装）。
+    _inf_tuple(problems, "CT", g['CT'], c['CT'])
+    _inf_c_rows(problems, g['C'], c['C'])
+    # 自身一致性护栏（不依赖金样）：C 行的三族 rank 必各为 1..N 的排列
+    ranks = [x[4] for x in c['C']] + [x[6] for x in c['C']] + [x[8] for x in c['C']]
+    for tag, seq in (("rk1", ranks[:len(c['C'])]),
+                     ("rk2", ranks[len(c['C']):2 * len(c['C'])]),
+                     ("rk", ranks[2 * len(c['C']):])):
+        want = sorted(seq)
+        if want != list(range(1, len(seq) + 1)):
+            problems.append("C %s not a permutation: %r" % (tag, seq))
+    return not problems, problems, 0.0, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
@@ -1253,6 +1496,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "sector": cmp_sector, "sector-approx": cmp_sector,
        # P2 -m 中点列表（真金样：原版 -m 可达，取原版 -os 人类表 vs 本仓 @0613 块）
        "midpoint-list": cmp_midpoint,
+       # P2 -j/-j0 行星影响力（真金样：原版 -j/-j0 可达，取原版 -os 人类表 vs @0614）
+       "influence": cmp_influence, "influence-planets": cmp_influence,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
        "json": cmp_json}
 
