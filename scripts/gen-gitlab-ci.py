@@ -48,16 +48,19 @@ import io, os, sys
 #   默认值 = $CI_REGISTRY_IMAGE —— GitLab 预定义变量，指向「本实例本项目」的 Container
 #   Registry 路径，且 GitLab 注入时已将项目路径自动转小写（本机 19.2.4 源码实证：
 #   project.rb container_registry_url = "#{host_port}/#{full_path.downcase}"）。因此：
-#   - 在任意启用了 Container Registry 的 GitLab 实例/项目（含本机 gitlab.local 的「外部
-#     registry 分离节点」拓扑：gitlab.yml registry.host/port = 192.168.56.11:5000，注入值恰为
-#     该地址 + iyxsh/astrologasstar），本文件无需任何修改即可直接跑；
-#   - 镜像物理不存在时（新环境未推 builder-*），用 scripts/build-builder-images.sh
-#     （REGISTRY_NS 参数化，见脚本头注释）推送一次即可；
+#   - 在任意启用了 Container Registry 的 GitLab 实例/项目可直接跑（本机 WSL2 平台为
+#     GitLab 内置 registry :5050，注入值 = gitlab.local:5050/iyxsh/astrologasstar），
+#     本文件无需任何修改；
+#   - 镜像物理不存在时（新环境未推 builder-*），用**平台仓**
+#     devops-infra/scripts/build-builder-images-wsl2.sh 推送一次即可
+#     （WSL2 发行版内原生 docker 构建并推送；REGISTRY_NS 可参数化，见脚本头注释）。
+#     ★ 该脚本属「平台资产」，2026-09-19 起不再放业务仓（AAS 保持零改动）。
 #   - 实例/项目未启用 Container Registry、或想改用独立外部 registry 时，在项目
 #     Settings → CI/CD → Variables 设 BUILDER_REGISTRY=<host:port>/<ns>/<project 小写>
 #     即可覆盖默认值 —— 全程无需改本文件。
-# 旧版硬编码 "192.168.56.11:5000/iyxsh/astrologasstar"（本机 n8n 外部 registry 全限定名）
-# 已废弃：那是「本平台适配」，不是「项目配置」，写进 yml 会让仓库在其他 GitLab 上不可用。
+# 旧版硬编码 "192.168.56.11:5000/iyxsh/astrologasstar"（VirtualBox/PVE 旧栈的外部 registry
+# 全限定名）已废弃：那是「本平台适配」，不是「项目配置」，写进 yml 会让仓库在其他 GitLab
+# 上不可用。
 # ============================================================
 BUILDER_REGISTRY_NS = None  # 已废弃：镜像命名空间改由 yml 全局变量 BUILDER_REGISTRY 提供
 
