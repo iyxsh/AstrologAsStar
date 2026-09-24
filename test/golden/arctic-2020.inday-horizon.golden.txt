@@ -1,0 +1,112 @@
+# golden: 北极圈 2020-12-21 12:00（近极点，PolarMCflip 极区分支） [日内地平升落表]
+# mode: inday-horizon
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --inday-horizon
+# source: original -os 裸表（无 @0203）+ -Zd
+(Mon) 12/21/2020 11:58:17AM      Sun (Cap) culm.(up) at -11°26'
+(Mon) 12/21/2020 11:58:32PM      Sun (Cap) culm.(lo) at -35°26'
+(Mon) 12/21/2020  5:34:00AM     Moon (Pis) culm.(lo) at -20°28'
+(Mon) 12/21/2020  2:03:35PM     Moon (Pis) rises     at 325°39' (0.68s 1.00e)
+(Mon) 12/21/2020  5:55:04PM     Moon (Pis) culm.(up) at + 6°04'
+(Mon) 12/21/2020 10:25:17PM     Moon (Pis) sets      at 204°48' (0.46s 1.00w)
+(Mon) 12/21/2020 12:00:02AM  Mercury (Sag) culm.(lo) at -36°57'
+(Mon) 12/21/2020 12:01:34PM  Mercury (Cap) culm.(up) at -12°59'
+(Mon) 12/21/2020 10:20:24AM    Venus (Sag) culm.(up) at - 8°27'
+(Mon) 12/21/2020 10:21:03PM    Venus (Sag) culm.(lo) at -32°34'
+(Mon) 12/21/2020  4:51:40AM     Mars (Ari) sets      at 127°19' (1.00n 0.76w)
+(Mon) 12/21/2020  7:23:08AM     Mars (Ari) culm.(lo) at - 2°28'
+(Mon) 12/21/2020  9:53:31AM     Mars (Ari) rises     at  52°56' (1.00n 0.75e)
+(Mon) 12/21/2020  7:21:51PM     Mars (Ari) culm.(up) at +21°37'
+(Mon) 12/21/2020  2:10:15AM  Jupiter (Aqu) culm.(lo) at -32°33'
+(Mon) 12/21/2020  2:08:44PM  Jupiter (Aqu) culm.(up) at - 8°31'
+(Mon) 12/21/2020  2:10:29AM   Saturn (Aqu) culm.(lo) at -32°26'
+(Mon) 12/21/2020  2:08:45PM   Saturn (Aqu) culm.(up) at - 8°25'
+(Mon) 12/21/2020  8:17:50AM   Uranus [Tau] culm.(lo) at + 1°25'
+(Mon) 12/21/2020  8:15:50PM   Uranus [Tau] culm.(up) at +25°24'
+(Mon) 12/21/2020  5:17:54AM  Neptune (Pis) culm.(lo) at -17°37'
+(Mon) 12/21/2020  1:06:59PM  Neptune (Pis) rises     at 331°53' (0.53s 1.00e)
+(Mon) 12/21/2020  5:15:57PM  Neptune (Pis) culm.(up) at + 6°23'
+(Mon) 12/21/2020  9:24:56PM  Neptune (Pis) sets      at 208°06' (0.53s 1.00w)
+(Mon) 12/21/2020  1:43:32AM    Pluto (Cap) culm.(lo) at -34°30'
+(Mon) 12/21/2020  1:41:38PM    Pluto (Cap) culm.(up) at -10°30'
+(Mon) 12/21/2020 11:12:12AM North No [Gem] culm.(lo) at +11°01'
+(Mon) 12/21/2020 11:10:07PM North No [Gem] culm.(up) at +35°01'
+(Mon) 12/21/2020 12:00:04AM Zeta Ret (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM Zeta Ret (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM Zeta Ret (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM Zeta Ret (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM Zeta Ret (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM  Alcyone (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM  Alcyone (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM  Alcyone (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM  Alcyone (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM  Alcyone (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM Aldebara (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM Aldebara (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM Aldebara (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM Aldebara (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM Aldebara (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM  Alnilam (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM  Alnilam (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM  Alnilam (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM  Alnilam (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM  Alnilam (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM   Alhena (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM   Alhena (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM   Alhena (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM   Alhena (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM   Alhena (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM  Alphard (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM  Alphard (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM  Alphard (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM  Alphard (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM  Alphard (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM    Spica (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM    Spica (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM    Spica (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM    Spica (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM    Spica (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM  Antares (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM  Antares (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM  Antares (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM  Antares (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM  Antares (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM   Sargas (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM   Sargas (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM   Sargas (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM   Sargas (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM   Sargas (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM Kaus Aus (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM Kaus Aus (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM Kaus Aus (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM Kaus Aus (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM Kaus Aus (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM  Algenib (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM  Algenib (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM  Algenib (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM  Algenib (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM  Algenib (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM   Mirach (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM   Mirach (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM   Mirach (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM   Mirach (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM   Mirach (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM  Acubens (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM  Acubens (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM  Acubens (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM  Acubens (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM  Acubens (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM Zuben El (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM Zuben El (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM Zuben El (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM Zuben El (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM Zuben El (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM   Markab (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM   Markab (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM   Markab (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM   Markab (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM   Markab (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020 12:00:04AM Sadalmel (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon) 12/21/2020  5:59:05AM Sadalmel (Ari) culm.(lo) at -12°00'
+(Mon) 12/21/2020 11:58:07AM Sadalmel (Ari) rises     at   0°00' (0.00n 1.00e)
+(Mon) 12/21/2020  5:57:08PM Sadalmel (Ari) culm.(up) at +12°00'
+(Mon) 12/21/2020 11:56:09PM Sadalmel (Ari) sets      at 179°59' (0.00n 1.00w)

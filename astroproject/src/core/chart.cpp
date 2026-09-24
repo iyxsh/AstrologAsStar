@@ -286,6 +286,17 @@ double CastChart(bool fDate)
 		}
 		SetEphemerisPath();
 		ComputeWithSwissEphemeris(is.T);
+		/* 恒星槽缺省态（镜像 golden astrolog.cpp:20700-20704「Direct until we say
+		 * otherwise」）：所有对象初始 vel_longitude=+1.0（本例只补恒星区间，其余
+		 * 对象已被真实计算覆盖）。fAllStar=FALSE 时 ComputeStars 不运行，恒星保持
+		 * 缺省黄经 0 + vel=+1.0 ⇒ -Zd 的 fRet=RSgn(v1)+RSgn(v2)=+2（retro='(' 顺行、
+		 * sign=Ari），与 golden 默认 -Zd 逐位一致。fAllStar=TRUE(-U) 时紧随的
+		 * ComputeStars 会以真实星历覆盖之。 */
+		for (i = starLo; i <= cObj; i++)
+		{
+			cp0.longitude[i]     = 0.0;
+			cp0.vel_longitude[i] = 1.0;
+		}
 		/* A4: 恒星（若 -U 启用，接入 ComputeStars 填充 cp0.longitude[starLo..starHi]）
 		 * 依赖 is.rObliquity/is.rSid/Longit/Latit/oMC 此时均已就绪。
 		 * SD 参数与原版 golden 逐字对齐：ComputeStars(us.fSidereal ? 0.0 : -Off)，

@@ -1572,6 +1572,165 @@ def cmp_astrograph(gtext, ctext):
     return not problems, problems, max_err, 0
 
 
+# P2 -Zd 日内地平升落搜索（真金样：原版 -Zd 可达，取原版 -os 人类表 vs @0616 块）
+# 两边均按 obj 升序、time 升序排列 ⇒ 用「首现顺序 objRank + type」做位置化比对，
+# 不依赖名称字符串本身（规避长星名 / 8 字符截断 / 引擎与原版拼写差异）。
+IND_TYPE = {"rise": 1, "culmup": 2, "set": 3, "culmlo": 4}
+IND_GOLDEN_EV = {"rises": 1, "culm.(up)": 2, "sets": 3, "culm.(lo)": 4}
+IND_BRACKET_RETRO = {"(": 1, "[": -1, "<": 0}
+SIGNS = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir",
+         "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
+IND_TIME_TOL = 2.0      # 分钟
+IND_AZIALT_TOL = 1.0    # 度
+
+
+def _ind_dms_to_deg(tok):
+    """DMS/紧凑串 → 十进制度：30°33' / 300°33' / -12°34'12" / 3033'(无°紧凑)。"""
+    s = tok.strip()
+    if not s:
+        return None
+    sign = -1.0 if s[0] == "-" else 1.0
+    if s[0] in "+-":
+        s = s[1:]
+    if "°" in s:
+        nums = re.findall(r"\d+", s)
+        if not nums:
+            return None
+        deg = float(nums[0])
+        min_ = float(nums[1]) if len(nums) > 1 else 0.0
+        sec = float(nums[2]) if len(nums) > 2 else 0.0
+        return sign * (deg + min_ / 60.0 + sec / 3600.0)
+    m = re.search(r"(\d+)\s*'", s)
+    if m:
+        val = float(m.group(1))
+        deg = val // 100.0
+        min_ = val - deg * 100.0
+        return sign * (deg + min_ / 60.0)
+    nums = re.findall(r"\d+", s)
+    return sign * float(nums[0]) if nums else None
+
+
+def _ind_time_to_min(tok):
+    """'12:18:32AM' → 自午夜分钟数。"""
+    m = re.match(r"(\d{1,2}):(\d{2}):(\d{2})\s*([AP]M)", tok.strip())
+    if not m:
+        return None
+    h = int(m.group(1)); mm = int(m.group(2)); ss = int(m.group(3)); ap = m.group(4)
+    if h == 12:
+        h = 0
+    if ap == "PM":
+        h += 12
+    return h * 60.0 + mm + ss / 60.0
+
+
+_IND_GOLDEN_RE = re.compile(
+    r"\)\s+(.+?)\s+(\d{1,2}:\d{2}:\d{2}[AP]M)"
+    r"\s+(.{8})\s+([\(\[<])([A-Za-z]{3})([\)\]>])"
+    # azialt：原版 %+3d 右对齐 ⇒ 个位数正值/负值会出现「符号 + 空格」，
+    # 如 "+ 6°04'" / "- 2°28'"（culm 高度）。(\S+) 会只吃到符号而漏事件，
+    # 故用 [+-]?\s*\d+°\d+' 容忍符号后空格。
+    r"\s+(rises|culm\.\(up\)|sets|culm\.\(lo\))\s+at\s+([+-]?\s*\d+°\d+')"
+    r"(?:\s+\(.*\))?")
+
+
+def _ind_events(lines, is_cli):
+    evs = []
+    rank_of = {}
+    rank = 0
+    for ln in lines:
+        if ln.startswith("#") or not ln.strip():
+            continue
+        if is_cli:
+            f = ln.split()
+            if len(f) < 6:
+                continue
+            # 末尾 4 字段固定：time sign retro azialt；其前 1 字段为 type；其余合并为 obj8
+            try:
+                az = float(f[-1]); retro = int(f[-2]); sign = int(f[-3])
+                t = float(f[-4]); tname = f[-5]
+            except ValueError:
+                continue
+            if tname not in IND_TYPE:
+                continue
+            ti = IND_TYPE[tname]
+            obj8 = " ".join(f[:-5])
+        else:
+            m = _IND_GOLDEN_RE.search(ln)
+            if not m:
+                continue
+            # 正则组（修订后）：(1)日期 (2)时间 (3)OBJ8 (4)括号 (5)SIG3 (6)闭括号 (7)事件 (8)azialt
+            t = _ind_time_to_min(m.group(2))
+            if t is None:
+                continue
+            obj8 = m.group(3).strip()
+            ti = IND_GOLDEN_EV[m.group(7)]
+            sign3 = m.group(5)
+            sign = SIGNS.index(sign3) + 1 if sign3 in SIGNS else 0
+            retro = IND_BRACKET_RETRO.get(m.group(4), 0)
+            az = _ind_dms_to_deg(m.group(8))
+            if az is None:
+                continue
+        if obj8 not in rank_of:
+            rank_of[obj8] = rank
+            rank += 1
+        evs.append((rank_of[obj8], ti, t, sign, retro, az))
+    return evs
+
+
+def parse_indayhorizon(text):
+    """@0616 块 ↔ 原版 -Zd 人类表 → 按 (objRank, type) 索引的事件列表。"""
+    if "@0616" in text:
+        lines = []
+        started = False
+        for ln in text.splitlines():
+            if ln.startswith("@0616"):
+                started = True
+                continue
+            if started and ln.startswith("@0"):
+                break
+            if started:
+                lines.append(ln)
+        return _ind_events(lines, True)
+    return _ind_events(text.splitlines(), False)
+
+
+def cmp_indayhorizon(gtext, ctext):
+    """@0616 日内地平升落：按 (objRank, type) 比对 time(±2min)/sign/retro/azialt(±1°)。"""
+    g = parse_indayhorizon(gtext)
+    c = parse_indayhorizon(ctext)
+    problems = []
+    gk = {}; ck = {}
+    for (r, ti, t, sign, retro, az) in g:
+        gk[(r, ti)] = (t, sign, retro, az)
+    for (r, ti, t, sign, retro, az) in c:
+        ck[(r, ti)] = (t, sign, retro, az)
+    gkeys = set(gk); ckeys = set(ck)
+    if gkeys != ckeys:
+        only_g = sorted(gkeys - ckeys)
+        only_c = sorted(ckeys - gkeys)
+        if only_g:
+            problems.append("events only in golden: %r" % only_g[:20])
+        if only_c:
+            problems.append("events only in cli: %r" % only_c[:20])
+    max_err = 0.0
+    for k in sorted(gkeys & ckeys):
+        gt, gs, gr, ga = gk[k]
+        ct, cs, cr, ca = ck[k]
+        if abs(gt - ct) > IND_TIME_TOL:
+            problems.append("rank%d type%d time: golden=%.3f cli=%.3f (Δ=%.3f min)"
+                            % (k[0], k[1], gt, ct, gt - ct))
+        if gs != cs:
+            problems.append("rank%d type%d sign: golden=%d cli=%d" % (k[0], k[1], gs, cs))
+        if gr != cr:
+            problems.append("rank%d type%d retro: golden=%d cli=%d" % (k[0], k[1], gr, cr))
+        d = abs(ga - ca)
+        max_err = max(max_err, d)
+        if d > IND_AZIALT_TOL:
+            problems.append("rank%d type%d azialt: golden=%.4f cli=%.4f (Δ=%.4f°)"
+                            % (k[0], k[1], ga, ca, ga - ca))
+    return (len(problems) == 0), problems, max_err, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
@@ -1607,6 +1766,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "influence": cmp_influence, "influence-planets": cmp_influence,
        # P2 -L 星体关系图表 Astro-Graph（真金样：原版 -L/-L<n> 可达，取原版 -os 裸表）
        "astrograph": cmp_astrograph,
+       # P2 -Zd 日内地平升落搜索（真金样：原版 -Zd 可达，取原版 -os 人类表 vs @0616 块）
+       "inday-horizon": cmp_indayhorizon,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
        "json": cmp_json}
 

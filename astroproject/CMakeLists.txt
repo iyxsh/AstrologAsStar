@@ -570,6 +570,17 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_astrograph COMMAND astrolog32_unit_astrograph)
 
+# P2 第七片「日内地平升落搜索」In-Day Horizon 单测（-Zd，@0616）
+# （真金样锚点：原版 -Zd 顶层 CLI 可达 → test/gen_orig_inday_horizon_goldens.py
+#   8 场景 + verify_cli 的 inday-horizon 模式；另锁 @0616 结构 / 值域 / 双排序 /
+#   确定性 / Sun 恰 4 事件{rise,set,culmup,culmlo}（兼 DegMin 回归护栏））
+add_executable(astrolog32_unit_inday_horizon test/unit/unit_inday_horizon.cpp)
+target_link_libraries(astrolog32_unit_inday_horizon astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_inday_horizon PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_inday_horizon COMMAND astrolog32_unit_inday_horizon)
+
 # P2 分盘族「九分盘 D9 / gNavamsa=54」单测
 # （真金样锚点：原版 --o0 + -9 可达 → 纯函数 Navamsa() 逐位对拍；
 #   另锁 unit 保留 / 值域 / ≠ 经典 12·lon 变体 / 星座起点映射表）

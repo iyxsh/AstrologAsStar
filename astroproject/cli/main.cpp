@@ -120,6 +120,7 @@ int main(int argc, char* argv[])
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool astrograph = false;     /* --astrograph：星体关系图表 @0615（P2，忠实原版 -L，真金样） */
 	int  astrographStep = 5;     /* --astrograph-step N：纬度步长（原版 -L <n>；实测默认 5） */
+	bool indayHorizon = false;   /* --inday-horizon：日内地平升落搜索 @0616（P2，忠实原版 -Zd，真金样） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
 	bool haveLunar = false;      /* --lunarto Y M：月亮返照盘（A9-1） */
@@ -458,6 +459,8 @@ int main(int argc, char* argv[])
 				return 2;
 			}
 			astrograph = true;
+		} else if (a == "--inday-horizon") {
+			indayHorizon = true;   /* opt-in：日内地平升落搜索 @0616（P2，忠实原版 -Zd，真金样） */
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--harmonic") {
@@ -586,6 +589,7 @@ int main(int argc, char* argv[])
 	printf("             --influence-planets (@0614 仅行星表，忠实原版 -j0)\n");
 	printf("             --astrograph (@0615 星体关系图表，忠实原版 -L，真金样；步长 5)\n");
 	printf("             --astrograph-step N (@0615 同上，纬度步长 N 且 N|160)\n");
+	printf("             --inday-horizon (@0616 日内地平升落搜索，忠实原版 -Zd，真金样)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
@@ -1155,6 +1159,20 @@ int main(int argc, char* argv[])
 			if (f) { fputs(au.c_str(), f); fclose(f); }
 		} else {
 			fputs(au.c_str(), stdout);
+		}
+	}
+	/* --inday-horizon（P2 次级盘型第七片）：日内地平升落搜索 @0616。
+	 * 原版 -Zd（顶层 CLI switch，us.fHorizonSearch）**CLI 可达** ⇒ 真·原版金样
+	 * （golden -Zd -os）。数据取自 cp0 + ciMain + is 全局态，不收 ChartInput
+	 * （同 --horizon 口径）；函数内部强制 fSidereal=fEquator=FALSE、PolarMCflip=0。 */
+	if (indayHorizon) {
+		std::wstring iw = GetInDayHorizonMachineText();
+		std::string iu = w2u(iw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(iu.c_str(), f); fclose(f); }
+		} else {
+			fputs(iu.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

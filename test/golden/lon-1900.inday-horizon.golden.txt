@@ -1,0 +1,111 @@
+# golden: 格林尼治 1900-01-01 00:00 GMT [日内地平升落表]
+# mode: inday-horizon
+# cmd: -qb 1 1 1900 0:00 0 0 0:00 51:28 --inday-horizon
+# source: original -os 裸表（无 @0203）+ -Zd
+(Mon)  1/ 1/1900 12:03:26AM      Sun (Cap) culm.(lo) at -61°35'
+(Mon)  1/ 1/1900  8:12:42AM      Sun (Cap) rises     at 321°04' (0.81s 1.00e)
+(Mon)  1/ 1/1900 12:03:40PM      Sun (Cap) culm.(up) at +15°30'
+(Mon)  1/ 1/1900  3:54:50PM      Sun (Cap) sets      at 218°52' (0.81s 1.00w)
+(Mon)  1/ 1/1900  7:48:43AM     Moon (Cap) rises     at 323°30' (0.74s 1.00e)
+(Mon)  1/ 1/1900 11:58:32AM     Moon (Cap) culm.(up) at +17°10'
+(Mon)  1/ 1/1900  4:13:52PM     Moon (Cap) sets      at 215°00' (0.70s 1.00w)
+(Mon)  1/ 1/1900  6:33:45AM  Mercury (Sag) rises     at 323°08' (0.75s 1.00e)
+(Mon)  1/ 1/1900 10:32:27AM  Mercury (Sag) culm.(up) at +16°33'
+(Mon)  1/ 1/1900  2:30:38PM  Mercury (Sag) sets      at 217°00' (0.75s 1.00w)
+(Mon)  1/ 1/1900 10:33:15PM  Mercury (Sag) culm.(lo) at -60°37'
+(Mon)  1/ 1/1900  1:56:11AM    Venus (Aqu) culm.(lo) at -58°49'
+(Mon)  1/ 1/1900  9:46:36AM    Venus (Aqu) rises     at 326°20' (0.67s 1.00e)
+(Mon)  1/ 1/1900  1:56:46PM    Venus (Aqu) culm.(up) at +18°23'
+(Mon)  1/ 1/1900  6:07:39PM    Venus (Aqu) sets      at 213°27' (0.66s 1.00w)
+(Mon)  1/ 1/1900 12:19:54AM     Mars (Cap) culm.(lo) at -62°10'
+(Mon)  1/ 1/1900  8:32:58AM     Mars (Cap) rises     at 319°57' (0.84s 1.00e)
+(Mon)  1/ 1/1900 12:19:36PM     Mars (Cap) culm.(up) at +14°55'
+(Mon)  1/ 1/1900  4:06:26PM     Mars (Cap) sets      at 219°59' (0.84s 1.00w)
+(Mon)  1/ 1/1900  5:01:36AM  Jupiter (Sag) rises     at 327°24' (0.64s 1.00e)
+(Mon)  1/ 1/1900  9:14:45AM  Jupiter (Sag) culm.(up) at +18°55'
+(Mon)  1/ 1/1900  1:27:48PM  Jupiter (Sag) sets      at 212°37' (0.64s 1.00w)
+(Mon)  1/ 1/1900  9:13:11PM  Jupiter (Sag) culm.(lo) at -58°10'
+(Mon)  1/ 1/1900  7:13:12AM   Saturn (Sag) rises     at 322°14' (0.77s 1.00e)
+(Mon)  1/ 1/1900 11:07:46AM   Saturn (Sag) culm.(up) at +16°06'
+(Mon)  1/ 1/1900  3:02:21PM   Saturn (Sag) sets      at 217°45' (0.77s 1.00w)
+(Mon)  1/ 1/1900 11:06:03PM   Saturn (Sag) culm.(lo) at -60°57'
+(Mon)  1/ 1/1900  5:53:49AM   Uranus (Sag) rises     at 323°10' (0.75s 1.00e)
+(Mon)  1/ 1/1900  9:51:48AM   Uranus (Sag) culm.(up) at +16°37'
+(Mon)  1/ 1/1900  1:49:45PM   Uranus (Sag) sets      at 216°49' (0.75s 1.00w)
+(Mon)  1/ 1/1900  9:49:57PM   Uranus (Sag) culm.(lo) at -60°27'
+(Mon)  1/ 1/1900  6:59:49AM  Neptune [Gem] sets      at 142°54' (0.76n 1.00w)
+(Mon)  1/ 1/1900 10:56:46AM  Neptune [Gem] culm.(lo) at -16°28'
+(Mon)  1/ 1/1900  2:53:41PM  Neptune [Gem] rises     at  37°05' (0.76n 1.00e)
+(Mon)  1/ 1/1900 10:54:44PM  Neptune [Gem] culm.(up) at +60°35'
+(Mon)  1/ 1/1900  5:25:37AM    Pluto [Gem] sets      at 158°58' (0.38n 1.00w)
+(Mon)  1/ 1/1900 10:17:52AM    Pluto [Gem] culm.(lo) at -25°37'
+(Mon)  1/ 1/1900  3:10:07PM    Pluto [Gem] rises     at  21°01' (0.38n 1.00e)
+(Mon)  1/ 1/1900 10:15:52PM    Pluto [Gem] culm.(up) at +51°27'
+(Mon)  1/ 1/1900  6:39:50AM North No [Sag] rises     at 321°08' (0.81s 1.00e)
+(Mon)  1/ 1/1900 10:30:16AM North No [Sag] culm.(up) at +15°32'
+(Mon)  1/ 1/1900  2:20:42PM North No [Sag] sets      at 218°51' (0.81s 1.00w)
+(Mon)  1/ 1/1900 10:28:11PM North No [Sag] culm.(lo) at -61°32'
+(Mon)  1/ 1/1900  5:18:23AM Zeta Ret (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM Zeta Ret (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM Zeta Ret (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM Zeta Ret (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM  Alcyone (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM  Alcyone (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM  Alcyone (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM  Alcyone (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM Aldebara (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM Aldebara (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM Aldebara (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM Aldebara (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM  Alnilam (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM  Alnilam (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM  Alnilam (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM  Alnilam (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM   Alhena (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM   Alhena (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM   Alhena (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM   Alhena (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM  Alphard (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM  Alphard (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM  Alphard (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM  Alphard (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM    Spica (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM    Spica (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM    Spica (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM    Spica (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM  Antares (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM  Antares (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM  Antares (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM  Antares (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM   Sargas (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM   Sargas (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM   Sargas (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM   Sargas (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM Kaus Aus (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM Kaus Aus (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM Kaus Aus (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM Kaus Aus (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM  Algenib (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM  Algenib (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM  Algenib (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM  Algenib (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM   Mirach (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM   Mirach (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM   Mirach (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM   Mirach (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM  Acubens (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM  Acubens (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM  Acubens (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM  Acubens (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM Zuben El (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM Zuben El (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM Zuben El (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM Zuben El (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM   Markab (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM   Markab (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM   Markab (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM   Markab (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  1/ 1/1900  5:18:23AM Sadalmel (Ari) culm.(lo) at -38°32'
+(Mon)  1/ 1/1900 11:17:24AM Sadalmel (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  1/ 1/1900  5:16:25PM Sadalmel (Ari) culm.(up) at +38°32'
+(Mon)  1/ 1/1900 11:15:26PM Sadalmel (Ari) sets      at 179°59' (0.00n 1.00w)
