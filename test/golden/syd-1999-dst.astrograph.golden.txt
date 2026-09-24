@@ -1,0 +1,76 @@
+# golden: 悉尼 1999-03-01 10:00 夏令时（南半球） [Astro-Graph 表，步长 5（原版默认；源码无默认赋值点，2026-09-24 实测定为 5）]
+# mode: astrograph
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --astrograph
+# source: original -os 裸表（无 @0203）+ -L
+Object :  Sun  Moo  Mer  Ven  Mar  Jup  Sat  Ura  Nep  Plu  NoN  Zet  Alc  Ald  Aln  Alh  Alp  Spi  Ant  Sar  Kau  Alg  Mir  Acu  Zub  Mar  10
+-------:  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###
+Midheav: 162w   3e 146w 135w  75e 140w 115w 174e 162e 107e   0e 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 
+Nadir  :  18e 177w  34e  45e 105w  40e  65e   6w  18w  73w 180w  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e 
+Zenith :   8s  14n   0n   3n  13s   0n   9n  17s  19s  11s  14n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n 
+
+Asc@80n: 160e  --- 124e 119e  --- 128e  87e  ---  ---  ---  --- 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@80n: 123w  ---  56w  29w  ---  47w  44e  ---  ---  ---  ---  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@75n: 139e 152w 124e 125e  44e 129e 118e  ---  ---  61e 163w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@75n: 103w 158e  56w  35w 107e  48w  13e  ---  --- 153e 164e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@70n: 130e 129w 124e 127e  24e 129e 129e 142e 145e  48e 135w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@70n:  94w 135e  56w  37w 127e  48w   2e 154w 179e 167e 135e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@65n: 125e 118w 124e 129e  15e 130e 135e 125e 120e  41e 123w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@65n:  89w 125e  56w  39w 136e  49w   4w 138w 156w 174e 124e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@60n: 122e 112w 124e 130e   9e 130e 139e 116e 109e  36e 116w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@60n:  86w 118e  56w  40w 142e  49w   8w 129w 145w 178e 117e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@55n: 119e 107w 124e 131e   4e 130e 142e 110e 102e  33e 111w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@55n:  83w 113e  56w  41w 146e  49w  11w 123w 138w 178w 112e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@50n: 118e 104w 124e 132e   1e 130e 144e 105e  97e  30e 107w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@50n:  81w 110e  56w  42w 150e  49w  13w 118w 132w 176w 108e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@45n: 116e 101w 124e 132e   1w 130e 146e 102e  92e  28e 105w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@45n:  80w 107e  56w  42w 152e  49w  15w 114w 128w 173w 105e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@40n: 115e  99w 124e 133e   4w 130e 147e  99e  89e  26e 102w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@40n:  79w 105e  56w  43w 154e  49w  17w 111w 125w 172w 103e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@35n: 114e  97w 124e 133e   5w 130e 149e  96e  86e  25e 100w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@35n:  77w 103e  56w  43w 156e  49w  18w 109w 122w 170w 101e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@30n: 113e  95w 124e 133e   7w 130e 150e  94e  84e  23e  98w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@30n:  76w 101e  56w  43w 158e  49w  19w 107w 119w 169w  99e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@25n: 112e  93w 124e 134e   8w 130e 151e  92e  81e  22e  97w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@25n:  76w 100e  56w  44w 159e  49w  20w 105w 117w 168w  97e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@20n: 111e  92w 124e 134e  10w 130e 152e  90e  79e  21e  95w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@20n:  75w  98e  56w  44w 161e  49w  21w 103w 115w 167w  96e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@15n: 110e  91w 124e 134e  11w 130e 153e  88e  77e  20e  94w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@15n:  74w  97e  56w  44w 162e  49w  22w 101w 113w 166w  94e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@10n: 110e  89w 124e 135e  12w 130e 154e  87e  76e  19e  92w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@10n:  73w  95e  56w  45w 163e  50w  23w  99w 111w 165w  93e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@ 5n: 109e  88w 124e 135e  13w 130e 155e  85e  74e  18e  91w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@ 5n:  73w  94e  56w  45w 164e  50w  24w  98w 110w 164w  92e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@ 0n: 108e  87w 124e 135e  15w 130e 155e  84e  72e  17e  90w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@ 0n:  72w  93e  56w  45w 165e  50w  25w  96w 108w 163w  90e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@ 5s: 107e  86w 124e 135e  16w 130e 156e  82e  70e  16e  88w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@ 5s:  71w  92e  56w  45w 167e  50w  25w  95w 106w 162w  89e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@10s: 107e  85w 124e 135e  17w 130e 157e  81e  69e  15e  87w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@10s:  70w  91e  56w  45w 168e  50w  26w  93w 104w 161w  88e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@15s: 106e  83w 124e 136e  18w 131e 158e  79e  67e  14e  86w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@15s:  70w  89e  56w  46w 169e  50w  27w  92w 103w 160w  86e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@20s: 105e  82w 124e 136e  19w 131e 159e  77e  65e  13e  84w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@20s:  69w  88e  56w  46w 170e  50w  28w  90w 101w 159w  85e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@25s: 104e  80w 124e 136e  21w 131e 160e  75e  63e  12e  83w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@25s:  68w  87e  56w  46w 172e  50w  29w  88w  99w 158w  83e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@30s: 104e  79w 124e 137e  22w 131e 161e  73e  61e  11e  81w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@30s:  67w  85e  56w  47w 173e  50w  30w  86w  96w 157w  82e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@35s: 103e  77w 124e 137e  24w 131e 162e  71e  58e  10e  79w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@35s:  66w  83e  56w  47w 175e  50w  31w  84w  94w 155w  80e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@40s: 101e  75w 124e 137e  26w 131e 163e  69e  55e   8e  77w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@40s:  65w  81e  56w  47w 176e  50w  33w  81w  91w 154w  78e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@45s: 100e  73w 124e 138e  28w 131e 165e  66e  52e   7e  75w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@45s:  64w  79e  56w  48w 179e  50w  34w  78w  88w 152w  75e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@50s:  99e  70w 124e 138e  30w 131e 167e  62e  48e   4e  72w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@50s:  62w  76e  56w  48w 179w  50w  36w  75w  83w 150w  73e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@55s:  97e  67w 124e 139e  34w 131e 169e  57e  42e   2e  68w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@55s:  61w  73e  56w  49w 176w  50w  38w  70w  78w 147w  69e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@60s:  94e  62w 124e 140e  38w 131e 172e  51e  35e   2w  63w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@60s:  58w  68e  56w  50w 171w  50w  41w  64w  71w 144w  64e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@65s:  91e  55w 124e 141e  44w 131e 176e  42e  24e   6w  56w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@65s:  55w  62e  56w  51w 165w  50w  45w  55w  60w 139w  57e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@70s:  86e  45w 124e 143e  53w 132e 178w  26e   1w  13w  45w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@70s:  50w  51e  56w  53w 156w  51w  51w  38w  35w 132w  45e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@75s:  77e  22w 124e 145e  73w 132e 167w  ---  ---  27w  16w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@75s:  41w  28e  56w  55w 136w  51w  62w  ---  --- 119w  17e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@80s:  57e  --- 124e 151e  --- 133e 136w  ---  ---  ---  --- 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@80s:  20w  ---  56w  61w  ---  52w  93w  ---  ---  ---  ---  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 

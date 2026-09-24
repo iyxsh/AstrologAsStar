@@ -1,0 +1,76 @@
+# golden: 格林尼治 2100-07-04 12:01 GMT（+100 年历元） [Astro-Graph 表，步长 5（原版默认；源码无默认赋值点，2026-09-24 实测定为 5）]
+# mode: astrograph
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --astrograph
+# source: original -os 裸表（无 @0203）+ -L
+Object :  Sun  Moo  Mer  Ven  Mar  Jup  Sat  Ura  Nep  Plu  NoN  Zet  Alc  Ald  Aln  Alh  Alp  Spi  Ant  Sar  Kau  Alg  Mir  Acu  Zub  Mar  10
+-------:  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###
+Midheav:   1e  38w  22w  46w  35e  91e  97e  79w  64e  64w 120w 103w 103w 103w 103w 103w 103w 103w 103w 103w 103w 103w 103w 103w 103w 103w 103w 
+Nadir  : 179w 142e 158e 134e 145w  89w  83w 101e 116w 116e  60e  77e  77e  77e  77e  77e  77e  77e  77e  77e  77e  77e  77e  77e  77e  77e  77e 
+Zenith :  23n  27n  20n  16n  17n   4s   5s   9n   7n   2s   7s   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n 
+
+Asc@80n:  ---  ---  ---  ---  ---  27e  40e 123e  69w 140w 163w 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@80n:  ---  ---  ---  ---  --- 155e 154e  78e 164w  11e  77w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@75n:  ---  ---  ---  ---  ---  17e  28e 153e  53w 145w 179e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@75n:  ---  ---  ---  ---  --- 164e 166e  48e 180w  16e  59w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@70n:  ---  ---  --- 171e 115w  13e  22e 164e  45w 148w 171e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@70n:  ---  ---  ---  97e 175w 169e 171e  38e 173e  19e  51w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@65n: 154w  --- 164w 174w  97w  10e  18e 170e  41w 149w 166e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@65n: 155e  --- 119e  83e 168e 171e 175e  31e 169e  20e  46w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@60n: 136w 172e 151w 166w  88w   8e  16e 175e  38w 150w 163e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@60n: 138e 112e 107e  74e 158e 173e 177e  27e 166e  21e  43w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@55n: 126w 173w 144w 160w  82w   7e  14e 177e  36w 151w 160e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@55n: 128e  98e  99e  69e 152e 174e 179e  24e 164e  22e  41w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@50n: 119w 164w 138w 156w  77w   6e  13e 180e  34w 152w 159e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@50n: 121e  89e  94e  64e 147e 175e 180w  22e 162e  23e  39w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@45n: 114w 158w 134w 153w  73w   5e  12e 178w  33w 152w 157e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@45n: 116e  82e  89e  61e 143e 176e 179w  20e 161e  23e  38w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@40n: 110w 153w 130w 150w  70w   4e  11e 177w  32w 152w 156e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@40n: 112e  77e  86e  58e 140e 177e 178w  19e 159e  23e  36w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@35n: 106w 148w 127w 148w  68w   4e  10e 176w  31w 153w 155e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@35n: 108e  73e  83e  56e 138e 178e 177w  17e 158e  24e  35w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@30n: 103w 145w 124w 146w  65w   3e  10e 174w  30w 153w 154e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@30n: 105e  69e  80e  54e 136e 178e 177w  16e 158e  24e  35w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@25n: 100w 141w 122w 144w  63w   3e   9e 173w  30w 153w 153e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@25n: 102e  66e  78e  52e 134e 179e 176w  15e 157e  24e  34w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@20n:  98w 138w 120w 142w  61w   2e   9e 172w  29w 154w 152e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@20n: 100e  63e  75e  50e 132e 179e 175w  14e 156e  25e  33w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@15n:  96w 136w 118w 140w  60w   2e   8e 172w  28w 154w 152e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@15n:  97e  60e  73e  49e 130e 180e 175w  13e 156e  25e  32w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@10n:  93w 133w 116w 139w  58w   2e   8e 171w  28w 154w 151e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@10n:  95e  57e  71e  47e 128e 180e 174w  13e 155e  25e  32w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@ 5n:  91w 130w 114w 137w  56w   1e   7e 170w  27w 154w 150e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@ 5n:  93e  55e  70e  46e 127e 180w 174w  12e 154e  25e  31w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@ 0n:  89w 128w 112w 136w  55w   1e   7e 169w  26w 154w 150e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@ 0n:  91e  52e  68e  44e 125e 179w 173w  11e 154e  26e  30w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@ 5s:  87w 125w 110w 134w  53w   0e   6e 168w  26w 155w 149e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@ 5s:  89e  50e  66e  43e 124e 179w 173w  10e 153e  26e  30w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@10s:  85w 123w 109w 133w  52w   0w   6e 167w  25w 155w 148e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@10s:  87e  47e  64e  41e 122e 178w 172w   9e 152e  26e  29w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@15s:  83w 120w 107w 131w  50w   0w   5e 167w  24w 155w 148e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@15s:  84e  44e  62e  40e 120e 178w 172w   8e 152e  26e  28w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@20s:  80w 117w 105w 130w  48w   1w   5e 166w  24w 155w 147e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@20s:  82e  42e  60e  38e 119e 178w 171w   8e 151e  26e  28w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@25s:  78w 114w 102w 128w  46w   1w   4e 165w  23w 156w 146e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@25s:  80e  39e  58e  36e 117e 177w 171w   7e 150e  27e  27w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@30s:  75w 111w 100w 126w  44w   2w   3e 164w  22w 156w 145e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@30s:  77e  35e  56e  34e 115e 177w 170w   6e 150e  27e  26w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@35s:  72w 107w  97w 124w  42w   2w   3e 163w  22w 156w 145e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@35s:  74e  32e  53e  32e 112e 176w 170w   4e 149e  27e  25w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@40s:  68w 103w  94w 122w  40w   3w   2e 161w  21w 157w 144e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@40s:  70e  27e  50e  30e 110e 176w 169w   3e 148e  28e  24w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@45s:  64w  98w  91w 119w  37w   4w   1e 160w  19w 157w 142e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@45s:  66e  22e  46e  27e 107e 175w 168w   2e 147e  28e  23w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@50s:  59w  91w  86w 116w  33w   5w   0e 158w  18w 157w 141e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@50s:  61e  16e  42e  24e 103e 174w 167w   0w 146e  28e  21w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@55s:  52w  82w  81w 111w  28w   6w   1w 156w  16w 158w 139e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@55s:  54e   7e  36e  20e  98e 173w 166w   3w 144e  29e  20w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@60s:  42w  68w  73w 106w  22w   7w   3w 153w  14w 159w 137e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@60s:  44e   8w  29e  14e  92e 172w 164w   5w 142e  30e  17w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@65s:  25w  ---  61w  97w  12w   9w   5w 149w  11w 160w 134e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@65s:  26e  ---  16e   6e  83e 170w 162w  10w 139e  31e  14w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@70s:  ---  ---  ---  83w   5e  11w   9w 142w   7w 161w 129e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@70s:  ---  ---  ---   9w  65e 167w 158w  16w 135e  32e   9w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@75s:  ---  ---  ---  ---  ---  16w  14w 132w   0e 164w 121e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@75s:  ---  ---  ---  ---  --- 163w 152w  27w 127e  35e   1w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 
+Asc@80s:  ---  ---  ---  ---  ---  25w  26w 102w  16e 169w 103e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 167e 
+Dsc@80s:  ---  ---  ---  ---  --- 153w 140w  57w 111e  40e  17e  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w  13w 

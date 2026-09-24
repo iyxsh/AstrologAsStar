@@ -1,0 +1,76 @@
+# golden: 北极圈 2020-12-21 12:00（近极点，Placidus 反转） [Astro-Graph 表，步长 5（原版默认；源码无默认赋值点，2026-09-24 实测定为 5）]
+# mode: astrograph
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --astrograph
+# source: original -os 裸表（无 @0203）+ -L
+Object :  Sun  Moo  Mer  Ven  Mar  Jup  Sat  Ura  Nep  Plu  NoN  Zet  Alc  Ald  Aln  Alh  Alp  Spi  Ant  Sar  Kau  Alg  Mir  Acu  Zub  Mar  10
+-------:  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###
+Midheav:  15e 101e  15e  10w 126e  47e  47e 139e  94e  40e 177w 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 
+Nadir  : 165w  79w 165w 170e  54w 133w 133w  41w  86w 140w   3e  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w 
+Zenith :  23s   7s  25s  20s  10n  21s  20s  13n   6s  22s  23n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n 
+
+Asc@80n:  ---  57e  ---  ---  37w  ---  ---  ---  38e  ---  ---  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@80n:  --- 146e  ---  ---  71w  ---  ---  --- 150e  ---  --- 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@75n:  ---  39e  ---  ---   3w  ---  ---  14w  26e  ---  ---  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@75n:  --- 163e  ---  --- 105w  ---  ---  68w 163e  ---  --- 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@70n:  ---  31e  ---  ---   8e  ---  ---   8e  20e  ---  ---  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@70n:  --- 171e  ---  --- 117w  ---  ---  90w 169e  ---  --- 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@65n:   7w  27e  14e  47w  14e  11e  10e  19e  16e  13e  27e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@65n:  36e 176e  17e  27e 123w  84e  84e 100w 172e  68e  21w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@60n:  27w  24e  21w  60w  19e   2w   3w  25e  14e   4w  46e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@60n:  56e 179e  52e  40e 127w  97e  97e 106w 174e  85e  40w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@55n:  37w  22e  33w  68w  22e  10w  11w  29e  12e  13w  56e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@55n:  66e 179w  64e  48e 130w 105e 105e 111w 176e  94e  50w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@50n:  44w  20e  41w  73w  24e  16w  16w  33e  11e  20w  63e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@50n:  73e 177w  72e  54e 133w 111e 111e 114w 177e 101e  57w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@45n:  50w  18e  47w  78w  26e  21w  21w  36e  10e  25w  68e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@45n:  79e 176w  78e  58e 135w 115e 115e 117w 179e 106e  62w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@40n:  54w  17e  52w  82w  28e  24w  25w  38e   9e  29w  72e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@40n:  83e 175w  82e  62e 136w 119e 119e 119w 179e 110e  66w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@35n:  58w  16e  56w  85w  29e  28w  28w  40e   8e  33w  76e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@35n:  87e 174w  86e  65e 138w 122e 122e 121w 180w 114e  70w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@30n:  61w  15e  59w  87w  30e  30w  30w  41e   7e  36w  79e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@30n:  90e 173w  90e  68e 139w 125e 125e 123w 179w 117e  73w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@25n:  64w  15e  62w  90w  31e  33w  33w  43e   7e  38w  82e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@25n:  93e 172w  93e  70e 140w 127e 127e 124w 178w 119e  76w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@20n:  66w  14e  65w  92w  32e  35w  35w  44e   6e  41w  84e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@20n:  95e 171w  96e  72e 141w 129e 129e 126w 178w 122e  78w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@15n:  69w  13e  67w  94w  33e  37w  37w  46e   6e  43w  86e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@15n:  98e 171w  98e  74e 142w 131e 132e 127w 177w 124e  80w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@10n:  71w  13e  70w  96w  34e  39w  39w  47e   5e  45w  89e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@10n: 100e 170w 101e  76e 143w 133e 134e 128w 177w 126e  83w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@ 5n:  73w  12e  72w  98w  35e  41w  41w  48e   5e  47w  91e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@ 5n: 102e 169w 103e  78e 143w 135e 135e 130w 176w 128e  85w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@ 0n:  75w  11e  75w 100w  36e  43w  43w  49e   4e  50w  93e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@ 0n: 105e 169w 105e  80e 144w 137e 137e 131w 176w 130e  87w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@ 5s:  78w  11e  77w 102w  37e  45w  45w  50e   4e  52w  95e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@ 5s: 107e 168w 108e  82e 145w 139e 139e 132w 175w 133e  89w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@10s:  80w  10e  79w 104w  37e  47w  46w  52e   3e  54w  97e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@10s: 109e 167w 110e  84e 146w 141e 141e 133w 175w 135e  91w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@15s:  82w   9e  82w 106w  38e  49w  48w  53e   3e  56w 100e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@15s: 111e 167w 113e  86e 147w 143e 143e 134w 174w 137e  94w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@20s:  85w   9e  84w 108w  39e  51w  51w  54e   2e  58w 102e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@20s: 114e 166w 115e  88e 148w 145e 145e 136w 174w 139e  96w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@25s:  87w   8e  87w 110w  40e  53w  53w  56e   2e  61w 104e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@25s: 116e 165w 118e  90e 149w 147e 147e 137w 173w 142e  98w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@30s:  90w   7e  90w 112w  41e  55w  55w  57e   1e  63w 107e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@30s: 119e 165w 121e  93e 150w 150e 150e 139w 173w 144e 101w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@35s:  93w   6e  94w 115w  42e  58w  58w  59e   0e  66w 110e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@35s: 122e 164w 124e  95e 151w 152e 152e 140w 172w 147e 104w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@40s:  97w   5e  98w 118w  44e  61w  61w  61e   1w  70w 114e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@40s: 126e 163w 128e  98e 152w 156e 155e 142w 171w 151e 108w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@45s: 101w   4e 102w 122w  45e  65w  65w  63e   1w  74w 118e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@45s: 130e 162w 133e 102e 154w 159e 159e 144w 170w 155e 112w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@50s: 107w   3e 108w 126w  47e  69w  69w  66e   3w  79w 123e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@50s: 136e 160w 139e 107e 156w 164e 164e 147w 169w 160e 117w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@55s: 114w   1e 116w 132w  50e  75w  75w  69e   4w  86w 130e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@55s: 143e 158w 147e 112e 158w 170e 169e 151w 168w 167e 124w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@60s: 124w   1w 128w 140w  53e  83w  83w  74e   6w  95w 140e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@60s: 153e 156w 159e 120e 161w 178e 177e 155w 166w 176e 134w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@65s: 144w   4w 163w 153w  57e  96w  96w  80e   8w 112w 159e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@65s: 173e 153w 166w 133e 166w 169w 170w 161w 164w 167w 153w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@70s:  ---   9w  ---  ---  63e  ---  ---  90e  11w  ---  ---  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@70s:  --- 149w  ---  --- 172w  ---  --- 172w 160w  ---  --- 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@75s:  ---  17w  ---  ---  75e  ---  --- 112e  17w  ---  ---  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@75s:  --- 141w  ---  --- 177e  ---  --- 166e 154w  ---  --- 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@80s:  ---  34w  ---  --- 109e  ---  ---  ---  30w  ---  ---  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@80s:  --- 123w  ---  --- 143e  ---  ---  --- 142w  ---  --- 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 

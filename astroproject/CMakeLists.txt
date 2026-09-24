@@ -557,6 +557,19 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_influence COMMAND astrolog32_unit_influence)
 
+# P2 次级盘型「星体关系图表」Astro-Graph 单测（-L，@0615）
+# （真金样锚点：原版 -L / -L<n> 顶层 CLI 可达 → test/gen_orig_astrograph_goldens.py
+#   8 场景 × 默认步长 5 + 3 场景 × 步长 20/40 + verify_cli 的 astrograph 模式；另锁
+#   AstrographObjName3 的 NUL 截断怪癖、lats 数公式 160/step+1、IC≡MC+180、
+#   北京盘线位锚点（兼作 DegMin 编码回归护栏）、表头逐字节（第 27 列 "10" 仅 4 字符）、
+#   表体 72 行、JSON 结构。★ 本片不含 `-L0`（交叉表金样不可复现，挂账））
+add_executable(astrolog32_unit_astrograph test/unit/unit_astrograph.cpp)
+target_link_libraries(astrolog32_unit_astrograph astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_astrograph PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_astrograph COMMAND astrolog32_unit_astrograph)
+
 # P2 分盘族「九分盘 D9 / gNavamsa=54」单测
 # （真金样锚点：原版 --o0 + -9 可达 → 纯函数 Navamsa() 逐位对拍；
 #   另锁 unit 保留 / 值域 / ≠ 经典 12·lon 变体 / 星座起点映射表）
