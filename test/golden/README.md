@@ -107,6 +107,58 @@ zon 东正西负）；`-os <file>` 落文本（UTF-16LE）；数值走 golden_ma
 > ★ `.Rstar` 专门锁定「`szObjShortNameEnglish[]` 必须与原版一样是 118 项」——
 > 该表若截断到 `oProserpina=42`，`NParseSz(pmObjectEn)` 走全表即越界读（SIGSEGV）。
 
+## P2 次级盘型族（真金样，2026-09-21 ~ 09-24 新增，共 60 份）
+
+| 后缀 | 机器号 | 原版开关 | 生成器 |
+|---|---|---|---|
+| `.orbit` | `@0610` | `-S` | `gen_orig_orbit_goldens.py` |
+| `.horizon` / `.horizonprime` | `@0611` | `-Z` / `-Z -Z` | `gen_orig_horizon_goldens.py` |
+| `.sector` / `.sectorapprox` | `@0612` | `-l` / `-la` | `gen_orig_sector_goldens.py` |
+| `.midpoint-list` | `@0613` | `-m` | `gen_orig_midpoint_goldens.py` |
+| `.influence` / `.influenceplanets` | `@0614` | `-j` / `-j0` | `gen_orig_influence_goldens.py` |
+
+★ `-j` / `-j0` 语义反直觉：`us.fInfluenceSign` **默认 TRUE**，而原版 `SwitchF` 是取反
+⇒ `-j` = Part A（行星）+ B（星座/宫位）+ C（和谐表）全表；`-j0` = **仅 Part A**
+（`-j0` 是"减"不是"加"）。故 `.influenceplanets`（`-j0`）的金样只有 Part A 一段。
+
+### ★★ influence 族的例外：生成器是「去 UB 构建」
+
+`-j`/`-j0` 的 16 份金样**不是**原始 `astrolog32-golden.exe` 的产物，而由**去 UB 全精度
+构建** `astrolog32-golden-prec.exe`（宿主 `E:/data/astrolog_golden/src_prec/`）生成。
+
+原因：原版 `ChartInfluence()` 把 `power*[]/Harmon[]/Tension[]/AspectSum[]/Conjunct[]`
+按 `cLastMoving+1`(=43) 分配却用 `i <= cObj`(=117) 索引 ⇒ **真实越界 UB**
+（`ignore[]` 在 43..117 段实测有 16 个 0，越界实际发生），把 Part C 多行
+（Moon/Mercury/Venus/…）的打印值整体"归零"、并出现 `aspsum = 0.0 < conj = 17.9`
+这类不可能组合；Part A 的 `power2[jo]`（jo = j±6 ≤ 48，数组仅 43 项）同样越界写。
+⇒ **原始 exe 的打印值不可作金样**（详见 `astroproject/include/core/influence.h` 裁剪 e）。
+
+`src_prec` 相对原版**算法零改动**，仅两处机械修改：
+
+1. 上述数组尺寸 `cLastMoving+1` → `NUMBER_OBJECTS`（消除越界）；
+2. `ChartInfluence` 的 14 处数值格式串 `%6.1f`/`%7.1f` → `%.9f`。
+
+第 2 项顺带消除了另一个伪差源：原型 `%6.1f` 的 halfway 舍入与 C 的 round-half-even
+不一致（实测 `17.25` 被打印成 `17.3`）⇒ 1 位小数金样会持续制造显示粒度误报。
+
+**星历档 = 默认 `.se1` 档**（与其余 383 份金样同一口径）。旧版曾强制 Moshier 档，
+导致 ny-2000-dst / arctic-2020 的 `AT`/`A` 段出现 0.0215 / 0.0337 的伪差 —— 这正是
+历史上该两例误报的根因，已随档位统一消除。
+
+实测：本仓 CLI 与该构建在默认档下 8 场景 × 2 形态一致到 **≤1e-9**（非 pct 列）
+⇒ `verify_cli.py` 对 A/B/C 四段一律 **9 位小数严格对拍**（无 UB 豁免、无启发式恒等式）。
+
+重建：
+
+```bash
+bash E:/data/astrolog_golden/src_prec/build_golden.sh   # → src_prec/../run/astrolog32-golden-prec.exe
+python test/gen_orig_influence_goldens.py
+```
+
+★ `build_golden.sh` / `build_prec_fast.sh` 内**必须** `unset LIBRARY_PATH`：宿主若预设
+`LIBRARY_PATH=D:\MSYS2\mingw64\lib`，GCC 的 startfile 查找会优先命中 64 位 mingw64 的
+`crt2.o` 并喂给 32 位 ld（报 `file format not recognized`）。
+
 ## 对拍用法（P0.4 CI 接线）
 
 `astrolog32-cli`（或原生 CLI 变体）以 `# cmd` 行同输入运行 → 归一化到同一约定 →

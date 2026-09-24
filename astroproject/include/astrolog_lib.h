@@ -344,4 +344,17 @@ ASTROLOG32_API std::string  GetSectorJSON(bool approx);
  * （由 verify_cli 解析 golden 人类表完成）。 */
 ASTROLOG32_API std::wstring GetMidpointListMachineText();
 
+/* P2 次级盘型第五片：行星影响力（对齐原版 -j / -j0）。数据取自当前引擎全局态
+ * （同 --sector 口径），不收 ChartInput：调用前须已算盘。
+ * ★ 非纯函数 —— 内部调 PlanetPPower()（其内部 CastChart(TRUE)，自行还原全局态），
+ *   并临时改写 us.fParallel（返回前还原）。输出 `@0614` 单段机读块（P/PT/S/ST/H/HT
+ * /C/CT 行型）。
+ * ★★ `-j` / `-j0` 语义（勿凭直觉）：原版 `us.fInfluenceSign` **默认 TRUE**，
+ *   `SwitchF` 为取反 ⇒ `-j` = 全表（Part A 行星 + Part B 星座/宫位 + Part C 和谐表）；
+ *   `-j0` = **去掉** Part B/C，只出行星表。
+ *   `signTables` 对应「是否输出 Part B/C」，即 `-j` ⇒ true、`-j0` ⇒ false。
+ * ★ 关系盘（dual/transit/progress/返照）走原版 DualInfluence 段，**本片未移植**：
+ *   此时只发 `# unsupported: relationship chart` 标记 + 零数据行，不静默给错数。 */
+ASTROLOG32_API std::wstring GetInfluenceMachineText(bool signTables);
+
 #endif // ASTROLOG_LIB_H

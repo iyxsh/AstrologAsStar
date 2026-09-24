@@ -1,9 +1,9 @@
 # golden: 澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时 [aspects]
 # mode: aspects
 # cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --aspects
-  1: Sun|Tri|Mars |  0°32' - |       inf |
-  2: Sun|Squ|Pluto |  0°32' - |       inf |
-  3: Moon|Con|North Node |  2°42' + |     24.79 |
+  1: Sun|Tri|Mars |  0°32' - |     26.86 |
+  2: Moon|Con|North Node |  2°42' + |     24.79 |
+  3: Sun|Squ|Pluto |  0°32' - |     23.28 |
   4: Mars|Squ|Uranus |  3°50' + |     18.67 |
   5: Jupiter|Sex|Neptune |  0°23' + |     17.00 |
   6: Saturn|Squ|Neptune |  3°13' - |     14.26 |

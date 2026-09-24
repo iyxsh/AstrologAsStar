@@ -1,29 +1,29 @@
 # golden: 英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界) [aspects]
 # mode: aspects
 # cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --aspects
-  1: Sun|Squ|Jupiter |  1°32' + |       inf |
-  2: Sun|Squ|Saturn |  7°22' + |       inf |
-  3: Sun|Sex|Neptune |  2°18' + |       inf |
-  4: Sun|Tri|North Node |  1°29' + |       inf |
-  5: Sun|Squ|Ascendant |  3°35' - |       inf |
-  6: Sun|Con|Midheaven |  0°50' + |       inf |
-  7: Jupiter|Squ|Midheaven |  2°23' + |       inf |
-  8: Neptune|Sex|Midheaven |  3°09' + |       inf |
-  9: North Node|Tri|Midheaven |  0°38' + |       inf |
- 10: Mercury|Tri|Saturn |  1°07' - |     20.76 |
- 11: Mars|Sex|Jupiter |  0°57' - |     16.42 |
- 12: Moon|Tri|Ascendant |  1°22' + |     16.19 |
- 13: Moon|Squ|North Node |  3°29' - |     10.54 |
- 14: Jupiter|Con|Ascendant |  5°08' + |      7.98 |
- 15: Pluto|Tri|Part Fortune |  1°04' - |      6.23 |
- 16: Moon|Squ|Part Fortune |  3°35' - |      6.21 |
- 17: Neptune|Opp|North Node |  3°47' - |      6.10 |
- 18: Jupiter|Con|Saturn |  5°49' + |      5.72 |
- 19: Mercury|Sex|Uranus |  4°14' - |      4.81 |
- 20: Saturn|Opp|Uranus |  5°21' - |      4.27 |
- 21: Moon|Tri|Jupiter |  6°31' + |      4.05 |
- 22: Mars|Sex|Saturn |  4°52' + |      3.73 |
- 23: Mercury|Squ|Neptune |  6°10' - |      3.00 |
+  1: Sun|Con|Midheaven |  0°50' + |     29.61 |
+  2: Sun|Squ|Jupiter |  1°32' + |     25.83 |
+  3: Mercury|Tri|Saturn |  1°07' - |     20.76 |
+  4: Mars|Sex|Jupiter |  0°57' - |     16.42 |
+  5: Moon|Tri|Ascendant |  1°22' + |     16.19 |
+  6: Sun|Squ|Ascendant |  3°35' - |     15.78 |
+  7: Jupiter|Squ|Midheaven |  2°23' + |     14.62 |
+  8: Sun|Tri|North Node |  1°29' + |     12.51 |
+  9: Sun|Sex|Neptune |  2°18' + |     12.44 |
+ 10: Moon|Squ|North Node |  3°29' - |     10.54 |
+ 11: North Node|Tri|Midheaven |  0°38' + |      9.69 |
+ 12: Jupiter|Con|Ascendant |  5°08' + |      7.98 |
+ 13: Pluto|Tri|Part Fortune |  1°04' - |      6.23 |
+ 14: Moon|Squ|Part Fortune |  3°35' - |      6.21 |
+ 15: Neptune|Sex|Midheaven |  3°09' + |      6.10 |
+ 16: Neptune|Opp|North Node |  3°47' - |      6.10 |
+ 17: Jupiter|Con|Saturn |  5°49' + |      5.72 |
+ 18: Mercury|Sex|Uranus |  4°14' - |      4.81 |
+ 19: Saturn|Opp|Uranus |  5°21' - |      4.27 |
+ 20: Moon|Tri|Jupiter |  6°31' + |      4.05 |
+ 21: Mars|Sex|Saturn |  4°52' + |      3.73 |
+ 22: Mercury|Squ|Neptune |  6°10' - |      3.00 |
+ 23: Sun|Squ|Saturn |  7°22' + |      2.56 |
  24: Venus|Squ|Part Fortune |  5°44' + |      2.51 |
  25: Moon|Squ|Neptune |  7°17' + |      2.02 |
  26: Mercury|Tri|Jupiter |  6°56' - |      0.23 |

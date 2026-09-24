@@ -543,6 +543,20 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_sector COMMAND astrolog32_unit_sector)
 
+# P2 次级盘型「行星影响力」Influence 单测（-j / -j0，@0614）
+# （真金样锚点：原版 -j/-j0 顶层 CLI 可达 → test/gen_orig_influence_goldens.py
+#   8 场景 × 2 形态 + verify_cli 的 influence / influence-planets 模式；另锁
+#   Part A/B/C 三族行数（14/12/12/14）、四族 rank 排列、合计自洽、pct 归一、
+#   北京盘锚点（Sun/Mars/Moon + S/H/C 关键行）、`-j0`=仅 Part A 且 Part A 逐位
+#   相同（Part B/C 纯追加）、连跑两次逐字节稳定、关系盘守卫。★ golden Part C 含
+#   越界 UB ⇒ verify_cli 用自洽豁免，本单测只对未污染行取锚点）
+add_executable(astrolog32_unit_influence test/unit/unit_influence.cpp)
+target_link_libraries(astrolog32_unit_influence astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_influence PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_influence COMMAND astrolog32_unit_influence)
+
 # P2 分盘族「九分盘 D9 / gNavamsa=54」单测
 # （真金样锚点：原版 --o0 + -9 可达 → 纯函数 Navamsa() 逐位对拍；
 #   另锁 unit 保留 / 值域 / ≠ 经典 12·lon 变体 / 星座起点映射表）
