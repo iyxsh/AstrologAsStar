@@ -6,7 +6,8 @@
 #       runner(pull_policy=if-not-present) 直接复用本地镜像零拉取，
 #       before_script 检测 cmake 存在 -> 整段跳过。build job 从 ~8min 降到 ~1-2min。
 #
-# 批量构建：scripts/build-builder-images.sh（在 n8n VM 上执行）
+# 批量构建：**平台仓** devops-infra/scripts/build-builder-images-wsl2.sh
+#   （WSL2 发行版内原生 docker 构建并推送至 gitlab.local:5050；平台资产，不放业务仓）
 # 镜像源 sed 与 .gitlab-ci.yml default.before_script 保持同源逻辑（勿单独改一套）：
 #   - apt 用 http TUNA（基础镜像无 ca-certificates，https 会 update 失败）
 #   - dnf 用 USTC(rocky) / aliyun(fedora)；apk 用 TUNA
