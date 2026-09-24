@@ -1,0 +1,112 @@
+# golden: 中国北京 1958-07-04 12:01 CST(+8) 主样本 [日内地平升落表]
+# mode: inday-horizon
+# cmd: -qb 7 4 1958 12:01 0 -8 -116:23 39:54 --inday-horizon
+# source: original -os 裸表（无 @0203）+ -Zd
+(Fri)  7/ 4/1958 12:18:32AM      Sun (Can) culm.(lo) at -27°08'
+(Fri)  7/ 4/1958  4:55:36AM      Sun (Can) rises     at  30°33' (0.59n 1.00e)
+(Fri)  7/ 4/1958 12:18:37PM      Sun (Can) culm.(up) at +73°01'
+(Fri)  7/ 4/1958  7:41:25PM      Sun (Can) sets      at 149°30' (0.59n 1.00w)
+(Fri)  7/ 4/1958  2:22:51AM     Moon (Aqu) culm.(up) at +37°41'
+(Fri)  7/ 4/1958  7:53:51AM     Moon (Aqu) sets      at 195°15' (0.27s 1.00w)
+(Fri)  7/ 4/1958  2:46:46PM     Moon (Aqu) culm.(lo) at -60°46'
+(Fri)  7/ 4/1958  9:32:18PM     Moon (Aqu) rises     at 347°20' (0.22s 1.00e)
+(Fri)  7/ 4/1958  1:30:21AM  Mercury (Can) culm.(lo) at -27°40'
+(Fri)  7/ 4/1958  6:10:37AM  Mercury (Can) rises     at  29°43' (0.57n 1.00e)
+(Fri)  7/ 4/1958  1:32:13PM  Mercury (Can) culm.(up) at +72°19'
+(Fri)  7/ 4/1958  8:52:45PM  Mercury (Can) sets      at 150°37' (0.56n 1.00w)
+(Fri)  7/ 4/1958  2:44:22AM    Venus (Gem) rises     at  26°34' (0.50n 1.00e)
+(Fri)  7/ 4/1958  9:55:50AM    Venus (Gem) culm.(up) at +70°13'
+(Fri)  7/ 4/1958  5:07:48PM    Venus (Gem) sets      at 153°14' (0.50n 1.00w)
+(Fri)  7/ 4/1958  9:56:20PM    Venus (Gem) culm.(lo) at -29°51'
+(Fri)  7/ 4/1958 12:24:17AM     Mars (Ari) rises     at   6°37' (0.12n 1.00e)
+(Fri)  7/ 4/1958  6:40:56AM     Mars (Ari) culm.(up) at +55°14'
+(Fri)  7/ 4/1958 12:58:02PM     Mars (Ari) sets      at 173°12' (0.12n 1.00w)
+(Fri)  7/ 4/1958  6:40:14PM     Mars (Ari) culm.(lo) at -44°50'
+(Fri)  7/ 4/1958 12:28:15AM  Jupiter (Lib) sets      at 189°41' (0.17s 1.00w)
+(Fri)  7/ 4/1958  6:52:15AM  Jupiter (Lib) culm.(lo) at -57°31'
+(Fri)  7/ 4/1958  1:16:16PM  Jupiter (Lib) rises     at 350°17' (0.17s 1.00e)
+(Fri)  7/ 4/1958  6:50:21PM  Jupiter (Lib) culm.(up) at +42°40'
+(Fri)  7/ 4/1958  3:32:29AM   Saturn [Sag] sets      at 208°53' (0.55s 1.00w)
+(Fri)  7/ 4/1958 10:49:10AM   Saturn [Sag] culm.(lo) at -71°50'
+(Fri)  7/ 4/1958  6:05:50PM   Saturn [Sag] rises     at 331°06' (0.55s 1.00e)
+(Fri)  7/ 4/1958 10:47:03PM   Saturn [Sag] culm.(up) at +28°21'
+(Fri)  7/ 4/1958  2:20:07AM   Uranus (Leo) culm.(lo) at -31°46'
+(Fri)  7/ 4/1958  7:15:02AM   Uranus (Leo) rises     at  24°11' (0.45n 1.00e)
+(Fri)  7/ 4/1958  2:18:15PM   Uranus (Leo) culm.(up) at +68°24'
+(Fri)  7/ 4/1958  9:21:27PM   Uranus (Leo) sets      at 155°48' (0.45n 1.00w)
+(Fri)  7/ 4/1958 12:55:52AM  Neptune [Sco] sets      at 193°45' (0.24s 1.00w)
+(Fri)  7/ 4/1958  7:30:29AM  Neptune [Sco] culm.(lo) at -60°36'
+(Fri)  7/ 4/1958  2:05:06PM  Neptune [Sco] rises     at 346°14' (0.24s 1.00e)
+(Fri)  7/ 4/1958  7:28:30PM  Neptune [Sco] culm.(up) at +39°35'
+(Fri)  7/ 4/1958  3:56:30AM    Pluto (Vir) culm.(lo) at -28°07'
+(Fri)  7/ 4/1958  8:36:51AM    Pluto (Vir) rises     at  29°12' (0.56n 1.00e)
+(Fri)  7/ 4/1958  3:54:35PM    Pluto (Vir) culm.(up) at +72°04'
+(Fri)  7/ 4/1958 11:12:18PM    Pluto (Vir) sets      at 150°48' (0.56n 1.00w)
+(Fri)  7/ 4/1958 12:36:15AM North No [Lib] sets      at 193°55' (0.25s 1.00w)
+(Fri)  7/ 4/1958  7:11:16AM North No [Lib] culm.(lo) at -60°43'
+(Fri)  7/ 4/1958  1:46:15PM North No [Lib] rises     at 346°05' (0.25s 1.00e)
+(Fri)  7/ 4/1958  7:09:12PM North No [Lib] culm.(up) at +39°28'
+(Fri)  7/ 4/1958  5:28:53AM Zeta Ret (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM Zeta Ret (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM Zeta Ret (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM Zeta Ret (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM  Alcyone (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM  Alcyone (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM  Alcyone (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM  Alcyone (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM Aldebara (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM Aldebara (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM Aldebara (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM Aldebara (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM  Alnilam (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM  Alnilam (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM  Alnilam (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM  Alnilam (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM   Alhena (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM   Alhena (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM   Alhena (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM   Alhena (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM  Alphard (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM  Alphard (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM  Alphard (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM  Alphard (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM    Spica (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM    Spica (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM    Spica (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM    Spica (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM  Antares (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM  Antares (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM  Antares (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM  Antares (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM   Sargas (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM   Sargas (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM   Sargas (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM   Sargas (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM Kaus Aus (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM Kaus Aus (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM Kaus Aus (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM Kaus Aus (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM  Algenib (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM  Algenib (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM  Algenib (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM  Algenib (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM   Mirach (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM   Mirach (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM   Mirach (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM   Mirach (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM  Acubens (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM  Acubens (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM  Acubens (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM  Acubens (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM Zuben El (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM Zuben El (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM Zuben El (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM Zuben El (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM   Markab (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM   Markab (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM   Markab (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM   Markab (Ari) rises     at 359°59' (0.00s 1.00e)
+(Fri)  7/ 4/1958  5:28:53AM Sadalmel (Ari) culm.(up) at +50°06'
+(Fri)  7/ 4/1958 11:27:54AM Sadalmel (Ari) sets      at 180°00' (0.00s 1.00w)
+(Fri)  7/ 4/1958  5:26:55PM Sadalmel (Ari) culm.(lo) at -50°05'
+(Fri)  7/ 4/1958 11:25:56PM Sadalmel (Ari) rises     at 359°59' (0.00s 1.00e)

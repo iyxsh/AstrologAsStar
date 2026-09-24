@@ -1,0 +1,111 @@
+# golden: 纽约 2000-06-15 12:00 EDT(-4) 夏令时 [日内地平升落表]
+# mode: inday-horizon
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --inday-horizon
+# source: original -os 裸表（无 @0203）+ -Zd
+(Thu)  6/15/2000 12:56:28AM      Sun (Gem) culm.(lo) at -25°55'
+(Thu)  6/15/2000  5:29:15AM      Sun (Gem) rises     at  31°30' (0.61n 1.00e)
+(Thu)  6/15/2000 12:56:34PM      Sun (Gem) culm.(up) at +72°34'
+(Thu)  6/15/2000  8:23:59PM      Sun (Gem) sets      at 148°27' (0.61n 1.00w)
+(Thu)  6/15/2000  4:40:43AM     Moon (Sag) sets      at 203°41' (0.44s 1.00w)
+(Thu)  6/15/2000 11:58:27AM     Moon (Sag) culm.(lo) at -67°44'
+(Thu)  6/15/2000  7:22:25PM     Moon (Sag) rises     at 334°16' (0.48s 1.00e)
+(Thu)  6/15/2000  2:36:37AM  Mercury (Can) culm.(lo) at -26°43'
+(Thu)  6/15/2000  7:12:46AM  Mercury (Can) rises     at  30°18' (0.58n 1.00e)
+(Thu)  6/15/2000  2:35:50PM  Mercury (Can) culm.(up) at +71°38'
+(Thu)  6/15/2000  9:58:05PM  Mercury (Can) sets      at 149°56' (0.58n 1.00w)
+(Thu)  6/15/2000  1:00:55AM    Venus (Gem) culm.(lo) at -25°38'
+(Thu)  6/15/2000  5:32:36AM    Venus (Gem) rises     at  31°56' (0.62n 1.00e)
+(Thu)  6/15/2000  1:01:37PM    Venus (Gem) culm.(up) at +72°53'
+(Thu)  6/15/2000  8:30:50PM    Venus (Gem) sets      at 147°59' (0.63n 1.00w)
+(Thu)  6/15/2000  1:16:59AM     Mars (Gem) culm.(lo) at -25°03'
+(Thu)  6/15/2000  5:45:39AM     Mars (Gem) rises     at  32°45' (0.64n 1.00e)
+(Thu)  6/15/2000  1:16:29PM     Mars (Gem) culm.(up) at +73°27'
+(Thu)  6/15/2000  8:47:20PM     Mars (Gem) sets      at 147°13' (0.64n 1.00w)
+(Thu)  6/15/2000  3:51:33AM  Jupiter (Tau) rises     at  24°55' (0.46n 1.00e)
+(Thu)  6/15/2000 10:58:09AM  Jupiter (Tau) culm.(up) at +67°52'
+(Thu)  6/15/2000  6:04:52PM  Jupiter (Tau) sets      at 155°02' (0.47n 1.00w)
+(Thu)  6/15/2000 10:56:38PM  Jupiter (Tau) culm.(lo) at -30°35'
+(Thu)  6/15/2000  3:51:16AM   Saturn (Tau) rises     at  22°45' (0.42n 1.00e)
+(Thu)  6/15/2000 10:51:31AM   Saturn (Tau) culm.(up) at +66°18'
+(Thu)  6/15/2000  5:51:50PM   Saturn (Tau) sets      at 157°12' (0.42n 1.00w)
+(Thu)  6/15/2000 10:49:47PM   Saturn (Tau) culm.(lo) at -32°11'
+(Thu)  6/15/2000  4:53:20AM   Uranus [Aqu] culm.(up) at +33°58'
+(Thu)  6/15/2000  9:57:59AM   Uranus [Aqu] sets      at 200°22' (0.37s 1.00w)
+(Thu)  6/15/2000  4:51:20PM   Uranus [Aqu] culm.(lo) at -64°32'
+(Thu)  6/15/2000 11:44:42PM   Uranus [Aqu] rises     at 339°37' (0.37s 1.00e)
+(Thu)  6/15/2000  3:54:30AM  Neptune [Aqu] culm.(up) at +30°44'
+(Thu)  6/15/2000  8:46:36AM  Neptune [Aqu] sets      at 204°46' (0.46s 1.00w)
+(Thu)  6/15/2000  3:52:30PM  Neptune [Aqu] culm.(lo) at -67°46'
+(Thu)  6/15/2000 10:58:23PM  Neptune [Aqu] rises     at 335°13' (0.46s 1.00e)
+(Thu)  6/15/2000 12:05:49AM    Pluto [Sag] culm.(up) at +38°18'
+(Thu)  6/15/2000  5:26:34AM    Pluto [Sag] sets      at 194°30' (0.26s 1.00w)
+(Thu)  6/15/2000 12:03:48PM    Pluto [Sag] culm.(lo) at -60°11'
+(Thu)  6/15/2000  6:41:02PM    Pluto [Sag] rises     at 345°29' (0.26s 1.00e)
+(Thu)  6/15/2000  3:13:34AM North No [Can] culm.(lo) at -28°21'
+(Thu)  6/15/2000  7:55:54AM North No [Can] rises     at  28°05' (0.53n 1.00e)
+(Thu)  6/15/2000  3:11:29PM North No [Can] culm.(up) at +70°08'
+(Thu)  6/15/2000 10:27:06PM North No [Can] sets      at 151°53' (0.53n 1.00w)
+(Thu)  6/15/2000  1:20:48AM Zeta Ret (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM Zeta Ret (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM Zeta Ret (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM Zeta Ret (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM  Alcyone (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM  Alcyone (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM  Alcyone (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM  Alcyone (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM Aldebara (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM Aldebara (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM Aldebara (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM Aldebara (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM  Alnilam (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM  Alnilam (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM  Alnilam (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM  Alnilam (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM   Alhena (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM   Alhena (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM   Alhena (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM   Alhena (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM  Alphard (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM  Alphard (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM  Alphard (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM  Alphard (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM    Spica (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM    Spica (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM    Spica (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM    Spica (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM  Antares (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM  Antares (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM  Antares (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM  Antares (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM   Sargas (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM   Sargas (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM   Sargas (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM   Sargas (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM Kaus Aus (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM Kaus Aus (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM Kaus Aus (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM Kaus Aus (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM  Algenib (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM  Algenib (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM  Algenib (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM  Algenib (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM   Mirach (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM   Mirach (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM   Mirach (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM   Mirach (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM  Acubens (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM  Acubens (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM  Acubens (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM  Acubens (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM Zuben El (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM Zuben El (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM Zuben El (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM Zuben El (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM   Markab (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM   Markab (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM   Markab (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM   Markab (Ari) culm.(lo) at -49°14'
+(Thu)  6/15/2000  1:20:48AM Sadalmel (Ari) rises     at   0°00' (0.00n 1.00e)
+(Thu)  6/15/2000  7:19:49AM Sadalmel (Ari) culm.(up) at +49°15'
+(Thu)  6/15/2000  1:18:50PM Sadalmel (Ari) sets      at 180°00' (0.00s 1.00w)
+(Thu)  6/15/2000  7:17:51PM Sadalmel (Ari) culm.(lo) at -49°14'

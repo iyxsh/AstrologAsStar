@@ -1,0 +1,113 @@
+# golden: 格林尼治 2100-07-04 12:01 GMT（+100 年历元） [日内地平升落表]
+# mode: inday-horizon
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --inday-horizon
+# source: original -os 裸表（无 @0203）+ -Zd
+(Sun)  7/ 4/2100 12:04:33AM      Sun (Can) culm.(lo) at -15°39'
+(Sun)  7/ 4/2100  3:56:44AM      Sun (Can) rises     at  38°34' (0.80n 1.00e)
+(Sun)  7/ 4/2100 12:04:38PM      Sun (Can) culm.(up) at +61°21'
+(Sun)  7/ 4/2100  8:12:07PM      Sun (Can) sets      at 141°32' (0.79n 1.00w)
+(Sun)  7/ 4/2100 12:39:27AM     Moon (Gem) rises     at  43°37' (0.95n 1.00e)
+(Sun)  7/ 4/2100  9:24:07AM     Moon (Gem) culm.(up) at +64°52'
+(Sun)  7/ 4/2100  6:22:45PM     Moon (Gem) sets      at 133°00' (1.00n 0.93w)
+(Sun)  7/ 4/2100  9:50:09PM     Moon (Gem) culm.(lo) at -11°11'
+(Sun)  7/ 4/2100  2:43:31AM  Mercury (Gem) rises     at  33°12' (0.65n 1.00e)
+(Sun)  7/ 4/2100 10:31:59AM  Mercury (Gem) culm.(up) at +58°33'
+(Sun)  7/ 4/2100  6:21:30PM  Mercury (Gem) sets      at 146°29' (0.66n 1.00w)
+(Sun)  7/ 4/2100 10:32:02PM  Mercury (Gem) culm.(lo) at -18°22'
+(Sun)  7/ 4/2100  1:32:38AM    Venus (Tau) rises     at  26°28' (0.50n 1.00e)
+(Sun)  7/ 4/2100  8:57:33AM    Venus (Tau) culm.(up) at +54°42'
+(Sun)  7/ 4/2100  4:23:01PM    Venus (Tau) sets      at 153°21' (0.50n 1.00w)
+(Sun)  7/ 4/2100  8:57:11PM    Venus (Tau) culm.(lo) at -22°17'
+(Sun)  7/ 4/2100  2:22:12AM     Mars (Leo) culm.(lo) at -21°00'
+(Sun)  7/ 4/2100  6:48:37AM     Mars (Leo) rises     at  28°51' (0.55n 1.00e)
+(Sun)  7/ 4/2100  2:21:28PM     Mars (Leo) culm.(up) at +55°58'
+(Sun)  7/ 4/2100  9:53:35PM     Mars (Leo) sets      at 151°20' (0.55n 1.00w)
+(Sun)  7/ 4/2100  6:04:50AM  Jupiter (Lib) culm.(lo) at -42°56'
+(Sun)  7/ 4/2100 12:26:05PM  Jupiter (Lib) rises     at 352°54' (0.12s 1.00e)
+(Sun)  7/ 4/2100  6:03:00PM  Jupiter (Lib) culm.(up) at +34°07'
+(Sun)  7/ 4/2100 11:39:51PM  Jupiter (Lib) sets      at 187°06' (0.12s 1.00w)
+(Sun)  7/ 4/2100 12:01:42AM   Saturn (Lib) sets      at 188°48' (0.16s 1.00w)
+(Sun)  7/ 4/2100  6:28:19AM   Saturn (Lib) culm.(lo) at -44°00'
+(Sun)  7/ 4/2100 12:54:58PM   Saturn (Lib) rises     at 351°10' (0.16s 1.00e)
+(Sun)  7/ 4/2100  6:26:23PM   Saturn (Lib) culm.(up) at +33°03'
+(Sun)  7/ 4/2100 11:57:47PM   Saturn (Lib) sets      at 188°49' (0.16s 1.00w)
+(Sun)  7/ 4/2100  6:45:30AM   Uranus (Ari) culm.(up) at +47°47'
+(Sun)  7/ 4/2100  1:31:38PM   Uranus (Ari) sets      at 165°02' (0.27n 1.00w)
+(Sun)  7/ 4/2100  6:43:34PM   Uranus (Ari) culm.(lo) at -29°16'
+(Sun)  7/ 4/2100 11:55:29PM   Uranus (Ari) rises     at  14°58' (0.27n 1.00e)
+(Sun)  7/ 4/2100  4:17:01AM  Neptune (Vir) culm.(lo) at -31°43'
+(Sun)  7/ 4/2100  9:41:38AM  Neptune (Vir) rises     at  10°58' (0.19n 1.00e)
+(Sun)  7/ 4/2100  4:15:05PM  Neptune (Vir) culm.(up) at +45°20'
+(Sun)  7/ 4/2100 10:48:30PM  Neptune (Vir) sets      at 169°02' (0.19n 1.00w)
+(Sun)  7/ 4/2100  1:57:11AM    Pluto (Tau) rises     at 356°00' (0.07s 1.00e)
+(Sun)  7/ 4/2100  7:43:46AM    Pluto (Tau) culm.(up) at +36°03'
+(Sun)  7/ 4/2100  1:30:20PM    Pluto (Tau) sets      at 183°59' (0.07s 1.00w)
+(Sun)  7/ 4/2100  7:41:49PM    Pluto (Tau) culm.(lo) at -41°01'
+(Sun)  7/ 4/2100  4:01:30AM North No [Pis] culm.(up) at +31°10'
+(Sun)  7/ 4/2100  9:23:11AM North No [Pis] sets      at 191°53' (0.21s 1.00w)
+(Sun)  7/ 4/2100  3:59:27PM North No [Pis] culm.(lo) at -45°55'
+(Sun)  7/ 4/2100 10:35:46PM North No [Pis] rises     at 348°05' (0.21s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM Zeta Ret (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM Zeta Ret (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM Zeta Ret (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM Zeta Ret (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM  Alcyone (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM  Alcyone (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM  Alcyone (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM  Alcyone (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM Aldebara (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM Aldebara (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM Aldebara (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM Aldebara (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM  Alnilam (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM  Alnilam (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM  Alnilam (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM  Alnilam (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM   Alhena (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM   Alhena (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM   Alhena (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM   Alhena (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM  Alphard (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM  Alphard (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM  Alphard (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM  Alphard (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM    Spica (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM    Spica (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM    Spica (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM    Spica (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM  Antares (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM  Antares (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM  Antares (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM  Antares (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM   Sargas (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM   Sargas (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM   Sargas (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM   Sargas (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM Kaus Aus (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM Kaus Aus (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM Kaus Aus (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM Kaus Aus (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM  Algenib (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM  Algenib (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM  Algenib (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM  Algenib (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM   Mirach (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM   Mirach (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM   Mirach (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM   Mirach (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM  Acubens (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM  Acubens (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM  Acubens (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM  Acubens (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM Zuben El (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM Zuben El (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM Zuben El (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM Zuben El (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM   Markab (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM   Markab (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM   Markab (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM   Markab (Ari) rises     at 359°59' (0.00s 1.00e)
+(Sun)  7/ 4/2100  5:10:45AM Sadalmel (Ari) culm.(up) at +38°32'
+(Sun)  7/ 4/2100 11:09:46AM Sadalmel (Ari) sets      at 179°59' (0.00n 1.00w)
+(Sun)  7/ 4/2100  5:08:47PM Sadalmel (Ari) culm.(lo) at -38°32'
+(Sun)  7/ 4/2100 11:07:48PM Sadalmel (Ari) rises     at 359°59' (0.00s 1.00e)
