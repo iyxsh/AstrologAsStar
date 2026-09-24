@@ -11,9 +11,9 @@
 > 行星时段/小限/十年主星/法达/生物节律/日历星历/黄道释放）**均已实现并接入 public API + CLI**（见各段
 > 「验收档案」）。`include/astrolog_lib.h` 现提供 30+ 组 `Get*MachineText`/`Get*JSON`，`cli/main.cpp` 暴露
 > 全部 `--xxx` 开关；本仓 `README.md`/`README.en.md` 已同步刷新至 P0–P3 全量能力。
-> **开放项**：**P4 可选大项**（PD 主限方向全矩阵 / AstroGraph，见 §8 决策点）+ §6「未实现的原版次级盘型」
-> 候选（`-Z` 地平盘 / `-m` 中点列表 / `-j` 影响盘 / `-l` 本地空间 / `-S` 轨道 / `-L` 黄纬交叉），各自需先做
-> 一次 CLI 可达性侦察（`-Z/-m/-j` 疑似可达，`-l/-S/-L` 疑为 GUI-only）。
+> **开放项**：**P4 可选大项**（见 §P4 侦察定论）—— **A13 PD 主限方向**（可移植，多轮大项）/ **A14 AstroGraph 世界地图**（GDI-only，建议不做）。
+> §6「未实现的原版次级盘型」候选 `-Z/-m/-j/-l/-S/-L/-L0/-Zd` **已全部移植并三端验证**（真金样）；
+> 唯余 A15 日月食表（几何函数在、无 CLI 入口）。
 
 ---
 
@@ -158,8 +158,8 @@ GetChartAspectRelation / GetChartResult`。
 | A10 | 合盘/组合盘/中点                                        | 多关系盘                    | ✅ 三分片 API+单测落地（09-05）；CLI `--composite/--midpoint/--synastry` + `-qb2` 接入（09-14）          | 高             | P2 接 CastRelation 全分支 + API 参数（已毕）                     |
 | A11 | 映点/反映点/十二分/九分/**泛音** | 有 | 映点/反映点/十二分（`--antiscia`）+ 九分盘（`--navamsa`）+ **泛音盘（`--harmonic N`）均已接**（2026-09-14） | 完成 | 接线已毕；泛音为**真金样**（原版 `-x N` CLI 可达） |
 | A12 | 法达/Profection/Decennial/ZodRel/行星时段/日历月历星历表/生物节律 | 有                       | ❌（Firdaria 仅标题）                                                                             | 高             | P3 移植                                                   |
-| A13 | PD 主限方向（黄道/宫位/入世全矩阵）                             | ~1.3 万行                 | ❌                                                                                           | 极高            | **P4 可选大项**（成本最高，见决策点）                                  |
-| A14 | AstroGraph 世界地图                                  | 有                       | ❌                                                                                           | 高（量小但依赖地图坐标）  | P4 可选                                                   |
+| A13 | PD 主限方向（黄道/宫位/入世全矩阵） | 有（`class PrimDirs` `newChart.h:6996–20336`，13341 行） | ❌ 引擎在 `newChart.h`；**CLI 不可达**（`wi.nMode=gPrimDirs` 仅菜单 `:28263`） | 极高 | **P4-A13**：可移植（算术 ≈91% 纯数学 + 现成文本导出）；须先加 golden 变体开关（见 §P4） |
+| A14 | AstroGraph 世界地图 | 有（`szWorldData` 内建 `:2630–2760`） | ❌ **纯 GDI**（`DrawMap` `:63876` 无文本出口） | 低（收益/成本比差） | **P4-A14：建议不做**（除非将来图形化） |
 | A15 | 日食/月食表                                           | 有（NCheckEclipse…）       | 几何函数在、无入口无测                                                                                 | 中             | P2/P3 接线                                                |
 | A16 | 配置/选项                                            | astrolog32.dat + 开关体系   | **无解析器、Options 类死**                                                                         | 极高            | **P1 建立 Config**（先于一切功能补齐）                              |
 | A17 | 星历数据策略                                           | .se1 + Moshier 回退       | 仅 SWIEPH 无文件（远日期/星历缺失区不稳）                                                                   | 中             | 复用宿主 .se1 或 Moshier 回退 + 环境变量                           |
@@ -1441,11 +1441,47 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   > 可追溯锚点。
 - **首切选 P3-A（行星时段，最低风险打通流水线）还是 P3-D（法达，头条可见）？** 推荐 **P3-A**：先固化「计算→API→CLI→金样→oracle」五步范式，后续切片复制即可，整体漂移风险最低。
 
-### P4 · 高精/可选大项
+### P4 · 高精/可选大项（2026-09-24 收窄式侦察定论）
 
-- [ ] PD 主限方向全矩阵（若决策要做；移植量 ~1.3 万行内联逻辑，需状态机重构）。
-- [ ] AstroGraph（若决策要做）。
-- [ ] 验收：金样一致（PD 以原版对拍为准）。
+> 侦察对象：golden `astrolog.cpp`（84284 行）+ `newChart.h`（22986 行）。
+> **定论：A13 可移植但属多轮大项；A14 建议不做。**
+
+#### P4-A13 PD 主限方向 — ✅ 可移植（剥渲染、留算法），多轮
+
+**决定性发现：算法核心不在 `astrolog.cpp`，而在 `newChart.h` 的 `class PrimDirs`（`:6996–20336`，13341 行）。**
+
+- `PrimDirs(int pdrange,int direction)` ctor `:7079–8131`；`calc()` `:8139` 分派 `calcMunPDs()`（宫位/入世，`:8151`）与 `calcZodPDs()`（黄道，`:8286`）。
+- **算术 ≈ 91%**：`8134–20336`（~12200 行）全为纯数学，**无 GDI**。
+- GDI 仅集中在 ctor 内：进度条 `:7100`、`CreateFontA` `:7594`、`TextOut*` 表格 `:7653–8120`（~530 行）。
+- **文本导出通道已存在**：`if(PrintPrimDirToText==TRUE)`（`:7224–7573`，~350 行）把 bodies/signs/aspects 三表经 `linesappend`（`newChart.h:6970`）拼进 `bigstr`（`newChart.h:6969`，302400 宽字符）→ 剪贴板；`PrintSzW`（`:45528`）在 `is.S!=stdout` 时 `putwc` 落文件 ⇒ **出口可直接改为 stdout/文件**。
+- 支撑数学类（`newChart.h`，独立于 PrimDirs，≈3000–4000 行）：`Planet::computePlacidianSpeculum`（`:1904–2045`）/`computeRegiomontanSpeculum`（`:1767–1903`）、`PPlacidianSpeculum`（`:2602–2759`）、`RRegiomontanianSpeculum`（`:2760–2991`）、`Fortune::PlacidianSpeculum`（`:3422–3570`）/`RegiomontanianSpeculum`（`:3233–3421`）、`CustomerPD`（`:4069–4445`）；另有 `class PDsInChart`（`:20406–22373`，~1968 行）。
+
+**三条硬约束（动手前必须解决）：**
+
+1. **CLI 不可达**：`wi.nMode=gPrimDirs` 全仓仅出现在菜单处理器 `:28263`（`cmdPrimaryDirections1`，且须先过 `DlgPDDate` 对话框）；`ProcessState()` 的 `case gPrimDirs:`（`:23881`）仅 `us.fPrimDirs=TRUE`。⇒ 与 `-L`/`-Zd` 不同，**PD 表当前无法由 CLI 触发**。
+2. **金样生成需改 golden 变体**：`golden_main.cpp` 走 `FProcessCommandLine`→`Action()`，须**新增驱动自有开关**（仿既有 `--o0` 先例）在 `Action()` 前置 `us.fPrimDirs=TRUE` / `wi.nMode=gPrimDirs` / `us.fGraphics=FALSE`，并复刻菜单预置态（`pdrange`/`direction`/`ciTran`/`is.JDp`/`ignore*`）。**该改动仅置位、不改算法 ⇒ 不破坏「原版 exe 直出」口径**；但须在 `test/golden/README.md` 记 provenance。
+3. **状态耦合**：`us.*`（`fPrimDirs/fSolarArc/fProgressUS/nHouseSystem`）、`options.*`（`primarydir/subprimarydir/speculums[2][14]`）、`pds[]/PDNum/CurrentRec/PAGENUM/CurrentPage/LinePerPage`、`ciMain/ciCore/ciTran/is.JDp`。属「全局单例+结构体数组」，非不可拆 UI 状态机，但须参数化。
+
+**建议切片路线：**
+
+- **PD-1（最小切片，推荐首切）**：仅**黄道 PD 文本表** —— port `class PrimDirs` 的 `calcZodPDs()`（`:8286`）分支 + speculum 内核（`Planet::computePlacidianSpeculum` 等）+ 复用现成文本导出（出口改 CLI stdout），新增 CLI 开关 `--primdir`，金样 = golden 变体加开关后直出。**照既有 5 步范式**（compute body → public API → CLI → golden/oracle → unit test）。
+- **PD-2+**：宫位/入世全矩阵（`calcMunPDs`）→ Chart-in-Mundo 图形 → `PDsInChart`。
+- LOC 口径：primdir 族全套 ≈ 2 万行（含对话框 ~3500 + GDI 图表模式 ~3000），其中**可移植算法 ~60–65%**。
+
+#### P4-A14 AstroGraph 世界地图 — ❌ 建议不做（GDI-only，无文本出口）
+
+- 数据**不卡**：`szWorldData[62*3]`（`astrolog.cpp:2630–2760`，~130 行常量；轮廓折线 + ASCII 方向编码 + 名）内建源码，**非**外部 `.bmp`/RC 资源。
+- 卡点**渲染**：`DrawMap(BOOL,BOOL,int)`（`:63876–64309`，~434 行）纯 GDI（`DrawLine/DrawPoint/DrawBlock/DrawColor/DrawSzW`），**无文本绘制器**；分发器 `DrawChartX` 的 `case gWorldMap:`（`:64473`）仅调 `DrawMap`。唯一 CLI 是 `-XW`（`:73197`，`gi.nCurrChart=gWorldMap`）——输出的是**图形窗口**，非文本。
+- 与已移植的 `-L` 关系：`-L` 文本 = `ChartAstroGraph()`（`:40830–41171`，**数据表**，非地图轮廓）；图形侧 = `XChartAstroGraph()`（`:66564`）。二者与 `gWorldMap` **共用 `szWorldData`+`DrawMap`，差别在叠加的 astrograph 层与是否出文本表**。
+- LOC：**可移植坐标/投影 ≈ 225 行（~10%）**，GDI 渲染 ≈ 800 行（~90%）⇒ **收益/成本比差**；除非将来做图形化（GUI/Canvas），否则**不做**。
+
+#### 决策点（需用户拍板）
+
+- **A) 启动 PD-1 最小切片**（黄道 PD 文本表 + golden 变体开关）——**推荐**（价值极高，路径已探明，照既有 5 步范式）。
+- **B) 暂缓 P4，先做 CI 白名单细化**（`test/**/*.md` 归为非源码，降低纯文档补档的流水线开销）。
+- **C) 暂停 AstrologAsStar，转 ZM / 共享镜像库。**
+
+- [ ] 验收（若做）：金样一致（PD 以原版对拍为准）。
 
 > 每个 P 阶段结束：更新 README/能力矩阵 + 提交（Git 技能规范）+ 双端推送 +  
 > 记忆归档。P1~P4 均**不得**破坏旧 API 与平台矩阵。
