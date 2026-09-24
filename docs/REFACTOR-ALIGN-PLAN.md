@@ -1238,6 +1238,49 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   14/14 金样与本仓 CLI **逐行完全一致**（含步长变体与 NUL 截断列）。
   三级晋升闭环（develop → test → main）待推。
 
+**P2-`-Zd` 日内地平升落搜索 In-Day Horizon（@0616）— 落地 + 三级晋升（2026-09-24）**
+
+- **可达性（源码静态判定）**：`case 'Z'`（`astrolog.cpp:22001`）`ch1=='d' && ch2!='e'`
+  ⇒ `SwitchF(us.fHorizonSearch)` + `SwitchF(us.fHorizon)`；`astrolog.cpp:41646` 因
+  `us.fHorizonSearch` 真 ⇒ 调 `ChartInDayHorizon()`（`astrolog.cpp:44347`）⇒ **CLI 完全可达 ⇒ 真金样**
+  （同 -S/-Z/-l/-m/-L 一类；生成器 `test/gen_orig_inday_horizon_goldens.py` 用原版 `-Zd -os` 裸表）。
+- **算法剖析（忠实移植，零新算法）**：一天按 `division = us.nDivision*4`（默认 192）段切分，
+  逐段 `CastChart(ciCore.tim = 24*div/division)` 重算各对象黄经/黄纬；每段端点用
+  `EclToHorizon`（本仓 = `SectorEclToHorizon`，已为 -l 验证）算 alt/azi，线性插值判
+  升(1)/上中天(2)/落(3)/下中天(4)（地平过境 `alt` 变号 / 子午过境 `azi` 跨 90° 两端点异号）；
+  先 time 升序、再 source(obj) 升序两段插入排序。行选 `for i in 1..cObj if (!ignore[i] && FThing(i))`。
+- **★ 地理基经度 DegMin 陷阱（同 -L/-Z）**：`ciMain.lon/lat` 是 DegMin 编码 ⇒ 必走
+  `DegMin2DecDeg()` 再 `Deg2Rad()`，否则插值时间/方位整体漂移。
+- **★★★ retro 是「符号三态」，绝不可 `/2`**：原版 `fRet = RSgn(v1) + RSgn(v2) ∈ {-2..2}`，
+  打印按符号取 `'('顺行 / '['逆行 / '<'驻留或混合`。写成 `fRet/2`（整除）会把 `fRet=±1`
+  （一端顺一端逆）误判为 0（驻留）。正确 = `sign(RSgn(v1)+RSgn(v2))`，单测/对拍锚「符号」而非数值。
+- **★★★ 恒星槽「缺省 0°Aries + vel=+1.0」是原版默认态（不是 bug）**：原版 `-Zd` 默认**不计算**恒星
+  （`us.nStar=FALSE`）；默认可见的 **16 颗**恒星仍在对象集里（行选 `!ignore[i] && FThing(i)` 与计算
+  门控 `us.nStar` **解耦**），因未调 `ComputeStars` 而保持 `CastChart` 初始化缺省态：黄经 0 +
+  `vel_longitude=+1.0`（`astrolog.cpp:20700` `x_memset` 清零 + `:20703`「Direct until we say
+  otherwise」）⇒ golden 里 16 星**全部重合于黄道 0°**（culm 高度 = 90°−lat、sign=Ari、retro='('）。
+  **修复法**：`chart.cpp` 恒星槽 `[starLo,cObj]` 补 `cp0.longitude[i]=0; cp0.vel_longitude[i]=1.0;`
+  （紧随其后的 `if(us.fAllStar) ComputeStars()` 会覆盖 -U 场景）。
+  **★ 反向教训**：曾「过度修正」强开 `us.fAllStar=TRUE` 算真实星历 ⇒ 星光散列各自真实签位 ⇒
+  反与 golden **全 FAIL**。判据：golden 里这些星的时间/高度**完全重合**即证明它本就没算星历。
+- **★★ 对拍器须容忍 `%+3d` 右对齐的「符号后空格」**：原版高度用 `%+3d` ⇒ 个位数形如
+  `"+ 6°04'"` / `"- 2°28'"`。正则写 `at\s+(\S+)` 只吃到 `"+"` ⇒ 该事件整条被静默丢弃
+  （arctic 极区样本少 7 条 →「events only in cli」）。修复 `at\s+([+-]?\s*\d+°\d+')`。
+- **交付物**：`include/core/inday_horizon.h` + `src/core/inday_horizon.cpp`
+  （`InDayHorizonFromEngine` + `GetInDayHorizonMachineText` + `GetInDayHorizonJSON`）、
+  `astrolog_lib.h` 两条公开 API、`cli/main.cpp` `--inday-horizon` 接线（变量/解析/help/机器文本）、
+  `test/gen_orig_inday_horizon_goldens.py` + **8 份**金样（8 场景）、`test/verify_cli.py`
+  `inday-horizon` 模式、`test/unit/unit_inday_horizon.cpp` + CMakeLists 注册。
+- **@0616 机器块**：每行 `<objName8> <typeName> <timeMin> <signInt> <retro> <azialtDeg>`（type 为字符串
+  rise/culmup/set/culmlo）。★ 排序与 golden 一致（obj 升序、time 升序），对拍按 `(obj 首现序, type)` 位置化，
+  不依赖名称字符串。
+- **验收（本地，2026-09-24）**：`verify_cli` **469/469 PASS**（含 `inday-horizon=8`）、
+  `tz/atlas 7 case / 0 problem`、`ctest **39/39**` 全绿（新增 `unit_inday_horizon`）。
+- **三级晋升闭环（★ 完成，五条流水线全绿）**：dev #100(25/25) → MR !26 门禁 #101(18/18) →
+  test #102(26/26) → MR !27 门禁 #103(18/18) → main #104(26/26)；merge_commit：test=`5901177`、
+  main=`c05e58c`；三端 9 ref 一致（develop=`e40a1bd`）。commit `e40a1bd`（业务仓）。
+- **P2 余量**：仅 `-L0`（纬度交叉表，挂账不发数据）待专用调查；次级盘型家族实质收口。
+
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 
 - **★ 可达性侦察（三步法结论，2026-09-10）**：与 P3-C **同构不可达**。
