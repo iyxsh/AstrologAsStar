@@ -989,8 +989,8 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   | `-L` | fAstroGraph | AstroGraph 表 | 72 | 20732 |
   | `-L0` | fLatitudeCross + fAstroGraph | 黄纬交叉 + AG 两表 | 685 | 97770 |
 
-- **落地状态（2026-09-22 更新）**：`-S` → P2-S ✅、`-Z`/`-Z0` → P2-Z ✅、`-l`/`-l0` → **P2-ℓ ✅**、`-m` → **P2-μ ✅（2026-09-22，次级盘型第四片）**，四片均取**真·原版金样**；
-  剩余 `-j` / `-L`(AstroGraph) / `-Zd` 仍未实现（候选下一项见下「重排候选」）。
+- **落地状态（2026-09-24 更新）**：`-S` → P2-S ✅、`-Z`/`-Z0` → P2-Z ✅、`-l`/`-l0` → **P2-ℓ ✅**、`-m` → **P2-μ ✅**（第四片）、`-j`/`-j0` → **P2-j ✅**（第五片）、`-L` → **P2-L ✅**（第六片），**六片均取真·原版金样**（其中 P2-j 走"去 UB 全精度"构建）；
+  剩余 `-L0`（交叉表，真值不可自源码推出，挂账见 P2-L 节）/ `-Zd`（日内地平搜索，~3.9k 行，成本最高）仍未实现。
 
 - **串联特性**：多开关可**同时**输出（`is.fMult` 链）—— 实测 `-m -Z -S` = 68428 字节 ≈ 三者之和（64668+2382+1366=68416）。
 - **开关怪癖（照搬勿"修正"）**：`-L` toggle 的是 **fAstroGraph**（**不是**黄纬交叉）；黄纬交叉实为 **`-L0`**（`fLatitudeCross`），但 `-L0` 会**连带** fAstroGraph ⇒ 原版**无「纯黄纬交叉」开关**。其余变体：`-Z0`→fPrimeVert、`-Zd`→fHorizonSearch、`-l0`→fSectorApprox、`-j0`→fInfluenceSign。
@@ -1021,7 +1021,7 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
   64KB 文本密集金样的逐字符对拍（对拍脆弱）**。**实际难度高于 `-S`/`-Z`/`-l`，不应按代码行数定为"最简单"。**
   **重排候选**：若优先"对拍最稳、formatter 依赖最浅"，更稳的下一项是 **`-j`（影响表，67 行/8KB，输出规整的数值/符号表）**
   或 **`-L`（AstroGraph，341 行但输出是坐标 + 方位，格式可控）**；`-m` 列为"可选，但须先验证 formatter 复用度"。
-- **号段**：机器文本 `@06xx` 已占用 `@0601`–`@0612`（`@0612`=sector），**下一空号 `@0613`**。
+- **号段**：机器文本 `@06xx` 已占用 `@0601`–`@0615`（`@0613`=midpoint-list、`@0614`=influence、`@0615`=astrograph），**下一空号 `@0616`**。
 
 ##### ★ P2-S 3D 轨道坐标表（`--orbit`）— 落地（2026-09-21，次级盘型第一片）
 
@@ -1149,6 +1149,94 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - **验收**：`verify_cli` **431/431 PASS**（含 `midpoint-list=8`），`tz/atlas 7 case, 0 problem`，`EXIT=0`；
   AAS `@0613` 中点黄经精确等于 golden（`floor(l*60)` 弧分），跨度仅浮点边界 ±1；
   `ctest` **36/36** 全绿（含 `golden_diff` 27.91s）。已提交三端（gitlab/cnb/atomgit，`ls-remote` 复核 `1301612` 一致），GitLab 流水线 #38 监控中。
+
+##### ★ P2-j 行星影响力表（`--influence` / `--influence-planets` / `@0614`）— 落地（2026-09-24，次级盘型第五片）
+
+- **性质**：原版 `ChartInfluence`（`astrolog.cpp:40830 前段`，**534 行**，逻辑最密集但输出最小 67 行/8040 B）。
+  输出三段：**Part A**（行星力量，含 rank）/ **Part B**（星座·宫位段）/ **Part C**（和谐-紧张，含三族 rank）。
+- **★★ 开关语义反直觉**：`us.fInfluenceSign` **默认 TRUE**，而原版 `SwitchF` 是**取反**
+  ⇒ `-j` = A+B+C 全表；**`-j0` = 仅 Part A**（"0" 是"减"不是"加"）。故 `--influence-planets` 金样只有 Part A 一段。
+- **★★ 唯一的「非原始 exe」金样族**：原版 `ChartInfluence()` 把
+  `power*[]/Harmon[]/Tension[]/AspectSum[]/Conjunct[]` 按 `cLastMoving+1`(**43**) 分配，
+  却用 `i <= cObj`(**117**) 索引 ⇒ **真实越界 UB**（`ignore[]` 在 43..117 段实测有 16 个 0，
+  越界实际发生），把 Part C 多行（Moon/Mercury/Venus/…）打印值整体"归零"、并出现
+  `aspsum = 0.0 < conj = 17.9` 这类**不可能组合**；Part A 的 `power2[jo]`（jo = j±6 ≤ 48，数组仅 43 项）同样越界写。
+  ⇒ **原始 exe 的打印值不可作金样**。改用**去 UB 全精度构建** `astrolog32-golden-prec.exe`
+  （宿主 `E:/data/astrolog_golden/src_prec/`），相对原版**算法零改动**，仅两处机械修改：
+  ① 数组尺寸 `cLastMoving+1` → `NUMBER_OBJECTS`；② 14 处数值格式串 `%6.1f`/`%7.1f` → `%.9f`。
+  第 ② 项顺带消除伪差源：原型 `%6.1f` 的 halfway 舍入与 C 的 round-half-even 不一致
+  （实测 `17.25` 被打印成 `17.3`）。详见 `test/golden/README.md` 的「influence 族的例外」节与
+  `astroproject/include/core/influence.h` 裁剪 e。
+- **星历档 = 默认 `.se1` 档**（与其余 383 份金样同口径）。旧版曾强制 Moshier，导致
+  ny-2000-dst / arctic-2020 的 `AT`/`A` 段出现 0.0215 / 0.0337 **伪差** —— 该两例历史误报的根因。
+- **验收口径**：本仓 CLI 与 `-prec` 构建在默认档下 8 场景 × 2 形态一致到 **≤1e-9**（非 pct 列）
+  ⇒ `verify_cli.py` 对 A/B/C 四段一律 **9 位小数严格对拍**（无 UB 豁免、无启发式恒等式）；
+  另锁「C 行三族 rank 各为 1..N 的排列」这一**不依赖金样**的自洽护栏。
+- **交付物**：`include/core/influence.h` + `src/core/influence.cpp`、`astrolog_lib.h` 两条公开 API、
+  `cli/main.cpp` `--influence` / `--influence-planets` 接线、`test/gen_orig_influence_goldens.py`
+  + **16 份** `*.influence.golden.txt` / `*.influenceplanets.golden.txt`（8 场景 × 2 形态）、
+  `test/verify_cli.py` `parse_influence` / `cmp_influence` + `influence` / `influence-planets` 注册、
+  `test/unit/unit_influence.cpp` + CMakeLists 注册。
+- **★ 越界 UB 的对拍处置**：`verify_cli` 对 Part C 的**被污染行**做自洽豁免（原版 UB 决定的打印值
+  不是稳定契约），单测只对**未污染行**取锚点。这是本项目「照抄原版」的边界一次显式例外。
+- **验收（2026-09-24）**：`verify_cli` **447/447 PASS**（含 `influence=8` + `influence-planets=8`）、
+  `tz/atlas 7 case / 0 problem`、`ctest 36/36`。**三级晋升闭环五条流水线全绿**：
+  #90 develop 25/25 → #91 MR!22 门禁(test 档) 18/18 → #92 test 26/26 →
+  #93 MR!23 门禁(prod 档) 18/18 → #94 main 26/26；MR !22 merge_commit `dd22cbb`、
+  MR !23 merge_commit `e3ed88a`；三端 9 ref 一致（develop=`329c14e` / test=`dd22cbb` / main=`e3ed88a`）。
+  ★ 实测再次确认 **MR 门禁流水线档位 = 目标分支档**（非源分支），且 MR 流水线**只 build+verify+golden_diff、无 deploy**。
+
+##### ★ P2-L 星体关系图表 Astro-Graph（`--astrograph` / `--astrograph-step N` / `@0615`）— 落地（2026-09-24，次级盘型第六片）
+
+- **性质**：**零新算法**。原版 `ChartAstroGraph`（`astrolog.cpp:40837`，341 行）只把已有的
+  黄经/黄纬做 `Tropical()` 岁差修正 + `EclToEqu`（= `CoorXform` 宏，本仓既有）后打印
+  ⇒ 原语全备。输出规模 72 行 / 20732 B（中等）。
+- **算法结构**：
+  ① 三行「线位」表 —— `mc[i] = 归一(lo + Rad2Deg(planet1[oMC] − planet1[i]))`、
+  `ic[i] = mc[i] + 180` 回绕、`zenith[i] = Rad2Deg(planet2[i])`；
+  ② 纬度扫描 —— `j` 从 **+80 递减到 −80**，步长 = `nAstroGraphStep`，每个 j 出 `Asc@<j>` 与
+  `Dsc@<j>` 两行（`ad = tan(dec)·tan(j)`，`ad² > 1` 时该对象打 `" --- "`）；
+  ③ **零副作用**：不改盘、不驱动引擎（区别于 P2-ℓ 的引擎驱动 + 还原）。
+- **★ 地理基经度的 DegMin 陷阱（同 P2-Z）**：`lo = DegMin2DecDeg(ciMain.lon)`，随后 `if (lo < 0) lo += 360`。
+  `ciMain.lon` 是 **DegMin 编码**（整数部=度、小数部×100=分），**绝不可**当度直接用 ——
+  否则全部线位整体漂移数十度。单测给它上了专门的回归护栏。
+- **★ 步长 = 独立 argv，且原版无默认赋值点**：`-L 20`（**不是** `-L20`；`-L0` 是特例 `ch1=='0'`）。
+  合法值 `FValidAstrograph(n) = (n > 0 && 160 % n == 0)` ⇒ {1,2,4,5,8,10,16,20,32,40,80,160}。
+  源码里 `us.nAstroGraphStep` **无任何默认赋值点** ⇒ 默认值只能**实测**确定为 **5**
+  （纬度行 80,75,…,−80，共 33 个纬度）。本仓 CLI 对非法步长显式报错 exit 2（同原版 `ErrorValN` 口径）。
+- **列集（27 列）**：`for (i = 1; i <= cObj (117); i++) if (!ignore[i] && FThing(i))`，
+  `FThing(o) = (o <= cThing(18) || o >= uranLo(34))` ⇒ 默认 `ignore1[]` 下恰好 27 列
+  （1..10 行星 + 16 北交点 + 16 恒星）。`oMC(31)` 因 `FThing` 为假**不占列**，
+  但 `planet1[oMC]` 仍被算出（原版 `if (!ignore[i] || i == oMC)` 那个 `||` 就是为它准备的）。
+- **★★ NUL 截断怪癖（必须照抄，勿"修正"）**：表头列宽是 `_swprintf(sz, L"  %c%c%c", chObj3(i))`，
+  短名不足 3 字符时第 3 个 `%c` 取到串尾 `L'\0'`，该 NUL 被写进缓冲使串**提前终止**
+  ⇒ 实际只输出 **4 字符**（而非 5）。默认态第 27 列对象 117 的短名恰是 `"10"` ⇒ 表头该列输出 `"  10"`。
+  `"-------:"` 行的 `"  ###"` 不受影响（固定字面量）。
+  ★ 对拍器因此**不能用定宽切片**读表头，改按空白切词（恒 27 token）。
+- **★★ 本片挂账：`-L0`（纬度交叉表）未移植** —— 原版 `-L0` 在 AG 主表后另打一段
+  "BODY Asc… crosses BODY Midheaven…" 交叉表。**实测该表的对象集与其自身表头矛盾**：
+  表头 27 列（守卫 `!ignore[i] && FThing(i)`），而交叉表却引用了**被表头排除**的
+  `Jun`(14)/`SoN`(17)/`Lil`(18)/`For`(19)/`EaP`(21)/`5th`·`12t`（宫头）/`Ach`(43)/`Cap`(48) …；
+  而交叉收集循环的守卫（`astrolog.cpp:41064/41068`）与表头**逐字相同** ⇒ 源码层面**不可能**产出该集合。
+  对照实验：`-R0 -L0`（全 ignore）→ 表头空**且交叉 0 行**；`-Ru -L0`（冥王星族可见）→
+  交叉涨到 **749 = MAXCROSS(750) − 1 饱和**。⇒ `-L0` 真值**不可自源码推出**，
+  须先按 P2-j 的老办法（「从 src 重建 exe + 逐位对拍」）定位差异后再移植。
+  **本片只发 `-L` 主表**（宁可缺，不给错）。详见 `astroproject/include/core/astrograph.h` 顶部注释。
+  （旁证：宿主 `astrolog32-golden_un.rpt` 记录原版 exe 自身曾 `EXCEPTION ACCESS_VIOLATION`，
+  2026-09-05 —— 上游确有稳定性/UB 问题，与 P2-j 的越界 UB 结论互相呼应。）
+- **对拍容差依据（按打印精度定，非凭感觉）**：`%3.0f` 会舍入到**整数度** ⇒ 跨 libm 末位差异可让
+  `.5` 边界翻转 ⇒ 整数度给 **±1 容差**；方向符（`e/w`、`s/n`）由符号决定，**近 0 度时符号不稳定**
+  ⇒ 两侧整数度都 `< 1` 时豁免；`"---"` 与数值**互斥严格**（`ad²>1` 是硬判定）。
+- **交付物**：`include/core/astrograph.h` + `src/core/astrograph.cpp`（`ComputeAstrograph` 纯函数 +
+  `AstrographFromEngine` 胶水 + `GetAstrographMachineText` + `GetAstrographJSON` + `AstrographObjName3`）、
+  `astrolog_lib.h` 两条公开 API、`cli/main.cpp` `--astrograph` / `--astrograph-step N` 接线（五处：变量/参数/help/JSON/机器文本）、
+  `test/gen_orig_astrograph_goldens.py` + **14 份**金样（8 场景 × 默认步长 5 + 3 场景 × 步长 20/40）、
+  `test/verify_cli.py` `parse_astrograph` / `cmp_astrograph` + `astrograph` 注册、
+  `test/unit/unit_astrograph.cpp` + CMakeLists 注册。
+- **验收（本地，2026-09-24）**：`verify_cli` **461/461 PASS**（含 `astrograph=14`）、
+  `tz/atlas 7 case / 0 problem`、`ctest **37/37**` 全绿（新增 `unit_astrograph`）；
+  14/14 金样与本仓 CLI **逐行完全一致**（含步长变体与 NUL 截断列）。
+  三级晋升闭环（develop → test → main）待推。
 
 **P3-G 黄道释放 Zodiacal Releasing（ZodRelL1）— 启动规划 + 实现（2026-09-10）**
 

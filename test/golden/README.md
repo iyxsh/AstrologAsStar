@@ -107,7 +107,7 @@ zon 东正西负）；`-os <file>` 落文本（UTF-16LE）；数值走 golden_ma
 > ★ `.Rstar` 专门锁定「`szObjShortNameEnglish[]` 必须与原版一样是 118 项」——
 > 该表若截断到 `oProserpina=42`，`NParseSz(pmObjectEn)` 走全表即越界读（SIGSEGV）。
 
-## P2 次级盘型族（真金样，2026-09-21 ~ 09-24 新增，共 60 份）
+## P2 次级盘型族（真金样，2026-09-21 ~ 09-24 新增，共 78 份）
 
 | 后缀 | 机器号 | 原版开关 | 生成器 |
 |---|---|---|---|
@@ -116,6 +116,14 @@ zon 东正西负）；`-os <file>` 落文本（UTF-16LE）；数值走 golden_ma
 | `.sector` / `.sectorapprox` | `@0612` | `-l` / `-la` | `gen_orig_sector_goldens.py` |
 | `.midpoint-list` | `@0613` | `-m` | `gen_orig_midpoint_goldens.py` |
 | `.influence` / `.influenceplanets` | `@0614` | `-j` / `-j0` | `gen_orig_influence_goldens.py` |
+| `.astrograph` / `-s20` / `-s40` | `@0615` | `-L` / `-L 20` / `-L 40` | `gen_orig_astrograph_goldens.py` |
+
+（78 = 64（前五族 8 份 × 8 形态）+ 14（astrograph：8 默认步长 + 3 场景 × 步长 20/40）；
+其余 383 份为基准盘族。461 = 383 + 78，与 `verify_cli.py` 的计数一致。）
+
+★ `.astrograph` 的步长是**独立 argv**（`-L 20`），不是 `-L20`；合法值
+`FValidAstrograph(n) = (n > 0 && 160 % n == 0)` ⇒ {1,2,4,5,8,10,16,20,32,40,80,160}。
+★ 原版 `us.nAstroGraphStep` **无任何默认赋值点** ⇒ 默认值只能实测定为 **5**。
 
 ★ `-j` / `-j0` 语义反直觉：`us.fInfluenceSign` **默认 TRUE**，而原版 `SwitchF` 是取反
 ⇒ `-j` = Part A（行星）+ B（星座/宫位）+ C（和谐表）全表；`-j0` = **仅 Part A**
@@ -158,6 +166,23 @@ python test/gen_orig_influence_goldens.py
 ★ `build_golden.sh` / `build_prec_fast.sh` 内**必须** `unset LIBRARY_PATH`：宿主若预设
 `LIBRARY_PATH=D:\MSYS2\mingw64\lib`，GCC 的 startfile 查找会优先命中 64 位 mingw64 的
 `crt2.o` 并喂给 32 位 ld（报 `file format not recognized`）。
+
+### ★★ astrograph 族的挂账：`-L0`（纬度交叉表）**不发金样**
+
+原版 `-L0` 在 Astro-Graph 主表之后另打一段 "BODY Ascendant/Descendant crosses
+BODY Midheaven/Nadir at …" 交叉表。**实测该表的对象集与其自身表头矛盾**：
+
+* 同一函数、同一次调用 —— 表头是 27 列（守卫 `!ignore[i] && FThing(i)`），
+  而交叉表却引用了**被表头排除**的对象：`Jun`(14)、`SoN`(17)、`Lil`(18)、
+  `For`(19)、`EaP`(21)、`5th`/`12t`（宫头）、`Ach`(43)、`Cap`(48) …；
+* 交叉收集循环的守卫（`astrolog.cpp:41064/41068`）与表头**逐字相同** ⇒
+  源码层面**不可能**产出上述集合；
+* 对照实验：`-R0 -L0`（全 ignore）→ 表头空**且交叉 0 行**；`-Ru -L0`（冥王星族
+  可见）→ 交叉涨到 **749 = MAXCROSS(750) − 1 饱和**。
+
+⇒ `-L0` 的真值**不可自源码推出**，须先按 influence 族的老办法
+（「从 src 重建 exe + 逐位对拍」）定位差异后再移植。本族**只发 `-L` 主表**
+（宁可缺，不给错）。详见 `astroproject/include/core/astrograph.h` 顶部注释。
 
 ## 对拍用法（P0.4 CI 接线）
 

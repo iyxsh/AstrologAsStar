@@ -1,0 +1,28 @@
+# golden: 中国北京 1958-07-04 12:01 CST(+8) 主样本 [Astro-Graph 表，步长 20（纬度行 80,60,…,−80，覆盖 step 参数分支）]
+# mode: astrograph
+# cmd: -qb 7 4 1958 12:01 0 -8 -116:23 39:54 --astrograph-step 20
+# source: original -os 裸表（无 @0203）+ -L 20
+Object :  Sun  Moo  Mer  Ven  Mar  Jup  Sat  Ura  Nep  Plu  NoN  Zet  Alc  Ald  Aln  Alh  Alp  Spi  Ant  Sar  Kau  Alg  Mir  Acu  Zub  Mar  10
+-------:  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###
+Midheav: 121e  23w 139e  85e  36e 141w  82w 151e 131w 175e 136w  18e  18e  18e  18e  18e  18e  18e  18e  18e  18e  18e  18e  18e  18e  18e  18e 
+Nadir  :  59w 157e  41w  95w 144w  39e  98e  29w  49e   5w  44e 162w 162w 162w 162w 162w 162w 162w 162w 162w 162w 162w 162w 162w 162w 162w 162w 
+Zenith :  23n  11s  22n  20n   5n   7s  22s  18n  11s  22n  11s   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n 
+
+Asc@80n:  ---  ---  ---  ---  85w 177e  ---  ---  ---  ---  ---  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@80n:  ---  ---  ---  --- 157e  99w  ---  ---  ---  ---  --- 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 
+Asc@60n:  16w  94w   4e  44w  63w 142e 128w  26e 157e  41e 153e  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@60n: 102w  47e  86w 145w 135e  64w  35w  84w  60w  51w  65w 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 
+Asc@40n:  10e 104w  29e  23w  58w 135e 152w  45e 148e  65e 143e  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@40n: 128w  57e 111w 167w 131e  57w  11w 103w  50w  75w  55w 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 
+Asc@20n:  22e 109w  41e  13w  56w 132e 163w  54e 142e  76e 138e  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@20n: 140w  62e 122w 177w 128e  54w   0e 112w  45w  87w  50w 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 
+Asc@ 0n:  31e 113w  49e   5w  54w 129e 172w  61e 139e  85e 134e  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@ 0n: 149w  67e 131w 175e 126e  51w   8e 119w  41w  95w  46w 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 
+Asc@20s:  40e 118w  58e   3e  52w 126e 180w  68e 135e  93e 130e  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@20s: 158w  71e 139w 167e 124e  48w  17e 126w  38w 104w  42w 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 
+Asc@40s:  52e 123w  69e  13e  49w 123e 169e  77e 130e 105e 125e  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@40s: 170w  76e 151w 157e 122e  45w  28e 135w  32w 115w  37w 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 
+Asc@60s:  78e 133w  94e  35e  45w 116e 145e  96e 120e 129e 115e  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@60s: 164e  86e 176w 136e 117e  38w  52e 154w  23w 139w  27w 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 
+Asc@80s:  ---  ---  ---  ---  23w  81e  ---  ---  ---  ---  ---  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w  72w 
+Dsc@80s:  ---  ---  ---  ---  95e   3w  ---  ---  ---  ---  --- 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 108e 

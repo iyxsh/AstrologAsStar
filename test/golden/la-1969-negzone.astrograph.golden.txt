@@ -1,0 +1,76 @@
+# golden: 洛杉矶 1969-07-20 20:17 PST(-8) [Astro-Graph 表，步长 5（原版默认；源码无默认赋值点，2026-09-24 实测定为 5）]
+# mode: astrograph
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --astrograph
+# source: original -os 裸表（无 @0203）+ -L
+Object :  Sun  Moo  Mer  Ven  Mar  Jup  Sat  Ura  Nep  Plu  NoN  Zet  Alc  Ald  Aln  Alh  Alp  Spi  Ant  Sar  Kau  Alg  Mir  Acu  Zub  Mar  10
+-------:  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###
+Midheav: 132e 158w 131e  86e 108w 167w  49e 167w 114w 168w   6e  12e  12e  12e  12e  12e  12e  12e  12e  12e  12e  12e  12e  12e  12e  12e  12e 
+Nadir  :  48w  22e  49w  94w  72e  13e 131w  13e  66e  12e 174w 168w 168w 168w 168w 168w 168w 168w 168w 168w 168w 168w 168w 168w 168w 168w 168w 
+Zenith :  21n   6s  22n  20n  24s   1n  12n   0n  18s  17n   2s   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n 
+
+Asc@80n:  --- 150e  ---  ---  ---  99e  --- 101e  ---  ---  70w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@80n:  --- 106w  ---  ---  ---  72w  ---  75w  ---  ---  83e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@75n:  --- 136e  ---  ---  --- 100e  93w 102e  ---  ---  75w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@75n:  ---  92w  ---  ---  ---  74w 169w  76w  ---  ---  87e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@70n:  --- 129e  ---  ---  --- 101e  77w 102e 143w  46e  77w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@70n:  ---  85w  ---  ---  ---  75w 174e  76w  84w  22w  90e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@65n:  11w 125e  21w  56w 125w 102e  68w 102e 161w  62e  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@65n:  84w  81w  77w 131w  91w  75w 165e  76w  67w  38w  91e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@60n:   2e 123e   5w  43w 147w 102e  63w 102e 171w  70e  79w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@60n:  97w  79w  94w 144w  69w  75w 160e  76w  57w  47w  92e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@55n:  10e 121e   5e  35w 158w 102e  59w 102e 177w  76e  80w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@55n: 105w  77w 103w 152w  58w  76w 156e  77w  51w  53w  93e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@50n:  16e 119e  12e  30w 166w 102e  56w 103e 178e  81e  81w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@50n: 111w  75w 110w 158w  50w  76w 153e  77w  46w  57w  94e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@45n:  20e 118e  17e  25w 171w 102e  54w 103e 175e  84e  81w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@45n: 116w  74w 115w 162w  44w  76w 151e  77w  42w  61w  94e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@40n:  24e 117e  21e  22w 176w 103e  52w 103e 172e  87e  81w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@40n: 119w  73w 119w 166w  40w  76w 149e  77w  39w  63w  94e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@35n:  27e 116e  24e  19w 180w 103e  50w 103e 169e  90e  82w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@35n: 122w  72w 122w 169w  36w  76w 147e  77w  37w  66w  95e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@30n:  30e 116e  27e  16w 177e 103e  48w 103e 167e  92e  82w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@30n: 125w  72w 125w 171w  33w  76w 146e  77w  34w  68w  95e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@25n:  32e 115e  30e  13w 174e 103e  47w 103e 165e  94e  82w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@25n: 128w  71w 128w 174w  30w  76w 144e  77w  32w  70w  95e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@20n:  34e 114e  32e  11w 171e 103e  46w 103e 163e  96e  83w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@20n: 130w  70w 131w 176w  27w  76w 143e  77w  30w  72w  96e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@15n:  37e 114e  35e   9w 169e 103e  45w 103e 161e  97e  83w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@15n: 132w  70w 133w 178w  25w  77w 142e  77w  29w  73w  96e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@10n:  39e 113e  37e   7w 167e 103e  44w 103e 159e  99e  83w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@10n: 134w  69w 135w 180w  22w  77w 141e  77w  27w  75w  96e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@ 5n:  40e 113e  39e   5w 164e 103e  42w 103e 158e 100e  83w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@ 5n: 136w  69w 137w 178e  20w  77w 140e  77w  25w  77w  96e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@ 0n:  42e 112e  41e   4w 162e 103e  41w 103e 156e 102e  84w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@ 0n: 138w  68w 139w 176e  18w  77w 139e  77w  24w  78w  96e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@ 5s:  44e 111e  43e   2w 160e 103e  40w 103e 155e 103e  84w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@ 5s: 140w  67w 141w 175e  16w  77w 138e  77w  22w  80w  97e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@10s:  46e 111e  45e   0e 158e 103e  39w 103e 153e 105e  84w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@10s: 141w  67w 143w 173e  13w  77w 136e  77w  21w  81w  97e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@15s:  48e 110e  47e   2e 155e 103e  38w 103e 151e 107e  84w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@15s: 143w  66w 145w 171e  11w  77w 135e  77w  19w  83w  97e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@20s:  50e 110e  49e   4e 153e 104e  37w 103e 150e 108e  84w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@20s: 146w  66w 148w 169e   9w  77w 134e  77w  17w  84w  97e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@25s:  52e 109e  52e   6e 150e 104e  36w 103e 148e 110e  85w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@25s: 148w  65w 150w 167e   6w  77w 133e  77w  15w  86w  98e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@30s:  55e 108e  55e   9e 147e 104e  34w 103e 146e 112e  85w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@30s: 150w  64w 153w 164e   3w  77w 132e  77w  13w  88w  98e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@35s:  58e 108e  58e  11e 144e 104e  33w 103e 143e 114e  85w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@35s: 153w  64w 156w 161e   0e  77w 130e  77w  11w  90w  98e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@40s:  61e 107e  61e  14e 140e 104e  31w 103e 141e 117e  86w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@40s: 156w  63w 159w 158e   4e  77w 128e  77w   8w  93w  99e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@45s:  64e 106e  65e  18e 136e 104e  29w 103e 138e 119e  86w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@45s: 160w  62w 163w 155e   9e  78w 126e  77w   5w  96w  99e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@50s:  69e 105e  70e  22e 130e 104e  27w 103e 134e 123e  86w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@50s: 164w  61w 168w 150e  14e  78w 124e  77w   2w  99w  99e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@55s:  75e 103e  77e  28e 122e 104e  24w 103e 129e 127e  87w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@55s: 170w  59w 175w 145e  22e  78w 121e  78w   3e 104w 100e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@60s:  83e 101e  86e  36e 111e 105e  20w 104e 123e 133e  88w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@60s: 178w  57w 175e 137e  33e  78w 117e  78w   9e 110w 101e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@65s:  96e  99e 103e  49e  89e 105e  15w 104e 113e 142e  89w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@65s: 169e  55w 159e 124e  55e  78w 112e  78w  19e 118w 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@70s:  ---  95e  ---  ---  --- 105e   6w 104e  96e 158e  90w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@70s:  ---  51w  ---  ---  ---  79w 103e  78w  37e 134w 103e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@75s:  ---  88e  ---  ---  --- 106e  11e 104e  ---  ---  93w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@75s:  ---  44w  ---  ---  ---  80w  87e  78w  ---  --- 105e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
+Asc@80s:  ---  74e  ---  ---  --- 108e  --- 105e  ---  ---  97w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w  78w 
+Dsc@80s:  ---  30w  ---  ---  ---  81w  ---  79w  ---  --- 110e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 102e 
