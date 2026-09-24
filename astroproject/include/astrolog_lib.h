@@ -368,4 +368,23 @@ ASTROLOG32_API std::wstring GetInfluenceMachineText(bool signTables);
 ASTROLOG32_API std::wstring GetAstrographMachineText(int step);
 ASTROLOG32_API std::string  GetAstrographJSON(int step);
 
+/* P2 次级盘型第七片：日内地平升落搜索（对齐原版 -Zd）。数据取自当前引擎全局态
+ * （同 --sector 口径），不收 ChartInput：调用前须已算盘。
+ * 算法：把一天按 us.nDivision*4（默认 192）段切分，逐段重算各对象黄经/黄纬，
+ * 用 SectorEclToHorizon（= 原版 EclToHorizon，已为 -l 验证）算地平高度/方位，
+ * 线性插值找 升(rise)/上中天(culmup)/落(set)/下中天(culmlo)；先按 time 升序、
+ * 再按 obj 升序两段插入排序（与原版一致）。
+ * ★ 输出 @0616 结构化机器块（规避原版 locale/时区文本）：每行
+ *   <objName8> <typeName> <timeMin> <signInt> <retro> <azialtDeg>
+ *   - timeMin：自午夜起的分钟数（浮点，含秒）
+ *   - signInt：星座索引 1..12（Aries=1）
+ *   - retro：sign(RSgn(v1)+RSgn(v2)) ∈ {-1,0,+1}（'[' 逆行 / '<' 驻留 / '(' 顺行，
+ *            原版 fRet 符号三态，**不做 /2**）
+ *   - azialtDeg：升落=方位角(度)、中天=高度(度)
+ * ★ 对象集依赖 ignore1[] 运行时态（含 16 颗恒星）；原版 -Zd 默认不计算恒星 ⇒ 16 颗
+ *   恒星重合于黄道 0°（sign=Ari、retro='('），本仓以 chart.cpp 的恒星槽缺省 vel=+1.0
+ *   复现。verify_cli 按 (obj 首现序, type) 位置化比对，对象集不符即暴露，绝不给错数据。 */
+ASTROLOG32_API std::wstring GetInDayHorizonMachineText(void);
+ASTROLOG32_API std::string  GetInDayHorizonJSON(void);
+
 #endif // ASTROLOG_LIB_H

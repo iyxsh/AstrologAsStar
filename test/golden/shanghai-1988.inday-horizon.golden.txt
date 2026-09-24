@@ -1,0 +1,113 @@
+# golden: 上海 1988-08-08 08:08 CST(+8) [日内地平升落表]
+# mode: inday-horizon
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --inday-horizon
+# source: original -os 裸表（无 @0203）+ -Zd
+(Mon)  8/ 8/1988  5:19:15AM      Sun (Leo) rises     at  19°00' (0.34n 1.00e)
+(Mon)  8/ 8/1988 11:59:45AM      Sun (Leo) culm.(up) at +74°52'
+(Mon)  8/ 8/1988  6:39:49PM      Sun (Leo) sets      at 161°10' (0.34n 1.00w)
+(Mon)  8/ 8/1988 11:59:41PM      Sun (Leo) culm.(lo) at -42°49'
+(Mon)  8/ 8/1988 12:51:40AM     Moon (Gem) rises     at  33°41' (0.67n 1.00e)
+(Mon)  8/ 8/1988  8:24:47AM     Moon (Gem) culm.(up) at +87°09'
+(Mon)  8/ 8/1988  3:58:19PM     Moon (Gem) sets      at 146°05' (0.67n 1.00w)
+(Mon)  8/ 8/1988  8:52:14PM     Moon (Can) culm.(lo) at -30°21'
+(Mon)  8/ 8/1988 12:21:27AM  Mercury (Leo) culm.(lo) at -42°21'
+(Mon)  8/ 8/1988  5:41:34AM  Mercury (Leo) rises     at  19°07' (0.35n 1.00e)
+(Mon)  8/ 8/1988 12:23:24PM  Mercury (Leo) culm.(up) at +74°50'
+(Mon)  8/ 8/1988  7:04:14PM  Mercury (Leo) sets      at 161°18' (0.34n 1.00w)
+(Mon)  8/ 8/1988  2:01:54AM    Venus (Can) rises     at  22°43' (0.42n 1.00e)
+(Mon)  8/ 8/1988  8:50:46AM    Venus (Can) culm.(up) at +78°03'
+(Mon)  8/ 8/1988  3:39:45PM    Venus (Can) sets      at 157°14' (0.42n 1.00w)
+(Mon)  8/ 8/1988  8:50:33PM    Venus (Can) culm.(lo) at -39°26'
+(Mon)  8/ 8/1988  3:29:00AM     Mars (Ari) culm.(up) at +57°55'
+(Mon)  8/ 8/1988  9:26:14AM     Mars (Ari) sets      at 180°58' (0.02s 1.00w)
+(Mon)  8/ 8/1988  3:27:30PM     Mars (Ari) culm.(lo) at -59°34'
+(Mon)  8/ 8/1988  9:28:41PM     Mars (Ari) rises     at 359°03' (0.02s 1.00e)
+(Mon)  8/ 8/1988 12:01:08AM  Jupiter (Gem) rises     at  23°17' (0.43n 1.00e)
+(Mon)  8/ 8/1988  6:50:30AM  Jupiter (Gem) culm.(up) at +78°30'
+(Mon)  8/ 8/1988  1:39:54PM  Jupiter (Gem) sets      at 156°41' (0.43n 1.00w)
+(Mon)  8/ 8/1988  6:48:49PM  Jupiter (Gem) culm.(lo) at -38°59'
+(Mon)  8/ 8/1988 11:57:42PM  Jupiter (Gem) rises     at  23°18' (0.43n 1.00e)
+(Mon)  8/ 8/1988  1:34:42AM   Saturn [Sag] sets      at 206°24' (0.50s 1.00w)
+(Mon)  8/ 8/1988  8:31:17AM   Saturn [Sag] culm.(lo) at -81°06'
+(Mon)  8/ 8/1988  3:27:52PM   Saturn [Sag] rises     at 333°35' (0.50s 1.00e)
+(Mon)  8/ 8/1988  8:29:14PM   Saturn [Sag] culm.(up) at +36°24'
+(Mon)  8/ 8/1988  1:35:18AM   Uranus [Sag] sets      at 207°57' (0.53s 1.00w)
+(Mon)  8/ 8/1988  8:35:40AM   Uranus [Sag] culm.(lo) at -82°22'
+(Mon)  8/ 8/1988  3:36:04PM   Uranus [Sag] rises     at 332°02' (0.53s 1.00e)
+(Mon)  8/ 8/1988  8:33:40PM   Uranus [Sag] culm.(up) at +35°08'
+(Mon)  8/ 8/1988  2:24:47AM  Neptune [Cap] sets      at 206°15' (0.49s 1.00w)
+(Mon)  8/ 8/1988  9:21:01AM  Neptune [Cap] culm.(lo) at -80°58'
+(Mon)  8/ 8/1988  4:17:16PM  Neptune [Cap] rises     at 333°44' (0.49s 1.00e)
+(Mon)  8/ 8/1988  9:19:01PM  Neptune [Cap] culm.(up) at +36°32'
+(Mon)  8/ 8/1988  5:37:22AM    Pluto (Sco) culm.(lo) at -58°22'
+(Mon)  8/ 8/1988 11:35:27AM    Pluto (Sco) rises     at   0°27' (0.01n 1.00e)
+(Mon)  8/ 8/1988  5:35:25PM    Pluto (Sco) culm.(up) at +59°09'
+(Mon)  8/ 8/1988 11:35:22PM    Pluto (Sco) sets      at 179°33' (0.01n 1.00w)
+(Mon)  8/ 8/1988  1:54:59AM North No [Pis] culm.(up) at +53°03'
+(Mon)  8/ 8/1988  7:40:05AM North No [Pis] sets      at 186°40' (0.12s 1.00w)
+(Mon)  8/ 8/1988  1:52:55PM North No [Pis] culm.(lo) at -64°29'
+(Mon)  8/ 8/1988  8:05:47PM North No [Pis] rises     at 353°18' (0.12s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM Zeta Ret (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM Zeta Ret (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM Zeta Ret (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM Zeta Ret (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM  Alcyone (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM  Alcyone (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM  Alcyone (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM  Alcyone (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM Aldebara (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM Aldebara (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM Aldebara (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM Aldebara (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM  Alnilam (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM  Alnilam (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM  Alnilam (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM  Alnilam (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM   Alhena (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM   Alhena (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM   Alhena (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM   Alhena (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM  Alphard (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM  Alphard (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM  Alphard (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM  Alphard (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM    Spica (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM    Spica (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM    Spica (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM    Spica (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM  Antares (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM  Antares (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM  Antares (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM  Antares (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM   Sargas (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM   Sargas (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM   Sargas (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM   Sargas (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM Kaus Aus (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM Kaus Aus (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM Kaus Aus (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM Kaus Aus (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM  Algenib (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM  Algenib (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM  Algenib (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM  Algenib (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM   Mirach (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM   Mirach (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM   Mirach (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM   Mirach (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM  Acubens (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM  Acubens (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM  Acubens (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM  Acubens (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM Zuben El (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM Zuben El (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM Zuben El (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM Zuben El (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM   Markab (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM   Markab (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM   Markab (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM   Markab (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  8/ 8/1988  2:48:07AM Sadalmel (Ari) culm.(up) at +58°45'
+(Mon)  8/ 8/1988  8:47:08AM Sadalmel (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  8/ 8/1988  2:46:09PM Sadalmel (Ari) culm.(lo) at -58°46'
+(Mon)  8/ 8/1988  8:45:10PM Sadalmel (Ari) rises     at 359°59' (0.00s 1.00e)

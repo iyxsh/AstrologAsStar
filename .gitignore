@@ -5,6 +5,7 @@
 # 构建目录（本地 MinGW / golden / CI 镜像验证等，一律不入库）
 astroproject/build/
 astroproject/build-*/
+/build-mingw/
 A32_V3_51_Proj_2022
 # 预编译产物（铁律：预编译二进制绝不入库）
 astroproject/lib/**/*.a

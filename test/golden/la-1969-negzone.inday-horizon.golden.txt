@@ -1,0 +1,112 @@
+# golden: 洛杉矶 1969-07-20 20:17 PST(-8) [日内地平升落表]
+# mode: inday-horizon
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --inday-horizon
+# source: original -os 裸表（无 @0203）+ -Zd
+(Sun)  7/20/1969 12:59:15AM      Sun (Can) culm.(lo) at -35°16'
+(Sun)  7/20/1969  6:00:16AM      Sun (Can) rises     at  25°10' (0.47n 1.00e)
+(Sun)  7/20/1969 12:59:17PM      Sun (Can) culm.(up) at +76°32'
+(Sun)  7/20/1969  7:57:57PM      Sun (Can) sets      at 154°57' (0.47n 1.00w)
+(Sun)  7/20/1969  5:12:16AM     Moon (Lib) culm.(lo) at -58°17'
+(Sun)  7/20/1969 11:33:46AM     Moon (Lib) rises     at 355°14' (0.08s 1.00e)
+(Sun)  7/20/1969  5:33:24PM     Moon (Lib) culm.(up) at +50°29'
+(Sun)  7/20/1969 11:24:47PM     Moon (Lib) sets      at 188°21' (0.15s 1.00w)
+(Sun)  7/20/1969 12:49:04AM  Mercury (Can) culm.(lo) at -33°22'
+(Sun)  7/20/1969  5:45:05AM  Mercury (Can) rises     at  27°31' (0.52n 1.00e)
+(Sun)  7/20/1969 12:51:41PM  Mercury (Can) culm.(up) at +78°22'
+(Sun)  7/20/1969  7:57:41PM  Mercury (Can) sets      at 152°42' (0.52n 1.00w)
+(Sun)  7/20/1969  2:57:54AM    Venus (Gem) rises     at  24°30' (0.46n 1.00e)
+(Sun)  7/20/1969  9:55:23AM    Venus (Gem) culm.(up) at +76°04'
+(Sun)  7/20/1969  4:53:08PM    Venus (Gem) sets      at 155°22' (0.46n 1.00w)
+(Sun)  7/20/1969  9:55:44PM    Venus (Gem) culm.(lo) at -35°43'
+(Sun)  7/20/1969  1:50:38AM     Mars (Sag) sets      at 209°26' (0.56s 1.00w)
+(Sun)  7/20/1969  8:59:49AM     Mars (Sag) culm.(lo) at -79°59'
+(Sun)  7/20/1969  4:09:05PM     Mars (Sag) rises     at 330°32' (0.56s 1.00e)
+(Sun)  7/20/1969  8:58:13PM     Mars (Sag) culm.(up) at +31°53'
+(Sun)  7/20/1969  5:05:07AM  Jupiter (Lib) culm.(lo) at -55°06'
+(Sun)  7/20/1969 11:02:02AM  Jupiter (Lib) rises     at   0°59' (0.02n 1.00e)
+(Sun)  7/20/1969  5:03:25PM  Jupiter (Lib) culm.(up) at +56°45'
+(Sun)  7/20/1969 11:04:43PM  Jupiter (Lib) sets      at 179°02' (0.02n 1.00w)
+(Sun)  7/20/1969 12:54:33AM   Saturn (Tau) rises     at  14°25' (0.26n 1.00e)
+(Sun)  7/20/1969  7:26:18AM   Saturn (Tau) culm.(up) at +67°51'
+(Sun)  7/20/1969  1:58:04PM   Saturn (Tau) sets      at 165°34' (0.26n 1.00w)
+(Sun)  7/20/1969  7:24:26PM   Saturn (Tau) culm.(lo) at -44°02'
+(Sun)  7/20/1969  5:04:14AM   Uranus (Lib) culm.(lo) at -55°33'
+(Sun)  7/20/1969 11:02:16AM   Uranus (Lib) rises     at   0°27' (0.01n 1.00e)
+(Sun)  7/20/1969  5:02:20PM   Uranus (Lib) culm.(up) at +56°19'
+(Sun)  7/20/1969 11:02:24PM   Uranus (Lib) sets      at 179°33' (0.01n 1.00w)
+(Sun)  7/20/1969  1:48:13AM  Neptune [Sco] sets      at 201°23' (0.39s 1.00w)
+(Sun)  7/20/1969  8:36:33AM  Neptune [Sco] culm.(lo) at -73°31'
+(Sun)  7/20/1969  3:24:54PM  Neptune [Sco] rises     at 338°36' (0.39s 1.00e)
+(Sun)  7/20/1969  8:34:34PM  Neptune [Sco] culm.(up) at +38°22'
+(Sun)  7/20/1969  4:59:58AM    Pluto (Vir) culm.(lo) at -39°09'
+(Sun)  7/20/1969 10:12:03AM    Pluto (Vir) rises     at  20°24' (0.37n 1.00e)
+(Sun)  7/20/1969  4:58:02PM    Pluto (Vir) culm.(up) at +72°43'
+(Sun)  7/20/1969 11:44:00PM    Pluto (Vir) sets      at 159°35' (0.37n 1.00w)
+(Sun)  7/20/1969  4:38:39AM North No [Pis] culm.(up) at +53°34'
+(Sun)  7/20/1969 10:31:11AM North No [Pis] sets      at 182°53' (0.05s 1.00w)
+(Sun)  7/20/1969  4:36:35PM North No [Pis] culm.(lo) at -58°20'
+(Sun)  7/20/1969 10:42:02PM North No [Pis] rises     at 357°06' (0.05s 1.00e)
+(Sun)  7/20/1969  5:00:38AM Zeta Ret (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM Zeta Ret (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM Zeta Ret (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM Zeta Ret (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM  Alcyone (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM  Alcyone (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM  Alcyone (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM  Alcyone (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM Aldebara (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM Aldebara (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM Aldebara (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM Aldebara (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM  Alnilam (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM  Alnilam (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM  Alnilam (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM  Alnilam (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM   Alhena (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM   Alhena (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM   Alhena (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM   Alhena (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM  Alphard (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM  Alphard (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM  Alphard (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM  Alphard (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM    Spica (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM    Spica (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM    Spica (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM    Spica (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM  Antares (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM  Antares (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM  Antares (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM  Antares (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM   Sargas (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM   Sargas (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM   Sargas (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM   Sargas (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM Kaus Aus (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM Kaus Aus (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM Kaus Aus (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM Kaus Aus (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM  Algenib (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM  Algenib (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM  Algenib (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM  Algenib (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM   Mirach (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM   Mirach (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM   Mirach (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM   Mirach (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM  Acubens (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM  Acubens (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM  Acubens (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM  Acubens (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM Zuben El (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM Zuben El (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM Zuben El (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM Zuben El (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM   Markab (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM   Markab (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM   Markab (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM   Markab (Ari) rises     at   0°00' (0.00n 1.00e)
+(Sun)  7/20/1969  5:00:38AM Sadalmel (Ari) culm.(up) at +55°57'
+(Sun)  7/20/1969 10:59:39AM Sadalmel (Ari) sets      at 180°00' (0.00s 1.00w)
+(Sun)  7/20/1969  4:58:40PM Sadalmel (Ari) culm.(lo) at -55°57'
+(Sun)  7/20/1969 10:57:41PM Sadalmel (Ari) rises     at   0°00' (0.00n 1.00e)

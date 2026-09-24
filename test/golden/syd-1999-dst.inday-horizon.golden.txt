@@ -1,0 +1,111 @@
+# golden: 悉尼 1999-03-01 10:00 夏令时（南半球） [日内地平升落表]
+# mode: inday-horizon
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --inday-horizon
+# source: original -os 裸表（无 @0203）+ -Zd
+(Mon)  3/ 1/1999  1:07:43AM      Sun (Pis) culm.(up) at -48°08'
+(Mon)  3/ 1/1999  6:46:17AM      Sun (Pis) rises     at 350°27' (0.17s 1.00e)
+(Mon)  3/ 1/1999  1:07:38PM      Sun (Pis) culm.(lo) at +63°56'
+(Mon)  3/ 1/1999  7:28:25PM      Sun (Pis) sets      at 189°17' (0.16s 1.00w)
+(Mon)  3/ 1/1999  5:18:17AM     Moon (Leo) sets      at 162°41' (0.31n 1.00w)
+(Mon)  3/ 1/1999 12:11:41PM     Moon (Leo) culm.(up) at -69°30'
+(Mon)  3/ 1/1999  6:59:22PM     Moon (Leo) rises     at  15°02' (0.27n 1.00e)
+(Mon)  3/ 1/1999  2:11:30AM  Mercury (Pis) culm.(up) at -55°56'
+(Mon)  3/ 1/1999  8:11:37AM  Mercury (Pis) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:11:42PM  Mercury (Pis) culm.(lo) at +55°57'
+(Mon)  3/ 1/1999  8:10:48PM  Mercury (Pis) sets      at 179°34' (0.01n 1.00w)
+(Mon)  3/ 1/1999  2:55:00AM    Venus (Ari) culm.(up) at -58°43'
+(Mon)  3/ 1/1999  9:02:26AM    Venus (Ari) rises     at   3°16' (0.06n 1.00e)
+(Mon)  3/ 1/1999  2:55:15PM    Venus (Ari) culm.(lo) at +53°16'
+(Mon)  3/ 1/1999  8:47:22PM    Venus (Ari) sets      at 176°24' (0.06n 1.00w)
+(Mon)  3/ 1/1999  4:57:28AM     Mars (Sco) culm.(lo) at +68°59'
+(Mon)  3/ 1/1999 11:31:54AM     Mars (Sco) sets      at 195°34' (0.28s 1.00w)
+(Mon)  3/ 1/1999  4:55:52PM     Mars (Sco) culm.(up) at -43°14'
+(Mon)  3/ 1/1999 10:19:46PM     Mars (Sco) rises     at 344°23' (0.28s 1.00e)
+(Mon)  3/ 1/1999  2:37:46AM  Jupiter (Ari) culm.(up) at -56°31'
+(Mon)  3/ 1/1999  8:38:06AM  Jupiter (Ari) rises     at   0°29' (0.01n 1.00e)
+(Mon)  3/ 1/1999  2:36:14PM  Jupiter (Ari) culm.(lo) at +55°42'
+(Mon)  3/ 1/1999  8:34:14PM  Jupiter (Ari) sets      at 179°27' (0.01n 1.00w)
+(Mon)  3/ 1/1999  4:17:35AM   Saturn (Ari) culm.(up) at -65°26'
+(Mon)  3/ 1/1999 10:41:56AM   Saturn (Ari) rises     at  11°15' (0.20n 1.00e)
+(Mon)  3/ 1/1999  4:15:48PM   Saturn (Tau) culm.(lo) at +46°48'
+(Mon)  3/ 1/1999  9:49:37PM   Saturn (Tau) sets      at 168°43' (0.20n 1.00w)
+(Mon)  3/ 1/1999  4:42:40AM   Uranus (Aqu) rises     at 339°11' (0.38s 1.00e)
+(Mon)  3/ 1/1999 11:29:26AM   Uranus (Aqu) culm.(lo) at +73°17'
+(Mon)  3/ 1/1999  6:16:10PM   Uranus (Aqu) sets      at 200°47' (0.38s 1.00w)
+(Mon)  3/ 1/1999 11:27:34PM   Uranus (Aqu) culm.(up) at -38°59'
+(Mon)  3/ 1/1999  3:50:39AM  Neptune (Aqu) rises     at 336°43' (0.43s 1.00e)
+(Mon)  3/ 1/1999 10:43:29AM  Neptune (Aqu) culm.(lo) at +75°16'
+(Mon)  3/ 1/1999  5:36:19PM  Neptune (Aqu) sets      at 203°16' (0.43s 1.00w)
+(Mon)  3/ 1/1999 10:41:35PM  Neptune (Aqu) culm.(up) at -36°58'
+(Mon)  3/ 1/1999 12:36:53AM    Pluto (Sag) rises     at 347°18' (0.23s 1.00e)
+(Mon)  3/ 1/1999  7:04:27AM    Pluto (Sag) culm.(lo) at +66°38'
+(Mon)  3/ 1/1999  1:32:01PM    Pluto (Sag) sets      at 192°41' (0.23s 1.00w)
+(Mon)  3/ 1/1999  7:02:30PM    Pluto (Sag) culm.(up) at -45°37'
+(Mon)  3/ 1/1999  5:17:36AM North No [Leo] sets      at 162°33' (0.31n 1.00w)
+(Mon)  3/ 1/1999 11:56:10AM North No [Leo] culm.(up) at -70°31'
+(Mon)  3/ 1/1999  6:34:45PM North No [Leo] rises     at  17°26' (0.31n 1.00e)
+(Mon)  3/ 1/1999 11:54:06PM North No [Leo] culm.(lo) at +41°43'
+(Mon)  3/ 1/1999  2:23:07AM Zeta Ret (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM Zeta Ret (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM Zeta Ret (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM Zeta Ret (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM  Alcyone (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM  Alcyone (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM  Alcyone (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM  Alcyone (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM Aldebara (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM Aldebara (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM Aldebara (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM Aldebara (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM  Alnilam (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM  Alnilam (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM  Alnilam (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM  Alnilam (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM   Alhena (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM   Alhena (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM   Alhena (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM   Alhena (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM  Alphard (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM  Alphard (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM  Alphard (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM  Alphard (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM    Spica (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM    Spica (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM    Spica (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM    Spica (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM  Antares (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM  Antares (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM  Antares (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM  Antares (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM   Sargas (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM   Sargas (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM   Sargas (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM   Sargas (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM Kaus Aus (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM Kaus Aus (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM Kaus Aus (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM Kaus Aus (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM  Algenib (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM  Algenib (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM  Algenib (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM  Algenib (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM   Mirach (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM   Mirach (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM   Mirach (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM   Mirach (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM  Acubens (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM  Acubens (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM  Acubens (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM  Acubens (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM Zuben El (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM Zuben El (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM Zuben El (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM Zuben El (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM   Markab (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM   Markab (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM   Markab (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM   Markab (Ari) sets      at 179°59' (0.00n 1.00w)
+(Mon)  3/ 1/1999  2:23:07AM Sadalmel (Ari) culm.(up) at -56°08'
+(Mon)  3/ 1/1999  8:22:08AM Sadalmel (Ari) rises     at 359°59' (0.00s 1.00e)
+(Mon)  3/ 1/1999  2:21:09PM Sadalmel (Ari) culm.(lo) at +56°08'
+(Mon)  3/ 1/1999  8:20:10PM Sadalmel (Ari) sets      at 179°59' (0.00n 1.00w)
