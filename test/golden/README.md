@@ -107,7 +107,7 @@ zon 东正西负）；`-os <file>` 落文本（UTF-16LE）；数值走 golden_ma
 > ★ `.Rstar` 专门锁定「`szObjShortNameEnglish[]` 必须与原版一样是 118 项」——
 > 该表若截断到 `oProserpina=42`，`NParseSz(pmObjectEn)` 走全表即越界读（SIGSEGV）。
 
-## P2 次级盘型族（真金样，2026-09-21 ~ 09-24 新增，共 78 份）
+## P2 次级盘型族（真金样，2026-09-21 ~ 09-24 新增，共 94 份）
 
 | 后缀 | 机器号 | 原版开关 | 生成器 |
 |---|---|---|---|
@@ -117,9 +117,12 @@ zon 东正西负）；`-os <file>` 落文本（UTF-16LE）；数值走 golden_ma
 | `.midpoint-list` | `@0613` | `-m` | `gen_orig_midpoint_goldens.py` |
 | `.influence` / `.influenceplanets` | `@0614` | `-j` / `-j0` | `gen_orig_influence_goldens.py` |
 | `.astrograph` / `-s20` / `-s40` | `@0615` | `-L` / `-L 20` / `-L 40` | `gen_orig_astrograph_goldens.py` |
+| `.inday-horizon` | `@0616` | `-Zd` | `gen_orig_inday_horizon_goldens.py` |
+| `.astrograph-cross` | `@0615`（**追加段**，不占新号） | `-L0`（AAS：`--astrograph-cross`） | `gen_orig_astrograph_goldens.py` |
 
-（78 = 64（前五族 8 份 × 8 形态）+ 14（astrograph：8 默认步长 + 3 场景 × 步长 20/40）；
-其余 383 份为基准盘族。461 = 383 + 78，与 `verify_cli.py` 的计数一致。）
+（94 = 64（前五族 8 份 × 8 形态）+ 14（astrograph：8 默认步长 + 3 场景 × 步长 20/40）
++ 8（inday-horizon：8 场景 × `-Zd`）+ 8（astrograph-cross：8 场景 × `-L0`）；
+其余 383 份为基准盘族。477 = 383 + 94，与 `verify_cli.py` 的计数一致。）
 
 ★ `.astrograph` 的步长是**独立 argv**（`-L 20`），不是 `-L20`；合法值
 `FValidAstrograph(n) = (n > 0 && 160 % n == 0)` ⇒ {1,2,4,5,8,10,16,20,32,40,80,160}。
@@ -167,22 +170,28 @@ python test/gen_orig_influence_goldens.py
 `LIBRARY_PATH=D:\MSYS2\mingw64\lib`，GCC 的 startfile 查找会优先命中 64 位 mingw64 的
 `crt2.o` 并喂给 32 位 ld（报 `file format not recognized`）。
 
-### ★★ astrograph 族的挂账：`-L0`（纬度交叉表）**不发金样**
+### `-L0` 纬度交叉表：**曾挂账，2026-09-24 撤销并移植**
 
 原版 `-L0` 在 Astro-Graph 主表之后另打一段 "BODY Ascendant/Descendant crosses
-BODY Midheaven/Nadir at …" 交叉表。**实测该表的对象集与其自身表头矛盾**：
+BODY Midheaven/Nadir at …" 交叉表。曾据「该表的对象集与其自身表头矛盾」把此子模式
+**挂账不发数据**（宁可缺，不给错）。**2026-09-24 重侦察撤销挂账**——所谓矛盾是
+**打印端索引怪癖**，源数据完全合法、且**非 UB、确定性可复现**：
 
-* 同一函数、同一次调用 —— 表头是 27 列（守卫 `!ignore[i] && FThing(i)`），
-  而交叉表却引用了**被表头排除**的对象：`Jun`(14)、`SoN`(17)、`Lil`(18)、
-  `For`(19)、`EaP`(21)、`5th`/`12t`（宫头）、`Ach`(43)、`Cap`(48) …；
-* 交叉收集循环的守卫（`astrolog.cpp:41064/41068`）与表头**逐字相同** ⇒
-  源码层面**不可能**产出上述集合；
-* 对照实验：`-R0 -L0`（全 ignore）→ 表头空**且交叉 0 行**；`-Ru -L0`（冥王星族
-  可见）→ 交叉涨到 **749 = MAXCROSS(750) − 1 饱和**。
+* 交叉收集循环的守卫（`astrolog.cpp:41064/41068`）与表头（27 列，`!ignore[i] && FThing(i)`）
+  **逐字相同**，索引**全部合法**；
+* 「幻名」源自**打印端**：`astrolog.cpp:41142` 名字索引 `j = abs(obj2 - (obj2<50 ? 0 : 100))`
+  的 `50` 阈值**假定 `cObj<50`**，而本版 `cObj=117` ⇒ obj2∈[50,99] 的 MC/Nadir 交叉被解成
+  `100−obj2` ⇒ 打出 `Jun`(14)←k114 / `SoN`(17)←k117 / `Lil`(18)←k82 / `For`(19)←k81 /
+  `EaP`(21)←k79 / `5th`(26)←k74 / `12t`(33)←k67 / `Ach`(43)←k57 / `Cap`(48)←k52——k **全在表头列集**内；
+* 证据：golden 交叉表 **obj1 名 100% 在表头集、仅 obj2 出幻名**；单样本连跑 **5 次 md5 逐字节相同**
+  （确定性，非 UB）。对照实验仍成立：`-R0 -L0` → 交叉 0 行；`-Ru -L0` → **749 = MAXCROSS(750) − 1** 饱和。
 
-⇒ `-L0` 的真值**不可自源码推出**，须先按 influence 族的老办法
-（「从 src 重建 exe + 逐位对拍」）定位差异后再移植。本族**只发 `-L` 主表**
-（宁可缺，不给错）。详见 `astroproject/include/core/astrograph.h` 顶部注释。
+移植**照抄**解码式 / `50` 阈值 / 交叉插值**恒用 5.0**（与真实 `nAstroGraphStep` 无关）/
+名字单元 **NUL 截断**（短名<3 时第 3 个 `%c` 取串尾 `L'\0'`，**不补**尾随空格，对象 117 `"10"` ⇒ `10Ascendant`）。
+唯一无法逐位一致处：近刀锋交叉靠亚度级 `RSgn(z−x)` 符号，libm 末位差异经 `tan(纬度)` 放大可翻转
+极少数（实测每场景**恰 1 条**，均在纬度网格边缘 lat≈79°25′–79°53′）⇒ 对拍器仅豁免**纬度网格边缘**
+（`|lat−grid| < 0.75`）的 ≤2 条增删，其余 500+ 条逐字断言。
+详见 `astroproject/include/core/astrograph.h` 顶部注释。
 
 ## 对拍用法（P0.4 CI 接线）
 
