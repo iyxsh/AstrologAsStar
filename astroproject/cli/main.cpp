@@ -118,6 +118,8 @@ int main(int argc, char* argv[])
 	bool influenceSign = true;   /* --influence-planets：原版 -j0（fInfluenceSign 默认 TRUE，
 	                              * 故 -j0 是**去掉**星座/宫位/和谐表的变体） */
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
+	bool astrograph = false;     /* --astrograph：星体关系图表 @0615（P2，忠实原版 -L，真金样） */
+	int  astrographStep = 5;     /* --astrograph-step N：纬度步长（原版 -L <n>；实测默认 5） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
 	bool haveLunar = false;      /* --lunarto Y M：月亮返照盘（A9-1） */
@@ -438,6 +440,24 @@ int main(int argc, char* argv[])
 			influence = true;    /* opt-in：只发行星表（原版 -j0；fInfluenceSign 默认 TRUE
 			                      * ⇒ -j0 翻转后**关闭**星座/宫位/和谐表） */
 			influenceSign = false;
+		} else if (a == "--astrograph") {
+			astrograph = true;   /* opt-in：星体关系图表 @0615（P2，忠实原版 -L，步长默认 5） */
+		} else if (a == "--astrograph-step") {
+			if (k + 1 >= argc) {
+				fprintf(stderr, "error: --astrograph-step requires 1 arg: N "
+				                "(N > 0 && 160 %% N == 0, e.g. 5 10 20 40 80)\n");
+				return 2;
+			}
+			astrographStep = atoi(argv[k + 1]);
+			k += 1;
+			/* 原版 FValidAstrograph(n) = (n > 0 && 160 % n == 0)，非法值原版报
+			 * ErrorValN 后退出 ⇒ 本仓同口径拒绝，不静默取默认。 */
+			if (!(astrographStep > 0 && 160 % astrographStep == 0)) {
+				fprintf(stderr, "error: invalid astro-graph step %d "
+				                "(must be > 0 and divide 160)\n", astrographStep);
+				return 2;
+			}
+			astrograph = true;
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--harmonic") {
@@ -564,6 +584,8 @@ int main(int argc, char* argv[])
 	printf("             --midpoint-list (@0613 中点列表，忠实原版 -m，真金样)\n");
 	printf("             --influence (@0614 行星影响力全表，忠实原版 -j，真金样)\n");
 	printf("             --influence-planets (@0614 仅行星表，忠实原版 -j0)\n");
+	printf("             --astrograph (@0615 星体关系图表，忠实原版 -L，真金样；步长 5)\n");
+	printf("             --astrograph-step N (@0615 同上，纬度步长 N 且 N|160)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
@@ -861,6 +883,8 @@ int main(int argc, char* argv[])
 			emitStr(GetHorizonJSON(horizonPrime) + "\n", outFile);
 		if (sector)
 			emitStr(GetSectorJSON(sectorApprox) + "\n", outFile);
+		if (astrograph)
+			emitStr(GetAstrographJSON(astrographStep) + "\n", outFile);
 		if (biorhythm) {
 			ChartInput tc = ci;
 			tc.mon = atoi(pM); tc.day = atoi(pD); tc.yea = atoi(pY);
@@ -1114,6 +1138,23 @@ int main(int argc, char* argv[])
 			if (f) { fputs(iu.c_str(), f); fclose(f); }
 		} else {
 			fputs(iu.c_str(), stdout);
+		}
+	}
+	/* --astrograph / --astrograph-step（P2 次级盘型第六片）：星体关系图表 @0615。
+	 * 原版 -L（顶层 CLI switch，us.fAstroGraph）**CLI 可达** ⇒ 真·原版金样
+	 * （golden -L -os）；纬度步长是独立 argv（`-L 20`），合法值 n>0 且 n|160，
+	 * **实测默认 5**（源码无默认赋值点）。数据取自 cp0 + ciMain + is 全局态，
+	 * 不收 ChartInput（同 --horizon 口径）。
+	 * ★ 本片不含 -L0（纬度交叉表）——金样交叉表对象集与源码守卫矛盾，详见
+	 *   include/core/astrograph.h。 */
+	if (astrograph) {
+		std::wstring aw = GetAstrographMachineText(astrographStep);
+		std::string au = w2u(aw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(au.c_str(), f); fclose(f); }
+		} else {
+			fputs(au.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

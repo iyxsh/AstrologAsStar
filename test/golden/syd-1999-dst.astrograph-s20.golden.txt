@@ -1,0 +1,28 @@
+# golden: 悉尼 1999-03-01 10:00 夏令时（南半球） [Astro-Graph 表，步长 20（纬度行 80,60,…,−80，覆盖 step 参数分支）]
+# mode: astrograph
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --astrograph-step 20
+# source: original -os 裸表（无 @0203）+ -L 20
+Object :  Sun  Moo  Mer  Ven  Mar  Jup  Sat  Ura  Nep  Plu  NoN  Zet  Alc  Ald  Aln  Alh  Alp  Spi  Ant  Sar  Kau  Alg  Mir  Acu  Zub  Mar  10
+-------:  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###
+Midheav: 162w   3e 146w 135w  75e 140w 115w 174e 162e 107e   0e 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 143w 
+Nadir  :  18e 177w  34e  45e 105w  40e  65e   6w  18w  73w 180w  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e  37e 
+Zenith :   8s  14n   0n   3n  13s   0n   9n  17s  19s  11s  14n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n 
+
+Asc@80n: 160e  --- 124e 119e  --- 128e  87e  ---  ---  ---  --- 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@80n: 123w  ---  56w  29w  ---  47w  44e  ---  ---  ---  ---  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@60n: 122e 112w 124e 130e   9e 130e 139e 116e 109e  36e 116w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@60n:  86w 118e  56w  40w 142e  49w   8w 129w 145w 178e 117e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@40n: 115e  99w 124e 133e   4w 130e 147e  99e  89e  26e 102w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@40n:  79w 105e  56w  43w 154e  49w  17w 111w 125w 172w 103e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@20n: 111e  92w 124e 134e  10w 130e 152e  90e  79e  21e  95w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@20n:  75w  98e  56w  44w 161e  49w  21w 103w 115w 167w  96e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@ 0n: 108e  87w 124e 135e  15w 130e 155e  84e  72e  17e  90w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@ 0n:  72w  93e  56w  45w 165e  50w  25w  96w 108w 163w  90e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@20s: 105e  82w 124e 136e  19w 131e 159e  77e  65e  13e  84w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@20s:  69w  88e  56w  46w 170e  50w  28w  90w 101w 159w  85e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@40s: 101e  75w 124e 137e  26w 131e 163e  69e  55e   8e  77w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@40s:  65w  81e  56w  47w 176e  50w  33w  81w  91w 154w  78e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@60s:  94e  62w 124e 140e  38w 131e 172e  51e  35e   2w  63w 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@60s:  58w  68e  56w  50w 171w  50w  41w  64w  71w 144w  64e  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 
+Asc@80s:  57e  --- 124e 151e  --- 133e 136w  ---  ---  ---  --- 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 127e 
+Dsc@80s:  20w  ---  56w  61w  ---  52w  93w  ---  ---  ---  ---  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w  53w 

@@ -1,0 +1,20 @@
+# golden: 北极圈 2020-12-21 12:00（近极点，Placidus 反转） [Astro-Graph 表，步长 40（纬度行 80,40,0,−40,−80，边界 -80 命中）]
+# mode: astrograph
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --astrograph-step 40
+# source: original -os 裸表（无 @0203）+ -L 40
+Object :  Sun  Moo  Mer  Ven  Mar  Jup  Sat  Ura  Nep  Plu  NoN  Zet  Alc  Ald  Aln  Alh  Alp  Spi  Ant  Sar  Kau  Alg  Mir  Acu  Zub  Mar  10
+-------:  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###
+Midheav:  15e 101e  15e  10w 126e  47e  47e 139e  94e  40e 177w 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 105e 
+Nadir  : 165w  79w 165w 170e  54w 133w 133w  41w  86w 140w   3e  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w  75w 
+Zenith :  23s   7s  25s  20s  10n  21s  20s  13n   6s  22s  23n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n 
+
+Asc@80n:  ---  57e  ---  ---  37w  ---  ---  ---  38e  ---  ---  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@80n:  --- 146e  ---  ---  71w  ---  ---  --- 150e  ---  --- 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@40n:  54w  17e  52w  82w  28e  24w  25w  38e   9e  29w  72e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@40n:  83e 175w  82e  62e 136w 119e 119e 119w 179e 110e  66w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@ 0n:  75w  11e  75w 100w  36e  43w  43w  49e   4e  50w  93e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@ 0n: 105e 169w 105e  80e 144w 137e 137e 131w 176w 130e  87w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@40s:  97w   5e  98w 118w  44e  61w  61w  61e   1w  70w 114e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@40s: 126e 163w 128e  98e 152w 156e 155e 142w 171w 151e 108w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 
+Asc@80s:  ---  34w  ---  --- 109e  ---  ---  ---  30w  ---  ---  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e  15e 
+Dsc@80s:  --- 123w  ---  --- 143e  ---  ---  --- 142w  ---  --- 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 165w 

@@ -1465,6 +1465,113 @@ def cmp_influence(gtext, ctext):
     return not problems, problems, 0.0, 0
 
 
+# ---------------------------------------------------------------------------
+# P2 -L 星体关系图表 Astro-Graph（@0615）
+# ---------------------------------------------------------------------------
+# 行格式：前缀恰 8 字符（"Object :" / "-------:" / "Midheav:" / "Nadir  :" /
+# "Zenith :" / "Asc@80n:" / "Dsc@ 0s:"），其后 1 空格 + 每列 5 字符：
+#   数据列 = "%3.0f%c "（整数度 + 方向符 + 尾空格；实测 >99° 仍 3 字符）
+#   占位列 = " --- "（|tan(dec)·tan(lat)| > 1，该纬度无升/降交点）
+# 三线位与纬度行的 payload 用同一 token 词法：\d+[ewns] | ---
+AG_NUMCOL_RE = re.compile(r'---|\d+[ewns]')
+# 纬度行：Asc@80n / Dsc@ 0s（纬度 %2d 补空格，0 归 'n'）
+AG_LAT_RE = re.compile(r'^(Asc|Dsc)@\s*(-?\d+)([ns]):')
+
+
+def parse_astrograph(text):
+    """@0615 Astro-Graph → dict(header, mc, ic, zen, lats)。
+
+    兼容 golden 裸表（原版 `-L -os`，无 @0615）与 AAS @0615 块：两者形态一致，
+    golden 无 `#` 元数据行也照样跳过；三线位后的 1 个空行（原版 "\\nMidheav: "
+    前的换行所致）一并跳过。
+
+    ★ 表头第 27 列（对象 117，短名 "10"）受原版 `%c%c%c` NUL 截断影响只写 4 字符
+      ⇒ **不能用定宽切片**，改为按空白切词（`header` 恒 27 个 token）。"""
+    body = _skip_to(text, lambda ln: ln.startswith("@0615")
+                    or ln.startswith("Object :"))
+    d = {"header": [], "mc": [], "ic": [], "zen": [], "lats": []}
+    for ln in body.splitlines():
+        if ln.startswith(_META_ALL) or ln.startswith("@0615") or ln.startswith("#"):
+            continue
+        if not ln.strip():
+            continue
+        if ln.startswith("Object :"):
+            d["header"] = ln[8:].lstrip(" :").split()
+            continue
+        if ln.startswith("-------:"):
+            continue
+        if ln.startswith("Midheav:"):
+            d["mc"] = AG_NUMCOL_RE.findall(ln[8:]); continue
+        if ln.startswith("Nadir  :"):
+            d["ic"] = AG_NUMCOL_RE.findall(ln[8:]); continue
+        if ln.startswith("Zenith :"):
+            d["zen"] = AG_NUMCOL_RE.findall(ln[8:]); continue
+        m = AG_LAT_RE.match(ln)
+        if m:
+            d["lats"].append((m.group(1) == "Asc", int(m.group(2)), m.group(3),
+                              AG_NUMCOL_RE.findall(ln[m.end():])))
+    return d
+
+
+def _ag_cols(problems, tag, gcols, ccols, worst):
+    """逐列比 (整数度, 方向符)。返回新的 max_err。
+
+    容差依据（按**打印精度**定，非凭感觉）：
+      · 整数度：`%3.0f` 舍入到整度 ⇒ 跨 libm 末位差异可让 .5 边界翻转 ⇒ 容差 1。
+      · 方向符：由符号决定，**近 0 度时符号不稳定**（±0）⇒ 两侧整数度都 < 1 时豁免。
+      · `---`（无交点）与数值**互斥严格**：`|tan·tan|>1` 是硬判定，除刀锋带外稳定；
+        跨平台若在刀锋带（|tan·tan|≈1）出现翻转，按 horizon 的 knife-edge 先例补豁免。"""
+    if len(gcols) != len(ccols):
+        problems.append("%s col count: golden=%d cli=%d" %
+                        (tag, len(gcols), len(ccols)))
+        return worst
+    for i, (a, b) in enumerate(zip(gcols, ccols)):
+        if a == b:
+            continue
+        if a == "---" or b == "---":
+            problems.append("%s col %d: golden=%s cli=%s (--- 与数值不可互容)"
+                            % (tag, i, a, b))
+            continue
+        ga, gd = int(a[:-1]), a[-1]
+        ca, cd = int(b[:-1]), b[-1]
+        worst = max(worst, abs(ga - ca))
+        if abs(ga - ca) > 1:
+            problems.append("%s col %d deg: golden=%d%s cli=%d%s"
+                            % (tag, i, ga, gd, ca, cd))
+        elif gd != cd and min(ga, ca) >= 1:
+            problems.append("%s col %d dir: golden=%d%s cli=%d%s"
+                            % (tag, i, ga, gd, ca, cd))
+    return worst
+
+
+def cmp_astrograph(gtext, ctext):
+    """@0615 Astro-Graph：表头 27 列 token 严格、三线位/纬度结构严格、逐列度数容差 1。"""
+    g = parse_astrograph(gtext)
+    c = parse_astrograph(ctext)
+    problems = []
+    if g["header"] != c["header"]:
+        problems.append("header: golden=%r cli=%r" % (g["header"], c["header"]))
+    elif len(g["header"]) != 27:
+        problems.append("header width: golden=%d (期望 27)" % len(g["header"]))
+    max_err = 0.0
+    max_err = _ag_cols(problems, "MC", g["mc"], c["mc"], max_err)
+    max_err = _ag_cols(problems, "IC", g["ic"], c["ic"], max_err)
+    max_err = _ag_cols(problems, "Zenith", g["zen"], c["zen"], max_err)
+    if len(g["lats"]) != len(c["lats"]):
+        problems.append("lat row count: golden=%d cli=%d" %
+                        (len(g["lats"]), len(c["lats"])))
+    else:
+        for i, (a, b) in enumerate(zip(g["lats"], c["lats"])):
+            if (a[0], a[1], a[2]) != (b[0], b[1], b[2]):
+                problems.append("lat row %d tag: golden=%s@%d%s cli=%s@%d%s" %
+                                (i, "Asc" if a[0] else "Dsc", a[1], a[2],
+                                 "Asc" if b[0] else "Dsc", b[1], b[2]))
+                continue
+            tag = "%s@%d%s" % ("Asc" if a[0] else "Dsc", a[1], a[2])
+            max_err = _ag_cols(problems, tag, a[3], b[3], max_err)
+    return not problems, problems, max_err, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
@@ -1498,6 +1605,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "midpoint-list": cmp_midpoint,
        # P2 -j/-j0 行星影响力（真金样：原版 -j/-j0 可达，取原版 -os 人类表 vs @0614）
        "influence": cmp_influence, "influence-planets": cmp_influence,
+       # P2 -L 星体关系图表 Astro-Graph（真金样：原版 -L/-L<n> 可达，取原版 -os 裸表）
+       "astrograph": cmp_astrograph,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
        "json": cmp_json}
 

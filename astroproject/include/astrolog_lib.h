@@ -357,4 +357,15 @@ ASTROLOG32_API std::wstring GetMidpointListMachineText();
  *   此时只发 `# unsupported: relationship chart` 标记 + 零数据行，不静默给错数。 */
 ASTROLOG32_API std::wstring GetInfluenceMachineText(bool signTables);
 
+/* P2 次级盘型第六片：星体关系图 / Astro-Graph（对齐原版 -L / -L <步长>）。数据取自
+ * 当前引擎全局态（同 --sector 口径），故不收 ChartInput：调用前须已算盘。
+ * `step` = 原版 `-L <n>` 的纬度步长（`n > 0 && 160 % n == 0`；**实测原版默认 5**，
+ * 源码无默认赋值点，只能实测确定）。表体逐字节对齐 golden `-L -os`：表头 27 列
+ * （默认 ignore1 + FThing）、短横行、MC/Nadir/Zenith 三线位行、纬度 Asc/Dsc 行。
+ * ★★ 本片**不含** `-L0`（纬度交叉表）：金样交叉表的对象集与其自身表头矛盾
+ *   （引用了被表头排除的 Jun/SoN/Lil/For/EaP/宫头/星等），源码守卫层面无法产出该
+ *   集合 ⇒ 真值不可自源码推出，须先重建 exe 对拍。详见 include/core/astrograph.h。 */
+ASTROLOG32_API std::wstring GetAstrographMachineText(int step);
+ASTROLOG32_API std::string  GetAstrographJSON(int step);
+
 #endif // ASTROLOG_LIB_H
