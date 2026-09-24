@@ -120,6 +120,7 @@ int main(int argc, char* argv[])
 	bool navamsa = false;        /* --navamsa：九分盘 D9（gNavamsa=54，@0203 格式） */
 	bool astrograph = false;     /* --astrograph：星体关系图表 @0615（P2，忠实原版 -L，真金样） */
 	int  astrographStep = 5;     /* --astrograph-step N：纬度步长（原版 -L <n>；实测默认 5） */
+	bool astrographCross = false;/* --astrograph-cross：追加纬度交叉表（原版 -L0） */
 	bool indayHorizon = false;   /* --inday-horizon：日内地平升落搜索 @0616（P2，忠实原版 -Zd，真金样） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
@@ -459,6 +460,9 @@ int main(int argc, char* argv[])
 				return 2;
 			}
 			astrograph = true;
+		} else if (a == "--astrograph-cross") {
+			astrograph = true;        /* 原版 -L0 隐含 -L */
+			astrographCross = true;   /* 追加纬度交叉表（忠实照抄 50 阈值解码怪癖） */
 		} else if (a == "--inday-horizon") {
 			indayHorizon = true;   /* opt-in：日内地平升落搜索 @0616（P2，忠实原版 -Zd，真金样） */
 		} else if (a == "--navamsa") {
@@ -589,6 +593,7 @@ int main(int argc, char* argv[])
 	printf("             --influence-planets (@0614 仅行星表，忠实原版 -j0)\n");
 	printf("             --astrograph (@0615 星体关系图表，忠实原版 -L，真金样；步长 5)\n");
 	printf("             --astrograph-step N (@0615 同上，纬度步长 N 且 N|160)\n");
+	printf("             --astrograph-cross (@0615 追加纬度交叉表，忠实原版 -L0)\n");
 	printf("             --inday-horizon (@0616 日内地平升落搜索，忠实原版 -Zd，真金样)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
@@ -888,7 +893,7 @@ int main(int argc, char* argv[])
 		if (sector)
 			emitStr(GetSectorJSON(sectorApprox) + "\n", outFile);
 		if (astrograph)
-			emitStr(GetAstrographJSON(astrographStep) + "\n", outFile);
+			emitStr(GetAstrographJSON(astrographStep, astrographCross) + "\n", outFile);
 		if (biorhythm) {
 			ChartInput tc = ci;
 			tc.mon = atoi(pM); tc.day = atoi(pD); tc.yea = atoi(pY);
@@ -1149,10 +1154,10 @@ int main(int argc, char* argv[])
 	 * （golden -L -os）；纬度步长是独立 argv（`-L 20`），合法值 n>0 且 n|160，
 	 * **实测默认 5**（源码无默认赋值点）。数据取自 cp0 + ciMain + is 全局态，
 	 * 不收 ChartInput（同 --horizon 口径）。
-	 * ★ 本片不含 -L0（纬度交叉表）——金样交叉表对象集与源码守卫矛盾，详见
-	 *   include/core/astrograph.h。 */
+	 * ★ --astrograph-cross（原版 -L0）⇒ 追加纬度交叉表；忠实照抄原版 50 阈值解码
+	 *   怪癖（详见 include/core/astrograph.h）。 */
 	if (astrograph) {
-		std::wstring aw = GetAstrographMachineText(astrographStep);
+		std::wstring aw = GetAstrographMachineText(astrographStep, astrographCross);
 		std::string au = w2u(aw);
 		if (!outFile.empty()) {
 			FILE* f = fopen(outFile.c_str(), "ab");

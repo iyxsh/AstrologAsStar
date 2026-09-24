@@ -22,8 +22,9 @@
 //
 // ★ 度数断言一律容差 ±1：`%3.0f` 舍入到整度，跨 libm 末位差异可让 .5 边界翻转；
 //   方向符仅在整数度距 0 足够远时断言（近 0 时符号不稳定）。
-// ★ 本片**不含 `-L0`**（纬度交叉表）：其金样对象集与自身表头矛盾、真值不可自源码
-//   推出，按"宁可缺，不给错"挂账（详见 include/core/astrograph.h 顶部注释）。
+// ★ `-L0`（纬度交叉表）**已移植**（2026-09-24 重侦察定论：其「幻名」由原版打印解码
+//   `abs(obj2-(obj2<50?0:100))` 的 50 阈值怪癖产生，确定性、可照抄；详见
+//   include/core/astrograph.h）。C 段覆盖交叉结构/降序/确定性 + 引擎层交叉段。
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -248,6 +249,50 @@ int main()
     ChartInput c = mkci(1958, 7, 4, "12:01", "0", "-8", "-116:23", "39:54");
     GetChartMachineText(c);                 /* 触发算盘 → cp0/ciMain/is 就绪 */
     std::string s = toUtf8(GetAstrographMachineText(5));
+
+    /* C) 纬度交叉表（-L0）—— 纯函数结构/降序/确定性 + 引擎层交叉段。 */
+    {
+        double lons[NUMBER_OBJECTS], lats[NUMBER_OBJECTS];
+        for (int i = 0; i < NUMBER_OBJECTS; i++) {
+            lons[i] = 40.0 + i * 7.0;
+            lats[i] = (i % 9) - 4.0;
+        }
+        lons[oMC] = 100.0;
+        int objs[3] = { oSun, oMoo, oAsc };
+        AstrographParams p = { 5, Deg2Rad(23.44), 0.0, 0.0, 100.0, 116.38 };
+
+        AstrographParams off = p; off.latitudeCross = false;
+        CHECK(ComputeAstrograph(objs, 3, lons, lats, off).crosses.empty());
+
+        AstrographParams on = p; on.latitudeCross = true;
+        AstrographResult a = ComputeAstrograph(objs, 3, lons, lats, on);
+        for (size_t i = 0; i < a.crosses.size(); i++) {
+            const AstrographCross& x = a.crosses[i];
+            if (i)
+                CHECK(a.crosses[i - 1].lat >= x.lat);      /* 降序（原版插入排序） */
+            CHECK(x.obj1 >= -cObj && x.obj1 <= cObj && x.obj1 != 0);
+            CHECK(x.obj2 >= -cObj && x.obj2 <= 100 + cObj && x.obj2 != 0);
+            CHECK(x.lat >= -90.0 - 1e-9 && x.lat <= 90.0 + 1e-9);
+            CHECK(x.lon > -180.0 - 1e-9 && x.lon <= 180.0 + 1e-9);
+        }
+        AstrographResult b2 = ComputeAstrograph(objs, 3, lons, lats, on);
+        CHECK(b2.crosses.size() == a.crosses.size());
+        for (size_t i = 0; i < a.crosses.size() && i < b2.crosses.size(); i++)
+            CHECK(b2.crosses[i].obj1 == a.crosses[i].obj1
+                  && b2.crosses[i].obj2 == a.crosses[i].obj2
+                  && b2.crosses[i].lon == a.crosses[i].lon
+                  && b2.crosses[i].lat == a.crosses[i].lat);
+
+        /* 引擎层：@0615(step,true) 含交叉行；JSON 含 ncross/cross；默认 false 不含。 */
+        std::string sx = toUtf8(GetAstrographMachineText(5, true));
+        CHECK(sx.find(" crosses ") != std::string::npos);
+        CHECK(sx.find("# step=5 cols=27 lat_rows=33 crosses=") != std::string::npos);
+        CHECK(s.find(" crosses ") == std::string::npos);        /* s 为默认 false */
+        std::string jx = GetAstrographJSON(5, true);
+        CHECK(jx.find("\"ncross\":") != std::string::npos);
+        CHECK(jx.find("\"cross\":[") != std::string::npos);
+        CHECK(jx.find("\"obj1\":") != std::string::npos);
+    }
 
     /* 6) 头标记 + 表头行逐字节（含第 27 列 "10" 的 NUL 截断 ⇒ 该列仅 4 字符） */
     CHECK(s.compare(0, 6, "@0615\n") == 0);
