@@ -1489,11 +1489,14 @@ def parse_astrograph(text):
       ⇒ **不能用定宽切片**，改为按空白切词（`header` 恒 27 个 token）。"""
     body = _skip_to(text, lambda ln: ln.startswith("@0615")
                     or ln.startswith("Object :"))
-    d = {"header": [], "mc": [], "ic": [], "zen": [], "lats": []}
+    d = {"header": [], "mc": [], "ic": [], "zen": [], "lats": [], "crosses": []}
     for ln in body.splitlines():
         if ln.startswith(_META_ALL) or ln.startswith("@0615") or ln.startswith("#"):
             continue
         if not ln.strip():
+            continue
+        if " crosses " in ln:                       # -L0 纬度交叉行（原版 sCrosses=" crosses "）
+            d["crosses"].append(ln.rstrip())
             continue
         if ln.startswith("Object :"):
             d["header"] = ln[8:].lstrip(" :").split()
@@ -1572,7 +1575,55 @@ def cmp_astrograph(gtext, ctext):
     return not problems, problems, max_err, 0
 
 
-# P2 -Zd 日内地平升落搜索（真金样：原版 -Zd 可达，取原版 -os 人类表 vs @0616 块）
+# P2 -L0 纬度交叉表（真金样：原版 -L0 可达 ⇒ 原版 -os 裸表 vs 本仓 @0615 追加段）。
+# 主表复用 cmp_astrograph；交叉段按**多重集**比对 + 降序自检。
+# ★★ 近边界豁免（与主表「整数度 ±1」同源的纪律，非放水）：某条交叉是否存在，取决于
+#    亚度级 `|z−x|`（或 `|x−w|+|y−z|`）的符号（原版用 `RSgn(z−x)!=RSgn(z−y)` 判）；
+#    主表在 ±1 度内一致，而 libm 末位差异经 tan(纬度)（可达 ~5.7）放大后，足以翻转
+#    极少数「刀锋」交叉 ⇒ 仅容忍落在**纬度网格边缘**（`|lat−grid| < 0.75`，即插值点
+#    贴近区间端点 ⟺ |z−x|≈0）的至多 AG_CROSS_TOL 条增删，其余必须逐字一致。
+AG_CROSS_TOL = 2
+AG_EDGE_EPS = 0.75
+
+
+def _ag_cross_lat(ln):
+    """交叉行的纬度（十进制度，南负）；解析失败返回 None。"""
+    m = re.search(r",\s*(\d+)°(\d+)'([NS])\s*$", ln)
+    if not m:
+        return None
+    v = int(m.group(1)) + int(m.group(2)) / 60.0
+    return -v if m.group(3) == "S" else v
+
+
+def cmp_astrograph_cross(gtext, ctext):
+    ok, problems, max_err, _ = cmp_astrograph(gtext, ctext)
+    g = parse_astrograph(gtext)
+    c = parse_astrograph(ctext)
+    gc, cc = g["crosses"], c["crosses"]
+    # 自检：交叉必按纬度**降序**（原版插入排序不变式）。
+    clats = [_ag_cross_lat(x) for x in cc]
+    clats = [x for x in clats if x is not None]
+    if any(clats[i] < clats[i + 1] - 1e-9 for i in range(len(clats) - 1)):
+        problems.append("cross not sorted by lat desc (cli)")
+    if gc != cc:
+        from collections import Counter
+        extra = Counter(cc) - Counter(gc)
+        missing = Counter(gc) - Counter(cc)
+        n_extra, n_missing = sum(extra.values()), sum(missing.values())
+        grid = [r[1] for r in c["lats"] if r[0]] or [r[1] for r in g["lats"] if r[0]]
+
+        def near_edge(ln):
+            v = _ag_cross_lat(ln)
+            return v is not None and any(abs(v - q) < AG_EDGE_EPS for q in grid)
+
+        total = n_extra + n_missing
+        offenders = [l for l in list(extra) + list(missing) if not near_edge(l)]
+        if total > AG_CROSS_TOL or offenders:
+            problems.append("cross multiset: +%d/-%d (golden=%d cli=%d) 非近边界差异"
+                            % (n_extra, n_missing, len(gc), len(cc)))
+            for l in (offenders or list(extra) + list(missing))[:4]:
+                problems.append("  differ: %r" % l)
+    return ok, problems, max_err, 0
 # 两边均按 obj 升序、time 升序排列 ⇒ 用「首现顺序 objRank + type」做位置化比对，
 # 不依赖名称字符串本身（规避长星名 / 8 字符截断 / 引擎与原版拼写差异）。
 IND_TYPE = {"rise": 1, "culmup": 2, "set": 3, "culmlo": 4}
@@ -1766,6 +1817,7 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "influence": cmp_influence, "influence-planets": cmp_influence,
        # P2 -L 星体关系图表 Astro-Graph（真金样：原版 -L/-L<n> 可达，取原版 -os 裸表）
        "astrograph": cmp_astrograph,
+       "astrograph-cross": cmp_astrograph_cross,
        # P2 -Zd 日内地平升落搜索（真金样：原版 -Zd 可达，取原版 -os 人类表 vs @0616 块）
        "inday-horizon": cmp_indayhorizon,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
@@ -2036,7 +2088,7 @@ def main():
         status = "PASS" if ok else "FAIL"
         if ok:
             npass += 1
-        print("[%s] %-34s mode=%-8s max_lon_err=%.3e%s" %
+        print("[%s] %-34s mode=%-16s max_lon_err=%.3e%s" %
               (status, name, mode, max_err,
                "" if ok else "  <- " + "; ".join(problems[:3])))
         if not ok and verbose:

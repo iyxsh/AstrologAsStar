@@ -1,0 +1,595 @@
+# golden: 上海 1988-08-08 08:08 CST(+8) [Astro-Graph 表，纬度交叉表（原版 -L0；主表 + 交叉段；解码 50 阈值怪癖照抄）]
+# mode: astrograph
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --astrograph-cross
+# source: original -os 裸表（无 @0203）+ -L0
+Object :  Sun  Moo  Mer  Ven  Mar  Jup  Sat  Ura  Nep  Plu  NoN  Zet  Alc  Ald  Aln  Alh  Alp  Spi  Ant  Sar  Kau  Alg  Mir  Acu  Zub  Mar  10
+-------:  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###  ###
+Midheav: 179e 125e 175w 132e  52e 102e  53w  52w  40w  96w  28e  41e  41e  41e  41e  41e  41e  41e  41e  41e  41e  41e  41e  41e  41e  41e  41e 
+Nadir  :   1w  55w   5e  48w 128w  78w 127e 128e 140e  84e 152w 139w 139w 139w 139w 139w 139w 139w 139w 139w 139w 139w 139w 139w 139w 139w 139w 
+Zenith :  16n  28n  16n  19n   1s  20n  22s  24s  22s   0n   6s   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n   0n 
+
+Asc@80n:  ---  ---  ---  ---  34w  ---  ---  ---  --- 171e  28w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@80n:  ---  ---  ---  --- 137e  ---  ---  ---  ---   4w  83e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@75n:  ---  ---  ---  ---  35w  ---  ---  ---  --- 172e  40w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@75n:  ---  ---  ---  --- 138e  ---  ---  ---  ---   5w  96e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@70n:  37e  ---  42e  32w  36w  69w  ---  ---  --- 173e  46w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@70n:  38w  ---  32w  64w 139e  87w  ---  ---  ---   5w 102e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@65n:  51e  ---  57e   7w  37w  38w  81w  72w  69w 173e  50w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@65n:  52w  ---  46w  89w 140e 118w  25w  31w  11w   5w 106e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@60n:  59e  34w  65e   5e  37w  26w  97w  92w  85w 173e  52w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@60n:  61w  75w  55w 100w 140e 129w   8w  11w   5e   6w 108e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@55n:  65e  15w  71e  12e  37w  19w 107w 103w  95w 173e  54w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@55n:  66w  94w  60w 108w 140e 137w   1e   0w  14e   6w 110e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@50n:  69e   5w  75e  17e  37w  13w 113w 110w 101w 173e  55w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@50n:  70w 104w  65w 113w 141e 143w   8e   7e  21e   6w 111e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@45n:  73e   3e  78e  22e  38w   9w 118w 116w 106w 173e  56w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@45n:  74w 112w  68w 117w 141e 147w  13e  12e  26e   6w 112e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@40n:  75e   8e  81e  25e  38w   6w 123w 120w 110w 173e  57w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@40n:  77w 117w  71w 121w 141e 150w  17e  17e  30e   6w 113e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@35n:  78e  13e  83e  28e  38w   3w 126w 124w 114w 173e  58w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@35n:  79w 122w  73w 124w 141e 153w  21e  21e  33e   6w 114e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@30n:  80e  17e  85e  30e  38w   0e 129w 127w 117w 173e  59w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@30n:  81w 126w  75w 126w 141e 156w  24e  24e  36e   6w 115e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@25n:  82e  21e  87e  33e  38w   2e 132w 130w 119w 174e  59w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@25n:  83w 130w  77w 128w 141e 158w  26e  27e  39e   6w 115e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@20n:  83e  24e  89e  35e  38w   5e 134w 132w 122w 174e  60w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@20n:  85w 133w  79w 131w 141e 160w  29e  29e  41e   6w 116e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@15n:  85e  27e  91e  37e  38w   7e 136w 135w 124w 174e  61w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@15n:  86w 136w  80w 132w 141e 162w  31e  32e  43e   6w 116e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@10n:  86e  30e  92e  39e  38w   8e 139w 137w 126w 174e  61w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@10n:  88w 139w  82w 134w 141e 164w  33e  34e  46e   6w 117e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@ 5n:  88e  33e  94e  40e  38w  10e 141w 139w 128w 174e  62w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@ 5n:  89w 142w  83w 136w 141e 166w  35e  36e  48e   6w 117e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@ 0n:  89e  35e  95e  42e  38w  12e 143w 142w 130w 174e  62w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@ 0n:  91w 145w  85w 138w 142e 168w  37e  38e  50e   6w 118e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@ 5s:  91e  38e  97e  44e  39w  14e 145w 144w 132w 174e  63w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@ 5s:  92w 147w  86w 140w 142e 170w  39e  41e  52e   6w 118e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@10s:  92e  41e  98e  46e  39w  16e 147w 146w 134w 174e  63w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@10s:  94w 150w  88w 141w 142e 172w  41e  43e  54e   6w 119e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@15s:  94e  44e 100e  48e  39w  18e 149w 148w 137w 174e  64w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@15s:  95w 153w  89w 143w 142e 173w  44e  45e  56e   6w 119e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@20s:  95e  47e 101e  49e  39w  20e 151w 151w 139w 174e  64w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@20s:  97w 156w  91w 145w 142e 175w  46e  48e  58e   6w 120e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@25s:  97e  50e 103e  52e  39w  22e 154w 153w 141w 174e  65w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@25s:  98w 159w  93w 147w 142e 178w  48e  50e  61e   6w 121e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@30s:  99e  54e 105e  54e  39w  24e 156w 156w 144w 174e  65w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@30s: 100w 163w  95w 150w 142e 180w  51e  53e  63e   7w 121e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@35s: 101e  58e 107e  56e  39w  27e 159w 159w 147w 174e  66w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@35s: 102w 167w  97w 152w 142e 177e  54e  56e  66e   7w 122e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@40s: 103e  63e 109e  59e  39w  30e 163w 163w 150w 174e  67w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@40s: 105w 172w  99w 155w 142e 174e  57e  60e  70e   7w 123e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@45s: 106e  68e 112e  63e  39w  33e 167w 168w 154w 174e  68w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@45s: 107w 177w 102w 158w 142e 171e  62e  64e  74e   7w 124e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@50s: 110e  76e 115e  67e  39w  37e 172w 173w 159w 174e  69w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@50s: 111w 175e 105w 163w 143e 167e  67e  70e  79e   7w 125e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@55s: 114e  86e 120e  72e  40w  43e 179w 180e 166w 174e  70w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@55s: 115w 165e 109w 168w 143e 161e  73e  77e  85e   7w 126e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@60s: 119e 105e 125e  80e  40w  51e 172e 169e 175w 174e  72w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@60s: 121w 146e 115w 175w 143e 154e  83e  88e  95e   7w 128e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@65s: 128e  --- 134e  91e  40w  62e 155e 149e 169e 175e  74w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@65s: 129w  --- 123w 173e 143e 142e  99e 108e 111e   7w 130e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@70s: 142e  --- 148e 116e  41w  93e  ---  ---  --- 175e  78w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@70s: 143w  --- 138w 148e 144e 111e  ---  ---  ---   7w 134e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@75s:  ---  ---  ---  ---  42w  ---  ---  ---  --- 175e  84w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@75s:  ---  ---  ---  --- 145e  ---  ---  ---  ---   8w 140e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+Asc@80s:  ---  ---  ---  ---  43w  ---  ---  ---  --- 176e  97w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w  49w 
+Dsc@80s:  ---  ---  ---  --- 146e  ---  ---  ---  ---   9w 152e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 131e 
+
+Mar  Ascendant  crosses NoN  Ascendant  at  34°24'W,  77°12'N
+NoN  Ascendant  crosses Nep  Midheaven  at  40°14'W,  74°56'N
+Mer  Descendant crosses Ven  Ascendant  at  46°17'W,  69°59'N
+NoN  Descendant crosses Jup  Midheaven  at 102°03'E,  69°56'N
+Ven  Descendant crosses Jup  Ascendant  at  86°48'W,  69°32'N
+Sun  Descendant crosses Nep  Midheaven  at  40°14'W,  69°12'N
+Jup  Descendant crosses Plu  Midheaven  at  96°18'W,  68°30'N
+Mer  Descendant crosses Mar  Ascendant  at  41°58'W,  68°29'N
+Sun  Ascendant  crosses Zet  Midheaven  at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Alc  Midheaven  at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Ald  Midheaven  at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Cap  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Ach  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses 12t  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses 5th  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses EaP  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses For  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Lil  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Nep  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Sat  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Sun  Descendant at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Ven  Ascendant  at  41°17'E,  68°25'N
+Sun  Ascendant  crosses Jun  Ascendant  at  41°17'E,  68°25'N
+Sun  Ascendant  crosses SoN  Ascendant  at  41°17'E,  68°25'N
+Jup  Ascendant  crosses Moo  Nadir      at  54°30'W,  67°39'N
+NoN  Ascendant  crosses Ven  Nadir      at  47°50'W,  67°35'N
+Jup  Ascendant  crosses Sat  Midheaven  at  52°42'W,  67°21'N
+Ven  Descendant crosses Jup  Nadir      at  77°57'W,  67°12'N
+Jup  Ascendant  crosses Ura  Midheaven  at  51°36'W,  67°11'N
+Mer  Descendant crosses Nep  Midheaven  at  40°14'W,  67°07'N
+Mer  Ascendant  crosses Mar  Midheaven  at  51°34'E,  66°45'N
+Jup  Ascendant  crosses Zet  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Alc  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Ald  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Aln  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Alh  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Alp  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Spi  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Ant  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Sar  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Kau  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Alg  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Mir  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Acu  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Zub  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses Mar  Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses 10Ascendant  at  48°43'W,  66°42'N
+Jup  Ascendant  crosses NoN  Ascendant  at  48°29'W,  66°40'N
+Jup  Ascendant  crosses Ven  Nadir      at  47°50'W,  66°34'N
+Sun  Descendant crosses Jup  Ascendant  at  42°22'W,  66°33'N
+Sun  Descendant crosses Ven  Nadir      at  47°50'W,  66°32'N
+NoN  Ascendant  crosses Zet  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Alc  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Ald  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Aln  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Alh  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Alp  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Spi  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Ant  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Sar  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Kau  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Alg  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Mir  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Acu  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Zub  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses Mar  Ascendant  at  47°04'W,  66°20'N
+NoN  Ascendant  crosses 10Ascendant  at  47°04'W,  66°20'N
+Sun  Descendant crosses Zet  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Alc  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Ald  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Aln  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Alh  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Alp  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Spi  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Ant  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Sar  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Kau  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Alg  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Mir  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Acu  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Zub  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses Mar  Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses 10Ascendant  at  41°26'W,  66°13'N
+Sun  Descendant crosses NoN  Ascendant  at  41°19'W,  66°11'N
+Mer  Descendant crosses Jup  Ascendant  at  34°29'W,  65°53'N
+Jup  Ascendant  crosses Nep  Midheaven  at  40°14'W,  65°18'N
+Sun  Descendant crosses Ura  Midheaven  at  51°36'W,  65°13'N
+Mar  Descendant crosses Nep  Nadir      at 139°46'E,  65°01'N
+Sun  Descendant crosses Sat  Midheaven  at  52°42'W,  64°43'N
+Sun  Ascendant  crosses Mar  Midheaven  at  51°34'E,  64°41'N
+Ven  Ascendant  crosses Plu  Descendant at   5°28'W,  64°32'N
+Mar  Ascendant  crosses Jup  Ascendant  at  36°56'W,  64°18'N
+Mer  Descendant crosses Ven  Nadir      at  47°50'W,  64°06'N
+Sun  Descendant crosses Moo  Nadir      at  54°30'W,  63°37'N
+Mer  Descendant crosses Zet  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Alc  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Ald  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Aln  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Alh  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Alp  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Spi  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Ant  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Sar  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Kau  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Alg  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Mir  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Acu  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Zub  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses Mar  Ascendant  at  52°16'W,  63°34'N
+Mer  Descendant crosses 10Ascendant  at  52°16'W,  63°34'N
+Ura  Ascendant  crosses Jup  Nadir      at  77°57'W,  63°30'N
+Nep  Descendant crosses Plu  Descendant at   5°31'W,  63°10'N
+Ven  Ascendant  crosses Sun  Nadir      at   0°36'W,  62°23'N
+Nep  Ascendant  crosses Jup  Nadir      at  77°57'W,  62°14'N
+Mer  Descendant crosses NoN  Ascendant  at  49°57'W,  62°10'N
+Ven  Descendant crosses Plu  Midheaven  at  96°18'W,  61°51'N
+Mer  Descendant crosses Ura  Midheaven  at  51°36'W,  61°50'N
+Nep  Descendant crosses Sun  Nadir      at   0°36'W,  61°38'N
+Mer  Descendant crosses Sat  Midheaven  at  52°42'W,  61°11'N
+NoN  Ascendant  crosses Ura  Midheaven  at  51°36'W,  61°01'N
+Jup  Descendant crosses Mar  Nadir      at 128°26'W,  60°26'N
+Sat  Ascendant  crosses Plu  Midheaven  at  96°18'W,  60°18'N
+Mer  Descendant crosses Moo  Nadir      at  54°30'W,  60°05'N
+Ven  Ascendant  crosses Mer  Nadir      at   5°09'E,  59°47'N
+Nep  Descendant crosses Mer  Nadir      at   5°09'E,  59°46'N
+Ven  Ascendant  crosses Nep  Descendant at   5°13'E,  59°44'N
+Moo  Descendant crosses Jup  Nadir      at  77°57'W,  59°07'N
+Sat  Descendant crosses Plu  Descendant at   5°39'W,  58°41'N
+NoN  Ascendant  crosses Sat  Midheaven  at  52°42'W,  58°16'N
+Ura  Ascendant  crosses Plu  Midheaven  at  96°18'W,  58°07'N
+Ura  Descendant crosses Plu  Descendant at   5°40'W,  57°33'N
+Moo  Ascendant  crosses Jup  Ascendant  at  21°10'W,  56°32'N
+Sat  Descendant crosses Sun  Nadir      at   0°36'W,  56°01'N
+Ura  Descendant crosses Sun  Nadir      at   0°36'W,  55°09'N
+Moo  Descendant crosses Nep  Ascendant  at 102°11'W,  54°01'N
+Moo  Descendant crosses Plu  Midheaven  at  96°18'W,  53°47'N
+Nep  Ascendant  crosses Plu  Midheaven  at  96°18'W,  53°39'N
+Jup  Descendant crosses Zet  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Alc  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Ald  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Aln  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Alh  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Alp  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Spi  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Ant  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Sar  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Kau  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Alg  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Mir  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Acu  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Zub  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses Mar  Nadir      at 138°43'W,  53°31'N
+Jup  Descendant crosses 10Nadir      at 138°43'W,  53°31'N
+NoN  Ascendant  crosses Moo  Nadir      at  54°30'W,  52°35'N
+Sat  Descendant crosses Mer  Nadir      at   5°09'E,  52°07'N
+Ura  Descendant crosses Mer  Nadir      at   5°09'E,  51°16'N
+Ven  Descendant crosses Sat  Ascendant  at 108°35'W,  50°43'N
+Moo  Ascendant  crosses Plu  Descendant at   5°49'W,  50°30'N
+Moo  Ascendant  crosses Sun  Nadir      at   0°36'W,  47°11'N
+Moo  Ascendant  crosses Mer  Nadir      at   5°09'E,  42°50'N
+Nep  Descendant crosses NoN  Midheaven  at  27°57'E,  42°11'N
+Jup  Ascendant  crosses Plu  Descendant at   5°57'W,  40°39'N
+Jup  Descendant crosses NoN  Nadir      at 152°03'W,  37°14'N
+Sun  Descendant crosses Jup  Nadir      at  77°57'W,  37°00'N
+Ven  Descendant crosses Ura  Ascendant  at 121°09'W,  35°42'N
+Ven  Ascendant  crosses NoN  Midheaven  at  27°57'E,  35°02'N
+Sat  Descendant crosses Ura  Descendant at  20°36'E,  34°57'N
+Mer  Ascendant  crosses Plu  Nadir      at  83°42'E,  34°17'N
+Jup  Ascendant  crosses Sun  Nadir      at   0°36'W,  31°17'N
+Sat  Ascendant  crosses Mar  Nadir      at 128°26'W,  30°53'N
+Moo  Descendant crosses Ven  Descendant at 122°26'W,  30°18'N
+Ura  Ascendant  crosses Mar  Nadir      at 128°26'W,  27°26'N
+Moo  Descendant crosses Mar  Nadir      at 128°26'W,  26°59'N
+Moo  Descendant crosses Ura  Ascendant  at 126°27'W,  25°16'N
+Ven  Descendant crosses Mar  Nadir      at 128°26'W,  25°01'N
+Ura  Descendant crosses NoN  Midheaven  at  27°57'E,  22°29'N
+Mer  Descendant crosses Jup  Nadir      at  77°57'W,  22°26'N
+Sat  Descendant crosses NoN  Midheaven  at  27°57'E,  21°32'N
+Nep  Descendant crosses Zet  Midheaven  at  41°17'E,  19°52'N
+Nep  Descendant crosses Alc  Midheaven  at  41°17'E,  19°52'N
+Nep  Descendant crosses Ald  Midheaven  at  41°17'E,  19°52'N
+Nep  Descendant crosses Cap  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses Ach  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses 12t  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses 5th  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses EaP  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses For  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses Lil  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses Nep  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses Sat  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses Sun  Descendant at  41°17'E,  19°52'N
+Nep  Descendant crosses Ven  Ascendant  at  41°17'E,  19°52'N
+Nep  Descendant crosses Jun  Ascendant  at  41°17'E,  19°52'N
+Nep  Descendant crosses SoN  Ascendant  at  41°17'E,  19°52'N
+Sun  Ascendant  crosses Plu  Nadir      at  83°42'E,  18°55'N
+Jup  Ascendant  crosses Mer  Nadir      at   5°09'E,  18°28'N
+Moo  Ascendant  crosses NoN  Midheaven  at  27°57'E,  13°35'N
+Moo  Descendant crosses Sat  Ascendant  at 138°08'W,  13°27'N
+Moo  Descendant crosses Zet  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Alc  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Ald  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Aln  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Alh  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Alp  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Spi  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Ant  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Sar  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Kau  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Alg  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Mir  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Acu  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Zub  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses Mar  Nadir      at 138°43'W,  10°31'N
+Moo  Descendant crosses 10Nadir      at 138°43'W,  10°31'N
+Sat  Ascendant  crosses Zet  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Alc  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Ald  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Aln  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Alh  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Alp  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Spi  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Ant  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Sar  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Kau  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Alg  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Mir  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Acu  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Zub  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses Mar  Nadir      at 138°43'W,   9°33'N
+Sat  Ascendant  crosses 10Nadir      at 138°43'W,   9°33'N
+Ura  Ascendant  crosses Zet  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Alc  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Ald  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Aln  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Alh  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Alp  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Spi  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Ant  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Sar  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Kau  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Alg  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Mir  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Acu  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Zub  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses Mar  Nadir      at 138°43'W,   6°31'N
+Ura  Ascendant  crosses 10Nadir      at 138°43'W,   6°31'N
+Nep  Ascendant  crosses Mar  Nadir      at 128°26'W,   4°23'N
+Ven  Ascendant  crosses Zet  Midheaven  at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Alc  Midheaven  at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Ald  Midheaven  at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Cap  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Ach  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses 12t  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses 5th  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses EaP  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses For  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Lil  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Nep  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Sat  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Sun  Descendant at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Ven  Ascendant  at  41°17'E,   2°32'N
+Ven  Ascendant  crosses Jun  Ascendant  at  41°17'E,   2°32'N
+Ven  Ascendant  crosses SoN  Ascendant  at  41°17'E,   2°32'N
+Ven  Descendant crosses Zet  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Alc  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Ald  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Aln  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Alh  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Alp  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Spi  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Ant  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Sar  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Kau  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Alg  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Mir  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Acu  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Zub  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses Mar  Nadir      at 138°43'W,   2°32'S
+Ven  Descendant crosses 10Nadir      at 138°43'W,   2°32'S
+Nep  Descendant crosses Mar  Midheaven  at  51°34'E,   4°23'S
+Ura  Descendant crosses Zet  Midheaven  at  41°17'E,   6°31'S
+Ura  Descendant crosses Alc  Midheaven  at  41°17'E,   6°31'S
+Ura  Descendant crosses Ald  Midheaven  at  41°17'E,   6°31'S
+Ura  Descendant crosses Cap  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses Ach  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses 12t  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses 5th  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses EaP  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses For  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses Lil  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses Nep  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses Sat  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses Sun  Descendant at  41°17'E,   6°31'S
+Ura  Descendant crosses Ven  Ascendant  at  41°17'E,   6°31'S
+Ura  Descendant crosses Jun  Ascendant  at  41°17'E,   6°31'S
+Ura  Descendant crosses SoN  Ascendant  at  41°17'E,   6°31'S
+Sat  Descendant crosses Zet  Midheaven  at  41°17'E,   9°33'S
+Sat  Descendant crosses Alc  Midheaven  at  41°17'E,   9°33'S
+Sat  Descendant crosses Ald  Midheaven  at  41°17'E,   9°33'S
+Sat  Descendant crosses Cap  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses Ach  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses 12t  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses 5th  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses EaP  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses For  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses Lil  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses Nep  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses Sat  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses Sun  Descendant at  41°17'E,   9°33'S
+Sat  Descendant crosses Ven  Ascendant  at  41°17'E,   9°33'S
+Sat  Descendant crosses Jun  Ascendant  at  41°17'E,   9°33'S
+Sat  Descendant crosses SoN  Ascendant  at  41°17'E,   9°33'S
+Moo  Ascendant  crosses Zet  Midheaven  at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Alc  Midheaven  at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Ald  Midheaven  at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Cap  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Ach  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses 12t  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses 5th  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses EaP  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses For  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Lil  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Nep  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Sat  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Sun  Descendant at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Ven  Ascendant  at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Jun  Ascendant  at  41°17'E,  10°31'S
+Moo  Ascendant  crosses SoN  Ascendant  at  41°17'E,  10°31'S
+Moo  Ascendant  crosses Sat  Descendant at  42°57'E,  13°27'S
+Moo  Descendant crosses NoN  Nadir      at 152°03'W,  13°35'S
+Jup  Descendant crosses Mer  Midheaven  at 174°51'W,  18°28'S
+Sun  Descendant crosses Plu  Midheaven  at  96°18'W,  18°55'S
+Nep  Ascendant  crosses Zet  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Alc  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Ald  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Aln  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Alh  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Alp  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Spi  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Ant  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Sar  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Kau  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Alg  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Mir  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Acu  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Zub  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses Mar  Nadir      at 138°43'W,  19°52'S
+Nep  Ascendant  crosses 10Nadir      at 138°43'W,  19°52'S
+Sat  Ascendant  crosses NoN  Nadir      at 152°03'W,  21°32'S
+Mer  Ascendant  crosses Jup  Midheaven  at 102°03'E,  22°26'S
+Ura  Ascendant  crosses NoN  Nadir      at 152°03'W,  22°29'S
+Ven  Ascendant  crosses Mar  Midheaven  at  51°34'E,  25°01'S
+Moo  Ascendant  crosses Ura  Descendant at  50°20'E,  25°16'S
+Moo  Ascendant  crosses Mar  Midheaven  at  51°34'E,  26°59'S
+Ura  Descendant crosses Mar  Midheaven  at  51°34'E,  27°26'S
+Moo  Ascendant  crosses Ven  Ascendant  at  53°59'E,  30°18'S
+Sat  Descendant crosses Mar  Midheaven  at  51°34'E,  30°53'S
+Mer  Descendant crosses Plu  Midheaven  at  96°18'W,  34°17'S
+Sat  Ascendant  crosses Ura  Ascendant  at 156°28'W,  34°57'S
+Ven  Descendant crosses NoN  Nadir      at 152°03'W,  35°02'S
+Ven  Ascendant  crosses Ura  Descendant at  56°46'E,  35°42'S
+Sun  Ascendant  crosses Jup  Midheaven  at 102°03'E,  37°00'S
+Jup  Ascendant  crosses NoN  Midheaven  at  27°57'E,  37°14'S
+Jup  Descendant crosses Plu  Ascendant  at 171°27'E,  40°39'S
+Nep  Ascendant  crosses NoN  Nadir      at 152°03'W,  42°11'S
+Moo  Descendant crosses Mer  Midheaven  at 174°51'W,  42°50'S
+Moo  Descendant crosses Plu  Ascendant  at 165°46'E,  50°30'S
+Ven  Ascendant  crosses Sat  Descendant at  67°36'E,  50°43'S
+Sat  Ascendant  crosses Mer  Midheaven  at 174°51'W,  52°07'S
+NoN  Descendant crosses Moo  Midheaven  at 125°30'E,  52°35'S
+Jup  Ascendant  crosses Zet  Midheaven  at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Alc  Midheaven  at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Ald  Midheaven  at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Cap  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Ach  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses 12t  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses 5th  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses EaP  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses For  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Lil  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Nep  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Sat  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Sun  Descendant at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Ven  Ascendant  at  41°17'E,  53°31'S
+Jup  Ascendant  crosses Jun  Ascendant  at  41°17'E,  53°31'S
+Jup  Ascendant  crosses SoN  Ascendant  at  41°17'E,  53°31'S
+Nep  Descendant crosses Plu  Nadir      at  83°42'E,  53°39'S
+Moo  Ascendant  crosses Plu  Nadir      at  83°42'E,  53°47'S
+Moo  Ascendant  crosses Nep  Descendant at  84°12'E,  54°01'S
+Ura  Ascendant  crosses Sun  Midheaven  at 179°24'E,  55°09'S
+Moo  Descendant crosses Jup  Descendant at 151°27'E,  56°32'S
+Ura  Ascendant  crosses Plu  Ascendant  at 174°32'E,  57°33'S
+Ura  Descendant crosses Plu  Nadir      at  83°42'E,  58°07'S
+NoN  Descendant crosses Sat  Nadir      at 127°18'E,  58°16'S
+Moo  Ascendant  crosses Jup  Midheaven  at 102°03'E,  59°07'S
+Ven  Descendant crosses Nep  Ascendant  at 168°15'W,  59°44'S
+Nep  Ascendant  crosses Mer  Midheaven  at 174°51'W,  59°46'S
+Ven  Descendant crosses Mer  Midheaven  at 174°51'W,  59°47'S
+Mer  Ascendant  crosses Moo  Midheaven  at 125°30'E,  60°05'S
+Sat  Descendant crosses Plu  Nadir      at  83°42'E,  60°18'S
+Jup  Ascendant  crosses Mar  Midheaven  at  51°34'E,  60°26'S
+NoN  Descendant crosses Ura  Nadir      at 128°24'E,  61°01'S
+Mer  Ascendant  crosses Sat  Nadir      at 127°18'E,  61°11'S
+Mer  Ascendant  crosses Ura  Nadir      at 128°24'E,  61°50'S
+Ven  Ascendant  crosses Plu  Nadir      at  83°42'E,  61°51'S
+Mer  Ascendant  crosses NoN  Descendant at 128°58'E,  62°10'S
+Nep  Descendant crosses Jup  Midheaven  at 102°03'E,  62°14'S
+Ura  Descendant crosses Jup  Midheaven  at 102°03'E,  63°30'S
+Mer  Ascendant  crosses Zet  Descendant at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Alc  Descendant at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Ald  Descendant at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Cap  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Ach  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses 12t  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses 5th  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses EaP  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses For  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Lil  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Nep  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Sat  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Sun  Midheaven  at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Ven  Nadir      at 131°17'E,  63°34'S
+Mer  Ascendant  crosses Jun  Nadir      at 131°17'E,  63°34'S
+Mer  Ascendant  crosses SoN  Nadir      at 131°17'E,  63°34'S
+Sun  Ascendant  crosses Moo  Midheaven  at 125°30'E,  63°37'S
+Mer  Ascendant  crosses Ven  Midheaven  at 132°10'E,  64°06'S
+Mar  Descendant crosses Jup  Descendant at 143°19'E,  64°18'S
+Sun  Descendant crosses Mar  Nadir      at 128°26'W,  64°41'S
+Sun  Ascendant  crosses Sat  Nadir      at 127°18'E,  64°43'S
+Mar  Ascendant  crosses Nep  Midheaven  at  40°14'W,  65°01'S
+Sun  Ascendant  crosses Ura  Nadir      at 128°24'E,  65°13'S
+Jup  Descendant crosses Nep  Nadir      at 139°46'E,  65°18'S
+Mer  Ascendant  crosses Jup  Descendant at 136°14'E,  65°53'S
+Sun  Ascendant  crosses NoN  Descendant at 131°10'E,  66°11'S
+Sun  Ascendant  crosses Zet  Descendant at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Alc  Descendant at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Ald  Descendant at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Cap  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Ach  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses 12t  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses 5th  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses EaP  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses For  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Lil  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Nep  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Sat  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Sun  Midheaven  at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Ven  Nadir      at 131°17'E,  66°13'S
+Sun  Ascendant  crosses Jun  Nadir      at 131°17'E,  66°13'S
+Sun  Ascendant  crosses SoN  Nadir      at 131°17'E,  66°13'S
+NoN  Descendant crosses Zet  Descendant at 131°17'E,  66°20'S
+NoN  Descendant crosses Alc  Descendant at 131°17'E,  66°20'S
+NoN  Descendant crosses Ald  Descendant at 131°17'E,  66°20'S
+NoN  Descendant crosses Cap  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses Ach  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses 12t  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses 5th  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses EaP  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses For  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses Lil  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses Nep  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses Sat  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses Sun  Midheaven  at 131°17'E,  66°20'S
+NoN  Descendant crosses Ven  Nadir      at 131°17'E,  66°20'S
+NoN  Descendant crosses Jun  Nadir      at 131°17'E,  66°20'S
+NoN  Descendant crosses SoN  Nadir      at 131°17'E,  66°20'S
+Sun  Ascendant  crosses Ven  Midheaven  at 132°10'E,  66°32'S
+Sun  Ascendant  crosses Jup  Descendant at 132°13'E,  66°33'S
+Jup  Descendant crosses Ven  Midheaven  at 132°10'E,  66°34'S
+Jup  Descendant crosses NoN  Descendant at 121°22'E,  66°40'S
+Jup  Descendant crosses Zet  Descendant at 121°36'E,  66°42'S
+Jup  Descendant crosses Alc  Descendant at 121°36'E,  66°42'S
+Jup  Descendant crosses Ald  Descendant at 121°36'E,  66°42'S
+Jup  Descendant crosses Cap  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses Ach  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses 12t  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses 5th  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses EaP  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses For  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses Lil  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses Nep  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses Sat  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses Sun  Midheaven  at 121°36'E,  66°42'S
+Jup  Descendant crosses Ven  Nadir      at 121°36'E,  66°42'S
+Jup  Descendant crosses Jun  Nadir      at 121°36'E,  66°42'S
+Jup  Descendant crosses SoN  Nadir      at 121°36'E,  66°42'S
+Mer  Descendant crosses Mar  Nadir      at 128°26'W,  66°45'S
+Mer  Ascendant  crosses Nep  Nadir      at 139°46'E,  67°07'S
+Jup  Descendant crosses Ura  Nadir      at 128°24'E,  67°11'S
+Ven  Ascendant  crosses Jup  Midheaven  at 102°03'E,  67°12'S
+Jup  Descendant crosses Sat  Nadir      at 127°18'E,  67°21'S
+NoN  Descendant crosses Ven  Midheaven  at 132°10'E,  67°35'S
+Jup  Descendant crosses Moo  Midheaven  at 125°30'E,  67°39'S
+Sun  Descendant crosses Zet  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Alc  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Ald  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Aln  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Alh  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Alp  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Spi  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Ant  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Sar  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Kau  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Alg  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Mir  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Acu  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Zub  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses Mar  Nadir      at 138°43'W,  68°25'S
+Sun  Descendant crosses 10Nadir      at 138°43'W,  68°25'S
+Mer  Ascendant  crosses Mar  Descendant at 143°43'E,  68°29'S
+Jup  Ascendant  crosses Plu  Nadir      at  83°42'E,  68°30'S
+Sun  Ascendant  crosses Nep  Nadir      at 139°46'E,  69°12'S
+Ven  Ascendant  crosses Jup  Descendant at 114°02'E,  69°32'S
+NoN  Ascendant  crosses Jup  Nadir      at  77°57'W,  69°56'S
+Mer  Ascendant  crosses Ven  Descendant at 148°02'E,  69°59'S
+NoN  Descendant crosses Nep  Nadir      at 139°46'E,  74°56'S
+Mar  Descendant crosses NoN  Descendant at 145°25'E,  77°12'S
+NoN  Ascendant  crosses Plu  Midheaven  at  96°18'W,  79°53'S

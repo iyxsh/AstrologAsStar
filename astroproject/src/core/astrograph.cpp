@@ -38,6 +38,38 @@ void AstrographObjName3(int obj, wchar_t out[4])
 	out[n] = 0;
 }
 
+/* 交叉表专用度格式：等价原版 `SzDegree`（astrolog.cpp:45954）——`%3d°%02d'`，
+ * 先四舍五入到「分」（`fabs(deg) + 0.5/60`）。out 容量 ≥12。 */
+static void SzDegreeW(wchar_t* out, double deg)
+{
+	deg = fabs(deg) + 0.5 / 60.0;
+	int d = (int)deg;
+	int m = (int)((deg - (double)d) * 60.0);
+	swprintf(out, 12, L"%3d%lc%02d'", d, (wint_t)0x00B0, m);
+}
+
+/* 交叉表「名字单元」：等价原版 `_swprintf(sz, L"%c%c%c  ", chObj3(obj))` ——
+ * ★ 短名 <3 字符时第 3 个 `%c` 取到串尾 `L'\0'`，NUL 被写进缓冲使输出串**在此
+ *   终止**，连后面 2 个补齐空格也一并丢失（对象 117 短名 "10" ⇒ 得 `"10"`，无尾随
+ *   空格）。仅当名恰 3 字符时才补 `"  "`。返回写入的有效长度；out 容量 ≥6。 */
+static int AstrographName3Cell(int obj, wchar_t* out)
+{
+	wchar_t nm[4];
+	AstrographObjName3(obj, nm);
+	int n = 0;
+	while (nm[n] != 0)
+		n++;
+	for (int i = 0; i < n; i++)
+		out[i] = nm[i];
+	if (n >= 3) {
+		out[3] = L' ';
+		out[4] = L' ';
+		n = 5;
+	}
+	out[n] = 0;
+	return n;
+}
+
 /* ── 纯函数核心 ──────────────────────────────────────────────────────── */
 AstrographResult ComputeAstrograph(const int* objs, int nObj,
 	const double* lonDeg, const double* latDeg, const AstrographParams& p)
@@ -108,7 +140,11 @@ AstrographResult ComputeAstrograph(const int* objs, int nObj,
 	if (prepped[oMC])
 		longm = Deg2Rad(Mod(Rad2Deg(planet1[oMC]) + lo));
 
-	/* 直角 = utils.h 的 rPiHalf 宏（= rPi/2.0），直接用宏，勿声明同名局部量。 */
+	/* 直角 = utils.h 的 rPiHalf 宏（= rPi/2.0），直接用宏，勿声明同名局部量。
+	 * ★ 纬度交叉表（-L0）另需「上一纬度行」= 原版 as1/ds1；首个 j 前置 rLarge。
+	 *   MAXCROSS=750 上限照抄原版（cCross < MAXCROSS 守卫在累积处）。 */
+	const int MAXCROSS = 750;
+	std::vector<double> prevAsc((size_t)nObj, rLarge), prevDsc((size_t)nObj, rLarge);
 	for (int j = 80; j >= -80; j -= p.step) {
 		AstrographLatRow row;
 		row.lat = j;
@@ -167,7 +203,62 @@ AstrographResult ComputeAstrograph(const int* objs, int nObj,
 				z -= 2.0 * rPi;
 			row.dsc[(size_t)k] = Rad2Deg(z);
 		}
+		/* ── 纬度交叉收集（原版 -L0，astrolog.cpp:41060-41108；忠实照抄）────
+		 * 交叉在**每个纬度 j** 内累积：x,y = 对象 l 的「上/本」行 Asc|Dsc，
+		 * w,z = 对象 k 的「上/本」行 Asc|Dsc；obj2 用 100+ 编码「与另一 Asc/Desc
+		 * 相交」。守卫 `k > l` 用**对象索引**比较（objs 升序 ⇒ 等价列序比较）。
+		 * ★ 插值恒用 5.0（与真实 step 无关）——原版怪癖，照抄。 */
+		if (p.latitudeCross) {
+			for (int li = 0; li < nObj; li++) {
+				for (int ki = 0; ki < nObj; ki++) {
+					for (int n = 0; n <= 1; n++) {
+						double x = n ? prevDsc[li] : prevAsc[li];
+						double y = n ? row.dsc[li] : row.asc[li];
+						for (int m = 0; m <= 1; m++) {
+							/* 检查 Asc/Desc 与 MC/Nadir 相交。 */
+							double z = m ? r.cols[ki].ic : r.cols[ki].mc;
+							if ((int)r.crosses.size() < MAXCROSS &&
+								fabs(x - y) < 180.0 && RSgn(z - x) != RSgn(z - y)) {
+								AstrographCross cr;
+								cr.obj1 = n ? -objs[li] : objs[li];
+								cr.obj2 = m ? -objs[ki] : objs[ki];
+								cr.lat  = (double)j + 5.0 * fabs(z - y) / fabs(x - y);
+								cr.lon  = z;
+								r.crosses.push_back(cr);
+							}
+							/* 检查 Asc/Desc 与另一 Asc/Desc 相交（k > l）。 */
+							double w = m ? prevDsc[ki] : prevAsc[ki];
+							z = m ? row.dsc[ki] : row.asc[ki];
+							if ((int)r.crosses.size() < MAXCROSS && objs[ki] > objs[li] &&
+								fabs(x - y) + fabs(w - z) < 180.0 && RSgn(w - x) != RSgn(z - y)) {
+								AstrographCross cr;
+								cr.obj1 = n ? -objs[li] : objs[li];
+								cr.obj2 = 100 + (m ? -objs[ki] : objs[ki]);
+								cr.lat  = (double)j + 5.0 * fabs(y - z) / (fabs(x - w) + fabs(y - z));
+								cr.lon  = Min(x, y) + fabs(x - y) * fabs(y - z) / (fabs(x - w) + fabs(y - z));
+								r.crosses.push_back(cr);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		prevAsc = row.asc;
+		prevDsc = row.dsc;
 		r.lats.push_back(row);
+	}
+
+	/* 交叉按纬度**降序**插入排序（原版 astrolog.cpp:41117-41128，逐字照抄；
+	 * 交换整个 CrossInfo 四元组 ⇒ 等价 std::swap(结构体)）。 */
+	for (size_t i = 1; i < r.crosses.size(); i++) {
+		int jj = (int)i - 1;
+		while (jj >= 0 && r.crosses[jj].lat < r.crosses[jj + 1].lat) {
+			AstrographCross t = r.crosses[jj];
+			r.crosses[jj] = r.crosses[jj + 1];
+			r.crosses[jj + 1] = t;
+			jj--;
+		}
 	}
 	return r;
 }
@@ -185,7 +276,7 @@ static void CollectAstrographObjs(std::vector<int>& objs)
 }
 
 /* 取当前盘参数 + 列集合（算盘后调用）。 */
-static AstrographResult AstrographFromEngineImpl(int step)
+static AstrographResult AstrographFromEngineImpl(int step, bool latitudeCross)
 {
 	std::vector<int> objs;
 	CollectAstrographObjs(objs);
@@ -199,30 +290,31 @@ static AstrographResult AstrographFromEngineImpl(int step)
 	/* ★ ciMain.lon 是 **DegMin 编码**（整数部=度、小数部×100=分），与原版
 	 *   `ConsoleInput`→`ciMain` 同构（core/horizon.cpp 同款处置）。 */
 	p.geoWestLonDeg  = DegMin2DecDeg(ciMain.lon);
+	p.latitudeCross  = latitudeCross;
 
 	return ComputeAstrograph(objs.empty() ? nullptr : &objs[0], (int)objs.size(),
 		cp0.longitude, cp0.latitude, p);
 }
 
-AstrographResult AstrographFromEngine(int step)
+AstrographResult AstrographFromEngine(int step, bool latitudeCross)
 {
-	return AstrographFromEngineImpl(step);
+	return AstrographFromEngineImpl(step, latitudeCross);
 }
 
 /* ── 机器文本 @0615（供 astrolog32-cli --astrograph 与金样对拍）────────────
  * 表体**逐字节等于** golden `-L -os` 的输出行；本仓额外加 `@0615` 与 `#`
  * 元数据行（对拍器按 `#` 剥除，不影响逐行比对）。 */
-ASTROLOG32_API std::wstring GetAstrographMachineText(int step)
+ASTROLOG32_API std::wstring GetAstrographMachineText(int step, bool latitudeCross)
 {
-	AstrographResult r = AstrographFromEngineImpl(step);
+	AstrographResult r = AstrographFromEngineImpl(step, latitudeCross);
 	wchar_t wb[256];
 	std::wstring w;
 
 	w += L"@0615\n";
-	w += L"# astro-graph (MC/IC/Zenith + Asc/Dsc latitude lines; golden -L)\n";
+	w += L"# astro-graph (MC/IC/Zenith + Asc/Dsc latitude lines; golden -L[-0])\n";
 	swprintf(wb, sizeof(wb) / sizeof(wb[0]),
-		L"# step=%d cols=%d lat_rows=%d\n",
-		step, (int)r.cols.size(), (int)r.lats.size());
+		L"# step=%d cols=%d lat_rows=%d crosses=%d\n",
+		step, (int)r.cols.size(), (int)r.lats.size(), (int)r.crosses.size());
 	w += wb;
 
 	/* 表头：Object : + 各列（"  " + 至多 3 字符，含 NUL 截断/2 字符名 4 列宽）。 */
@@ -298,19 +390,57 @@ ASTROLOG32_API std::wstring GetAstrographMachineText(int step)
 		}
 		w += L"\n";        /* 原版 PrintL() */
 	}
+
+	/* ── 纬度交叉表（原版 -L0；逐字节等于 golden `-L0 -os` 的交叉段）──────
+	 * 行格式 = obj1名(3)+2sp + Asc/Desc标签 + " crosses " + obj2名(3)+2sp
+	 *         + obj2标签+1sp + "at " + SzDegree(lon) + E/W + ", "
+	 *         + SzDegree(lat) + N/S + "\n"（资源串见 golden resources_en.rc:3722-3726）。 */
+	if (latitudeCross) {
+		for (size_t i = 0; i < r.crosses.size(); i++) {
+			const AstrographCross& c = r.crosses[i];
+			wchar_t nm[6];
+			/* obj1 名单元（符号：+ = Ascendant、− = Descendant；含 NUL 截断）。 */
+			AstrographName3Cell(c.obj1 < 0 ? -c.obj1 : c.obj1, nm);
+			w += nm;
+			w += (c.obj1 > 0) ? L"Ascendant " : L"Descendant";
+			w += L" crosses ";
+			/* obj2 名单元：★ 照抄原版解码 `abs(obj2 − (obj2<50 ? 0 : 100))`（50 阈值怪癖）。 */
+			int j2 = c.obj2 - (c.obj2 < 50 ? 0 : 100);
+			if (j2 < 0)
+				j2 = -j2;
+			AstrographName3Cell(j2, nm);
+			w += nm;
+			/* obj2 标签：原版按**原始** obj2（非解码后的 j2）选词。 */
+			if (c.obj2 < 50)
+				w += (c.obj2 > 0) ? L"Midheaven " : L"Nadir     ";
+			else
+				w += (c.obj2 > 100) ? L"Ascendant " : L"Descendant";
+			w += L" ";
+			wchar_t d1[12], d2[12];
+			SzDegreeW(d1, c.lon);
+			SzDegreeW(d2, c.lat);
+			w += L"at ";
+			w += d1;
+			w += (c.lon < 0.0) ? L"E" : L"W";
+			w += L", ";
+			w += d2;
+			w += (c.lat < 0.0) ? L"S" : L"N";
+			w += L"\n";
+		}
+	}
 	return w;
 }
 
 /* ── JSON 通道 ──────────────────────────────────────────────────────── */
-ASTROLOG32_API std::string GetAstrographJSON(int step)
+ASTROLOG32_API std::string GetAstrographJSON(int step, bool latitudeCross)
 {
-	AstrographResult r = AstrographFromEngineImpl(step);
+	AstrographResult r = AstrographFromEngineImpl(step, latitudeCross);
 	char buf[512];
 	std::string s;
 
 	s += "{\"astrograph\":{";
-	snprintf(buf, sizeof(buf), "\"step\":%d,\"ncols\":%d,\"nrows\":%d,\"cols\":[",
-		step, (int)r.cols.size(), (int)r.lats.size());
+	snprintf(buf, sizeof(buf), "\"step\":%d,\"ncols\":%d,\"nrows\":%d,\"ncross\":%d,\"cols\":[",
+		step, (int)r.cols.size(), (int)r.lats.size(), (int)r.crosses.size());
 	s += buf;
 
 	for (size_t k = 0; k < r.cols.size(); k++) {
@@ -350,6 +480,14 @@ ASTROLOG32_API std::string GetAstrographJSON(int step)
 			s += buf;
 		}
 		s += "]}";
+	}
+	s += "],\"cross\":[";
+	for (size_t i = 0; i < r.crosses.size(); i++) {
+		const AstrographCross& c = r.crosses[i];
+		snprintf(buf, sizeof(buf),
+			"%s{\"obj1\":%d,\"obj2\":%d,\"lon\":%.9f,\"lat\":%.9f}",
+			(i ? "," : ""), c.obj1, c.obj2, c.lon, c.lat);
+		s += buf;
 	}
 	s += "]}}";
 	return s;
