@@ -390,6 +390,10 @@ def parse_ephemeris(text):
 def detect_mode(text, declared):
     if declared:
         return declared
+    if "@0617" in text:
+        return "primdir"
+    if "@0616" in text:
+        return "inday-horizon"
     if "@0614" in text:
         # -j0 只发行星表（sign_tables=0）；-j 另含星座/宫位/和谐表
         return "influence-planets" if "# sign_tables=0" in text else "influence"
@@ -1782,6 +1786,49 @@ def cmp_indayhorizon(gtext, ctext):
     return (len(problems) == 0), problems, max_err, 0
 
 
+def parse_primdir(text):
+    """@0617 块（或原版 -pd 裸表）→ 表体行列表（3 行表头 + N 数据行）。
+
+    AAS CLI 输出为「@0203 主盘 + @0617 块」；golden fixture 存原版 -pd 过滤派生的
+    裸表（无标记）。有 @0617 时取其块内行、遇下一 @0 块即止；否则取全部非元数据行。
+    """
+    # ★ CLI 走 stdout 时 Windows 文本模式会把表体的 "\r\n" 翻成 "\r\r\n"（历史
+    #   双 \r artifact），splitlines() 会因此多出空行 —— 先剥掉全部 \r 再切行。
+    #   金样 fixture 为裸 \n，剥 \r 无副作用；行内不含 \r，内容不受影响。
+    text = text.replace("\r", "")
+    lines, started = [], False
+    for ln in text.split("\n"):
+        if ln.startswith("@0617"):
+            started = True
+            continue
+        if started and ln.startswith("@0"):
+            break
+        if started and ln != "":
+            lines.append(ln)
+    if lines:
+        return lines
+    return [ln for ln in text.split("\n") if ln.strip() and not ln.startswith("#")]
+
+
+def cmp_primdir(gtext, ctext):
+    """@0617 主限方向 PD-1a：3 行表头 + 数据行逐字节比对（arc %3.3f、日期、列宽）。
+
+    PD-1a 口径：zodiacal 主限方向至角度 significator(MC/Asc/Dsc/IC) + terms，
+    Moon 含 Secondary Motion 修正（pdsecmotion 默认 TRUE）。本仓输出与 golden
+    -pd 过滤子集**逐字节一致**，故用严格字符串比对（不做数值容差）。
+    """
+    g = parse_primdir(gtext)
+    c = parse_primdir(ctext)
+    problems = []
+    if len(g) != len(c):
+        problems.append("primdir 行数不符：golden=%d cli=%d" % (len(g), len(c)))
+    for i, (gl, cl) in enumerate(zip(g, c)):
+        if gl != cl:
+            problems.append("primdir 第 %d 行不符：\n  golden: %r\n  cli:    %r"
+                            % (i, gl, cl))
+    return (len(problems) == 0), problems, 0.0, 0
+
+
 # progto 输出即次限盘 @0203，复用 natal 解析器（mode 标签保留 progto 以示区别）
 CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "navamsa": cmp_natal,          # -9 分盘：输出仍是 @0203 同构表
@@ -1820,6 +1867,8 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "astrograph-cross": cmp_astrograph_cross,
        # P2 -Zd 日内地平升落搜索（真金样：原版 -Zd 可达，取原版 -os 人类表 vs @0616 块）
        "inday-horizon": cmp_indayhorizon,
+       # P4-A13 主限方向 PD-1a（派生金样：原版 -pd 全表过滤为角度方向子集 vs @0617 块）
+       "primdir": cmp_primdir,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对
        "json": cmp_json}
 

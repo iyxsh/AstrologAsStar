@@ -387,4 +387,11 @@ ASTROLOG32_API std::string  GetAstrographJSON(int step, bool latitudeCross = fal
 ASTROLOG32_API std::wstring GetInDayHorizonMachineText(void);
 ASTROLOG32_API std::string  GetInDayHorizonJSON(void);
 
+/* P4-A13 主限方向：zodiacal 主限方向至 Asc/MC + terms（PD-1a）。数据取自当前引擎
+ * 全局态（同 --astrograph/--inday-horizon 口径），不收 ChartInput。函数内部强制
+ * pdparallels=false（不含平行）；pdsecmotion 随 options 默认 TRUE ⇒ 对 Moon 应用
+ * Secondary Motion 修正（对齐 golden 默认输出）；不含互行星。行格式逐字节对齐
+ * golden `--pd`（PlacidianSemiArc / Ptolemy key），前置 @0617 块标记。 */
+ASTROLOG32_API std::wstring GetPrimDirMachineText();
+
 #endif // ASTROLOG_LIB_H
