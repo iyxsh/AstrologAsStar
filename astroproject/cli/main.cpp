@@ -122,6 +122,7 @@ int main(int argc, char* argv[])
 	int  astrographStep = 5;     /* --astrograph-step N：纬度步长（原版 -L <n>；实测默认 5） */
 	bool astrographCross = false;/* --astrograph-cross：追加纬度交叉表（原版 -L0） */
 	bool indayHorizon = false;   /* --inday-horizon：日内地平升落搜索 @0616（P2，忠实原版 -Zd，真金样） */
+	bool primdir = false;        /* --primdir：主限方向 PD-1a @0617（P4-A13，忠实原版 --pd，zodiacal Asc/MC+terms，真金样） */
 	bool haveHarmonic = false;   /* --harmonic N：泛音盘（原版 -x N，A11，@0203 格式） */
 	const char* hN = nullptr;    /* 泛音数 N（1..30000；1=恒等） */
 	bool haveLunar = false;      /* --lunarto Y M：月亮返照盘（A9-1） */
@@ -465,6 +466,8 @@ int main(int argc, char* argv[])
 			astrographCross = true;   /* 追加纬度交叉表（忠实照抄 50 阈值解码怪癖） */
 		} else if (a == "--inday-horizon") {
 			indayHorizon = true;   /* opt-in：日内地平升落搜索 @0616（P2，忠实原版 -Zd，真金样） */
+		} else if (a == "--primdir") {
+			primdir = true;        /* opt-in：主限方向 PD-1a @0617（P4-A13，忠实原版 --pd，zodiacal Asc/MC+terms） */
 		} else if (a == "--navamsa") {
 			navamsa = true;      /* opt-in：九分盘 D9（gNavamsa=54；镜像原版 -9） */
 		} else if (a == "--harmonic") {
@@ -595,6 +598,7 @@ int main(int argc, char* argv[])
 	printf("             --astrograph-step N (@0615 同上，纬度步长 N 且 N|160)\n");
 	printf("             --astrograph-cross (@0615 追加纬度交叉表，忠实原版 -L0)\n");
 	printf("             --inday-horizon (@0616 日内地平升落搜索，忠实原版 -Zd，真金样)\n");
+	printf("             --primdir (@0617 主限方向 PD-1a，忠实原版 --pd，zodiacal Asc/MC+terms)\n");
 	printf("             --navamsa (九分盘 D9 / gNavamsa=54，@0203 格式，真金样)\n");
 	printf("             --harmonic N (泛音盘 -x N / A11，@0203 格式，真金样；N 1..30000)\n");
 	printf("             --lunarto Y M (月亮返照盘 @0203，A9-1，复用 LunarReturnJulians)\n");
@@ -1178,6 +1182,22 @@ int main(int argc, char* argv[])
 			if (f) { fputs(iu.c_str(), f); fclose(f); }
 		} else {
 			fputs(iu.c_str(), stdout);
+		}
+	}
+	/* --primdir（P4-A13 主限方向）：zodiacal 主限方向至 Asc/MC + terms。
+	 * 忠实原版 --pd（golden newChart.h class PrimDirs）。数据取自 cp0 + ciMain + is
+	 * 全局态，不收 ChartInput（同 --horizon/--astrograph 口径）。PD-1a 范围：
+	 * 函数内部强制 pdparallels=false（不含平行）；pdsecmotion 随 options 默认
+	 * TRUE ⇒ 对 Moon 应用 Secondary Motion 修正（对齐 golden 默认输出）；
+	 * 不含互行星（planet→planet）。 */
+	if (primdir) {
+		std::wstring pw = GetPrimDirMachineText();
+		std::string pu = w2u(pw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(pu.c_str(), f); fclose(f); }
+		} else {
+			fputs(pu.c_str(), stdout);
 		}
 	}
 	/* --biorhythm（P0）：生物节律 @0604 机器文本。目标盘复用本命地点（dst/zon/

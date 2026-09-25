@@ -581,6 +581,18 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_inday_horizon COMMAND astrolog32_unit_inday_horizon)
 
+# P4-A13「主限方向」Primary Directions PD-1a 单测（--primdir，@0617）
+# （派生金样：原版 astrolog32 3.51 console 变体 -pd 全表 → 过滤派生角度方向子集（26 行）
+#   → verify_cli 的 primdir 模式；另锁 @0617 结构 / 值域 / arc 升序 / 确定性 /
+#   ★锚点兼 Secondary Motion 回归护栏：Trigon Moon→Asc=14.181、Quinqunx Moon→MC=11.028
+#   —— 若 pdsecmotion 被关会退回 13.551 / 10.611，断言立刻红）
+add_executable(astrolog32_unit_primdir test/unit/unit_primdir.cpp)
+target_link_libraries(astrolog32_unit_primdir astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_primdir PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_primdir COMMAND astrolog32_unit_primdir)
+
 # P2 分盘族「九分盘 D9 / gNavamsa=54」单测
 # （真金样锚点：原版 --o0 + -9 可达 → 纯函数 Navamsa() 逐位对拍；
 #   另锁 unit 保留 / 值域 / ≠ 经典 12·lon 变体 / 星座起点映射表）
