@@ -1,6 +1,6 @@
 // P4-A13 主限方向（Primary Directions）——PD-1a 切片实现。
 // 忠实移植 golden newChart.h 的 calcZodAscMC / toZodAscMC / create / calcTime /
-// qsort1 / PrintPrimDirToText（仅 zodiacal Asc/MC 路径；不含 SecMotion/平行/互行星）。
+// qsort1 / PrintPrimDirToText（仅 zodiacal Asc/MC 路径；含 Moon SecMotion；不含平行/互行星）。
 // 输出：`@0617` 机读块标记 + 表体；表体行逐字节对齐 golden `-pd`
 //（PlacidianSemiArc / Ptolemy key）。PD-1a 含 Moon 的 Secondary Motion 修正
 //（golden pdsecmotion 默认 TRUE，经 calcZodSM 迭代；见 toZodAscMC）。
@@ -10,6 +10,7 @@
 #include "../../include/models/chart_data.h" // CP, CI
 #include "../../include/core/planet.h"       // oSun..oSoNode 等 objects_t
 #include "../../include/core/options.h"      // Options
+#include "../../include/core/domain.h"        // astro::AppendFmt（全仓唯一宽字符格式化封装）
 #include "../../swe/swisseph/swephexp.h"      // SE_MOON / SEFLG_SWIEPH / SEFLG_SPEED / swe_calc_ut
 #include <cmath>
 #include <cwchar>
@@ -394,10 +395,15 @@ struct PrimDirEngine
 		{
 			deg = p->pdkeydeg; minu = p->pdkeymin; sec = p->pdkeysec;
 		}
+		/* ★ 格式化一律走 astro::AppendFmt（vswprintf 封装）。
+		 * 绝不直接用 swprintf：glibc/GCC 的 swprintf 是 C99 三参形式
+		 * （buf, n, fmt, ...），MinGW 接受两参 ⇒ Windows 绿、6 个 Linux 构建全红。
+		 * 与 2026-09-08 的 AppendFmt 复制漂移事故同类（流水线 #55~#61）。 */
+		std::wstring keystr;
 		wpad(sz, 0, kKeyStat[p->pdkeys], -1);
-		wcscat(sz, L" ");
-		swprintf(sz + wcslen(sz), L"%ddeg %02dmin %02dsec", deg, minu, sec);
-		out += sz; out += L"\r\n";
+		keystr = sz; keystr += L" ";
+		astro::AppendFmt(keystr, L"%ddeg %02dmin %02dsec", deg, minu, sec);
+		out += keystr; out += L"\r\n";
 
 		for (size_t i = 0; i < pds.size(); i++)
 		{
@@ -504,8 +510,11 @@ struct PrimDirEngine
 			}
 			wpad(sz, 30, first, -1); wcscat(tuptxt, sz);
 
-			swprintf(sz, L"%3.3f \t", pds[i].arc); wcscat(tuptxt, sz);
-			swprintf(sz, L"%d.%02d.%02d - %02d:%02d:%02d", y, m, d, hour, minute, second); wcscat(tuptxt, sz);
+			std::wstring arcstr;
+			astro::AppendFmt(arcstr, L"%3.3f \t", pds[i].arc); wcscat(tuptxt, arcstr.c_str());
+			std::wstring datestr;
+			astro::AppendFmt(datestr, L"%d.%02d.%02d - %02d:%02d:%02d", y, m, d, hour, minute, second);
+			wcscat(tuptxt, datestr.c_str());
 			wcscat(tuptxt, L"\r\n");
 			out += tuptxt;
 		}
