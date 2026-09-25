@@ -53,6 +53,7 @@ https://passion-astrologue.com/regle-30-degres-astuce-interpretation/
 #include "astrolog.h"
 #include "../../include/core/chart.h"   /* CastChart / gSolarArc（P2/A8-2） */
 #include "../../include/core/returns.h" /* LunarReturnJulians（P2/A9-1 月亮返照） */
+#include "../../include/core/options.h"  /* Options 全局选项对象类型（PD 依赖） */
 #include "../../swe/swisseph/swephexp.h" /* swe_revjul（P2/A9 太阳返照 civil 解算） */
 
 #define _CRT_SECURE_NO_DEPRECATE
@@ -326,6 +327,10 @@ CI ciNatal = { -1, 1, 0, 0.0, 0.0, 0.0, 0.0, 0.0,0.0, L"", L"",{0} ,L"",{0},0.0,
 CI ciNatal2 = { -1, 1, 0, 0.0, 0.0, 0.0, 0.0, 0.0,0.0, L"", L"",{0} ,L"",{0},0.0, 0.0, 0.0,0.0,0,0.0,0,L"",L"",L"",0.0,0.0,0.0,{0},{0} };
 // planet positions
 CP cp0, cp1, cp2, cp3, cp4, cpPDs, cpBak, cpIng, cpSave;
+// 主限方向（PD）全局选项对象。primdir.cpp 以 extern 引用；Options 无默认成员初始化器，
+// 且 OptionsInit() 全仓未被调用，故 PD 路径在 GetPrimDirMachineText() 内显式调用
+// options.OptionsInit() 赋默认值。此处提供唯一定义，供链接。
+Options options;
 bool IsDoubleReturn = false; // 一个月中有两次月亮返照
 
 double Longit = 0.0;

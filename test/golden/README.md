@@ -122,7 +122,8 @@ zon 东正西负）；`-os <file>` 落文本（UTF-16LE）；数值走 golden_ma
 
 （94 = 64（前五族 8 份 × 8 形态）+ 14（astrograph：8 默认步长 + 3 场景 × 步长 20/40）
 + 8（inday-horizon：8 场景 × `-Zd`）+ 8（astrograph-cross：8 场景 × `-L0`）；
-其余 383 份为基准盘族。477 = 383 + 94，与 `verify_cli.py` 的计数一致。）
+其余 383 份为基准盘族。477 = 383 + 94；再加 P4-A13 主限方向 PD-1a **1 份**
+（`.primdir`，派生金样，见下节）⇒ **478**，与 `verify_cli.py` 的计数一致。）
 
 ★ `.astrograph` 的步长是**独立 argv**（`-L 20`），不是 `-L20`；合法值
 `FValidAstrograph(n) = (n > 0 && 160 % n == 0)` ⇒ {1,2,4,5,8,10,16,20,32,40,80,160}。
@@ -192,6 +193,37 @@ BODY Midheaven/Nadir at …" 交叉表。曾据「该表的对象集与其自身
 极少数（实测每场景**恰 1 条**，均在纬度网格边缘 lat≈79°25′–79°53′）⇒ 对拍器仅豁免**纬度网格边缘**
 （`|lat−grid| < 0.75`）的 ≤2 条增删，其余 500+ 条逐字断言。
 详见 `astroproject/include/core/astrograph.h` 顶部注释。
+
+## P4-A13 主限方向 PD-1a（**派生金样**，1 份，2026-09-25 新增）
+
+| 后缀 | 机器号 | 原版开关 | 生成/来源 |
+|---|---|---|---|
+| `.primdir` | `@0617` | `-pd`（AAS：`--primdir`） | `gen_orig_primdir_golden.py`（原版 `-pd` 全表**过滤派生**，非原版 exe 直出） |
+
+`bj-1958-1204.primdir.golden.txt` = 原版 `-pd`（`PrintPrimDirToText`，Class PrimDirs）
+全表 **过滤到 PD-1a 子集**：zodiacal 主限方向 **至角度 significator**{`MC`,`Asc`,`Dsc`,`IC`}
++ terms 边界，**非平行**（剔除 `Parallel`/`Contraparallel`）、**不含互行星**（planet→planet）。
+主样本北京 1958-07-04 12:01 CST(+8) 得 **26 行**。
+
+**★ 为何是「派生金样」**：原版 `-pd` 只出**整表**（该盘 122 数据行，含互行星 / 平行 /
+次限），其顶层 CLI **不可单独导出 PD-1a 子集**；本实现（PD-1a 切片）只覆角度方向子集，
+故金样由原版整表按上述判据**机械过滤**得到 —— 这是继 influence 族之后**第二类
+「非原版 exe 直出」金样**。派生判据（角度 significator + 非平行）可在生成脚本复现。
+
+**★★ SecMotion（Secondary Motion）定论**：原版 `options.pdsecmotion` **默认 TRUE**
+（`OptionsInit`），故 `toZodAscMC` 对 **Moon**（`i==SE_MOON && ioffs==0`）在
+`pdsecmotioniter+1`(=3) 次迭代内调 `calcZodSM`：按当前主限弧把 chart 时间推进
+`arc/15·0.997269566` 小时、以 `swe_calc_ut` 重算月球黄经黄纬，再投影回赤道得新
+`rapl/adlat`，构成不动点迭代。**AAS 若关掉 SecMotion，两条月球方向整体偏移**：
+`Trigon Moon→Asc` 13.551（应为 **14.181**，1972.09.07）、`Quinqunx Moon→MC`
+10.611（应为 **11.028**，1969.07.14）。`unit_primdir` 以此为回归护栏。
+
+**口径**：`c.jd` 须取本命盘真实铸造 JD（`MdyToJulian − 0.5 + (tim+zon−dst)/24`，
+与 golden `ChartInit` 同源）；`%40.40s` 右对齐 / `%-30.30s` 左对齐 / `%3.3f` 弧角 /
+`%d.%02d.%02d - %02d:%02d:%02d` 日期。★ 表体**逐字节**对齐 golden；AAS 仅前置
+`@0617` 块标记（对拍器剥标记后严格字符串比对，见 `verify_cli.py:cmp_primdir`）。
+★ 对拍注意：CLI 走 **stdout** 时 Windows 文本模式会把 `\r\n` 翻成 `\r\r\n`，解析前
+须先剥 `\r`（`-o` 二进制落盘则无此问题）。
 
 ## 对拍用法（P0.4 CI 接线）
 

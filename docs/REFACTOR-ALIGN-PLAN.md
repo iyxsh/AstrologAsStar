@@ -11,7 +11,9 @@
 > 行星时段/小限/十年主星/法达/生物节律/日历星历/黄道释放）**均已实现并接入 public API + CLI**（见各段
 > 「验收档案」）。`include/astrolog_lib.h` 现提供 30+ 组 `Get*MachineText`/`Get*JSON`，`cli/main.cpp` 暴露
 > 全部 `--xxx` 开关；本仓 `README.md`/`README.en.md` 已同步刷新至 P0–P3 全量能力。
-> **开放项**：**P4 可选大项**（见 §P4 侦察定论）—— **A13 PD 主限方向**（可移植，多轮大项）/ **A14 AstroGraph 世界地图**（GDI-only，建议不做）。
+> **开放项**：**P4 可选大项**（见 §P4 侦察定论）—— **A13 PD 主限方向**（可移植，多轮大项；
+> **PD-1a 已落地** 2026-09-25，`@0617`/`--primdir`，zodiacal Asc/MC+terms+Moon SecMotion）/
+> **A14 AstroGraph 世界地图**（GDI-only，建议不做）。
 > §6「未实现的原版次级盘型」候选 `-Z/-m/-j/-l/-S/-L/-L0/-Zd` **已全部移植并三端验证**（真金样）；
 > 唯余 A15 日月食表（几何函数在、无 CLI 入口）。
 
@@ -1467,6 +1469,48 @@ rAspAngle，常量表可直接改但会破坏既有镜像，慎重）一起归"�
 - **PD-1（最小切片，推荐首切）**：仅**黄道 PD 文本表** —— port `class PrimDirs` 的 `calcZodPDs()`（`:8286`）分支 + speculum 内核（`Planet::computePlacidianSpeculum` 等）+ 复用现成文本导出（出口改 CLI stdout），新增 CLI 开关 `--primdir`，金样 = golden 变体加开关后直出。**照既有 5 步范式**（compute body → public API → CLI → golden/oracle → unit test）。
 - **PD-2+**：宫位/入世全矩阵（`calcMunPDs`）→ Chart-in-Mundo 图形 → `PDsInChart`。
 - LOC 口径：primdir 族全套 ≈ 2 万行（含对话框 ~3500 + GDI 图表模式 ~3000），其中**可移植算法 ~60–65%**。
+
+#### P4-A13 · PD-1a **已落地**（2026-09-25，`@0617` / `--primdir`）
+
+**范围**：`calcZodAscMC()`（`:18248` `toZodAscMC` + `:234` 对照 `calcZodAscMC`）——
+zodiacal 主限方向 **至 Asc/MC/Dsc/IC + terms 边界**（行星 promissor + 11 相位 × sinister/dexter）。
+北京 1958-07-04 12:01 CST(+8) 主样本得 **26 行**（`Z … D --> {MC,Asc,Dsc,IC}`）。
+**不含**：互行星（planet→planet）、平行/反映点、宫位/入世（`calcMunPDs`）。
+
+**★ 决定性定论——SecMotion 不可省**：原版 `options.pdsecmotion` **默认 TRUE**，
+故 `toZodAscMC` 对 **Moon**（`i==SE_MOON && ioffs==0`）在 `pdsecmotioniter+1`(=3)
+次内调 `calcZodSM`（`:18386`）：按当前弧把 chart 时间推进 `arc/15·0.997269566` 小时，
+`swe_calc_ut` 重算月黄经黄纬，投影回赤道得新 `rapl/adlat` —— **不动点迭代**。
+**若关闭**，两条月球方向整体偏移：`Trigon Moon→Asc` 13.551（应 **14.181**）、
+`Quinqunx Moon→MC` 10.611（应 **11.028**）。⇒ PD-1a **必须**含 SecMotion，且
+`pdsecmotion` 须随 `options` 默认（不可硬置 FALSE）。**仅 Moon**，其它行星无此修正。
+
+**落地点**（照既有 5 步范式）：
+1. **compute body**：`src/core/primdir.cpp`（`class PrimDirEngine`：`EclToEqu/toZodAscMC/
+   calcZodSM/create/calcTime/qsorByArc/print`）+ `include/core/primdir.h`；
+2. **public API**：`GetPrimDirMachineText()` / `ComputePrimDirMachineText()`（`astrolog_lib.h`）；
+3. **CLI**：`--primdir`（`cli/main.cpp`），前置 `@0617` 块标记；
+4. **golden/oracle**：`test/golden/bj-1958-1204.primdir.golden.txt`（**派生金样**：原版 `-pd`
+   全表过滤到角度方向子集；见 `test/golden/README.md` §P4-A13）+ `verify_cli.py` 的
+   `primdir` 模式（`cmp_primdir` 严格逐字节，仅剥 `@0617` 标记）；
+5. **unit test**：`test/unit/unit_primdir.cpp`（结构/值域/arc 升序/确定性 + **SecMotion 锚点**）。
+
+**关键实现注意**：
+- `c.jd` = 本命盘真实铸造 JD = `MdyToJulian(mon,day,yea) − 0.5 + (DegMin2DecDeg(tim)+
+  DegMin2DecDeg(zon)−DegMin2DecDeg(dst))/24`（`MdyToJulian` 正午锚定须 −0.5；与 golden
+  `ChartInit` 同源，经 `@0203` 行星位置逐位对拍证）。
+- `print()` 内宽串定宽**绝不可走 `swprintf %s`**：本机 mingw64 `swprintf` 把 `%s` 当
+  `char*`，传 `wchar_t*` 会在首宽字符第二字节处截断（`Ptolemy→P`/`MC→M`）⇒ 手写
+  `wpad()`（`width>0` 才截断；`align>0` 右对齐、`align<0` 左对齐）。
+- 行星类 promissor **无条件**带相位名前缀（含 `Conjunctio`），对齐 `newChart.h:7431`。
+- 对拍器/单测解析：CLI 走 stdout 时 Windows 文本模式把 `\r\n`→`\r\r\n`，须先剥 `\r`；
+  promissor 为 40 宽**右对齐**（含内嵌相位名内边距）⇒ 须双端去空。
+- 期望帧：`test/golden` 计数 477 → **478**（+1 派生金样）。
+
+**后续切片**：PD-1b 互行星（`calcInterPlanetary`/`toPlanet`/`calcArcWithSM`）、
+PD-1c 黄道 promissor（`calcZodPromAspsInterPlanetary`/`getZodMDSA`/`getZodW`）、
+PD-1d 平行/反映点（`calcZodParallels`）、以及宫位/入世（`calcMunPDs`）。各步独立提交 +
+门禁对同一份 8 场景金样（届时金样由「26 行子集」随切片扩表）。
 
 #### P4-A14 AstroGraph 世界地图 — ❌ 建议不做（GDI-only，无文本出口）
 

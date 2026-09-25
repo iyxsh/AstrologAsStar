@@ -1,0 +1,33 @@
+# golden: 中国北京 1958-07-04 12:01 CST(+8) 主样本 [主限方向 PD-1a：zodiacal 至 Asc/MC + terms]
+# mode: primdir
+# cmd: -qb 7 4 1958 12:01 0 -8 -116:23 39:54 --primdir
+# source: 原版 astrolog32 3.51 console 变体 -pd 全表过滤派生（zodiacal + 角度 significator{MC,Asc,Dsc,IC} + 非平行；pdsecmotion 默认 TRUE ⇒ Moon Secondary Motion 修正）。派生依据见 docs/REFACTOR-ALIGN-PLAN.md §P4-A13。
+PlacidianSemiArc
+StaticKey:
+Ptolemy 1deg 00min 00sec
+Z                        Semisextil Venus   D -->   MC                            0.951 	1959.06.16 - 12:21:10
+Z                            Trigon Venus   D -->   Asc                           2.329 	1960.10.31 - 18:37:06
+Z                          Conjunctio Sun   D -->   MC                            4.404 	1962.11.28 - 12:22:15
+Z                        (Cancer) Mercury   D -->   MC                            5.828 	1964.05.01 - 15:24:12
+Z                             Quadrat Sun   D -->   Asc                           6.319 	1964.10.28 - 03:18:32
+Z                         (Aries) Mercury   D -->   Dsc                           6.717 	1965.03.22 - 13:58:16
+Z                     (Capricornus) Venus   D -->   IC                            6.906 	1965.05.30 - 16:52:43
+Z                         (Libra) Jupiter   D -->   Asc                           9.225 	1967.09.24 - 11:53:52
+Z                           Quinqunx Moon   D -->   MC                            11.028 	1969.07.14 - 04:18:01
+Z                            Quadrat Mars   D -->   MC                            12.023 	1970.07.12 - 12:33:16
+Z                        (Cancer) Jupiter   D -->   MC                            12.274 	1970.10.12 - 06:55:35
+Z                             Trigon Moon   D -->   Asc                           14.181 	1972.09.07 - 13:08:54
+Z                         Quinqunx Saturn   D -->   MC                            14.386 	1972.11.21 - 15:44:52
+Z                          Oppositio Mars   D -->   Asc                           15.209 	1973.09.18 - 04:58:03
+Z                    (Capricornus) Saturn   D -->   IC                            15.470 	1973.12.22 - 15:19:04
+Z                         Quadrat Jupiter   D -->   MC                            15.570 	1974.01.28 - 03:08:58
+Z                            (Aries) Mars   D -->   Dsc                           16.763 	1975.04.08 - 15:29:10
+Z                           Sextil Saturn   D -->   Asc                           17.997 	1976.07.02 - 06:58:25
+Z                           (Libra) Venus   D -->   Asc                           18.022 	1976.07.11 - 09:17:14
+Z                      Conjunctio Jupiter   D -->   Asc                           19.400 	1977.11.26 - 16:44:47
+Z                      (Capricornus) Mars   D -->   IC                            19.699 	1978.03.15 - 22:31:43
+Z                         (Cancer) Saturn   D -->   MC                            19.699 	1978.03.15 - 22:31:43
+Z                      Conjunctio Mercury   D -->   MC                            22.343 	1980.11.05 - 21:54:20
+Z                          (Aries) Saturn   D -->   Dsc                           23.064 	1981.07.27 - 02:01:35
+Z                           (Leo) Jupiter   D -->   MC                            23.885 	1982.05.22 - 22:17:43
+Z                      (Aquarius) Mercury   D -->   IC                            23.885 	1982.05.22 - 22:17:43
