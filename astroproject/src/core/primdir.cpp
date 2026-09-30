@@ -337,6 +337,40 @@ struct PrimDirEngine
 		*ok = true;
 	}
 
+	/* calcArcWithSM2：aspected promissor 的 Moon SecMotion 迭代步（golden 12108，
+	 * PLACIDIANSEMIARC zodiacal 无纬度分支）。与 calcArcWithSM 唯一差别：promissor
+	 * 经度多 +paspect（由 calcZodSM 的 aspectus 参数承载）。用于 PD-1c 中 Moon 作
+	 * promissor 且带非合相相位名的方向（golden toPlanet 的 paspect!=NONE 分支）。 */
+	void calcArcWithSM2(int idprom, int psidx, int sig, double paspect, double arc1, bool* ok, double* arc)
+	{
+		double raprom = 0.0, adprom = 0.0;
+		this->calcZodSM(idprom, 0, paspect, arc1, ok, &raprom, &adprom);
+		if (!*ok)
+		{
+			*arc = 0.0;
+			return;
+		}
+
+		double t = 0.0, v = 0.0, ra = 0.0, mdpersasig = 0.0;
+		double lonsig = c->plon[sig];   // sigasp=CONJUNCTIO ⇒ 不加 aspect
+		lonsig = fmod(lonsig, 360.0);
+		if (lonsig < 0.0) lonsig += 360.0;
+
+		bool ok1 = false, abovehorizon = false, eastern = false;
+		double mdsig = 0.0, sasig = 0.0;
+		this->getZodMDSA(lonsig, 0.0, &ok1, &mdsig, &sasig, &abovehorizon, &eastern);
+		if (!ok1)
+		{
+			*ok = false; *arc = 0.0;
+			return;
+		}
+		this->getvars(abovehorizon, eastern, &t, &v, &ra);
+		mdpersasig = mdsig / sasig;
+
+		*arc = this->getDiff(raprom - ra) + t * (90.0 + v * adprom) * mdpersasig;
+		*ok = true;
+	}
+
 	/* calcInterPlanetary：互行星方向主循环（golden 11352，mundane=false）。
 	 * promissor 位置：subzodiacal≠SZPROMISSOR/SZBOTH ⇒ 由 plon（lat=0）重算
 	 * RA/adlat（golden swe_cotrans2 同义）。 */
@@ -386,7 +420,7 @@ struct PrimDirEngine
 	/* toPlanet：单 (promissor, significator 相位点) 方向弧（golden 11960，
 	 * zodiacal 无纬度分支；mundane / SZSIGNIFICATOR / SZBOTH 分支属后续宫位系切片）。
 	 * 返回经 create() 落表（promasp=CONJUNCTIO，sigasp=asidx）。 */
-	void toPlanet(int idprom, int idprom2, double raprom, double adprom, int promasp, int sig, int sigasp)
+	void toPlanet(int idprom, int idprom2, double raprom, double adprom, int promasp, int sig, int sigasp, double paspect = 0.0)
 	{
 		double aspect = kAspectDeg(sigasp);
 
@@ -417,7 +451,9 @@ struct PrimDirEngine
 			double arc = this->getDiff(raprom - ra) + t * (90.0 + v * adprom) * mdpersasig;
 			bool ok = true;
 
-			if (idprom == SE_MOON && idprom2 == NONE && p->pdsecmotion)
+		if (idprom == SE_MOON && idprom2 == NONE && p->pdsecmotion)
+		{
+			if (paspect == 0.0)
 			{
 				// paspect==NONE 分支（golden 12080）：calcArcWithSM 迭代
 				for (int itera = 0; itera < p->pdsecmotioniter + 1; itera++)
@@ -427,9 +463,66 @@ struct PrimDirEngine
 					if (!ok) break;
 				}
 			}
+			else
+			{
+				// paspect!=NONE 分支（golden 12090）：calcArcWithSM2 迭代（aspected promissor）
+				for (int itera = 0; itera < p->pdsecmotioniter + 1; itera++)
+				{
+					double arc1 = arc;
+					this->calcArcWithSM2(idprom, promasp, sig, paspect, arc1, &ok, &arc);
+					if (!ok) break;
+				}
+			}
+		}
 
 			if (ok)
 				create(false, idprom, idprom2, sig, promasp, sigasp, arc);
+		}
+	}
+
+	/* calcZodPromAspsInterPlanetary：互行星相位方向（promissor 带非合相相位名），
+	 * golden newChart.h:17156。promissor 行星 p（排除节点）按 11 相位 × sinister/dexter
+	 * 投射，定向到各 significator 行星 s（golden toPlanet 末参 paspect=aspect≠NONE ⇒
+	 * Moon promissor 走 calcArcWithSM2）。PD-1c 金样范围（金样另含 PD-1a/PD-1b）。 */
+	void calcZodPromAspsInterPlanetary()
+	{
+		const int NODES = 2;
+		const int DEXTER = 1;
+		for (int idprom = 0; idprom < c->nPlanets - NODES; idprom++)
+		{
+			if (!p->promplanets[idprom]) continue;
+			double pllon = c->plon[idprom];
+
+			for (int psidx = CONJUNCTIO + 1; psidx < OPPOSITIO + 1; psidx++)
+			{
+				if (!p->pdaspects[psidx]) continue;
+				double baseAspect = kAspectDeg(psidx);
+
+				for (int k = 0; k < DEXTER + 1; k++)
+				{
+					double aspect = baseAspect;
+					if (k == DEXTER)
+					{
+						if (psidx == OPPOSITIO) break;
+						aspect = -aspect;
+					}
+					double lon = pllon + aspect;
+					lon = fmod(lon, 360.0);
+					if (lon < 0.0) lon += 360.0;
+
+					double raprom = 0.0, declprom = 0.0;
+					EclToEqu(lon, 0.0, &raprom, &declprom);
+					double val = tan(Deg2Rad(c->geoLatDeg)) * tan(Deg2Rad(declprom));
+					if (fabs(val) > 1.0) continue;
+					double adprom = Rad2Deg(asin(val));
+
+					for (int s = 0; s < c->nPlanets; s++)
+					{
+						if (!p->sigplanets[s]) continue;
+						toPlanet(idprom, NONE, raprom, adprom, psidx, s, CONJUNCTIO, aspect);
+					}
+				}
+			}
 		}
 	}
 
@@ -742,6 +835,7 @@ struct PrimDirEngine
 		dodesc = raic + 90.0;
 		calcZodAscMC();
 		calcInterPlanetary();   // PD-1b 互行星（golden calcZodPDs 8324 分支）
+		calcZodPromAspsInterPlanetary();   // PD-1c 互行星相位方向（prom 带非合相相位名；golden calcZodPDs 8353 分支）
 		qsortByArc();
 	}
 };

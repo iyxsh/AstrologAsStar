@@ -41,17 +41,26 @@ ANGLES = {"MC", "Asc", "Dsc", "IC"}
 PLANETS = {"Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn",
            "Uranus", "Neptune", "Pluto", "AscNode", "DescNode"}
 PARALLEL = {"Parallel", "Contraparallel"}
+# 相位名集合（与 astroproject/src/core/primdir.cpp kAspectNames 对齐）。
+# PD-1b 互行星合相（Conjunctio）+ PD-1c 互行星相位方向（其余非合相相位名）的 promissor
+# 首词都在此集合内；"(Sign) Planet" 合相式（golden 显示如 "(Sagittarius) Saturn"）首词为
+# "(Sagittarius)" 不在集合 ⇒ 仍排除（与 PD-1b 既有金样口径一致）。
+ASPECT_NAMES = {
+    "Conjunctio", "Semisextil", "Semiquadrat", "Sextil", "Quintile",
+    "Quadrat", "Trigon", "Sesquiquadrat", "Biquintile", "Quinqunx", "Oppositio",
+}
 ROW_RE = re.compile(
     r"^(Z)\s+(.*?)\s+D -->\s+(\S+)\s+(\d+\.\d+)\s+\t"
     r"(\d{4}\.\d{2}\.\d{2} - \d{2}:\d{2}:\d{2})")
 
 HEADER = [
-    "# golden: 中国北京 1958-07-04 12:01 CST(+8) 主样本 [主限方向 PD-1a+PD-1b：zodiacal 至 Asc/MC + terms + 互行星合相]",
+    "# golden: 中国北京 1958-07-04 12:01 CST(+8) 主样本 [主限方向 PD-1a+PD-1b+PD-1c：zodiacal 至 Asc/MC + terms + 互行星合相 + 互行星相位方向]",
     "# mode: primdir",
     "# cmd: " + " ".join(QB_ARGS) + " --primdir",
     "# source: 原版 astrolog32 3.51 console 变体 -pd 全表过滤派生（zodiacal + 角度 "
     "significator{MC,Asc,Dsc,IC} + terms + 互行星合相（prom 首词=Conjunctio 且 sig∈行星名；"
-    "zodpromsigasps[1]=FALSE ⇒ 互行星仅合相）+ 非平行；pdsecmotion 默认 TRUE ⇒ Moon "
+    "zodpromsigasps[1]=FALSE ⇒ 互行星仅合相）+ 互行星相位方向（prom 首词∈ASPECT_NAMES 非合相 "
+    "相位名，来自 calcZodPromAspsInterPlanetary）+ 非平行；pdsecmotion 默认 TRUE ⇒ Moon "
     "Secondary Motion 修正）。派生依据见 docs/REFACTOR-ALIGN-PLAN.md §P4-A13。",
     "PlacidianSemiArc",
     "StaticKey:",
@@ -111,8 +120,9 @@ def main():
             continue
         sig = m.group(3)
         if sig in PLANETS:
-            # PD-1b 互行星：仅合相（promissor 首词 = Conjunctio）
-            if promissor_aspect(m.group(2)) != "Conjunctio":
+            # PD-1b/PD-1c 互行星：promissor 首词须为相位名
+            # （Conjunctio=PD-1b 合相；其余=PD-1c 相位方向；"(Sign) Planet" 合相式不在范围）
+            if promissor_aspect(m.group(2)) not in ASPECT_NAMES:
                 continue
         elif sig not in ANGLES:
             continue
