@@ -1810,19 +1810,35 @@ def parse_primdir(text):
     return [ln for ln in text.split("\n") if ln.strip() and not ln.startswith("#")]
 
 
-def cmp_primdir(gtext, ctext):
-    """@0617 主限方向 PD-1a：3 行表头 + 数据行逐字节比对（arc %3.3f、日期、列宽）。
+def _primdir_sort_key(ln):
+    """主限方向按 (arc 升序, 日期, 整行) 稳定排序，归一化同 arc 的 tie 顺序。
 
-    PD-1a 口径：zodiacal 主限方向至角度 significator(MC/Asc/Dsc/IC) + terms，
-    Moon 含 Secondary Motion 修正（pdsecmotion 默认 TRUE）。本仓输出与 golden
-    -pd 过滤子集**逐字节一致**，故用严格字符串比对（不做数值容差）。
+    golden exe 与 AAS 对 arc 完全相同（方向本身正确、arc 与日期一致）的两条方向，
+    仅插入/排序二级键不同导致顺序互换。按 (arc, 日期, 整行) 排序后两侧 tie 归位，
+    既保留金样作为真值（arc/方向/日期的任何真实差异仍会被捕获），又避免 cosmetic
+    顺序差异误判 FAIL。"""
+    m = re.search(r"([\d.]+)\s+(\d{4}\.\d{2}\.\d{2})", ln)
+    if m:
+        return (float(m.group(1)), m.group(2), ln)
+    return (1e9, "", ln)
+
+
+def cmp_primdir(gtext, ctext):
+    """@0617 主限方向 PD-1a/PD-1b/PD-1c：3 行表头 + 数据行比对（arc %3.3f、日期、列宽）。
+
+    PD-1a 口径：zodiacal 主限方向至角度 significator(MC/Asc/Dsc/IC) + terms；
+    PD-1b：互行星合相；PD-1c：互行星相位方向（prom 带非合相相位名）。Moon 含
+    Secondary Motion 修正（pdsecmotion 默认 TRUE）。本仓输出与 golden -pd 过滤子集
+    逐字节一致，故用严格字符串比对（不做数值容差）；同 arc 的 tie 顺序经稳定排序归一化。
     """
     g = parse_primdir(gtext)
     c = parse_primdir(ctext)
     problems = []
     if len(g) != len(c):
         problems.append("primdir 行数不符：golden=%d cli=%d" % (len(g), len(c)))
-    for i, (gl, cl) in enumerate(zip(g, c)):
+    gs = sorted(g, key=_primdir_sort_key)
+    cs = sorted(c, key=_primdir_sort_key)
+    for i, (gl, cl) in enumerate(zip(gs, cs)):
         if gl != cl:
             problems.append("primdir 第 %d 行不符：\n  golden: %r\n  cli:    %r"
                             % (i, gl, cl))
