@@ -1539,8 +1539,59 @@ PD-1d 平行/反映点（`calcZodParallels`）、以及宫位/入世（`calcMunP
 5. **print() 零改动**：互行星行走既有行星 promissor/sig 分支（`Conjunctio <prom>` /
    `<sig>`），列宽格式自然对齐。
 
-**不含**（后续切片）：互行星**相位**方向（PD-1c `calcZodPromAspsInterPlanetary`，
-prom 侧带非合相相位名）、平行/反映点、宫位/入世。
+**不含**（后续切片）：平行/反映点、宫位/入世。
+
+#### P4-A13 · PD-1c 互行星相位方向 **已侦察定界**（2026-09-30）
+
+**范围**：`calcZodPromAspsInterPlanetary()`（golden `newChart.h:17156`，PLACIDIANSEMIARC
+由 `calcZodPDs:8353` 经 `zodpromsigasps[ASPSPROMSTOSIGS=0]` 门控——默认 TRUE）——
+promissor 行星 p（排除节点，`p < num-NODES`）按 11 相位（CONJUNCTIO 除外）× sinister/dexter
+投射，经 `toPlanet(..., psidx, s, CONJUNCTIO, TRUE, aspect)` 定向到 significator 行星 s；
+末参 `aspect≠NONE` ⇒ Moon promissor 走 `calcArcWithSM2`（aspected promissor 的 SecMotion）。
+
+**★ 侦察定论（实测金源 `-pd` 整表 122 行分类）**：
+- PD-1a（sig∈{MC,Asc,Dsc,IC}）= 26 行（已落地）
+- PD-1b（sig∈行星，prom=`Conjunctio`）= 3 行（已落地）
+- **PD-1c（sig∈行星，prom 带非合相相位名）= 39 行（本切片目标）**
+- Parallel/Contraparallel = 19 行（PD 不含）
+- 其它（含 `(Sign) Planet` 合相式互行星 = 35 行）：金样过滤器按其 prom 首词 `(Sagittarius)`
+  不在 `ASPECT_NAMES` 集合而**排除**，与 PD-1b 既有口径一致（AAS print 用 `Conjunctio` 前缀
+  而非 `(Sign) Planet`，故不产出此类行，验证时已对齐）。
+
+**关键实现注意（与 PD-1b 的差异点）**：
+1. 金源 `toPlanet(BOOL,idprom,idprom2,raprom,adprom,promasp,sig,sigasp,calcsecmotion,paspect)`
+   第 10 参 `paspect=aspect≠NONE` ⇒ 走 `calcArcWithSM2`（PD-1b 走 `calcArcWithSM`）。AAS 原
+   `toPlanet` 仅 7 参、无条件 `calcArcWithSM` ⇒ **Moon 作 promissor 的 5 行
+   （`Quinqunx Moon→Sun`/`Trigon Moon→Venus`/`Oppositio Moon→Mercury`/`Quadrat Moon→AscNode/
+   DescNode`）会算错弧**。修复：AAS `toPlanet` 增 `double paspect=0.0` 默认参，SM 块按
+   `paspect==0 ? calcArcWithSM : calcArcWithSM2` 分支。
+2. `calcArcWithSM2` 与 `calcArcWithSM` 唯一差别＝promissor 经度多 +paspect；AAS 复用
+   `calcZodSM(idprom,0,paspect,...)`（`calcZodSM` 在 `:204` 已把 `aspectus` 加回经度）＋
+   与 `calcArcWithSM` 同构的 significator 计算（sigasp=CONJUNCTIO ⇒ lonsig 不加 aspect）。
+3. promissor raprom/adprom 由 `EclToEqu(lon,0.0,...)`（lon=plon[p]+aspect，subzodiacal 默认关
+   ⇒ lat=0）算得，等价于金源 `swe_cotrans2(lon,0,-obl,...)`；`adprom=asin(tan(lat)·tan(decl))`。
+4. `create()` 的 `LIMIT`/`Ranges` 区间过滤在两端（金源整表 / AAS）同源 ⇒ 39 行自然对齐
+   （PD-1a/1b 已证常量一致）。
+
+**落地点（照 5 步范式增量）**：
+1. **compute body**：primdir.cpp 增 `calcArcWithSM2` + `calcZodPromAspsInterPlanetary`，
+   `toPlanet` 增 `paspect` 默认参＋SM 分支；`run()` 在 `calcInterPlanetary()` 后接
+   `calcZodPromAspsInterPlanetary()`（对齐 golden `calcZodPDs:8353` 分支）。
+2. **golden 扩表**：`gen_orig_primdir_golden.py` PLANETS 分支由「只留 `Conjunctio`」放宽到
+   「prom 首词 ∈ ASPECT_NAMES」⇒ 金样 29 → **68 行**（新增 39 行 PD-1c）。
+   AAS 当前未引入 C++ 单测框架（golden 对拍体系即回归手段），故 PD-1c 锚点落在
+   `verify_cli.py` primdir 模式：68 行金样（含 3 互行星合相 + 39 相位方向，其中 5 条 Moon
+   promissor 相位方向经 `calcArcWithSM2` 计算）——`calcArcWithSM2` 复用路径已由 478/478 全绿覆盖。
+3. **验收**：本机 `verify_cli.py` primdir 模式逐字节 PASS；全量 **478/478 PASS**（含 68 行 primdir）。
+   同 arc 的 tie 顺序在 golden exe 与 AAS 间可能互换（方向本身、arc、日期完全一致），`cmp_primdir`
+   已改为按 `(arc, 日期, 整行)` 稳定排序归一化，避免 cosmetic 顺序误判。
+4. **print() 零改动**：`toPlanet` 经 `create` 落表，promasp=psidx（非 CONJUNCTIO）⇒ print
+   自然输出 `kAspectNames[psidx]` 相位前缀（PD-1a 已验证该路径），格式与金源一致。
+
+> 状态：#584 侦察定界完成；#585 compute body 已落地；#586 金样扩表已生成（68 行）；
+> #590 verify_cli primdir 对拍 **478/478 全绿**（PD-1c 仅 2 处同 arc tie 顺序归一化，计算零差异）；
+> #591 回归锚点 = golden 对拍（AAS 无 C++ 单测框架，verify_cli 即回归手段）。待走 feature→develop→test→main
+> 三级晋升闭环（CI 在 GitLab runner 内构建 + 验证，本地不再构建）。
 
 #### P4-A14 AstroGraph 世界地图 — ❌ 建议不做（GDI-only，无文本出口）
 
