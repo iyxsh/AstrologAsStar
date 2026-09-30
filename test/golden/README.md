@@ -194,21 +194,28 @@ BODY Midheaven/Nadir at …" 交叉表。曾据「该表的对象集与其自身
 （`|lat−grid| < 0.75`）的 ≤2 条增删，其余 500+ 条逐字断言。
 详见 `astroproject/include/core/astrograph.h` 顶部注释。
 
-## P4-A13 主限方向 PD-1a（**派生金样**，1 份，2026-09-25 新增）
+## P4-A13 主限方向 PD-1a + PD-1b（**派生金样**，1 份，2026-09-25 新增 / 2026-09-30 扩表）
 
 | 后缀 | 机器号 | 原版开关 | 生成/来源 |
 |---|---|---|---|
 | `.primdir` | `@0617` | `-pd`（AAS：`--primdir`） | `gen_orig_primdir_golden.py`（原版 `-pd` 全表**过滤派生**，非原版 exe 直出） |
 
 `bj-1958-1204.primdir.golden.txt` = 原版 `-pd`（`PrintPrimDirToText`，Class PrimDirs）
-全表 **过滤到 PD-1a 子集**：zodiacal 主限方向 **至角度 significator**{`MC`,`Asc`,`Dsc`,`IC`}
-+ terms 边界，**非平行**（剔除 `Parallel`/`Contraparallel`）、**不含互行星**（planet→planet）。
-主样本北京 1958-07-04 12:01 CST(+8) 得 **26 行**。
+全表 **过滤到 PD-1a+PD-1b 子集**：
+- **PD-1a**（2026-09-25）：zodiacal 主限方向 **至角度 significator**{`MC`,`Asc`,`Dsc`,`IC`}
+  + terms 边界；
+- **PD-1b**（2026-09-30 扩表）：**互行星合相**（promissor 首词 = `Conjunctio` 且
+  significator ∈ 行星名；默认 `zodpromsigasps[1]=FALSE` ⇒ 互行星仅合相，见
+  newChart.h:11429）——新增 3 行：`Conjunctio AscNode→Jupiter` / `Conjunctio DescNode→Mars`
+  / `Conjunctio Mercury→Sun`；
+- 全程**非平行**（剔除 `Parallel`/`Contraparallel`）。
+主样本北京 1958-07-04 12:01 CST(+8) 得 **29 行**（26 + 3）。
 
 **★ 为何是「派生金样」**：原版 `-pd` 只出**整表**（该盘 122 数据行，含互行星 / 平行 /
-次限），其顶层 CLI **不可单独导出 PD-1a 子集**；本实现（PD-1a 切片）只覆角度方向子集，
+次限），其顶层 CLI **不可单独导出切片子集**；本实现（PD-1a/1b 切片）只覆上述子集，
 故金样由原版整表按上述判据**机械过滤**得到 —— 这是继 influence 族之后**第二类
-「非原版 exe 直出」金样**。派生判据（角度 significator + 非平行）可在生成脚本复现。
+「非原版 exe 直出」金样**。派生判据（角度/行星 significator + 合相 promissor + 非平行）
+可在生成脚本复现。
 
 **★★ SecMotion（Secondary Motion）定论**：原版 `options.pdsecmotion` **默认 TRUE**
 （`OptionsInit`），故 `toZodAscMC` 对 **Moon**（`i==SE_MOON && ioffs==0`）在
@@ -217,6 +224,9 @@ BODY Midheaven/Nadir at …" 交叉表。曾据「该表的对象集与其自身
 `rapl/adlat`，构成不动点迭代。**AAS 若关掉 SecMotion，两条月球方向整体偏移**：
 `Trigon Moon→Asc` 13.551（应为 **14.181**，1972.09.07）、`Quinqunx Moon→MC`
 10.611（应为 **11.028**，1969.07.14）。`unit_primdir` 以此为回归护栏。
+PD-1b 互行星链（`calcInterPlanetary→toPlanet`）对 **Moon promissor** 走同一
+SecMotion 机制（`calcArcWithSM`，golden 12567；promissor 为行星本体 ⇒ `aspectus=0`，
+significator 侧 aspect 不加在 promissor 上），AAS 复用 `calcZodSM` 简化路径实现。
 
 **口径**：`c.jd` 须取本命盘真实铸造 JD（`MdyToJulian − 0.5 + (tim+zon−dst)/24`，
 与 golden `ChartInit` 同源）；`%40.40s` 右对齐 / `%-30.30s` 左对齐 / `%3.3f` 弧角 /

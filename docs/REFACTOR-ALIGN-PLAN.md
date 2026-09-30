@@ -1507,10 +1507,40 @@ zodiacal 主限方向 **至 Asc/MC/Dsc/IC + terms 边界**（行星 promissor + 
   promissor 为 40 宽**右对齐**（含内嵌相位名内边距）⇒ 须双端去空。
 - 期望帧：`test/golden` 计数 477 → **478**（+1 派生金样）。
 
-**后续切片**：PD-1b 互行星（`calcInterPlanetary`/`toPlanet`/`calcArcWithSM`）、
-PD-1c 黄道 promissor（`calcZodPromAspsInterPlanetary`/`getZodMDSA`/`getZodW`）、
+**后续切片**：PD-1c 黄道 promissor（`calcZodPromAspsInterPlanetary`/`getZodW`）、
 PD-1d 平行/反映点（`calcZodParallels`）、以及宫位/入世（`calcMunPDs`）。各步独立提交 +
-门禁对同一份 8 场景金样（届时金样由「26 行子集」随切片扩表）。
+门禁对同一份金样（金样随切片扩表）。
+
+#### P4-A13 · PD-1b 互行星合相 **已落地**（2026-09-30，金样 26→29 行）
+
+**范围**：`calcInterPlanetary(FALSE)`（`:11352`）→ `toPlanets`（`:11409`）→
+`toPlanet`（`:11960`，zodiacal 无纬度分支）→ `calcArcWithSM`（`:12567`，Moon SecMotion）。
+**关键口径定论**：默认 `zodpromsigasps[PROMSTOSIGASPS=1]=FALSE`（golden `OptionsInit`
+`:844`）⇒ `toPlanets` 中 `asidx>0` 全跳过（`:11429`）⇒ **互行星默认仅合相方向**
+（promasp=sigasp=CONJUNCTIO）；`sigplanets` 默认 `{T×7,F,F,F,T,T}`（行星 significator
+白名单）；AscNode↔DescNode 互向排除（`:11421`）。PD-1b 附带引入 `getZodMDSA`（`:12727`，
+本切片仅 `lat=0` 调用）+ `getvars`（`:12779`）+ `getDiff`（`:12705`）——PD-1c 扩展纬度路径。
+
+**落地点**（照 5 步范式增量）：
+1. **compute body**：`primdir.cpp` 增 `getDiff/getvars/getZodMDSA/calcArcWithSM/
+   calcInterPlanetary/toPlanets/toPlanet`；`run()` 在 `calcZodAscMC()` 后接
+   `calcInterPlanetary()`（对齐 golden `calcZodPDs` `:8324` 分支）；`PrimDirParams`
+   增 `sigplanets[12]`。
+2. **SecMotion 复用**：`calcArcWithSM` 的 promissor 位置重算复用 PD-1a `calcZodSM`
+   简化路径（`aspectus=0`——promissor 为行星本体，significator 侧 aspect 不加在
+   promissor 上），significator 侧 md/sa 每迭代重算（与 golden 同构）。
+3. **golden 扩表**：`gen_orig_primdir_golden.py` 过滤条件扩展（角度 significator ∪
+   行星 significator + prom 首词 `Conjunctio` + 非平行），再生 **29 行**
+   （新增 `Conjunctio AscNode→Jupiter 6.638` / `Conjunctio DescNode→Mars 10.731` /
+   `Conjunctio Mercury→Sun 18.041`）；`unit_primdir` rows==29 + 3 条互行星锚点；
+   `test/golden/README.md` §P4-A13 补记扩表 provenance。
+4. **验收**：本机 `verify_cli.py` **478/478 全绿**（primdir PASS，`cmp_primdir`
+   逐字节）；`unit_primdir` ALL CHECKS PASSED (29 rows)。
+5. **print() 零改动**：互行星行走既有行星 promissor/sig 分支（`Conjunctio <prom>` /
+   `<sig>`），列宽格式自然对齐。
+
+**不含**（后续切片）：互行星**相位**方向（PD-1c `calcZodPromAspsInterPlanetary`，
+prom 侧带非合相相位名）、平行/反映点、宫位/入世。
 
 #### P4-A14 AstroGraph 世界地图 — ❌ 建议不做（GDI-only，无文本出口）
 

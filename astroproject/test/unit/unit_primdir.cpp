@@ -1,17 +1,18 @@
-// astrolog32_unit_primdir — P4-A13 主限方向 PD-1a（@0617）单测（no gtest）。
+// astrolog32_unit_primdir — P4-A13 主限方向 PD-1a+PD-1b（@0617）单测（no gtest）。
 //
-// 本特性有 golden（原版 --pd 全表过滤派生为角度方向子集；比对走 verify_cli 的
-// primdir 模式）⇒ 单测只做**独立于金样**的结构 / 值域自洽 + 若干**锚点**，
+// 本特性有 golden（原版 --pd 全表过滤派生为「角度方向 + 互行星合相」子集；比对走
+// verify_cli 的 primdir 模式）⇒ 单测只做**独立于金样**的结构 / 值域自洽 + 若干**锚点**，
 // 构成第二道防线：
 //   A. 结构：@0617 头标记 + "PlacidianSemiArc" / "StaticKey:" / "Ptolemy …" 表头
-//   B. 值域：MZ∈{'Z'}；方向∈{'D','C'}；significator∈{MC,Asc,Dsc,IC}；
+//   B. 值域：MZ∈{'Z'}；方向∈{'D','C'}；significator∈{MC,Asc,Dsc,IC,行星名}；
 //      arc∈(0, LIMIT=130)；日期形如 YYYY.MM.DD - HH:MM:SS
 //   C. 排序：arc 升序（create 后 qsortByArc）
 //   D. 确定性：同输入两次调用逐字节一致
 //   E. ★ 锚点：若干 (promissor→significator, arc, date) 逐位锁定。其中
 //      Trigon Moon→Asc (14.181) 与 Quinqunx Moon→MC (11.028) 是
 //      **Secondary Motion 修正**回归护栏 —— 若 pdsecmotion 被关，二者会退回
-//      13.551 / 10.611，此断言立刻红。
+//      13.551 / 10.611，此断言立刻红。PD-1b 互行星锚点（AscNode→Jupiter /
+//      DescNode→Mars / Mercury→Sun）锁定 calcInterPlanetary 链路。
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -149,18 +150,28 @@ int main()
     bool ok = false;
     std::vector<Row> rows = parsePrimdir(s, ok);
     CHECK(ok);
-    CHECK(rows.size() == 26);              /* PD-1a 角度方向子集 */
+    CHECK(rows.size() == 29);              /* PD-1a(26) + PD-1b 互行星合相(3) */
 
     /* B. 值域 */
-    for (const Row& r : rows) {
-        CHECK(r.mz == "Z");                /* zodiacal（mundane=false 打印 'Z'） */
-        CHECK(r.dir == "D" || r.dir == "C");
-        CHECK(r.sig == "MC" || r.sig == "Asc" || r.sig == "Dsc" || r.sig == "IC");
-        CHECK(r.arc > 0.0 && r.arc < 130.0);
-        CHECK(!r.prom.empty());
-        /* 日期形如 YYYY.MM.DD - HH:MM:SS（冒号在 15/18 位） */
-        CHECK(r.date.size() == 21 && r.date[4] == '.' && r.date[10] == ' ');
-        CHECK(r.date.size() == 21 && r.date[15] == ':' && r.date[18] == ':');
+    {
+        static const char* kSigs[] = {
+            "MC", "Asc", "Dsc", "IC",
+            "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn",
+            "Uranus", "Neptune", "Pluto", "AscNode", "DescNode"
+        };
+        for (const Row& r : rows) {
+            CHECK(r.mz == "Z");                /* zodiacal（mundane=false 打印 'Z'） */
+            CHECK(r.dir == "D" || r.dir == "C");
+            bool sigok = false;
+            for (const char* sg : kSigs)
+                if (r.sig == sg) { sigok = true; break; }
+            CHECK(sigok);
+            CHECK(r.arc > 0.0 && r.arc < 130.0);
+            CHECK(!r.prom.empty());
+            /* 日期形如 YYYY.MM.DD - HH:MM:SS（冒号在 15/18 位） */
+            CHECK(r.date.size() == 21 && r.date[4] == '.' && r.date[10] == ' ');
+            CHECK(r.date.size() == 21 && r.date[15] == ':' && r.date[18] == ':');
+        }
     }
 
     /* C. 排序：arc 升序 */
@@ -182,6 +193,10 @@ int main()
             { "Trigon Moon",        "Asc", 14.181, "1972.09.07 - 13:08:54" }, /* SecMotion 护栏 */
             { "Quinqunx Moon",      "MC",  11.028, "1969.07.14 - 04:18:01" }, /* SecMotion 护栏 */
             { "(Aquarius) Mercury", "IC",  23.885, "1982.05.22 - 22:17:43" },
+            /* PD-1b 互行星合相锚点（golden calcInterPlanetary 链路） */
+            { "Conjunctio AscNode", "Jupiter",  6.638,  "1965.02.21 - 14:46:13" },
+            { "Conjunctio DescNode", "Mars",   10.731,  "1969.03.27 - 13:40:45" },
+            { "Conjunctio Mercury", "Sun",     18.041,  "1976.07.18 - 10:02:42" },
         };
         for (const Anchor& a : anchors) {
             const Row* hit = nullptr;
