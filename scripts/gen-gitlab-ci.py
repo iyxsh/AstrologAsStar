@@ -779,8 +779,11 @@ default:
       #   "Dynamic MMap ran out of room"（pipeline #521 实测）导致 install 静默失败。
       if ! command -v ccache >/dev/null 2>&1; then
         if command -v apt-get >/dev/null 2>&1; then
-          $SUDO apt-get -o APT::Cache-Limit=268435456 update -qq \
-            && DEBIAN_FRONTEND=noninteractive $SUDO apt-get -o APT::Cache-Limit=268435456 install -y -qq --no-install-recommends ccache || true
+          # ★ apt 须带 -o APT::Cache-Start（非 Cache-Limit）：USTC 全量索引装不下默认 25MB
+          #   初始 mmap ⇒ "Dynamic MMap ran out of room"（pipeline #522 实测，Cache-Limit 无效）；
+          #   Cache-Start=128MB 给足初始空间，Cache-Limit=512MB 作上限。
+          $SUDO apt-get -o APT::Cache-Start=134217728 -o APT::Cache-Limit=536870912 update -qq \
+            && DEBIAN_FRONTEND=noninteractive $SUDO apt-get -o APT::Cache-Start=134217728 -o APT::Cache-Limit=536870912 install -y -qq --no-install-recommends ccache || true
         elif command -v apk >/dev/null 2>&1; then
           $SUDO apk add --no-cache ccache || true
         elif command -v dnf >/dev/null 2>&1; then
