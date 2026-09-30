@@ -673,6 +673,13 @@ default:
 .build_template: &build_definition
   stage: build
   image: ${BUILD_IMAGE}
+  # ---- ccache 编译缓存（2026-09-30）：跨流水线复用目标文件，根治全量重编 ----
+  # key 按平台+架构+档位隔离；缓存放 $CI_PROJECT_DIR/.ccache，由 runner 持久化到宿主 cache 目录。
+  # 不同 commit 之间天然可复用（ccache 按输入内容哈希，不按 commit）。
+  cache:
+    key: "ccache-${PLATFORM}-${ARCH}-${TIER}"
+    paths:
+      - .ccache/
   script:
     - |
       set -e
@@ -767,6 +774,30 @@ default:
       echo ">>> 生效编译标志: ${EFF_CFLAGS}"
       echo ">>> 生效链接标志: ${EFF_LDFLAGS}"
 
+      # ---- ccache 引导（2026-09-30）：镜像已含则零开销；缺失则尽力安装，失败退化为全量编译 ----
+      if ! command -v ccache >/dev/null 2>&1; then
+        if command -v apt-get >/dev/null 2>&1; then
+          $SUDO apt-get update -qq && DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq ccache || true
+        elif command -v apk >/dev/null 2>&1; then
+          $SUDO apk add --no-cache ccache || true
+        elif command -v dnf >/dev/null 2>&1; then
+          $SUDO dnf install -y -q ccache || true
+        elif command -v yum >/dev/null 2>&1; then
+          $SUDO yum install -y -q ccache || true
+        elif command -v pkg >/dev/null 2>&1; then
+          $SUDO pkg install -y -q ccache || true
+        fi
+      fi
+      if command -v ccache >/dev/null 2>&1; then
+        export CCACHE_DIR="${CI_PROJECT_DIR}/.ccache"
+        ccache --max-size 1G >/dev/null 2>&1 || true
+        ccache --zero-stats >/dev/null 2>&1 || true
+        EXTRA_CMAKE="${EXTRA_CMAKE} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
+        echo ">>> ccache 已启用 (${CCACHE_DIR})"
+      else
+        echo "WARN: ccache 不可用，本次退化为全量编译"
+      fi
+
       mkdir -p astroproject/${BUILD_DIR}
       cd astroproject/${BUILD_DIR}
       cmake ../ \
@@ -778,6 +809,8 @@ default:
         ${EXTRA_CMAKE}
       # 并行构建（提速，其他相关优化之一）
       cmake --build . --parallel "$(nproc 2>/dev/null || echo 2)"
+      # ccache 命中率回报（观察缓存有效性；独立 if 防 set -e 误杀）
+      if command -v ccache >/dev/null 2>&1; then echo ">>> ccache 统计:"; ccache --show-stats || true; fi
 
       # 打包：CMakeLists 按构建类型输出到 lib/${LIB_DIR}/<Debug|Release>
       case "${CMAKE_BUILD_TYPE}" in
