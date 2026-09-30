@@ -775,9 +775,12 @@ default:
       echo ">>> 生效链接标志: ${EFF_LDFLAGS}"
 
       # ---- ccache 引导（2026-09-30）：镜像已含则零开销；缺失则尽力安装，失败退化为全量编译 ----
+      # ★ apt 须带 -o APT::Cache-Limit：builder 镜像源为 USTC 全量索引，默认 25MB MMap 会
+      #   "Dynamic MMap ran out of room"（pipeline #521 实测）导致 install 静默失败。
       if ! command -v ccache >/dev/null 2>&1; then
         if command -v apt-get >/dev/null 2>&1; then
-          $SUDO apt-get update -qq && DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq ccache || true
+          $SUDO apt-get -o APT::Cache-Limit=268435456 update -qq \
+            && DEBIAN_FRONTEND=noninteractive $SUDO apt-get -o APT::Cache-Limit=268435456 install -y -qq --no-install-recommends ccache || true
         elif command -v apk >/dev/null 2>&1; then
           $SUDO apk add --no-cache ccache || true
         elif command -v dnf >/dev/null 2>&1; then
