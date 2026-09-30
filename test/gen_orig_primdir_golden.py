@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """gen_orig_primdir_golden.py — 由**原版 astrolog32 3.51 console 变体**的 `-pd`
-（主限方向 / Primary Directions）整表**过滤派生**出 PD-1a 金样。
+（主限方向 / Primary Directions）整表**过滤派生**出 PD 金样。
 
 可达性：PD 表**无原版顶层 CLI 通道**（`wi.nMode=gPrimDirs` 仅菜单 handler
 astrolog.cpp:28263）⇒ 金样须走 golden 变体驱动自有开关 `--pd <file>`
@@ -10,12 +10,16 @@ astrolog.cpp:28263）⇒ 金样须走 golden 变体驱动自有开关 `--pd <fil
 绕开剪贴板）。该开关**仅置位、不改算法** ⇒ 不破坏「原版 exe 直出」口径。
 
 ★ 本 fixture 是**派生金样**（继 influence 族之后第二类「非原版 exe 直出」）：
-  原版 `-pd` 只出**整表**（该盘 122 数据行，含互行星 / 平行 / 次限），而 PD-1a 切片
-  只覆「zodiacal 主限方向 至角度 significator{MC,Asc,Dsc,IC} + terms、非平行」子集
-  ⇒ 由整表按此判据**机械过滤**。判据见 `docs/REFACTOR-ALIGN-PLAN.md` §P4-A13。
+  原版 `-pd` 只出**整表**（该盘 122 数据行，含互行星 / 平行 / 次限），而 PD 切片
+  按覆盖范围**机械过滤**：
+  - PD-1a（zodiacal 主限方向至角度 significator{MC,Asc,Dsc,IC} + terms）；
+  - PD-1b（互行星合相：promissor 首词 = Conjunctio 且 significator ∈ 行星名；
+    默认 zodpromsigasps[1]=FALSE ⇒ 互行星只出合相，见 newChart.h:11429）。
+  判据见 `docs/REFACTOR-ALIGN-PLAN.md` §P4-A13。
 
 ★ SecMotion：原版 `options.pdsecmotion` 默认 TRUE ⇒ 整表内已含 Moon 的
-  Secondary Motion 修正（`calcZodSM`）；过滤保留其月球方向行，故 AAS 亦须实现。
+  Secondary Motion 修正（`calcZodSM` / `calcArcWithSM`）；过滤保留其方向行，
+  故 AAS 亦须实现。
 
 用法:
     python test/gen_orig_primdir_golden.py [path/to/astrolog32-golden.exe]
@@ -34,18 +38,21 @@ QB_ARGS = ["-qb", "7", "4", "1958", "12:01", "0", "-8", "-116:23", "39:54"]
 FIXTURE = os.path.join(OUT, "bj-1958-1204.primdir.golden.txt")
 
 ANGLES = {"MC", "Asc", "Dsc", "IC"}
+PLANETS = {"Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn",
+           "Uranus", "Neptune", "Pluto", "AscNode", "DescNode"}
 PARALLEL = {"Parallel", "Contraparallel"}
 ROW_RE = re.compile(
-    r"^(Z)\s+(.*?)\s+D -->\s+(MC|Asc|Dsc|IC)\s+(\d+\.\d+)\s+\t"
+    r"^(Z)\s+(.*?)\s+D -->\s+(\S+)\s+(\d+\.\d+)\s+\t"
     r"(\d{4}\.\d{2}\.\d{2} - \d{2}:\d{2}:\d{2})")
 
 HEADER = [
-    "# golden: 中国北京 1958-07-04 12:01 CST(+8) 主样本 [主限方向 PD-1a：zodiacal 至 Asc/MC + terms]",
+    "# golden: 中国北京 1958-07-04 12:01 CST(+8) 主样本 [主限方向 PD-1a+PD-1b：zodiacal 至 Asc/MC + terms + 互行星合相]",
     "# mode: primdir",
     "# cmd: " + " ".join(QB_ARGS) + " --primdir",
     "# source: 原版 astrolog32 3.51 console 变体 -pd 全表过滤派生（zodiacal + 角度 "
-    "significator{MC,Asc,Dsc,IC} + 非平行；pdsecmotion 默认 TRUE ⇒ Moon Secondary "
-    "Motion 修正）。派生依据见 docs/REFACTOR-ALIGN-PLAN.md §P4-A13。",
+    "significator{MC,Asc,Dsc,IC} + terms + 互行星合相（prom 首词=Conjunctio 且 sig∈行星名；"
+    "zodpromsigasps[1]=FALSE ⇒ 互行星仅合相）+ 非平行；pdsecmotion 默认 TRUE ⇒ Moon "
+    "Secondary Motion 修正）。派生依据见 docs/REFACTOR-ALIGN-PLAN.md §P4-A13。",
     "PlacidianSemiArc",
     "StaticKey:",
     "Ptolemy 1deg 00min 00sec",
@@ -102,12 +109,19 @@ def main():
         total += 1
         if promissor_aspect(m.group(2)) in PARALLEL:
             continue
+        sig = m.group(3)
+        if sig in PLANETS:
+            # PD-1b 互行星：仅合相（promissor 首词 = Conjunctio）
+            if promissor_aspect(m.group(2)) != "Conjunctio":
+                continue
+        elif sig not in ANGLES:
+            continue
         rows.append(ln)
 
     with open(FIXTURE, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(HEADER) + "\n")
         f.write("\n".join(rows) + "\n")
-    print("wrote %s : %d PD-1a rows (filtered from %d golden rows)"
+    print("wrote %s : %d PD rows (filtered from %d golden rows)"
           % (FIXTURE, len(rows), total))
 
 
