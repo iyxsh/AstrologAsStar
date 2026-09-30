@@ -1,9 +1,11 @@
-// P4-A13 主限方向（Primary Directions）——PD-1a 切片实现。
-// 忠实移植 golden newChart.h 的 calcZodAscMC / toZodAscMC / create / calcTime /
-// qsort1 / PrintPrimDirToText（仅 zodiacal Asc/MC 路径；含 Moon SecMotion；不含平行/互行星）。
+// P4-A13 主限方向（Primary Directions）——PD-1a + PD-1b 切片实现。
+// 忠实移植 golden newChart.h 的 calcZodAscMC / toZodAscMC / calcInterPlanetary /
+// toPlanets / toPlanet / calcArcWithSM / getZodMDSA / getvars / getDiff /
+// create / calcTime / qsort1 / PrintPrimDirToText。
 // 输出：`@0617` 机读块标记 + 表体；表体行逐字节对齐 golden `-pd`
 //（PlacidianSemiArc / Ptolemy key）。PD-1a 含 Moon 的 Secondary Motion 修正
-//（golden pdsecmotion 默认 TRUE，经 calcZodSM 迭代；见 toZodAscMC）。
+//（golden pdsecmotion 默认 TRUE，经 calcZodSM 迭代；见 toZodAscMC）；
+// PD-1b 互行星合相（默认 zodpromsigasps[1]=FALSE ⇒ 仅合相）经 calcArcWithSM 迭代。
 #include "../../include/core/primdir.h"
 #include "../../include/utils/utils.h"   // Mod, Deg2Rad, Rad2Deg, CoorXform, swe_revjul, swe_julday, decToDeg
 #include "../../include/models/settings.h"   // IS, US
@@ -221,6 +223,216 @@ struct PrimDirEngine
 		*adlat1 = Rad2Deg(asin(val));
 	}
 
+	/* ── PD-1b 互行星公共辅助（golden newChart.h:12705/12779/12727）──────────── */
+
+	/* getDiff：带方向的差值归约（|diff|>180 翻转方向）。 */
+	double getDiff(double diff)
+	{
+		bool direct = true;
+		if (diff < 0.0) { diff = -diff; direct = false; }
+		if (diff > 180.0) { diff = 360.0 - diff; direct = !direct; }
+		if (!direct) diff = -diff;
+		return diff;
+	}
+
+	/* getvars：由地平上下/东西象限得 t/v/ra（golden 12779）。 */
+	void getvars(bool abovehorizon, bool eastern, double* t, double* v, double* ra)
+	{
+		*t = -1.0;
+		if ((eastern && !abovehorizon) || (!eastern && abovehorizon))
+			*t = 1.0;
+		*v = 1.0;
+		*ra = this->ramc;
+		if (!abovehorizon)
+		{
+			*v = -1.0;
+			*ra = this->raic;
+		}
+	}
+
+	/* getZodMDSA：黄道点的 md/sa/地平象限（golden 12727）。
+	 * PD-1b 仅以 lat=0 调用（subzodiacal 默认路径）；PD-1c 将扩展纬度路径。
+	 * 注：golden 在 |tan(lat)tan(decl)|>1 时置 ok=FALSE 但**不返回**（后续 asin
+	 * 产出 NaN，调用方凭 ok 丢弃）；此处提前返回，数值语义等价。 */
+	void getZodMDSA(double lon, double lat, bool* ok, double* mdsig, double* sasig,
+	                bool* abovehorizon, bool* eastern)
+	{
+		double ra = 0.0, decl = 0.0;
+		EclToEqu(lon, lat, &ra, &decl);
+
+		*eastern = true;
+		if (this->ramc > this->raic)
+		{
+			if (ra > this->raic && ra < this->ramc)
+				*eastern = false;
+		}
+		else
+		{
+			if ((ra > this->raic && ra < 360.0) || (ra < this->ramc && ra > 0.0))
+				*eastern = false;
+		}
+
+		double med = fabs(this->ramc - ra);
+		if (med > 180.0) med = 360.0 - med;
+		double icd = fabs(this->raic - ra);
+		if (icd > 180.0) icd = 360.0 - icd;
+
+		double md = med;
+		double val = tan(Deg2Rad(c->geoLatDeg)) * tan(Deg2Rad(decl));
+		if (fabs(val) > 1.0)
+		{
+			*ok = false; *mdsig = 0.0; *sasig = 0.0;
+			*abovehorizon = false; *eastern = false;
+			return;
+		}
+		double adlat = Rad2Deg(asin(val));
+
+		double dsa = 90.0 + adlat;
+		double nsa = 90.0 - adlat;
+
+		*abovehorizon = true;
+		if (med > dsa)
+			*abovehorizon = false;
+
+		double sa = dsa;
+		if (!*abovehorizon)
+		{
+			sa = nsa;
+			md = icd;
+		}
+		*ok = true; *mdsig = md; *sasig = sa;
+	}
+
+	/* calcArcWithSM：互行星 Moon promissor 的 SecMotion 迭代步（golden 12567，
+	 * PLACIDIANSEMIARC zodiacal 无纬度分支）。按当前弧 arc1 推进时间重算 promissor
+	 * 位置（复用 calcZodSM 简化路径，aspectus=0——promissor 为行星本体，significator
+	 * 侧的 aspect 不加在 promissor 上），再重算 significator 侧 md/sa 并重建弧。 */
+	void calcArcWithSM(int idprom, int sig, int sigasp, double aspect, double arc1, bool* ok, double* arc)
+	{
+		double raprom = 0.0, adprom = 0.0;
+		this->calcZodSM(idprom, 0, 0.0, arc1, ok, &raprom, &adprom);
+		if (!*ok)
+		{
+			*arc = 0.0;
+			return;
+		}
+
+		double t = 0.0, v = 0.0, ra = 0.0, mdpersasig = 0.0;
+		double lonsig = c->plon[sig] + aspect;
+		lonsig = fmod(lonsig, 360.0);
+		if (lonsig < 0.0) lonsig += 360.0;
+
+		bool ok1 = false, abovehorizon = false, eastern = false;
+		double mdsig = 0.0, sasig = 0.0;
+		this->getZodMDSA(lonsig, 0.0, &ok1, &mdsig, &sasig, &abovehorizon, &eastern);
+		if (!ok1)
+		{
+			*ok = false; *arc = 0.0;
+			return;
+		}
+		this->getvars(abovehorizon, eastern, &t, &v, &ra);
+		mdpersasig = mdsig / sasig;
+
+		*arc = this->getDiff(raprom - ra) + t * (90.0 + v * adprom) * mdpersasig;
+		*ok = true;
+	}
+
+	/* calcInterPlanetary：互行星方向主循环（golden 11352，mundane=false）。
+	 * promissor 位置：subzodiacal≠SZPROMISSOR/SZBOTH ⇒ 由 plon（lat=0）重算
+	 * RA/adlat（golden swe_cotrans2 同义）。 */
+	void calcInterPlanetary()
+	{
+		for (int idprom = 0; idprom < c->nPlanets; idprom++)
+		{
+			if (!p->promplanets[idprom]) continue;
+
+			double raprom = 0.0, declprom = 0.0;
+			EclToEqu(c->plon[idprom], 0.0, &raprom, &declprom);
+			double val = tan(Deg2Rad(c->geoLatDeg)) * tan(Deg2Rad(declprom));
+			if (fabs(val) > 1.0) continue;
+			double adprom = Rad2Deg(asin(val));
+
+			toPlanets(idprom, raprom, adprom);
+		}
+	}
+
+	/* toPlanets：promissor → 各 significator 及其相位点（golden 11409）。
+	 * 默认 zodpromsigasps[PROMSTOSIGASPS=1]=FALSE ⇒ asidx>0 全跳过 ⇒ 仅合相。 */
+	void toPlanets(int idprom, double raprom, double adprom)
+	{
+		for (int s = 0; s < 12; s++)
+		{
+			if (!p->sigplanets[s]) continue;
+
+			// 排除 AscNode↔DescNode 互向（golden: SE_MEAN_NODE↔SE_TRUE_NODE）
+			if ((idprom == 10 && s == 11) || (idprom == 11 && s == 10))
+				continue;
+
+			for (int asidx = 0; asidx <= OPPOSITIO; asidx++)
+			{
+				if (!p->pdaspects[asidx] || (idprom == s && asidx == CONJUNCTIO))
+					continue;
+				if (!p->zodpromsigasps[1] && asidx > CONJUNCTIO)
+					continue;
+				// 节点 significator 只对合相做方向
+				if (s > 9 && asidx > CONJUNCTIO)
+					break;
+
+				toPlanet(idprom, NONE, raprom, adprom, CONJUNCTIO, s, asidx);
+			}
+		}
+	}
+
+	/* toPlanet：单 (promissor, significator 相位点) 方向弧（golden 11960，
+	 * zodiacal 无纬度分支；mundane / SZSIGNIFICATOR / SZBOTH 分支属后续宫位系切片）。
+	 * 返回经 create() 落表（promasp=CONJUNCTIO，sigasp=asidx）。 */
+	void toPlanet(int idprom, int idprom2, double raprom, double adprom, int promasp, int sig, int sigasp)
+	{
+		double aspect = kAspectDeg(sigasp);
+
+		for (int k = 0; k < 2; k++)
+		{
+			if (k == 1)
+			{
+				if (sigasp == CONJUNCTIO || sigasp == OPPOSITIO)
+					break;
+				aspect = -aspect;
+			}
+
+			double t = 0.0, v = 0.0, ra = 0.0, mdpersasig = 0.0;
+			{
+				double lonsig = c->plon[sig] + aspect;
+				lonsig = fmod(lonsig, 360.0);
+				if (lonsig < 0.0) lonsig += 360.0;
+
+				bool ok1 = false, abovehorizon = false, eastern = false;
+				double mdsig = 0.0, sasig = 0.0;
+				this->getZodMDSA(lonsig, 0.0, &ok1, &mdsig, &sasig, &abovehorizon, &eastern);
+				if (!ok1) continue;
+
+				this->getvars(abovehorizon, eastern, &t, &v, &ra);
+				mdpersasig = mdsig / sasig;
+			}
+
+			double arc = this->getDiff(raprom - ra) + t * (90.0 + v * adprom) * mdpersasig;
+			bool ok = true;
+
+			if (idprom == SE_MOON && idprom2 == NONE && p->pdsecmotion)
+			{
+				// paspect==NONE 分支（golden 12080）：calcArcWithSM 迭代
+				for (int itera = 0; itera < p->pdsecmotioniter + 1; itera++)
+				{
+					double arc1 = arc;
+					this->calcArcWithSM(idprom, sig, sigasp, aspect, arc1, &ok, &arc);
+					if (!ok) break;
+				}
+			}
+
+			if (ok)
+				create(false, idprom, idprom2, sig, promasp, sigasp, arc);
+		}
+	}
+
 	/* toZodAscMC：单行星/角度 → 至 Asc/MC 的黄道主限方向（含 11 个相位 × sinister/dexter） */
 	void toZodAscMC(double pllon, double pllat, int i, int ioffs)
 	{
@@ -318,7 +530,7 @@ struct PrimDirEngine
 		}
 	}
 
-	/* calcZodAscMC：行星循环 + terms 边界（1a 全量；不含 LoF/平行/互行星） */
+	/* calcZodAscMC：行星循环 + terms 边界（1a 全量；不含 LoF/平行；互行星见 calcInterPlanetary） */
 	void calcZodAscMC()
 	{
 		int num = c->nPlanets;
@@ -529,6 +741,7 @@ struct PrimDirEngine
 		aoasc = ramc + 90.0;
 		dodesc = raic + 90.0;
 		calcZodAscMC();
+		calcInterPlanetary();   // PD-1b 互行星（golden calcZodPDs 8324 分支）
 		qsortByArc();
 	}
 };
@@ -567,6 +780,7 @@ std::wstring GetPrimDirMachineText()
 	for (int i = 0; i < 2; i++) p.sigascmc[i] = options.sigascmc[i];
 	for (int i = 0; i < 11; i++) p.pdaspects[i] = options.pdaspects[i];
 	for (int i = 0; i < 16; i++) p.promplanets[i] = options.promplanets[i];
+	for (int i = 0; i < 12; i++) p.sigplanets[i] = options.sigplanets[i];   // PD-1b
 	for (int i = 0; i < 2; i++) p.pdparallels[i] = options.pdparallels[i];
 	p.pdsecmotion = options.pdsecmotion;
 	p.pdsecmotioniter = options.pdsecmotioniter;

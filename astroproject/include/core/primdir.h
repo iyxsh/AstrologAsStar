@@ -1,9 +1,12 @@
 #ifndef PRIMDIR_H
 #define PRIMDIR_H
 
-/* P4-A13 主限方向（Primary Directions）——PD-1a 切片：zodiacal 黄道主限方向
- * 至 Asc/MC（+ terms 边界），忠实移植 golden newChart.h 的 calcZodAscMC /
- * toZodAscMC / create / calcTime / qsort1 / PrintPrimDirToText。
+/* P4-A13 主限方向（Primary Directions）——PD-1a + PD-1b 切片：
+ * PD-1a：zodiacal 黄道主限方向至 Asc/MC（+ terms 边界）；
+ * PD-1b：互行星合相方向（calcInterPlanetary/toPlanets/toPlanet/calcArcWithSM；
+ *        默认 zodpromsigasps[1]=FALSE ⇒ 互行星仅合相；Moon 含 SecMotion 修正）。
+ * 忠实移植 golden newChart.h 的 calcZodAscMC / toZodAscMC / calcInterPlanetary /
+ * create / calcTime / qsort1 / PrintPrimDirToText。
  *
  * 本模块内部统一使用 golden 的对象索引约定（与 AAS objects_t 不同）：
  *   0..11 = Sun..DescNode, 12=Asc 13=Dsc 14=MC 15=IC, 59+i = 第 i 宫 term 边界。
@@ -26,6 +29,8 @@ struct PrimDirParams
 	bool pdaspects[11] = { true, true, false, true, false, true, true, false, false, true, true };
 	bool promplanets[16] = { true, true, true, true, true, true, true,
 	                         false, false, false, true, true, true, true, true, true };
+	bool sigplanets[12] = { true, true, true, true, true, true, true,
+	                        false, false, false, true, true };   // PD-1b significator 白名单
 	bool pdparallels[2] = { false, false };    // PD-1a 暂不含平行
 	bool pdsecmotion = false;                  // 默认跟随 options.pdsecmotion（golden 默认 TRUE）
 	int  pdsecmotioniter = 2;
@@ -53,7 +58,8 @@ struct PrimDirChartData
 	double plat[12] = { 0 };   // 行星黄纬
 };
 
-/* 计算 zodiacal Asc/MC 主限方向并返回机器文本（UTF-16）。chart 须为 RADIX。 */
+/* 计算 zodiacal 主限方向（至 Asc/MC + terms + 互行星合相）并返回机器文本（UTF-16）。
+ * chart 须为 RADIX。 */
 std::wstring ComputePrimDirMachineText(const PrimDirParams& p, const PrimDirChartData& c);
 
 /* 从 AAS 引擎全局态取数并调用上式（CLI / 库 API 入口）。 */
