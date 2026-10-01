@@ -673,13 +673,13 @@ default:
 .build_template: &build_definition
   stage: build
   image: ${BUILD_IMAGE}
-  # ---- ccache 编译缓存（2026-09-30）：跨流水线复用目标文件，根治全量重编 ----
-  # key 按平台+架构+档位隔离；缓存放 $CI_PROJECT_DIR/.ccache，由 runner 持久化到宿主 cache 目录。
-  # 不同 commit 之间天然可复用（ccache 按输入内容哈希，不按 commit）。
-  cache:
-    key: "ccache-${PLATFORM}-${ARCH}-${TIER}"
-    paths:
-      - .ccache/
+  # ---- ccache 编译缓存（2026-10-01 修正：弃用 GitLab cache: 卷） ----
+  # ⚠️ 本 FreeBSD + root podman 宿主的 GitLab runner 不支持 `cache:` 卷：
+  #    job 准备阶段会起「permission container」在 ocijail 下 nullfs 挂载卷的 _data 目录，
+  #    该目录在 podman 卷上未生成 ⇒ 报 "source path does not exist: .../_data" 致 system failure（#530 实证）。
+  #    故 ccache 持久化改用 **宿主 bind-mount** 目录 /ccache（由 runner [runners.docker] volumes 挂入），
+  #    按 PLATFORM-TIER 命名空间隔离，跨流水线/commit 复用目标文件，根治全量重编。
+  #    CCACHE_DIR 在下方 script 中设为 /ccache/${PLATFORM}-${TIER}，NOT ${CI_PROJECT_DIR}/.ccache。
   script:
     - |
       set -e
@@ -779,8 +779,11 @@ default:
       #   "Dynamic MMap ran out of room"（pipeline #521 实测）导致 install 静默失败。
       if ! command -v ccache >/dev/null 2>&1; then
         if command -v apt-get >/dev/null 2>&1; then
-          $SUDO apt-get -o APT::Cache-Limit=268435456 update -qq \
-            && DEBIAN_FRONTEND=noninteractive $SUDO apt-get -o APT::Cache-Limit=268435456 install -y -qq --no-install-recommends ccache || true
+          # ★ apt 须带 -o APT::Cache-Start（非 Cache-Limit）：USTC 全量索引装不下默认 25MB
+          #   初始 mmap ⇒ "Dynamic MMap ran out of room"（pipeline #522 实测，Cache-Limit 无效）；
+          #   Cache-Start=128MB 给足初始空间，Cache-Limit=512MB 作上限。
+          $SUDO apt-get -o APT::Cache-Start=134217728 -o APT::Cache-Limit=536870912 update -qq \
+            && DEBIAN_FRONTEND=noninteractive $SUDO apt-get -o APT::Cache-Start=134217728 -o APT::Cache-Limit=536870912 install -y -qq --no-install-recommends ccache || true
         elif command -v apk >/dev/null 2>&1; then
           $SUDO apk add --no-cache ccache || true
         elif command -v dnf >/dev/null 2>&1; then
@@ -792,11 +795,20 @@ default:
         fi
       fi
       if command -v ccache >/dev/null 2>&1; then
-        export CCACHE_DIR="${CI_PROJECT_DIR}/.ccache"
-        ccache --max-size 1G >/dev/null 2>&1 || true
+        # ★ E92(2026-10-01) ccache 增强 + FreeBSD 适配：
+        #   - CCACHE_DIR=/ccache/${PLATFORM}-${TIER}：宿主 bind-mount（runner volumes 挂入），跨 job 持久；
+        #     不用 ${CI_PROJECT_DIR}/.ccache（GitLab cache: 卷在 FreeBSD podman 不可用，见上方模板注释）。
+        #   - CCACHE_BASEDIR：把绝对路径相对化，checkout 路径变化(换 runner/流水号)也不失效；
+        #   - CCACHE_COMPILERCHECK=content：按编译器二进制内容而非 mtime 判有效性，镜像重建后仍命中；
+        #   - CCACHE_MAXSIZE：单命名空间上限 512M（按平台-档位隔离，避免单目录撑爆）。
+        export CCACHE_DIR="/ccache/${PLATFORM}-${TIER}"
+        export CCACHE_BASEDIR="${CI_PROJECT_DIR}"
+        export CCACHE_COMPILERCHECK=content
+        export CCACHE_MAXSIZE=512M
+        ccache --max-size 512M >/dev/null 2>&1 || true
         ccache --zero-stats >/dev/null 2>&1 || true
         EXTRA_CMAKE="${EXTRA_CMAKE} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
-        echo ">>> ccache 已启用 (${CCACHE_DIR})"
+        echo ">>> ccache 已启用 (${CCACHE_DIR}; BASEDIR=${CCACHE_BASEDIR}; MAXSIZE=${CCACHE_MAXSIZE})"
       else
         echo "WARN: ccache 不可用，本次退化为全量编译"
       fi
