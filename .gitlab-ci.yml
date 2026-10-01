@@ -2086,27 +2086,31 @@ golden_diff_dev:
         - ".gitignore"
   script:
     - |
-      set -e
+      # ★ pipefail：tee/tail 管道下保留构建真实退出码（build 挂则 job 必挂）
+      set -eo pipefail
       if ! command -v python3 >/dev/null 2>&1; then
         apt-get update -qq
         DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3
       fi
       cd astroproject
-      cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug >/dev/null
-      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
+      # ★ E96 治理：configure 失败时回显日志尾部（原 >/dev/null 静默吞错）
+      cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug > /tmp/golden_cfg.log 2>&1 || { tail -n 30 /tmp/golden_cfg.log; echo "FAIL: cmake configure 失败（见上方日志尾部）"; exit 1; }
+      # ★ E96 治理：编译输出不再吞掉——tee 落日志（供诊断）+ tail 控噪 + 警告计数
+      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" 2>&1 | tee /tmp/golden_build.log | tail -n 8
+      echo "golden 冒烟构建编译警告数: $(grep -ci 'warning' /tmp/golden_build.log || true)"
       BIN="$(pwd)/bin/linux/Debug/astrolog32-cli"
       python3 ../test/verify_cli.py "$BIN"
       # 时区模块 Linux 运行期冒烟（金样 383 均不含 --geozone，故需独立验证）：
       # ① 数据目录已被 tz_data 铺到 exe 旁；② IANA 解析给出正确的历史 zon/dst。
       GZ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null)
-      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录"; exit 1; fi
-      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效）"; exit 1; fi
+      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录（实际输出: $GZ）"; exit 1; fi
+      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效，实际输出: $GZ）"; exit 1; fi
       NY=$("$BIN" --geozone America/New_York 1965 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "TZ 冒烟 NY1965: [$NY]（期望 zon=5 dst=1，即 EDT=UTC-4）"
-      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误"; exit 1; fi
+      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误（实际: [$NY]，期望 zon=5 dst=1）"; exit 1; fi
       BJ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "TZ 冒烟 BJ1958: [$BJ]（期望 zon=-8 dst=0）"
-      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误"; exit 1; fi
+      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误（实际: [$BJ]，期望 zon=-8 dst=0）"; exit 1; fi
       echo "TZ 冒烟通过"
       # 城市 Atlas Linux 运行期冒烟（同 tz：金样不覆盖 --city，也不覆盖 --geozone 的坐标分支）：
       # ① atlas_data 已把 data/atlas 铺到 exe 旁；② 城市检索 + 区域名解析生效；
@@ -2114,11 +2118,11 @@ golden_diff_dev:
       #    北京 (39.9,116.4) 会挑到更近的邻国平壤 Asia/Pyongyang（UTC+9），
       #    2000 年的盘被推成 1 小时偏差（真实翻车，见 atlas.h 头注释）。
       CY=$("$BIN" --city "New York City" 2>/dev/null)
-      if ! echo "$CY" | grep -q "America/New_York"; then echo "FAIL: --city 未解析到 America/New_York（atlas_data 未部署？）"; exit 1; fi
-      if ! echo "$CY" | grep -q "USA, New York"; then echo "FAIL: --city 区域名解析失败（regions.txt 未生效？）"; exit 1; fi
+      if ! echo "$CY" | grep -q "America/New_York"; then echo "FAIL: --city 未解析到 America/New_York（atlas_data 未部署？实际输出: $CY）"; exit 1; fi
+      if ! echo "$CY" | grep -q "USA, New York"; then echo "FAIL: --city 区域名解析失败（regions.txt 未生效？实际输出: $CY）"; exit 1; fi
       CBJ=$("$BIN" --geozone 39.9 116.4 2000 1 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "Atlas 冒烟 BJ 坐标: [$CBJ]（期望 zon=-8 dst=0 ⇒ Asia/Shanghai）"
-      if [ "$CBJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京坐标未走城市表（疑似退回 zone1970.tab 代表点）"; exit 1; fi
+      if [ "$CBJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京坐标未走城市表（实际: [$CBJ]，期望 zon=-8 dst=0，疑似退回 zone1970.tab 代表点）"; exit 1; fi
       echo "Atlas 冒烟通过"
 
 golden_diff_test:
@@ -2143,27 +2147,31 @@ golden_diff_test:
         - ".gitignore"
   script:
     - |
-      set -e
+      # ★ pipefail：tee/tail 管道下保留构建真实退出码（build 挂则 job 必挂）
+      set -eo pipefail
       if ! command -v python3 >/dev/null 2>&1; then
         apt-get update -qq
         DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3
       fi
       cd astroproject
-      cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug >/dev/null
-      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
+      # ★ E96 治理：configure 失败时回显日志尾部（原 >/dev/null 静默吞错）
+      cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug > /tmp/golden_cfg.log 2>&1 || { tail -n 30 /tmp/golden_cfg.log; echo "FAIL: cmake configure 失败（见上方日志尾部）"; exit 1; }
+      # ★ E96 治理：编译输出不再吞掉——tee 落日志（供诊断）+ tail 控噪 + 警告计数
+      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" 2>&1 | tee /tmp/golden_build.log | tail -n 8
+      echo "golden 冒烟构建编译警告数: $(grep -ci 'warning' /tmp/golden_build.log || true)"
       BIN="$(pwd)/bin/linux/Debug/astrolog32-cli"
       python3 ../test/verify_cli.py "$BIN"
       # 时区模块 Linux 运行期冒烟（金样 383 均不含 --geozone，故需独立验证）：
       # ① 数据目录已被 tz_data 铺到 exe 旁；② IANA 解析给出正确的历史 zon/dst。
       GZ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null)
-      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录"; exit 1; fi
-      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效）"; exit 1; fi
+      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录（实际输出: $GZ）"; exit 1; fi
+      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效，实际输出: $GZ）"; exit 1; fi
       NY=$("$BIN" --geozone America/New_York 1965 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "TZ 冒烟 NY1965: [$NY]（期望 zon=5 dst=1，即 EDT=UTC-4）"
-      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误"; exit 1; fi
+      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误（实际: [$NY]，期望 zon=5 dst=1）"; exit 1; fi
       BJ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "TZ 冒烟 BJ1958: [$BJ]（期望 zon=-8 dst=0）"
-      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误"; exit 1; fi
+      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误（实际: [$BJ]，期望 zon=-8 dst=0）"; exit 1; fi
       echo "TZ 冒烟通过"
       # 城市 Atlas Linux 运行期冒烟（同 tz：金样不覆盖 --city，也不覆盖 --geozone 的坐标分支）：
       # ① atlas_data 已把 data/atlas 铺到 exe 旁；② 城市检索 + 区域名解析生效；
@@ -2171,11 +2179,11 @@ golden_diff_test:
       #    北京 (39.9,116.4) 会挑到更近的邻国平壤 Asia/Pyongyang（UTC+9），
       #    2000 年的盘被推成 1 小时偏差（真实翻车，见 atlas.h 头注释）。
       CY=$("$BIN" --city "New York City" 2>/dev/null)
-      if ! echo "$CY" | grep -q "America/New_York"; then echo "FAIL: --city 未解析到 America/New_York（atlas_data 未部署？）"; exit 1; fi
-      if ! echo "$CY" | grep -q "USA, New York"; then echo "FAIL: --city 区域名解析失败（regions.txt 未生效？）"; exit 1; fi
+      if ! echo "$CY" | grep -q "America/New_York"; then echo "FAIL: --city 未解析到 America/New_York（atlas_data 未部署？实际输出: $CY）"; exit 1; fi
+      if ! echo "$CY" | grep -q "USA, New York"; then echo "FAIL: --city 区域名解析失败（regions.txt 未生效？实际输出: $CY）"; exit 1; fi
       CBJ=$("$BIN" --geozone 39.9 116.4 2000 1 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "Atlas 冒烟 BJ 坐标: [$CBJ]（期望 zon=-8 dst=0 ⇒ Asia/Shanghai）"
-      if [ "$CBJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京坐标未走城市表（疑似退回 zone1970.tab 代表点）"; exit 1; fi
+      if [ "$CBJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京坐标未走城市表（实际: [$CBJ]，期望 zon=-8 dst=0，疑似退回 zone1970.tab 代表点）"; exit 1; fi
       echo "Atlas 冒烟通过"
 
 golden_diff_prod:
@@ -2201,27 +2209,31 @@ golden_diff_prod:
         - ".gitignore"
   script:
     - |
-      set -e
+      # ★ pipefail：tee/tail 管道下保留构建真实退出码（build 挂则 job 必挂）
+      set -eo pipefail
       if ! command -v python3 >/dev/null 2>&1; then
         apt-get update -qq
         DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3
       fi
       cd astroproject
-      cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug >/dev/null
-      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" >/dev/null
+      # ★ E96 治理：configure 失败时回显日志尾部（原 >/dev/null 静默吞错）
+      cmake -S . -B build-golden -DCMAKE_BUILD_TYPE=Debug > /tmp/golden_cfg.log 2>&1 || { tail -n 30 /tmp/golden_cfg.log; echo "FAIL: cmake configure 失败（见上方日志尾部）"; exit 1; }
+      # ★ E96 治理：编译输出不再吞掉——tee 落日志（供诊断）+ tail 控噪 + 警告计数
+      cmake --build build-golden --target ephe_data --target tz_data --target astrolog32-cli -- -j"$(nproc)" 2>&1 | tee /tmp/golden_build.log | tail -n 8
+      echo "golden 冒烟构建编译警告数: $(grep -ci 'warning' /tmp/golden_build.log || true)"
       BIN="$(pwd)/bin/linux/Debug/astrolog32-cli"
       python3 ../test/verify_cli.py "$BIN"
       # 时区模块 Linux 运行期冒烟（金样 383 均不含 --geozone，故需独立验证）：
       # ① 数据目录已被 tz_data 铺到 exe 旁；② IANA 解析给出正确的历史 zon/dst。
       GZ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null)
-      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录"; exit 1; fi
-      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效）"; exit 1; fi
+      if ! echo "$GZ" | grep -q "tzdata:"; then echo "FAIL: --geozone 未报 tzdata 目录（实际输出: $GZ）"; exit 1; fi
+      if echo "$GZ" | grep -q "NOT DEPLOYED"; then echo "FAIL: tzdata 未部署到 exe 旁（tz_data 目标失效，实际输出: $GZ）"; exit 1; fi
       NY=$("$BIN" --geozone America/New_York 1965 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "TZ 冒烟 NY1965: [$NY]（期望 zon=5 dst=1，即 EDT=UTC-4）"
-      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误"; exit 1; fi
+      if [ "$NY" != "zon=5 dst=1" ]; then echo "FAIL: NY 1965 时区解析错误（实际: [$NY]，期望 zon=5 dst=1）"; exit 1; fi
       BJ=$("$BIN" --geozone Asia/Shanghai 1958 6 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "TZ 冒烟 BJ1958: [$BJ]（期望 zon=-8 dst=0）"
-      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误"; exit 1; fi
+      if [ "$BJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京 1958 时区解析错误（实际: [$BJ]，期望 zon=-8 dst=0）"; exit 1; fi
       echo "TZ 冒烟通过"
       # 城市 Atlas Linux 运行期冒烟（同 tz：金样不覆盖 --city，也不覆盖 --geozone 的坐标分支）：
       # ① atlas_data 已把 data/atlas 铺到 exe 旁；② 城市检索 + 区域名解析生效；
@@ -2229,11 +2241,11 @@ golden_diff_prod:
       #    北京 (39.9,116.4) 会挑到更近的邻国平壤 Asia/Pyongyang（UTC+9），
       #    2000 年的盘被推成 1 小时偏差（真实翻车，见 atlas.h 头注释）。
       CY=$("$BIN" --city "New York City" 2>/dev/null)
-      if ! echo "$CY" | grep -q "America/New_York"; then echo "FAIL: --city 未解析到 America/New_York（atlas_data 未部署？）"; exit 1; fi
-      if ! echo "$CY" | grep -q "USA, New York"; then echo "FAIL: --city 区域名解析失败（regions.txt 未生效？）"; exit 1; fi
+      if ! echo "$CY" | grep -q "America/New_York"; then echo "FAIL: --city 未解析到 America/New_York（atlas_data 未部署？实际输出: $CY）"; exit 1; fi
+      if ! echo "$CY" | grep -q "USA, New York"; then echo "FAIL: --city 区域名解析失败（regions.txt 未生效？实际输出: $CY）"; exit 1; fi
       CBJ=$("$BIN" --geozone 39.9 116.4 2000 1 1 12 0 2>/dev/null | sed -n 's/.*=> -qb arg:  //p' | tr -s ' ')
       echo "Atlas 冒烟 BJ 坐标: [$CBJ]（期望 zon=-8 dst=0 ⇒ Asia/Shanghai）"
-      if [ "$CBJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京坐标未走城市表（疑似退回 zone1970.tab 代表点）"; exit 1; fi
+      if [ "$CBJ" != "zon=-8 dst=0" ]; then echo "FAIL: 北京坐标未走城市表（实际: [$CBJ]，期望 zon=-8 dst=0，疑似退回 zone1970.tab 代表点）"; exit 1; fi
       echo "Atlas 冒烟通过"
 
 
