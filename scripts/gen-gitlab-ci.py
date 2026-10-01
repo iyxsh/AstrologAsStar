@@ -796,10 +796,17 @@ default:
       fi
       if command -v ccache >/dev/null 2>&1; then
         export CCACHE_DIR="${CI_PROJECT_DIR}/.ccache"
-        ccache --max-size 1G >/dev/null 2>&1 || true
+        # ★ E92(2026-10-01) ccache 增强：
+        #   - CCACHE_BASEDIR：把绝对路径相对化，checkout 路径变化(换 runner/流水号)也不失效；
+        #   - CCACHE_COMPILERCHECK=content：按编译器二进制内容而非 mtime 判有效性，镜像重建后仍命中；
+        #   - CCACHE_MAXSIZE：单 key 上限 512M（33 个 key 合计 ~16.5GB，避免撑爆宿主缓存盘）。
+        export CCACHE_BASEDIR="${CI_PROJECT_DIR}"
+        export CCACHE_COMPILERCHECK=content
+        export CCACHE_MAXSIZE=512M
+        ccache --max-size 512M >/dev/null 2>&1 || true
         ccache --zero-stats >/dev/null 2>&1 || true
         EXTRA_CMAKE="${EXTRA_CMAKE} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
-        echo ">>> ccache 已启用 (${CCACHE_DIR})"
+        echo ">>> ccache 已启用 (${CCACHE_DIR}; BASEDIR=${CCACHE_BASEDIR}; MAXSIZE=${CCACHE_MAXSIZE})"
       else
         echo "WARN: ccache 不可用，本次退化为全量编译"
       fi
