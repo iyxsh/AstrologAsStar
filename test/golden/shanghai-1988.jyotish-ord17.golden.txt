@@ -1,0 +1,17 @@
+# golden: 中国上海 1988-08-08 08:08 CST(+8) [jyotish-ord17]
+# mode: jyotish-ord17
+# cmd: -qb 8 8 1988 8:08 0 -8 -121:28 31:14 --jyotish-ord 17
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=17 division=1 name=ChandraLagna rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	171.539548709	5	Kanya	21	32	0	12	Hasta
+1	Surya	135.670907088	4	Simha	15	40	0	10	Purva Phalguni
+2	Chandra	84.897781739	2	Mithuna	24	54	0	6	Punarvasu
+3	Mangala	9.132168312	0	Mesha	9	8	0	0	Ashvini
+4	Budha	140.894568008	4	Simha	20	54	0	10	Purva Phalguni
+5	Gulu	62.638181484	2	Mithuna	2	38	0	4	Mrigasira
+6	Shukra	90.841723382	3	Karka	0	51	0	6	Punarvasu
+7	Shani	266.326559274	8	Dhanur	26	20	1	19	Purvashadha
+8	Rahu	345.518770139	11	Mina	15	31	1	25	Uttara Bhadra
+9	Ketu	165.518770139	5	Kanya	15	31	1	12	Hasta

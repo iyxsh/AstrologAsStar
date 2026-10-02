@@ -1,0 +1,17 @@
+# golden: 中国北京 1958-07-04 12:01 CST(+8) [jyotish-ord16]
+# mode: jyotish-ord16
+# cmd: -qb 7 4 1958 12:01 0 -8 -116:23 39:54 --jyotish-ord 16
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=16 division=1 name=Chalit rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	186.635278199	6	Tula	6	38	0	13	Chitra
+1	Surya	101.682249668	3	Karka	11	41	0	7	Pushya
+2	Chandra	317.446012021	10	Kumbha	17	27	0	23	Shatabishak
+3	Mangala	18.764952508	0	Mesha	18	46	0	1	Bharani
+4	Budha	118.522208674	3	Karka	28	31	0	8	Ashlesha
+5	Gulu	202.094096173	6	Tula	22	6	0	15	Vishakha
+6	Shukra	68.496290828	2	Mithuna	8	30	0	5	Ardra
+7	Shani	260.980219756	8	Dhanur	20	59	1	19	Purvashadha
+8	Rahu	207.632257324	6	Tula	27	38	1	15	Vishakha
+9	Ketu	27.632257324	0	Mesha	27	38	1	2	Krittika

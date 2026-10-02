@@ -140,7 +140,7 @@ L5  tests                   characterization(golden) + oracle(标准占星事实
 | **P1** | `gDisposit=8` 互容 / `gHouseLord=57` 宫主 | 本命盘派生 | characterization | ✅ 已完成（2026-09-11，`7ec3823`，@0607/@0608） |
 | **P2** | `gAnti*`(52/53) 映点·反映点 / `g12parts*`(50/51) 十二分盘 | 本命盘派生（纯几何镜像） | oracle（CLI 不可达，见 §6.4） | ✅ 已完成（2026-09-11，`core/antiscia` + @0609 + `unit_antiscia`，ctest 28/28） |
 | **P2** | `gNavamsa=54` 九分盘 | 星座九分变换（`Navamsa()` 换星座、保留星座内度数） | **原版真金样**（`-9` 开关可达） | ✅ 已完成（2026-09-12，`--navamsa` + `-9` 真金样 8 份 + `unit_navamsa`，ctest 29/29） |
-| **P2** | `gJyotish=41` 印度占星 | 分盘 + 27 宿 | oracle | 待做 |
+| **P2** | `gJyotish=41` 印度占星 | 分盘 + 27 宿 | oracle | ✅ 已完成（2026-10-02，`core/jyotish` + `--jyotish`/`--jyotish-ord` @0618 + `unit_jyotish`；文本出口 = 10 Graha×Rashi×Nakshatra 表，19 档分盘仅元数据） |
 | **P3** | `gConstel=21` / `gAstroGraph=9` / `gSphere=49` / `gGlobe=12` / `gWorldMap=11` | 图形/资源 | 需先立图形抽象 | 暂缓 |
 | **P3** | `sqlite3` / `dbmanage.h` / `xmlParser` / `cJSON` 数据层 | 数据库 | 需先立数据层抽象 | 暂缓 |
 

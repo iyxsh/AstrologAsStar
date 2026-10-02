@@ -1,0 +1,17 @@
+# golden: 北极圈内 2020-12-21 12:00 CET(+1) 高纬 [jyotish-ord5]
+# mode: jyotish-ord5
+# cmd: -qb 12 21 2020 12:00 0 -1 -15:00 78:00 --jyotish-ord 5
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=5 division=9 name=Navamsha rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	359.502902138	11	Mina	29	30	0	26	Revati
+1	Surya	270.040782224	9	Makar	0	2	0	20	Uttarashadha
+2	Chandra	354.152919206	11	Mina	24	9	0	26	Revati
+3	Mangala	23.097562554	0	Mesha	23	6	0	1	Bharani
+4	Budha	270.784409899	9	Makar	0	47	0	20	Uttarashadha
+5	Gulu	300.418767838	10	Kumbha	0	25	0	22	Dhanishta
+6	Shukra	247.219810534	8	Dhanur	7	13	0	18	Mula
+7	Shani	300.453008304	10	Kumbha	0	27	0	22	Dhanishta
+8	Rahu	79.416319065	2	Mithuna	19	25	1	5	Ardra
+9	Ketu	259.416319065	8	Dhanur	19	25	1	19	Purvashadha

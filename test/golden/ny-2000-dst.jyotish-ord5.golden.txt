@@ -1,0 +1,17 @@
+# golden: 美国纽约 2000-06-15 12:00 EDT(-4) 夏令时 [jyotish-ord5]
+# mode: jyotish-ord5
+# cmd: -qb 6 15 2000 12:00 1 +5 74:00 40:45 --jyotish-ord 5
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=5 division=9 name=Navamsha rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	164.341159592	5	Kanya	14	20	0	12	Hasta
+1	Surya	84.839185770	2	Mithuna	24	50	0	6	Punarvasu
+2	Chandra	250.906390138	8	Dhanur	10	54	0	18	Mula
+3	Mangala	89.426573889	2	Mithuna	29	26	0	6	Punarvasu
+4	Budha	107.735460696	3	Karka	17	44	0	8	Ashlesha
+5	Gulu	56.833913944	1	Vrishabha	26	50	0	4	Mrigasira
+6	Shukra	85.994999702	2	Mithuna	26	0	0	6	Punarvasu
+7	Shani	54.922345458	1	Vrishabha	24	55	0	4	Mrigasira
+8	Rahu	116.240949967	3	Karka	26	14	1	8	Ashlesha
+9	Ketu	296.240949967	9	Makar	26	14	1	22	Dhanishta

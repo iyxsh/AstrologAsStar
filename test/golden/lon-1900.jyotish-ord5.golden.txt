@@ -1,0 +1,17 @@
+# golden: 英国格林尼治 1900-01-01 00:00 GMT(0) [jyotish-ord5]
+# mode: jyotish-ord5
+# cmd: -qb 1 1 1900 0:00 0 0 0:00 51:28 --jyotish-ord 5
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=5 division=9 name=Navamsha rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	187.187413657	6	Tula	7	11	0	14	Swati
+1	Surya	280.153361086	9	Makar	10	9	0	21	Shravana
+2	Chandra	272.416326251	9	Makar	2	25	0	20	Uttarashadha
+3	Mangala	283.867740859	9	Makar	13	52	0	21	Shravana
+4	Budha	258.997769649	8	Dhanur	19	0	0	19	Purvashadha
+5	Gulu	241.135943167	8	Dhanur	1	8	0	18	Mula
+6	Shukra	306.374439422	10	Kumbha	6	22	0	22	Dhanishta
+7	Shani	267.716808478	8	Dhanur	27	43	0	20	Uttarashadha
+8	Rahu	259.161307113	8	Dhanur	19	10	1	19	Purvashadha
+9	Ketu	79.161307113	2	Mithuna	19	10	1	5	Ardra
