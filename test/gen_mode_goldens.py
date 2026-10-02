@@ -224,6 +224,16 @@ def main():
         n += 1
         body = norm(slice_from(run(exe, qb + ["--houselord"]), "@0608"))
         write(sid, "houselord", desc, qb + ["--houselord"], body); n += 1
+        # jyotish：默认 Janma + 三个代表性分盘档（Navamsha/Chalit/ChandraLagna；
+        # 文本表恒主盘值，档位只换元数据行——负向篡改 ord 名会红）
+        body = norm(slice_from(run(exe, qb + ["--jyotish"]), "@0618"))
+        write(sid, "jyotish", desc, qb + ["--jyotish"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--jyotish-ord", "5"]), "@0618"))
+        write(sid, "jyotish-ord5", desc, qb + ["--jyotish-ord", "5"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--jyotish-ord", "16"]), "@0618"))
+        write(sid, "jyotish-ord16", desc, qb + ["--jyotish-ord", "16"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--jyotish-ord", "17"]), "@0618"))
+        write(sid, "jyotish-ord17", desc, qb + ["--jyotish-ord", "17"], body); n += 1
     # 夜生场景：firdaria（Al-Biruni 夜生）+ firdaria-bonatti 两种变体 + biorhythm
     for sid, desc, qb, bio in NIGHT_SCENARIOS:
         body = norm(slice_from(run(exe, qb + ["--firdaria"]), "@0603"))
@@ -241,6 +251,8 @@ def main():
         write(sid, "reception", desc, qb + ["--reception"], body); n += 1
         body = norm(slice_from(run(exe, qb + ["--houselord"]), "@0608"))
         write(sid, "houselord", desc, qb + ["--houselord"], body); n += 1
+        body = norm(slice_from(run(exe, qb + ["--jyotish"]), "@0618"))
+        write(sid, "jyotish", desc, qb + ["--jyotish"], body); n += 1
     # A10 关系盘（双盘）：composite/midpoint（@0203 全盘）+ synastry（@0403 网格）
     for sid, desc, qbA, qbB in REL_PAIRS:
         body = norm(slice_prog(run(exe, qbA + qbB + ["--composite"])))
@@ -268,6 +280,8 @@ def main():
         ("json-zodrel", ["--zodrel"]),
         ("json-reception", ["--reception"]),
         ("json-houselord", ["--houselord"]),
+        ("json-jyotish", ["--jyotish"]),
+        ("json-jyotish-ord5", ["--jyotish-ord", "5"]),
         ("json-antiscia", ["--antiscia"]),
         ("json-biorhythm", ["--biorhythm"] + bio),
         ("json-eclipse", ["--eclipse"]),

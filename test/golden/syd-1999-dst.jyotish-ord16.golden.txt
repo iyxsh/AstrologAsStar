@@ -1,0 +1,17 @@
+# golden: 澳大利亚悉尼 1999-03-01 10:00 AEDT(+11) 夏令时 [jyotish-ord16]
+# mode: jyotish-ord16
+# cmd: -qb 3 1 1999 10:00 1 -10 -151:13 -33:52 --jyotish-ord 16
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=16 division=1 name=Chalit rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	20.652288142	0	Mesha	20	39	0	1	Bharani
+1	Surya	339.905497286	11	Mina	9	54	0	25	Uttara Bhadra
+2	Chandra	143.974811537	4	Simha	23	58	0	10	Purva Phalguni
+3	Mangala	220.444316556	7	Vrishchika	10	27	0	16	Anuradha
+4	Budha	357.675064662	11	Mina	27	41	0	26	Revati
+5	Gulu	3.594913667	0	Mesha	3	36	0	0	Ashvini
+6	Shukra	8.721608536	0	Mesha	8	43	0	0	Ashvini
+7	Shani	29.990194852	0	Mesha	29	59	0	2	Krittika
+8	Rahu	141.274346627	4	Simha	21	16	1	10	Purva Phalguni
+9	Ketu	321.274346627	10	Kumbha	21	16	1	24	Purva Bhadra

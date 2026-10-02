@@ -1,0 +1,17 @@
+# golden: 英国格林尼治 2100-07-04 12:01 GMT(0) (+100年边界) [jyotish-ord17]
+# mode: jyotish-ord17
+# cmd: -qb 7 4 2100 12:01 0 0 0:00 51:28 --jyotish-ord 17
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=17 division=1 name=ChandraLagna rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	189.059840281	6	Tula	9	4	0	14	Swati
+1	Surya	102.655393914	3	Karka	12	39	0	7	Pushya
+2	Chandra	67.678606192	2	Mithuna	7	41	0	5	Ardra
+3	Mangala	135.153112606	4	Simha	15	9	0	10	Purva Phalguni
+4	Budha	81.149614714	2	Mithuna	21	9	0	6	Punarvasu
+5	Gulu	194.200726269	6	Tula	14	12	0	14	Swati
+6	Shukra	58.348266768	1	Vrishabha	28	21	0	4	Mrigasira
+7	Shani	200.024702591	6	Tula	20	1	0	15	Vishakha
+8	Rahu	341.168355421	11	Mina	11	10	1	25	Uttara Bhadra
+9	Ketu	161.168355421	5	Kanya	11	10	1	12	Hasta

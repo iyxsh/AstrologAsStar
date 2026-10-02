@@ -642,6 +642,15 @@ if(WIN32 AND MSVC)
 endif()
 add_test(NAME unit_ephemtable COMMAND astrolog32_unit_ephemtable)
 
+# P2 第八片 — 印度占星 Jyotish 单测（gJyotish=41 菜单专属 → oracle：
+# Graha 映射 + Rashi/Nakshatra 数学 + 对冲 + 19 档分盘表 + 幂等 + 双通道同源）
+add_executable(astrolog32_unit_jyotish test/unit/unit_jyotish.cpp)
+target_link_libraries(astrolog32_unit_jyotish astrolog32)
+if(WIN32 AND MSVC)
+    target_compile_definitions(astrolog32_unit_jyotish PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+add_test(NAME unit_jyotish COMMAND astrolog32_unit_jyotish)
+
 # 金样对拍：运行 astrolog32-cli → 与 test/golden/*.golden.txt 逐字段 diff
 # （需要 Python3 解释器；未找到时跳过注册，可手动跑 test/verify_cli.py）
 find_package(Python3 COMPONENTS Interpreter)

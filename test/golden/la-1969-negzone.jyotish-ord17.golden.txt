@@ -1,0 +1,17 @@
+# golden: 美国洛杉矶 1969-07-20 20:17 PDT(-7) 夏令时 (阿波罗11号) [jyotish-ord17]
+# mode: jyotish-ord17
+# cmd: -qb 7 20 1969 20:17 1 +8 118:15 34:03 --jyotish-ord 17
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=17 division=1 name=ChandraLagna rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	303.689692681	10	Kumbha	3	41	0	22	Dhanishta
+1	Surya	118.189186642	3	Karka	28	11	0	8	Ashlesha
+2	Chandra	191.599412274	6	Tula	11	36	0	14	Swati
+3	Mangala	242.822639365	8	Dhanur	2	49	0	18	Mula
+4	Budha	116.465319134	3	Karka	26	28	0	8	Ashlesha
+5	Gulu	180.788930655	6	Tula	0	47	0	13	Chitra
+6	Shukra	75.358634808	2	Mithuna	15	22	0	5	Ardra
+7	Shani	38.113352439	1	Vrishabha	8	7	0	2	Krittika
+8	Rahu	353.963507959	11	Mina	23	58	1	26	Revati
+9	Ketu	173.963507959	5	Kanya	23	58	1	13	Chitra

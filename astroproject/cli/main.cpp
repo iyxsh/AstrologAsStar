@@ -114,6 +114,8 @@ int main(int argc, char* argv[])
 	bool sector = false;         /* --sector：Gauquelin 36 扇区表 @0612（P2，-l 真金样） */
 	bool sectorApprox = false;   /* --sector-approx：近似变体（原版 -l0，Placidus） */
 	bool midpointList = false;   /* --midpoint-list：中点列表 @0613（P2，忠实原版 -m，真金样） */
+	bool jyotish = false;        /* --jyotish：印度占星 10 Graha 表 @0618（P2，gJyotish 菜单专属 → oracle） */
+	int  jyotishOrd = 0;         /* --jyotish-ord N：golden DIVISION_ORD（0..18，仅作元数据） */
 	bool influence = false;      /* --influence：行星影响力 @0614（P2，忠实原版 -j，真金样） */
 	bool influenceSign = true;   /* --influence-planets：原版 -j0（fInfluenceSign 默认 TRUE，
 	                              * 故 -j0 是**去掉**星座/宫位/和谐表的变体） */
@@ -437,6 +439,20 @@ int main(int argc, char* argv[])
 			sectorApprox = true;
 		} else if (a == "--midpoint-list") {
 			midpointList = true; /* opt-in：中点列表 @0613（P2，忠实原版 -m，真金样） */
+		} else if (a == "--jyotish") {
+			jyotish = true;      /* opt-in：印度占星 10 Graha 表 @0618（P2，oracle） */
+		} else if (a == "--jyotish-ord") {
+			jyotish = true;      /* 隐含 opt-in；N = golden DIVISION_ORD（0..18） */
+			if (k + 1 >= argc) {
+				fprintf(stderr, "error: --jyotish-ord requires 1 arg: N (0..18)\n");
+				return 2;
+			}
+			jyotishOrd = atoi(argv[++k]);
+			if (jyotishOrd < 0 || jyotishOrd > 18) {
+				fprintf(stderr, "error: --jyotish-ord N out of range (0..18): %d\n",
+				        jyotishOrd);
+				return 2;
+			}
 		} else if (a == "--influence") {
 			influence = true;    /* opt-in：行星影响力 @0614（P2，忠实原版 -j，全表） */
 		} else if (a == "--influence-planets") {
@@ -592,6 +608,7 @@ int main(int argc, char* argv[])
 	printf("             --sector (@0612 Gauquelin 36 扇区表，忠实原版 -l，真金样)\n");
 	printf("             --sector-approx (@0612 近似变体，原版 -l0，Placidus)\n");
 	printf("             --midpoint-list (@0613 中点列表，忠实原版 -m，真金样)\n");
+	printf("             --jyotish / --jyotish-ord N (@0618 印度占星 10 Graha 表，gJyotish 菜单专属 → oracle；N=0..18 分盘档)\n");
 	printf("             --influence (@0614 行星影响力全表，忠实原版 -j，真金样)\n");
 	printf("             --influence-planets (@0614 仅行星表，忠实原版 -j0)\n");
 	printf("             --astrograph (@0615 星体关系图表，忠实原版 -L，真金样；步长 5)\n");
@@ -898,6 +915,8 @@ int main(int argc, char* argv[])
 			emitStr(GetSectorJSON(sectorApprox) + "\n", outFile);
 		if (astrograph)
 			emitStr(GetAstrographJSON(astrographStep, astrographCross) + "\n", outFile);
+		if (jyotish)
+			emitStr(GetJyotishJSON(jyotishOrd) + "\n", outFile);
 		if (biorhythm) {
 			ChartInput tc = ci;
 			tc.mon = atoi(pM); tc.day = atoi(pD); tc.yea = atoi(pY);
@@ -1136,6 +1155,19 @@ int main(int argc, char* argv[])
 			if (f) { fputs(mu.c_str(), f); fclose(f); }
 		} else {
 			fputs(mu.c_str(), stdout);
+		}
+	}
+	/* --jyotish / --jyotish-ord（P2 次级盘型第八片）：印度占星 10 Graha 表 @0618。
+	 * golden gJyotish=41 菜单专属（CLI 不可达）⇒ oracle 验收；数据取自 cp0 全局态
+	 * （同 --midpoint-list 口径），文本表恒为 Janma 主盘值，division 仅元数据。 */
+	if (jyotish) {
+		std::wstring jw = GetJyotishMachineText(jyotishOrd);
+		std::string ju = w2u(jw);
+		if (!outFile.empty()) {
+			FILE* f = fopen(outFile.c_str(), "ab");
+			if (f) { fputs(ju.c_str(), f); fclose(f); }
+		} else {
+			fputs(ju.c_str(), stdout);
 		}
 	}
 	/* --influence / --influence-planets（P2 次级盘型第五片）：行星影响力 @0614。
