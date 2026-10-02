@@ -344,6 +344,14 @@ ASTROLOG32_API std::string  GetSectorJSON(bool approx);
  * （由 verify_cli 解析 golden 人类表完成）。 */
 ASTROLOG32_API std::wstring GetMidpointListMachineText();
 
+/* P2 次级盘型第八片：印度占星 Jyotish（golden gJyotish=41，菜单专属、CLI 不可达
+ * → oracle 验收）。数据取自当前引擎全局态（同 --midpoint-list 口径），不收
+ * ChartInput：调用前须已算盘。`ordinal` = golden DIVISION_ORD（0..18，19 档
+ * 分盘表见 core/jyotish.h）。输出仅 @0618 机读块 / JSON（10 Graha 表，恒为
+ * Janma 主盘值，division 仅作元数据）。越界 ordinal → 空行集。 */
+ASTROLOG32_API std::wstring GetJyotishMachineText(int ordinal = 0);
+ASTROLOG32_API std::string  GetJyotishJSON(int ordinal = 0);
+
 /* P2 次级盘型第五片：行星影响力（对齐原版 -j / -j0）。数据取自当前引擎全局态
  * （同 --sector 口径），不收 ChartInput：调用前须已算盘。
  * ★ 非纯函数 —— 内部调 PlanetPPower()（其内部 CastChart(TRUE)，自行还原全局态），
