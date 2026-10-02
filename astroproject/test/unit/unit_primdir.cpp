@@ -150,7 +150,10 @@ int main()
     bool ok = false;
     std::vector<Row> rows = parsePrimdir(s, ok);
     CHECK(ok);
-    CHECK(rows.size() == 29);              /* PD-1a(26) + PD-1b 互行星合相(3) */
+    CHECK(rows.size() == 68);              /* PD-1a(26) + PD-1b 合相(3)
+                                            * + PD-1c 相位方向(39) = 68
+                                            * （PD-1c d2cd713 收尾遗漏补正，2026-10-02；
+                                            *   实测 @0617 数据行 68，另 3 行为表头） */
 
     /* B. 值域 */
     {
