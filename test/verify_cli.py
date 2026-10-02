@@ -1232,6 +1232,72 @@ def cmp_midpoint(gtext, ctext):
 
 
 # ---------------------------------------------------------------------------
+# P2 第八片 印度占星 Jyotish（@0618，oracle 自产基线：golden 侧也是 AAS 输出）
+# ---------------------------------------------------------------------------
+JY_META_RE = re.compile(r"^# ordinal=(-?\d+) division=(-?\d+) name=(\S+) rows=(\d+)$")
+JY_ROW_RE = re.compile(
+    r"^(\d+)\t(\S+)\t(-?[\d.]+)\t(\d+)\t(\S+)\t(\d+)\t(\d+)\t(\d+)\t(\d+)\t(.+)$")
+
+def parse_jyotish(text):
+    """@0618 块 → (meta dict, [rows])。行 = TSV 10 列（slot..nak_name）。
+    有标记 0 行 = 合法空（越界 ordinal 防御返回）；无标记 = 段缺失/漂移。"""
+    meta, rows = None, []
+    inblock = False
+    for ln in text.splitlines():
+        if ln.startswith("@0618"):
+            inblock = True
+            continue
+        if not inblock:
+            continue
+        if ln.startswith("@") and not ln.startswith("@0618"):
+            break
+        if not ln.strip() or ln.startswith("#"):
+            m = JY_META_RE.match(ln)
+            if m:
+                meta = {"ordinal": int(m.group(1)), "division": int(m.group(2)),
+                        "name": m.group(3), "rows": int(m.group(4))}
+            continue
+        m = JY_ROW_RE.match(ln)
+        if m:
+            rows.append((int(m.group(1)), m.group(2), float(m.group(3)),
+                         int(m.group(4)), m.group(5), int(m.group(6)),
+                         int(m.group(7)), int(m.group(8)), int(m.group(9)),
+                         m.group(10)))
+    return meta, rows
+
+def cmp_jyotish(gtext, ctext):
+    """@0618：元数据行 + 10 行 TSV 全列严格比对（oracle 模式，两侧同形态，
+    离散值精确、lon 浮点 1e-6 容差——fixture 生成与 CI 比对可能跨平台）。"""
+    gm, gr = parse_jyotish(gtext)
+    cm, cr = parse_jyotish(ctext)
+    problems = []
+    if gm is None or cm is None:
+        return False, ["@0618 meta line missing: golden=%s cli=%s"
+                       % (gm is not None, cm is not None)], 0.0, 0
+    if gm != cm:
+        problems.append("jyotish meta: golden=%s cli=%s" % (gm, cm))
+    if len(gr) != len(cr):
+        problems.append("jyotish row count: golden=%d cli=%d" % (len(gr), len(cr)))
+        return not problems, problems, 0.0, 0
+    for i, (a, b) in enumerate(zip(gr, cr)):
+        if a[0] != b[0] or a[1] != b[1]:
+            problems.append("jyotish row %d slot/name: golden=(%s,%s) cli=(%s,%s)"
+                            % (i, a[0], a[1], b[0], b[1]))
+            continue
+        if abs(a[2] - b[2]) > 1e-6:
+            problems.append("jyotish row %d lon: golden=%.9f cli=%.9f"
+                            % (i, a[2], b[2]))
+        for col, ai, bi in (("rashi_idx", a[3], b[3]), ("rashi", a[4], b[4]),
+                            ("deg_in_sign", a[5], b[5]), ("arcmin", a[6], b[6]),
+                            ("ret", a[7], b[7]), ("nak_idx", a[8], b[8]),
+                            ("nak_name", a[9], b[9])):
+            if ai != bi:
+                problems.append("jyotish row %d %s: golden=%s cli=%s"
+                                % (i, col, ai, bi))
+    return not problems, problems, 0.0, 0
+
+
+# ---------------------------------------------------------------------------
 # P2 -j / -j0 行星影响力（@0614）
 # ---------------------------------------------------------------------------
 # golden 人类表 4 段（English/US 默认，原版 -os 裸输出）：
@@ -1883,6 +1949,10 @@ CMP = {"natal": cmp_natal, "prog": cmp_natal, "progto": cmp_natal,
        "astrograph-cross": cmp_astrograph_cross,
        # P2 -Zd 日内地平升落搜索（真金样：原版 -Zd 可达，取原版 -os 人类表 vs @0616 块）
        "inday-horizon": cmp_indayhorizon,
+       # P2 第八片 印度占星 Jyotish（oracle 自产基线，@0618 块全列严格比对）
+       "jyotish": cmp_jyotish,
+       "jyotish-ord5": cmp_jyotish, "jyotish-ord16": cmp_jyotish,
+       "jyotish-ord17": cmp_jyotish,
        # P4-A13 主限方向 PD-1a（派生金样：原版 -pd 全表过滤为角度方向子集 vs @0617 块）
        "primdir": cmp_primdir,
        # --json 纯 JSON 流通道：json / json-<块> 均走通用结构比对

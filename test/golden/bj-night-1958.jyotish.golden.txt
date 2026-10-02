@@ -1,0 +1,17 @@
+# golden: 中国北京 1958-07-04 23:30 CST(+8) 夜生 [jyotish]
+# mode: jyotish
+# cmd: -qb 7 4 1958 23:30 0 -8 -116:23 39:54 --jyotish
+@0618
+# jyotish (golden gJyotish=41; 10 graha x rashi x nakshatra)
+# ordinal=0 division=1 name=Janma rows=10
+# slot	name	lon	rashi_idx	rashi_name	deg_in_sign	arcmin	ret	nak_idx	nak_name
+0	Lagna	1.741467604	0	Mesha	1	44	0	0	Ashvini
+1	Surya	102.138262786	3	Karka	12	8	0	7	Pushya
+2	Chandra	323.509144403	10	Kumbha	23	31	0	24	Purva Bhadra
+3	Mangala	19.087985409	0	Mesha	19	5	0	1	Bharani
+4	Budha	119.384376835	3	Karka	29	23	0	8	Ashlesha
+5	Gulu	202.115630627	6	Tula	22	7	0	15	Vishakha
+6	Shukra	69.062346549	2	Mithuna	9	4	0	5	Ardra
+7	Shani	260.948544845	8	Dhanur	20	57	1	19	Purvashadha
+8	Rahu	207.606919448	6	Tula	27	36	1	15	Vishakha
+9	Ketu	27.606919448	0	Mesha	27	36	1	2	Krittika

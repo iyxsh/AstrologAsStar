@@ -1955,3 +1955,55 @@ tzdata 接入；选 B 时叠加城市表。
   与金样合并总判定：**383/383 + 7/7 全绿才 PASS**。
 
 
+
+## P2-Jyotish 印度占星（gJyotish=41，@0618）— 落地档案（2026-10-02）
+
+**定位**：P2 次级盘型第八片，RE-ARCH §4 唯一「待做」模式的收口。
+
+**收窄式侦察定论（三问法）**：
+1. **引擎**：无独立类；计算核心 = golden astrolog.cpp:60128-60170 posio[10] 填充
+   （东/北/南盘三分支各一份，本仓单源收敛）+ :33626 DisplayJyotish 文本表，核心 ~60 行。
+2. **文本出口**：有（PrintSzW，10 行 Graha×Rashi×Nakshatra）→ 可移植。
+3. **CLI 可达**：不可达（us.fJyotish 置位全在 ProcessState case gJyotish(23890) 与
+   GUI 菜单）→ **oracle 验收**（Feathers 自产审批基线 + unit 兜底）。
+
+**关键语义（含一处侦察订正）**：
+- **10 Graha 映射**：Lagna=oAsc；七政先直拷再重排 slot3..6（古典序
+  Sun Moon **Mars Mercury Jupiter Venus** Saturn = cp[1,2,5,3,6,4,7]）；
+  Rahu=cp[oNoNode=16]、Ketu=cp[oSoNode=17]。★ 初判「mean+true 混用」系**误读**，
+  golden astrolog.cpp:57906 注释实证 16=North Node / 17=South Node（对冲对）。
+- **文本表恒主盘值**：DisplayJyotish 读 posio 原始值，分盘 DIVISION 只影响
+  绘制盘面与标题名 → @0618 的 lon 恒为 Janma 主盘黄经，division 仅元数据。
+- **19 档分盘表**：divs[19]={1,2,3,4,7,9,10,12,16,20,24,27,30,40,45,60,1,1,1}
+  （golden :521），简化分盘 fmod(pos×DIVISION,360)，非 Parashari 变规则，忠实照抄。
+- **显示舍入**：Mod(d+0.5′)（is.fSeconds 通道，与 astrolog.cpp:930 同款）；
+  Nakshatra 索引 = (int)(d×3/40)（原始 d，27 宿×13°20'）。
+- **逆行标记三态**：slot<8 逆→"R"；slot≥8 **不逆→"D"**（反转怪癖；交点恒逆
+  ⇒ 实际恒走空白分支）；机读以 ret 列语义化。
+- **不移植**（GUI 绘制层）：东/北/南印度盘 GDI、sortj()、grahaCntInHouse()、
+  PrintJyotishInfo()、DisplayJyotish 信息头段。
+- **关联依赖**：原版 Jyotish 默认 Lahiri 恒星制；本仓 ayanamsha 表族未落地，
+  本片按引擎当前坐标框架输出（与 golden console 默认 fSidereal=FALSE 等价），
+  恒星制接入后本模块零改动。
+
+**交付物**：
+- `core/jyotish.{h,cpp}`：ComputeJyotish(ordinal)（读 cp0，纯函数零副作用，
+  越界 ordinal 防御空返回）+ GetJyotishMachineText/GetJyotishJSON（@0618 TSV 10 列）。
+- `astrolog_lib.h`：两 API 声明（ordinal 默认 0 仅此处给）。
+- CLI：`--jyotish` + `--jyotish-ord N`（0..18 越界 return 2）五处接线，
+  TEXT/JSON 双通道对称（严格 json.raw_decode 验证）。
+- oracle：`unit_jyotish.cpp` 11 组断言（映射=主盘七政/ASC/节点对冲 1e-6、
+  Rashi/Nakshatra 数学自洽、舍入复算、19 档表全集、越界守卫、连续调用幂等、
+  双通道同源）。
+- fixture：**40 份**（8 主场景 × [默认+ord5+ord16+ord17] + 2 夜生 + json 通道 2 份），
+  `verify_cli` 注册 `cmp_jyotish`（元数据+全列严格，lon 1e-6）。
+
+**验证**：`verify_cli` **514/514 passed**；`ctest` **41/41 passed**；
+负向验证（篡改 arcmin 38→45）精确报 `jyotish row 0 arcmin: golden=45 cli=38` 后还原。
+
+**顺带修复（PD-1c 收尾遗漏）**：`unit_primdir` 行数断言 29 → **68**
+（d2cd713 PD-1c 相位方向 39 行落地时未更新；因 CI 门禁不含 ctest 而长期未捕获，
+本地实测 @0617 数据行 68 = PD-1a 26 + PD-1b 3 + PD-1c 39，另 3 行为表头）。
+
+**机读块号口径**：@0617 已被 primdir（PD-1a/b/c）占用，本片取 **@0618**
+（下一空号 @0619）。
