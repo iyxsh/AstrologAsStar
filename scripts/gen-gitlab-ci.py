@@ -1053,7 +1053,10 @@ code_guardrails:
     - 'echo "=== 分层依赖护栏 ==="'
     - python3 scripts/tools/check_layering.py --ci
     - 'echo ""'
-    - 'echo "护栏完成（FAIL 会阻断；WARN 仅提示，详见 docs/RE-ARCHITECTURE-PLAN.md §7.5）"'
+    - 'echo "=== domain 唯一入口护栏（E114 G2a）==="'
+    - python3 scripts/tools/check_domain_gate.py --ci
+    - 'echo ""'
+    - 'echo "护栏完成（FAIL 会阻断；WARN 仅提示，详见 docs/RE-ARCHITECTURE-PLAN.md §7.5/§7.9）"'
   rules:
     # 全分支 + MR 都跑：护栏的价值在于「立刻发现失衡」
     - if: $CI_PIPELINE_SOURCE == "push"
