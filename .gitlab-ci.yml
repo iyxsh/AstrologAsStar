@@ -587,6 +587,40 @@ default:
 
 
 # ============================================================
+# ============================================================
+# 代码护栏（prepare 阶段 · E112/G1）
+# ------------------------------------------------------------
+# 定位：**结构治理的机械判据**。E112 诊断出既有方案稿（功能移植 §0–§6 +
+# 重复实现 §1.4）未覆盖「实现面堆积」维度—— src/astrolog.cpp 6194 行，
+# 比其余全部 core 模块（约 4400 行）加起来还多 40%。
+#
+# 为什么放 prepare：护栏不依赖构建，秒级反馈；而 build 阶段是分钟级矩阵。
+# 失衡要「立刻可见」，否则等构建跑完才发现新文件又超限了。
+#
+# 为什么用 --ci 模式：WARN 不阻断。astrolog.cpp 6194 行是**已知待治理项**
+# （G3 剥离 facade/ 后才会拆开），现在就FAIL 会让所有分支 CI 变红、等于阻断
+# 开发。FAIL 档仍然生效 —— 防止**新**文件超 2500 行。
+#
+# 纯离线：护栏不读环境变量、不调 GitLab API、不需要凭据。
+# ============================================================
+code_guardrails:
+  stage: prepare
+  image: ${CI_SHARED_REGISTRY}/base-ubuntu-22.04:latest
+  script:
+    - 'echo "=== 代码规模护栏 ==="'
+    - python3 scripts/tools/check_code_scale.py --ci
+    - 'echo ""'
+    - 'echo "=== 分层依赖护栏 ==="'
+    - python3 scripts/tools/check_layering.py --ci
+    - 'echo ""'
+    - 'echo "护栏完成（FAIL 会阻断；WARN 仅提示，详见 docs/RE-ARCHITECTURE-PLAN.md §7.5）"'
+  rules:
+    # 全分支 + MR 都跑：护栏的价值在于「立刻发现失衡」
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  allow_failure: false
+
 # 协作自动化（prepare 阶段）
 # ============================================================
 gene_mrdesc:
