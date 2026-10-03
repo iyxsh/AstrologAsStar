@@ -51,7 +51,23 @@ INC = 'astroproject/include'
 CLI = 'astroproject/cli'
 
 # 显式白名单：路径 -> 理由（理由为空视为无效豁免）
-WHITELIST = {}
+#
+# ★ E113：CLI 的**唯一**受控越层面。
+#   astrolog_cli_support.h 是刻意设计的「CLI 辅助能力出口」——
+#   它把 CLI 需要的 5 个 core/ 内部头（config/ephemeris/timezone/atlas/aspects）
+#   收敛成一个显式出口，CLI 从此只依赖 2 个头（astrolog_lib.h + 它）。
+#   豁免的是「这1 个文件可以转发内部头」，**不是**「CLI 可以随便 include core/」：
+#   判据 3 仍会拦下 main.cpp 里任何新增的 core/ include。
+#   收敛动机与 G3 迁移路径见该文件头部注释。
+WHITELIST = {
+    'astroproject/include/astrolog_cli_support.h': (
+        'E113 刻意设计的 CLI 辅助能力出口：把 CLI 需要的 5 个 core/ 内部头'
+        '（配置解释器 / 星历诊断 / IANA 时区 / 城市Atlas / 格局 grid）'
+        '收敛为单一出口，使 cli 只依赖 astrolog_lib.h + 本文件。'
+        '不属于图表 API（不产出盘、不参与 golden 对拍），故不并入 astrolog_lib.h。'
+        'G3 剥离 facade/ 后这里是 CLI→facade 迁移的收敛点。'
+    ),
+}
 
 INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
 
@@ -153,6 +169,21 @@ def main():
         for inc in INCLUDE_RE.findall(text):
             if inc.endswith('.cpp'):
                 fails.append((rel, '头文件 include 了 .cpp：%s（实现泄漏进接口）' % inc))
+    print()
+
+    # ---- 判据 6：CLI 专用出口头不得被 CLI 之外的文件 include（E113）----
+    # astrolog_cli_support.h 是「CLI 辅助能力出口」，只服务 astrolog32-cli。
+    # 一旦被 core/ 或 src/ 引用，就说明「CLI 辅助」变成了「库内部依赖」，
+    # 分层语义被悄悄抹掉 —— 这是白名单被复用的信号，必须 FAIL。
+    cli_support = INC + '/astrolog_cli_support.h'
+    for rel, text in sources:
+        if rel == cli_support or rel.startswith(CLI + '/'):
+            continue
+        for inc in INCLUDE_RE.findall(text):
+            norm_inc = inc.replace('../include/', INC + '/').replace('./', '')
+            if norm_inc == cli_support or norm_inc.endswith('/astrolog_cli_support.h'):
+                fails.append((rel, '非 CLI 文件 include 了 CLI 专用出口头：%s'
+                              '（该头仅服务 astrolog32-cli；库内部能力应走 core/）' % inc))
     print()
 
     # ---- 白名单有效性 ----
