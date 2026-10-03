@@ -3,11 +3,26 @@
  * 背景与铁律见 docs/RE-ARCHITECTURE-PLAN.md §3（架构 owner，勿在别处复制）。
  *
  * 铁律（违反即漂移）：
- *   1. L2 各计算体（mode）**禁止**直接调用 swe_julday / DegMin2DecDeg /
- *      swe_houses，也禁止自行内联守护星表与落座算法——一律走本层。
+ *   1. **禁止在本层之外自行内联换算**—— 不得本地重写 Mod / 度分换算 / 守护星表 /
+ *      落座算法，必须调用既有的**唯一实现**（如 utils::DegMin2DecDeg）。
+ *      ★ 措辞在 E115 修正：原文写「禁止直接调用 swe_julday / DegMin2DecDeg」过严——
+ *        这两个符号的**调用本身是正确的**（见下方「什么不算违规」），
+ *        该禁的是「自己再写一份」。护栏 scripts/tools/check_domain_gate.py
+ *        据此只对 swe_houses 阻断。
  *   2. 时区口径：UT = local + zon − dst，zon 与 lon 同为**西正**
  *      （东八区 zon=-8、东经传负经度如北京 -116:23）；lonEastDeg 才是东正。
  *   3. ChartContext 是唯一调用 swe_houses 的地方，供所有 mode 复用。
+ *      （★ 例外：houses.cpp 自己的 swe_houses_ex / swe_houses_armc 是它**自身的
+ *        分house 实现**，正是本铁律要它做的，不算违规。）
+ *
+ * 【什么不算违规（E114/E115 实测结论）】
+ *   · `utils::DegMin2DecDeg` / `Mod` —— 纯数学换算，无星盘领域概念，
+ *     utils 层是**正确**位置（实测 15 文件 / 65 处共享）。收口进本层反而把层放反。
+ *   · `swe_julday(y,m,d,0,...)` —— 取「某日历日的 0h UT 锚点」，用于区间起点、
+ *     几何比较、日期反查（swe_revjul 互转）。**与本层 JulianUT 的「时刻真 UT」是
+ *     两个不同的量**：本层需tim/dst/zon 才能定位到具体时刻，而 20/22 处调用
+ *     根本没传这些。机械替换会引入 (zon − dst) 小时的偏移。
+ *     详见 docs/RE-ARCHITECTURE-PLAN.md §7.9 / §7.10。
  */
 #ifndef ASTRO_CORE_DOMAIN_H
 #define ASTRO_CORE_DOMAIN_H
