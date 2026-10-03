@@ -22,13 +22,9 @@
 #include <string>
 #include <vector>
 #include "../include/astrolog_lib.h"
+#include "../include/astrolog_cli_support.h"
 #include "../include/utils/utils.h"
 #include "../include/utils/TransU.h"
-#include "../include/core/config.h"
-#include "../include/core/ephemeris.h"   /* GetEphemerisSearchPath/IsFileBasedEphemeris（--ephe-info） */
-#include "../include/core/timezone.h"    /* IANA tzdata 历史时区解析（--geozone / --autozone） */
-#include "../include/core/atlas.h"       /* 城市 Atlas（--city / --autocity，golden 内建表） */
-#include "../include/core/aspects.h"   /* FCreateGrid/DetectGrands/grid（--grands） */
 
 static std::string w2u(const std::wstring& w)
 {
