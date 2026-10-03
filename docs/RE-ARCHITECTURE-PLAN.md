@@ -174,3 +174,163 @@ L5  tests                   characterization(golden) + oracle(标准占星事实
 3. **CLI 开关容量**：golden 的 `-YY<n>` 只取单数字（`astrolog.cpp:10587 i=ch1-'0'`），导致 `gFirdaria=34`、`gZodRel=55`、`gDecennials=56` 三个双位数模式**无法从命令行触发** → 这些模式取不到 golden 文本样本，只能走 oracle。挂账（若需真金样，需给 golden 打补丁扩展开关）。
 4. **映点族同样 CLI 不可达（2026-09-11 判定）**：`us.fAnti` / `us.fAnti2` / `us.f12parts2` / `us.fNavamsas2` 的置位点只有两处——`ProcessState()` 的 `switch(wi.nMode)`（astrolog.cpp:23894-23906）与 GUI 菜单 `case cmdShowAntiscia:` / `cmdShowContraAnti:` / `cmdShowDode3:` / `cmdShowNavamsa:`（astrolog.cpp:25368-25414）；而 `wi.nMode = gAnti` 等**只来自菜单命令** → 按既有判定方法（唯一置位点在 ProcessState、模式号只由菜单赋值）**CLI 不可达**，只能走 oracle。
    - **例外**：`us.fNavamsa`（注意**无 s2**）经 **`-9` 开关可达**（astrolog.cpp:1069 注释 `/* -9 */`，21018 处把行星经度替换为 `Navamsa()` 结果）——这是九分盘唯一能拿**原版真金样**的入口，后续做 `gNavamsa=54` 时优先走它。二者语义不同：`fNavamsa` = 变换行星经度；`fNavamsas2` = 整个盘以 navamsa 模式呈现。
+
+---
+
+## 7. 结构治理（2026-10-03 增补· 正交维度）
+
+> **定位说明**：本文 §0–§6 是**功能移植**路线图（能力对齐，已完成 P0–P3）。
+> §1.4 已识别「基础设施重复实现」问题；**本节补上它没覆盖的另一面：实现面堆积**。
+> 二者正交：§1.4 是「同一逻辑写了多遍」，本节是「不同逻辑堆在一个文件里」。
+> 数据全部来自 2026-10-03 实测（§7.6 可复现）。
+
+### 7.1 核心诊断（一句话）
+
+**接口面是清晰的（49 个按域分层的头文件），实现面是堆积的（98 个函数塞在 1 个 6194 行文件里）。**
+
+`include/` 已按 `core/ data/ models/ utils/` 分域（49 个头文件，分类清楚），
+但 `src/astrolog.cpp` 把 **39 个 API 门面函数 + 60 个计算逻辑函数交错**在一起：
+
+```
+门面函数（Get*/Build*/Out*/Cast*）行号区间：636 – 6189
+计算/其他逻辑函数行号区间：              438 – 5684
+两者在前 2064 行内交错，门面函数仅2 个
+```
+
+⇒ **不能靠「切一段出去」拆分**，必须按依赖关系做。
+
+### 7.2 量化基线
+
+| 层 | 文件数 | 行数 | 均值 |
+|---|---|---|---|
+| **自研合计** | 134 | **30292** | 226 |
+| ├ `src/` | 43 | 17407 | 404 |
+| ├ `include/` | 49 | 4569 | 93 |
+| ├ `cli/main.cpp` | 1 | 1306 | 1306 |
+| └ `test/` | 41 | 7010 | 170 |
+| 第三方 `swe/`（submodule） | 80 | 64756 | 809 |
+| 仓库总计 | 214 | 95048 | 444 |
+
+**★ 核心失衡**：
+
+```
+src/astrolog.cpp          6194 行  ← 1 个文件
+其余全部 src/core/*.cpp   约 4400 行  ← 10 个文件
+                          ─────────
+比例                       1 : 0.71
+```
+
+`astrolog.cpp` 一个文件比**其余所有 core 模块加起来还多 40%**。
+
+### 7.3 函数级溯源（与原版 A32_V3_51_Proj 对比）
+
+> ⚠️ **原版 `astrolog.cpp` 是 UTF-16-LE + BOM**（首字节 `FF FE`）。
+> 我第一次用 utf-8 读，得到「原版 0 个函数」的荒谬结论，整轮分析作废后重做。
+> ⇒ **教训：对比历史/外部代码前必须先探编码**（看首字节 + 试解码）。
+
+| 指标 | 原版 | 重构仓 | 占比 |
+|---|---|---|---|
+| 行数 | 84291 | 6194 | **7%** |
+| 函数数 | 610 | 98 | 16% |
+| 与原版同名 | — | 48 | **49%** ← 移植痕迹 |
+| 仅重构仓有 | — | 50 | 51% ← 本仓新增（`Get*JSON`/`Get*MachineText` 门面风格） |
+| 仅原版有 | 562 | — | 尚未移植的能力面（本节不涉及，属 §3–§5 范畴） |
+
+**判读**：6194 行 = **移植的计算逻辑** + **本仓新增的 API 门面** 混合。
+门面是本仓为「跨平台静态库 API」形态新加的一层（`astrolog_lib.h` 的 4 个公开 API 背后），
+逻辑是原版移植。**两者同文件交错，是结构债的根源。**
+
+### 7.4 §1.4 重复实现的现状复核（2026-10-03 实测）
+
+顺手复核 §1.4 列的问题，**结论是「一半已修、一半恶化」**：
+
+| 项 | §1.4 的判断 | 2026-10-03 实测 | 判定 |
+|---|---|---|---|
+| `kRuler` 星座守护星表 | "profection 各自内联" | **仅 `core/domain.cpp` 1 文件 2 处** | ✅ 已收敛 |
+| `SignOf()` 落座计算 | "profection 内联" | **0 处** | ✅ 已消除 |
+| `MdytszToJulian` | 4 个文件重复 | **7 文件 17 处**（`astrolog.cpp` 7 / `domain.cpp` 5 / `profection` / `progressions` / `synastry`…） | ⚠️ 恶化 |
+| `DegMin2DecDeg` | 6 个文件重复 | **18 文件 82 处**（`astrolog.cpp` 25 / `chart.cpp` 9 / `decennial` / `daybirth`…） | ⚠️ 恶化 |
+
+**判读**：`domain.cpp`（Phase 1 建的 L1 领域层）**方向正确但收口没完成** ——
+它被创建了，但新功能仍在往各处内联复制。**这是「有共享层但没人往里放」的典型半途状态。**
+⇒ 护栏必须**强制**新代码走 domain 层，否则重复会继续增长（这正是 §1.4 当初预判的踩坑根因）。
+
+### 7.5 目标架构与分期
+
+**目标目录形态**
+
+```
+astroproject/src/
+├── core/                    # 计算层（已有，保持）
+├── domain/                  # ★ Phase 1 已建但未收口：强制新代码的共享层
+├── facade/                  # ★ 新增：API 门面层（从 astrolog.cpp 剥离）
+│   ├── chart_json.cpp       # GetChartJSON / BuildChartJSON
+│   ├── chart_text.cpp       # GetChartMachineText / OutStrChart
+│   ├── chart_cast.cpp       # CastCompositeChart / CastMidpointChart / CastSynastryGrid
+│   ├── special_charts.cpp# GetHarmonic/Navamsa/SolarReturn/LunarReturn/Transit
+│   ├── grid.cpp             # SynastryGrid 系列
+│   └── facade.h
+├── legacy.cpp               # ★ 保留：移植的 60 个计算逻辑（原astrolog.cpp 剩余）
+└── astrolog.cpp              # 拆分完成后移除
+```
+
+**分层硬约束**
+
+| 层 | 允许 | 禁止 |
+|---|---|---|
+| `core/` | `core/` 内部互依 | 反向依赖 `facade/` |
+| `domain/` | 被所有层依赖 | — |
+| `facade/` | 依赖 `core/` + `domain/` + `astrolog_lib.h` | **不得含任何天文算法**（纯编排：取数 → 调 core → 格式化） |
+| `cli/main.cpp` | 依赖 `astrolog_lib.h` | 直接 include `core/` 内部头 |
+
+**判据**：`facade/` 里出现数值计算/星历公式 ⇒ 越界。
+
+**分期（每阶段独立可交付、可回滚；每阶段结束 CI 必须绿）**
+
+| 阶段 | 内容 | 风险 | 前置 |
+|---|---|---|---|
+| **G1 护栏先行** | 建 `check_code_scale.py`（单文件 >1500 行 WARN / >2500 行 FAIL）+ `check_layering.py`（`facade/` 不得 include `core/*.cpp`；`cli/` 不得直接 include `core/` 内部头）；**护栏接进 CI 的 `lint` 档（需改 `gen-gitlab-ci.py`）** | **低**（不碰实现） | 无|
+| **G2 收口 domain 层** | 按 §7.4 把 `MdytszToJulian` / `DegMin2DecDeg` 收敛进 `domain/`，机械替换 82 处调用 | 中 | G1 |
+| **G3 剥离门面层** | 39 个门面函数从 `astrolog.cpp` 移到 `facade/*.cpp`，**纯机械搬运、函数体逐字搬不改一行逻辑**；叶→根顺序（chart_json → chart_text → chart_cast → special_charts → grid），每组立即跑 CI | **中高** | G1 |
+| **G4 legacy 收口** | `astrolog.cpp` 剩余改名 `legacy.cpp` + 文件头说明（来源=原版 3.51 移植、含 GPL 声明、为何不重写）+ 护栏白名单显式登记 + 补 `docs/ARCHITECTURE.md` | 低 | G3 |
+| **G5 CLI 拆分** | `cli/main.cpp` 1306 行按命令族拆 `cli/commands/*.cpp` | 低 | G4 |
+
+**为什么 legacy 不重写**：它是**已验证正确的**计算逻辑（49% 与原版同名，数值经金样 9 位小数验证）。
+重写 = 把已经对的东西重新弄错。**结构治理的目标是「让新功能不再堆进来」，不是「把旧功能重写一遍」。**
+
+**有利条件**：`CMakeLists.txt:233` 用 `file(GLOB_RECURSE SOURCES "src/*.cpp")`
+⇒ **新增 .cpp 自动纳入构建，G3/G5 不需要改CMakeLists**。
+
+### 7.6 风险与复现
+
+| 风险 | 概率 | 影响 | 对策 |
+|---|---|---|---|
+| **与 P4 功能开发同期，两边都变形** | **高** | 高 | **硬约束：G3 与 P4 推进不能同期**。建议**现在只做 G1**（护栏不碰实现，零风险且立刻有收益），G3 等 P4 收口后 |
+| 搬运时误改逻辑 | 中 | 金样漂移 | 纯机械搬运；每组单独提交；金样 9 位小数**逐字比对** |
+| 门面与 core 存在隐藏循环依赖 | 中 | 编译失败 | G3 前先出依赖图；若发现循环，按「先抽接口再搬实现」处理，**不强行拆** |
+| GLOB 漏文件 | 低 | 链接错误 | G3 验收用 `nm` 对比 `libastrolog32.a` 符号表，确保无丢失 |
+| 护栏误报阻塞 CI | 中 | 阻塞开发 | 白名单显式化且带理由；先以 WARN 上线一轮再升 FAIL |
+| 护栏在 AAS 自身上就报红 | **确定会发生** | — | **这是设计意图**：护栏必须先报出 `astrolog.cpp` 超限，证明它真能抓问题；`legacy.cpp` 在 G4 后进白名单 |
+
+**数据复现**
+
+```bash
+# 1. 上帝文件识别
+wc -l astroproject/src/astrolog.cpp astroproject/src/core/*.cpp | tail -1
+
+# 2. GLOB 确认（决定拆分要不要改CMake）
+grep -n 'file(GLOB_RECURSE' astroproject/CMakeLists.txt
+
+# 3. ★ 必须探编码：原版是 UTF-16-LE+BOM
+python3 -c "print(open(r'E:/IT/astrolog/A32_V3_51_Proj/astrolog.cpp','rb').read()[:2])"
+#   → b'\xff\xfe' ⇒ 用 utf-16-le 读，否则「0 个函数」
+
+# 4. 重复实现现状（§7.4）
+grep -rc 'DegMin2DecDeg' astroproject/src/ | grep -v ':0'
+```
+
+### 7.7 需拍板三点
+
+1. **节奏**：是否接受「**现在只做 G1（护栏）**，G3 门面拆分等 P4 收口后」？
+2. **legacy 层定位**：接受「保留移植计算逻辑、不重写」吗？
+3. **护栏阈值**：单文件 **1500 行 WARN / 2500 行 FAIL**，是否合尺度？
